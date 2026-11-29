@@ -198,48 +198,40 @@ function CalculatorSection() {
     );
   };
 
-  const { results, skippedResults } = useMemo(() => {
+  const { results, commonFilteredResults, commonFilterLabel, skippedResults } = useMemo(() => {
     const baseKind = getBaseKindForMode(mode);
     const basePanels = ALL_PANEL_OPTIONS.filter((option) => option.kind === baseKind);
     const common1Digits = common1.match(/\d/g) ?? [];
     const common2Digits = common2.match(/\d/g) ?? [];
-
-    const matchesCriteria = (option: PanelOption) => {
-      if (selectedNumbers.length > 0 && !selectedNumbers.includes(option.sutta)) {
-        return false;
-      }
-
-      if (multiPanelMode) {
-        if (
-          selectedPanelDigits.length > 0 &&
-          !option.digits.every((digit) => selectedPanelDigits.includes(digit))
-        ) {
-          return false;
-        }
-      }
-
-      if (common1Digits.length > 0 && !common1Digits.some((digit) => option.panel.includes(digit))) {
-        return false;
-      }
-      if (common2Digits.length > 0 && !common2Digits.some((digit) => option.panel.includes(digit))) {
-        return false;
-      }
-
-      return true;
-    };
+    const hasCommon1 = common1Digits.length > 0;
+    const hasCommon2 = common2Digits.length > 0;
+    const commonFilterLabel = hasCommon1 && hasCommon2
+      ? "Common filters"
+      : hasCommon1 ? "Common 1" : "Common 2";
 
     const matched: string[] = [];
+    const commonFiltered: string[] = [];
     const skipped: string[] = [];
 
     for (const option of basePanels) {
-      if (matchesCriteria(option)) {
+      const matchesSutta = selectedNumbers.length === 0 || selectedNumbers.includes(option.sutta);
+      const matchesPanelDigits = !multiPanelMode || selectedPanelDigits.length === 0
+        || option.digits.every((digit) => selectedPanelDigits.includes(digit));
+      if (!matchesSutta || !matchesPanelDigits) {
+        skipped.push(option.panel);
+        continue;
+      }
+
+      const matchesCommon1 = !hasCommon1 || common1Digits.some((digit) => option.panel.includes(digit));
+      const matchesCommon2 = !hasCommon2 || common2Digits.some((digit) => option.panel.includes(digit));
+      if (matchesCommon1 && matchesCommon2) {
         matched.push(option.panel);
       } else {
-        skipped.push(option.panel);
+        commonFiltered.push(option.panel);
       }
     }
 
-    return { results: matched, skippedResults: skipped };
+    return { results: matched, commonFilteredResults: commonFiltered, commonFilterLabel, skippedResults: skipped };
   }, [mode, multiPanelMode, selectedNumbers, selectedPanelDigits, common1, common2]);
 
   const handleCopy = async () => {
@@ -425,6 +417,26 @@ function CalculatorSection() {
           </div>
         )}
       </div>
+
+      {commonFilteredResults.length > 0 && (
+        <section className="card calc-results-card" aria-labelledby="common-filtered-results-title">
+          <div className="calc-results-header">
+            <div className="calc-results-title-row">
+              <h2 id="common-filtered-results-title" className="calc-results-title">
+                Filtered out by {commonFilterLabel}
+              </h2>
+              <span className="calc-results-count-badge calc-results-count-badge--muted">
+                {commonFilteredResults.length}
+              </span>
+            </div>
+          </div>
+          <div className="calc-results-grid">
+            {commonFilteredResults.map((panel) => (
+              <span key={panel} className="calc-result-chip">{panel}</span>
+            ))}
+          </div>
+        </section>
+      )}
 
       {skippedResults.length > 0 && (
         <details className="card calc-results-card calc-skipped-card">
