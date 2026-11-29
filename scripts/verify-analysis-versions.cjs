@@ -143,6 +143,11 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   assert.deepEqual(variants[0].close, v2.close)
   if (iso === "2026-10-05") {
     assert.notDeepEqual(variants[0].prediction.fittedCloseShortlist, variants[1].prediction.fittedCloseShortlist)
+    const previousOpenDp = buildCombinedAnalysis(market, own, history, target, null, null, { openDpPolicy: "baseline" })
+    assert.equal(previousOpenDp.status, "ready")
+    assert.notDeepEqual(v2.open.dpPicks.map(pick => pick.panel), previousOpenDp.open.dpPicks.map(pick => pick.panel))
+    assert.deepEqual(v2.open.dpPicks, v2.prediction.openDpPicks)
+    assert.deepEqual(variants[1].open.dpPicks, v2.open.dpPicks)
     const digitOnly = buildCombinedAnalysis(market, own, history, target, 0, null, { includeFittedClose: true })
     assert.equal(digitOnly.status, "ready")
     assert.equal(digitOnly.prediction.fittedCloseShortlist, undefined)
@@ -179,7 +184,10 @@ for (const fixture of fixtures) {
   const current = buildCombinedAnalysis(market, own, history, date, null, actual.open)
   assert.equal(current.status, "ready")
   assert.equal(previous.status, "ready")
-  assert.deepEqual(current.open, previous.open)
+  const { dpPicks: currentOpenDp, ...currentOpen } = current.open
+  const { dpPicks: previousOpenDp, ...previousOpen } = previous.open
+  assert.deepEqual(currentOpen, previousOpen)
+  assert.equal(new Set(currentOpenDp.map(pick => pick.panel)).size, 20)
   assert.deepEqual(current.close.panelPicks, previous.close.panelPicks)
   assert.deepEqual(current.close.spPicks, previous.close.spPicks)
   assert.deepEqual(current.close.dpPicks, previous.close.dpPicks)
@@ -190,6 +198,7 @@ for (const fixture of fixtures) {
   if (day < 1 || day > 4) {
     assert.deepEqual(improved, original)
     assert.deepEqual(current.close.suttas, previous.close.suttas)
+    assert.deepEqual(currentOpenDp, previousOpenDp)
   }
   revisedV1 += Number(JSON.stringify(improved.adjustedClosePanelPicks.map(pick => pick.panel))
     !== JSON.stringify(original.adjustedClosePanelPicks.map(pick => pick.panel)))
