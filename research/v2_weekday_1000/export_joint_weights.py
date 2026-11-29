@@ -44,4 +44,3 @@ for channel in ("close_pre", "close_known"):
     predictions[channel] = [{"date": e["iso"], "market": e["market"], "indices": picks.tolist()} for e, picks in zip(events, ranking, strict=True)]
 calibration_path.write_text(json.dumps(calibration, indent=2) + "\n", encoding="utf-8")
 predictions_path.write_text(json.dumps(predictions), encoding="utf-8")
-
