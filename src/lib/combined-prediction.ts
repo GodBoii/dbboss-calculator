@@ -13,12 +13,14 @@ import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
 import { buildPresentDigitsPredictionFromPanels } from "./present-digits"
 import { COMBINED_POLICY, type CombinedChannel, type CombinedEndpoint, type CombinationWeights } from "./combined-policy"
 import { buildSelectiveCombinedOutputs } from "./combined-selective"
+import { rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
 const PANEL_INDEX = new Map(ALL_PANELS.map((panel, i) => [panel, i]))
 const PAIRS = Array.from({ length: 10 }, (_, a) => Array.from({ length: 9 - a }, (_, offset) => [a, a + offset + 1])).flat()
 const DIGITS = ALL_PANELS.map((panel) => [...new Set([...panel].map(Number))])
+const DP_INDICES = DOUBLE_PANELS.map((panel) => PANEL_INDEX.get(panel)!)
 const SUTTAS = ALL_PANELS.map(calculateSutta)
 
 export interface CombinedSide {
@@ -88,6 +90,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
+  options: { panelPolicy?: "baseline" } = {},
 ): CombinedAnalysis {
   let target = toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -112,10 +115,12 @@ export function buildCombinedAnalysis(
   }
   priorMarkets[market] = prior
   if (prior.length < 180) return { status: "unavailable", reason: `V2 requires 180 completed draws. ${prior.length} are available.` }
-  const base = analyzeMarket(market, prior, priorMarkets, date, { knownOpenPanel: null, includeFullPanelRankings: true })
+  const dp = predictDpPanels(market, prior, priorMarkets, date, { includeProbabilities: true, knownOpenPanel: declaredPanel })
+  const base = analyzeMarket(market, prior, priorMarkets, date, {
+    knownOpenPanel: null, includeFullPanelRankings: true, panelPolicy: "baseline", dpPrediction: dp,
+  })
   const absent = buildAbsentDigitsPredictionFromPanels(market, prior, date)
   const present = buildPresentDigitsPredictionFromPanels(market, prior, date)
-  const dp = predictDpPanels(market, prior, priorMarkets, date, { includeProbabilities: true })
   if (!base?.panelRankings || !absent || !present || !dp?.probabilities) {
     return { status: "unavailable", reason: "Not enough complete model inputs for V2." }
   }
@@ -134,6 +139,8 @@ export function buildCombinedAnalysis(
     return row.map((count, s) => (count + 100 * (closeCounts[s] + 2) / (prior.length + 20)) / (n + 100))
   })
   const preConditional = closeSutta.map((_, c) => openSutta.reduce((sum, p, o) => sum + p * conditional[o][c], 0))
+  const pooledClose = options.panelPolicy !== "baseline" && declaredSutta === null
+    ? weekdayPanelCounts(market, priorMarkets, target)?.close : undefined
 
   function buildSide(channel: CombinedChannel): CombinedSide {
     const side = channel === "open" ? "open" : "close"
@@ -153,27 +160,16 @@ export function buildCombinedAnalysis(
     const q = probabilities(baselineScores)
     const nativeSutta = side === "open" ? openSutta : closeSutta
     const conditioned = channel === "open" ? openSutta : declaredSutta === null ? preConditional : conditional[declaredSutta]
-    let dedicatedDp = dpProbabilities[side]
-    if (side === "close" && declaredPanel) {
-      const partial: PanelRecord = { ...prior[prior.length - 1], dateRangeStart: `${target.slice(8)}/${target.slice(5, 7)}/${target.slice(0, 4)}`, day: baseResult.analysisDayName, openPanel: declaredPanel, openSutta: calculateSutta(declaredPanel), closePanel: "", closeSutta: -1, jodi: "" }
-      // dateRangeStart must be the week's Monday, matching the storage contract.
-      const monday = new Date(`${target}T00:00:00Z`)
-      monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7)
-      partial.dateRangeStart = `${String(monday.getUTCDate()).padStart(2, "0")}/${String(monday.getUTCMonth() + 1).padStart(2, "0")}/${monday.getUTCFullYear()}`
-      partial.id = `${market}|${partial.dateRangeStart}|${partial.day}`
-      partial.dateRangeEnd = target
-      dedicatedDp = predictDpPanels(market, [...prior, partial], priorMarkets, date, { includeProbabilities: true })?.probabilities?.close ?? dedicatedDp
-    }
+    const dedicatedDp = dpProbabilities[side]
+    const dpMass = DP_INDICES.reduce((sum, index) => sum + q[index], 0)
     function distribution(endpoint: CombinedEndpoint) {
       const policy = COMBINED_POLICY[channel][endpoint]
       const selected = policy.markets[market] ?? policy.weights
       const weights: CombinationWeights = channel === "close_known" && !declaredPanel
         ? { ...selected, conditional_close: Math.max(.25, selected.conditional_close) } : selected
       const adjusted = [...q]
-      const dpMass = ALL_PANELS.reduce((sum, panel, i) => sum + (new Set(panel).size === 2 ? q[i] : 0), 0)
-      DOUBLE_PANELS.forEach((panel, d) => {
-        const index = PANEL_INDEX.get(panel)
-        if (index !== undefined) adjusted[index] = (1 - weights.dp_blend) * adjusted[index] + weights.dp_blend * dpMass * dedicatedDp[d]
+      DP_INDICES.forEach((index, d) => {
+        adjusted[index] = (1 - weights.dp_blend) * adjusted[index] + weights.dp_blend * dpMass * dedicatedDp[d]
       })
       const suttaMass = Array<number>(10).fill(0)
       const digitMass = Array<number>(10).fill(0)
@@ -190,7 +186,7 @@ export function buildCombinedAnalysis(
     }
     function ranked(p: number[], kind?: "SP" | "DP", selective = false) {
       return ALL_PANELS.map((panel, index) => ({ panel, index, probability: p[index] }))
-        .filter(({ panel }) => !kind || new Set(panel).size === (kind === "SP" ? 3 : 2))
+        .filter(({ index }) => !kind || DIGITS[index].length === (kind === "SP" ? 3 : 2))
         .sort((a, b) => (selective ? Math.round(b.probability * 1e12) - Math.round(a.probability * 1e12) : b.probability - a.probability) || a.index - b.index)
         .map(({ panel, probability }) => {
           const template = templates.get(panel)
@@ -213,8 +209,10 @@ export function buildCombinedAnalysis(
       }
       return [...best]
     }
+    const panelRanking = selective?.kind === "sridevi-open" ? ranked(selective.panel, undefined, true) : ranked(distribution("all10"))
     return {
-      panelPicks: selective?.kind === "sridevi-open" ? ranked(selective.panel, undefined, true).slice(0, 10) : ranked(distribution("all10")).slice(0, 10),
+      panelPicks: (channel === "close_pre" && pooledClose
+        ? rankWithPanelFrequencies(panelRanking, pooledClose, 0) : panelRanking).slice(0, 10),
       spPicks: selective ? ranked(selective.sp, "SP", true).slice(0, 30) : ranked(full, "SP").slice(0, 30),
       dpPicks: selective?.kind === "sridevi-open" ? ranked(selective.dp, "DP", true).slice(0, 20) : ranked(distribution("dp20"), "DP").slice(0, 20),
       rankedPanels: ranked(full),
@@ -226,10 +224,11 @@ export function buildCombinedAnalysis(
   const open = buildSide("open")
   const close = buildSide(declaredSutta === null ? "close_pre" : "close_known")
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
+    ...(options.panelPolicy !== "baseline" ? { spPanelPicks: { open: open.spPicks, close: close.spPicks } } : {}),
     openPicks: open.rankedPanels, closePicks: close.rankedPanels,
     openDpPicks: open.dpPicks, closeDpPicks: close.dpPicks,
     openDpDigitFocus: buildDpDigitFocus(open.dpPicks), closeDpDigitFocus: buildDpDigitFocus(close.dpPicks),
     openKindPrediction: buildKindPrediction(open.rankedPanels), closeKindPrediction: buildKindPrediction(close.rankedPanels),
-    declaredOpenPanel: declaredPanel, closePanelModel: declaredPanel ? "top10-with-open" : "legacy-pre-open" }
+    declaredOpenPanel: declaredPanel, closePanelModel: declaredPanel ? "top10-with-open" : pooledClose ? "pooled-pre-open" : "legacy-pre-open" }
   return { status: "ready", targetDate: target, prediction, open, close, knownOpenSutta: declaredSutta }
 }
