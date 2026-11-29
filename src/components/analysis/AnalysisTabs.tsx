@@ -103,6 +103,13 @@ export function AnalysisTabs({
     return <CopyButton label="Copy 60 unique panels" isCopied={copyingKey === key}
       onClick={() => handleCopy(key, panels.join("-"))} />
   }
+  const copyFittedClose = () => {
+    const panels = result.fittedCloseShortlist
+    if (analysisVersion !== "v2" || panels?.length !== 60) return null
+    const key = `fitted-close-${effectivePicksSubTab}`
+    return <CopyButton label="Copy model-ranked Close 60" isCopied={copyingKey === key}
+      onClick={() => handleCopy(key, panels.join("-"))} />
+  }
   const effectivePicksSubTab = picksSubTab === "jodi" && !jodiResult ? "close" : picksSubTab
   const activePickLabel =
     effectivePicksSubTab === "open" ? "Open" : effectivePicksSubTab === "jodi" ? "Jodi Close" : "Close"
@@ -248,6 +255,7 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={result.closePanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("close")}
+                        {copyFittedClose()}
                         {spSection("close")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "Close DP Top 20" : "Close DP Focus"}
@@ -377,6 +385,7 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={jodiResult.adjustedClosePanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("close")}
+                        {copyFittedClose()}
                         {analysisVersion === "v2" && spSection("close")}
                         <DpDigitFocusSection
                           title="Jodi Close DP Numbers"
