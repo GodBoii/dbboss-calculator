@@ -10,6 +10,7 @@ import {
   type PredictionResult,
   type JodiAnalysis,
 } from './predictor'
+import { improveJodiClosePicks } from './predictor/jodi-close-picks'
 
 export interface BacktestBucket {
   n: number
@@ -205,7 +206,8 @@ export function runMarketBacktest(
     priorAllMarkets[market] = prior
 
     // Close panels are scored after today's Open is declared, as the Close tab shows them.
-    const prediction = (options.predictor ?? analyzeMarket)(market, prior, priorAllMarkets, new Date(`${isoDate}T12:00:00+05:30`), {
+    const target = new Date(`${isoDate}T12:00:00+05:30`)
+    const prediction = (options.predictor ?? analyzeMarket)(market, prior, priorAllMarkets, target, {
       knownOpenPanel: record.openPanel || null,
     })
     if (!prediction) continue
@@ -234,8 +236,10 @@ export function runMarketBacktest(
         prior,
         buildContextFromResult(prediction),
         prediction.closeDpKindContext,
+        { includeFullPanelOrder: !options.adjustJodi },
       )
-      const jodiResult = options.adjustJodi ? options.adjustJodi(originalJodi, prediction) : originalJodi
+      const jodiResult = options.adjustJodi ? options.adjustJodi(originalJodi, prediction)
+        : improveJodiClosePicks(originalJodi, market, prior, priorAllMarkets, target)
       evaluatePickSet(
         jodi,
         jodiResult.adjustedClosePanelPicks,
