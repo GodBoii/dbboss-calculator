@@ -16,6 +16,7 @@ import { COMBINED_POLICY, type CombinedChannel, type CombinedEndpoint, type Comb
 import { buildSelectiveCombinedOutputs } from "./combined-selective"
 import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
 import { mergeRankings } from "./predictor/merge-rankings"
+import { rankFittedClosePanels } from "./combined-close-model"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
@@ -101,7 +102,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline" } = {},
+  options: { panelPolicy?: "baseline"; includeFittedClose?: boolean } = {},
 ): CombinedAnalysis {
   let target = toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -242,11 +243,20 @@ export function buildCombinedAnalysis(
   }
   const open = buildSide("open")
   const close = buildSide(declaredSutta === null ? "close_pre" : "close_known")
+  const shortlist = options.panelPolicy === "baseline" ? undefined
+    : { open: buildPanelShortlist(open), close: buildPanelShortlist(close) }
+  const fittedCloseShortlist = options.includeFittedClose && shortlist && (declaredPanel || declaredSutta === null)
+    ? rankFittedClosePanels({
+      market, target, day: baseResult.analysisDayName, histories: priorMarkets,
+      open: declaredPanel ? "panel" : "unknown",
+      baseOrder: [...new Set([...shortlist.close, ...close.rankedPanels.map(pick => pick.panel)])],
+    }) : undefined
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
-    ...(options.panelPolicy !== "baseline" ? {
+    ...(shortlist ? {
       spPanelPicks: { open: open.spPicks, close: close.spPicks },
-      combinedPanelShortlist: { open: buildPanelShortlist(open), close: buildPanelShortlist(close) },
+      combinedPanelShortlist: shortlist,
     } : {}),
+    ...(fittedCloseShortlist ? { fittedCloseShortlist } : {}),
     openPicks: open.rankedPanels, closePicks: close.rankedPanels,
     openDpPicks: open.dpPicks, closeDpPicks: close.dpPicks,
     openDpDigitFocus: buildDpDigitFocus(open.dpPicks), closeDpDigitFocus: buildDpDigitFocus(close.dpPicks),
