@@ -1,0 +1,1858 @@
+{
+  "open": {
+    "filled60": {
+      "parent": "positive_pair",
+      "parent_hits": [
+        150,
+        162,
+        177,
+        75,
+        71,
+        51
+      ],
+      "hits": [
+        150,
+        162,
+        177,
+        75,
+        71,
+        51
+      ],
+      "selected": null,
+      "experts": [
+        {
+          "window": 700,
+          "signal": "positive_pair",
+          "transform": "percentile",
+          "weight": 0.45
+        },
+        {
+          "window": 700,
+          "signal": "distinct_pair",
+          "transform": "percentile",
+          "weight": 0.25
+        },
+        {
+          "window": 700,
+          "signal": "pooled_pair",
+          "transform": "percentile",
+          "weight": 0.25
+        },
+        {
+          "window": 700,
+          "signal": "window_agreement",
+          "transform": "percentile",
+          "weight": 0.25
+        },
+        {
+          "window": 700,
+          "signal": "best_pair",
+          "transform": "percentile",
+          "weight": 0.45
+        },
+        {
+          "window": 180,
+          "signal": "local_vs_pool",
+          "transform": "percentile",
+          "weight": -0.25
+        }
+      ],
+      "variants": [
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1340,
+          "gains": [
+            -7,
+            -2,
+            -4,
+            -1,
+            -1,
+            2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 499,
+          "gains": [
+            -1,
+            -2,
+            0,
+            -2,
+            -1,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 48,
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1336,
+          "gains": [
+            -1,
+            -3,
+            0,
+            0,
+            -1,
+            3
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 742,
+          "gains": [
+            -1,
+            -3,
+            -1,
+            3,
+            1,
+            2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 153,
+          "gains": [
+            0,
+            -1,
+            0,
+            2,
+            0,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1388,
+          "gains": [
+            1,
+            -2,
+            -1,
+            3,
+            -1,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 803,
+          "gains": [
+            0,
+            -3,
+            1,
+            3,
+            -1,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 332,
+          "gains": [
+            -1,
+            0,
+            0,
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1198,
+          "gains": [
+            -5,
+            -3,
+            0,
+            -1,
+            1,
+            2
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 148,
+          "gains": [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 0,
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1260,
+          "gains": [
+            1,
+            -3,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 507,
+          "gains": [
+            -1,
+            -2,
+            0,
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 35,
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1317,
+          "gains": [
+            2,
+            -5,
+            -3,
+            7,
+            1,
+            2
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 785,
+          "gains": [
+            1,
+            -2,
+            -1,
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 356,
+          "gains": [
+            -1,
+            -1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 783,
+          "gains": [
+            -5,
+            -1,
+            0,
+            -1,
+            1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 13,
+          "gains": [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 0,
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1106,
+          "gains": [
+            1,
+            -7,
+            3,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 374,
+          "gains": [
+            -1,
+            -2,
+            -2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 12,
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1300,
+          "gains": [
+            2,
+            -8,
+            0,
+            5,
+            1,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 792,
+          "gains": [
+            1,
+            -3,
+            2,
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 320,
+          "gains": [
+            -1,
+            0,
+            -1,
+            3,
+            1,
+            2
+          ]
+        }
+      ],
+      "evaluation": {
+        "interval_pp": [
+          0.0,
+          0.0
+        ],
+        "one_sided_p": 1.0,
+        "weekly_gains": {
+          "2026-09-28": 0,
+          "2026-10-05": 0,
+          "2026-10-12": 0,
+          "2026-10-19": 0,
+          "2026-10-26": 0,
+          "2026-11-02": 0,
+          "2026-11-09": 0,
+          "2026-11-16": 0,
+          "2026-11-23": 0
+        }
+      }
+    }
+  },
+  "close_pre": {
+    "filled60": {
+      "parent": "V2",
+      "parent_hits": [
+        148,
+        166,
+        132,
+        75,
+        66,
+        47
+      ],
+      "hits": [
+        149,
+        167,
+        137,
+        83,
+        68,
+        45
+      ],
+      "selected": {
+        "lookback_dates": 40,
+        "market_weight": 1,
+        "edge_floor": 0.0025,
+        "switches": 1822,
+        "gains": [
+          1,
+          1,
+          5,
+          8,
+          2,
+          -2
+        ]
+      },
+      "experts": [
+        {
+          "window": 180,
+          "signal": "previous_pair_context",
+          "transform": "soft_z",
+          "weight": 0.45
+        },
+        {
+          "window": 42,
+          "signal": "local_vs_pool",
+          "transform": "percentile",
+          "weight": 0.12
+        },
+        {
+          "window": 90,
+          "signal": "opposite_side_pair",
+          "transform": "percentile",
+          "weight": 0.25
+        },
+        {
+          "window": 180,
+          "signal": "cross_side_pair_context",
+          "transform": "percentile",
+          "weight": 0.12
+        },
+        {
+          "window": 180,
+          "signal": "local_pair",
+          "transform": "soft_z",
+          "weight": 0.12
+        },
+        {
+          "window": 365,
+          "signal": "pair_dispersion",
+          "transform": "percentile",
+          "weight": 0.12
+        }
+      ],
+      "variants": [
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1784,
+          "gains": [
+            0,
+            3,
+            4,
+            8,
+            1,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 1317,
+          "gains": [
+            -1,
+            -1,
+            7,
+            3,
+            1,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 535,
+          "gains": [
+            0,
+            0,
+            -2,
+            2,
+            -1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1790,
+          "gains": [
+            -1,
+            -1,
+            1,
+            11,
+            -1,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 1415,
+          "gains": [
+            -3,
+            -2,
+            1,
+            6,
+            -1,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 593,
+          "gains": [
+            0,
+            -1,
+            0,
+            3,
+            1,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1782,
+          "gains": [
+            -1,
+            2,
+            1,
+            12,
+            -1,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 1405,
+          "gains": [
+            -3,
+            -4,
+            2,
+            7,
+            -1,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 761,
+          "gains": [
+            1,
+            -2,
+            0,
+            3,
+            -2,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1844,
+          "gains": [
+            1,
+            -3,
+            7,
+            7,
+            -1,
+            -6
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 1174,
+          "gains": [
+            -2,
+            0,
+            5,
+            5,
+            -1,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 244,
+          "gains": [
+            0,
+            0,
+            4,
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1835,
+          "gains": [
+            -1,
+            1,
+            7,
+            8,
+            -1,
+            -5
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 1235,
+          "gains": [
+            -2,
+            -1,
+            5,
+            8,
+            1,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 338,
+          "gains": [
+            0,
+            -1,
+            0,
+            3,
+            3,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1822,
+          "gains": [
+            1,
+            1,
+            5,
+            8,
+            2,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 1341,
+          "gains": [
+            -1,
+            0,
+            3,
+            8,
+            2,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 693,
+          "gains": [
+            2,
+            -3,
+            0,
+            4,
+            4,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1844,
+          "gains": [
+            1,
+            -3,
+            3,
+            3,
+            0,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 900,
+          "gains": [
+            -2,
+            0,
+            -3,
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 0,
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1826,
+          "gains": [
+            -1,
+            -4,
+            4,
+            5,
+            -1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 1009,
+          "gains": [
+            -2,
+            -3,
+            0,
+            5,
+            -2,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 133,
+          "gains": [
+            0,
+            0,
+            -1,
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1815,
+          "gains": [
+            1,
+            -2,
+            2,
+            10,
+            0,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 1185,
+          "gains": [
+            -1,
+            -1,
+            -1,
+            9,
+            -1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 488,
+          "gains": [
+            2,
+            -3,
+            2,
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "evaluation": {
+        "interval_pp": [
+          -1.2468827930174564,
+          1.9607843137254901
+        ],
+        "one_sided_p": 0.6282457251424952,
+        "weekly_gains": {
+          "2026-09-28": 2,
+          "2026-10-05": 0,
+          "2026-10-12": 0,
+          "2026-10-19": 1,
+          "2026-10-26": -1,
+          "2026-11-02": -1,
+          "2026-11-09": 0,
+          "2026-11-16": -1,
+          "2026-11-23": 0
+        }
+      }
+    },
+    "sp30": {
+      "parent": "previous_pair_context",
+      "parent_hits": [
+        91,
+        101,
+        77,
+        54,
+        38,
+        27
+      ],
+      "hits": [
+        95,
+        105,
+        77,
+        56,
+        40,
+        23
+      ],
+      "selected": {
+        "lookback_dates": 40,
+        "market_weight": 1,
+        "edge_floor": 0.0125,
+        "switches": 833,
+        "gains": [
+          4,
+          4,
+          0,
+          2,
+          2,
+          -4
+        ]
+      },
+      "experts": [
+        {
+          "window": 180,
+          "signal": "previous_pair_context",
+          "transform": "soft_z",
+          "weight": 0.45
+        },
+        {
+          "window": 700,
+          "signal": "local_vs_pool",
+          "transform": "percentile",
+          "weight": 0.45
+        },
+        {
+          "window": 700,
+          "signal": "pair_dispersion",
+          "transform": "percentile",
+          "weight": 0.25
+        },
+        {
+          "window": 90,
+          "signal": "positive_pair",
+          "transform": "percentile",
+          "weight": -0.25
+        },
+        {
+          "window": 365,
+          "signal": "weakest_pair",
+          "transform": "soft_z",
+          "weight": -0.25
+        },
+        {
+          "window": 90,
+          "signal": "opposite_side_pair",
+          "transform": "percentile",
+          "weight": 0.25
+        }
+      ],
+      "variants": [
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 964,
+          "gains": [
+            2,
+            -1,
+            2,
+            -4,
+            1,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 779,
+          "gains": [
+            2,
+            -1,
+            2,
+            -1,
+            0,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 430,
+          "gains": [
+            2,
+            -1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1011,
+          "gains": [
+            3,
+            0,
+            2,
+            -3,
+            -1,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 784,
+          "gains": [
+            3,
+            0,
+            0,
+            -1,
+            -1,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 424,
+          "gains": [
+            2,
+            -1,
+            0,
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1045,
+          "gains": [
+            4,
+            1,
+            -2,
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 883,
+          "gains": [
+            5,
+            1,
+            -2,
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 493,
+          "gains": [
+            1,
+            1,
+            -1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 987,
+          "gains": [
+            0,
+            -2,
+            2,
+            -2,
+            0,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 565,
+          "gains": [
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 173,
+          "gains": [
+            2,
+            0,
+            -2,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1011,
+          "gains": [
+            2,
+            2,
+            1,
+            0,
+            3,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 678,
+          "gains": [
+            2,
+            2,
+            -1,
+            -1,
+            2,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 303,
+          "gains": [
+            0,
+            -1,
+            -4,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1072,
+          "gains": [
+            4,
+            1,
+            1,
+            0,
+            0,
+            -5
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 833,
+          "gains": [
+            4,
+            4,
+            0,
+            2,
+            2,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 483,
+          "gains": [
+            1,
+            1,
+            -3,
+            -1,
+            3,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1149,
+          "gains": [
+            0,
+            0,
+            0,
+            -4,
+            -3,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 354,
+          "gains": [
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 154,
+          "gains": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1067,
+          "gains": [
+            2,
+            -6,
+            -3,
+            -4,
+            4,
+            3
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 625,
+          "gains": [
+            2,
+            -1,
+            -5,
+            1,
+            3,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 240,
+          "gains": [
+            0,
+            0,
+            -2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1110,
+          "gains": [
+            4,
+            -3,
+            1,
+            -3,
+            2,
+            1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 833,
+          "gains": [
+            4,
+            0,
+            -2,
+            3,
+            2,
+            2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 514,
+          "gains": [
+            1,
+            1,
+            -3,
+            1,
+            3,
+            1
+          ]
+        }
+      ],
+      "evaluation": {
+        "interval_pp": [
+          -4.280155642023346,
+          1.5152666482453616
+        ],
+        "one_sided_p": 0.6225125829139029,
+        "weekly_gains": {
+          "2026-09-28": 0,
+          "2026-10-05": 1,
+          "2026-10-12": 0,
+          "2026-10-19": 1,
+          "2026-10-26": 0,
+          "2026-11-02": 0,
+          "2026-11-09": 0,
+          "2026-11-16": 0,
+          "2026-11-23": -4
+        }
+      }
+    }
+  },
+  "close_known": {
+    "filled60": {
+      "parent": "previous cutoff challenger",
+      "parent_hits": [
+        161,
+        151,
+        155,
+        97,
+        67,
+        54
+      ],
+      "hits": [
+        161,
+        151,
+        155,
+        97,
+        67,
+        54
+      ],
+      "selected": null,
+      "experts": [
+        {
+          "window": 365,
+          "signal": "previous_pair_context",
+          "transform": "soft_z",
+          "weight": 0.45
+        },
+        {
+          "window": 180,
+          "signal": "distinct_pair",
+          "transform": "soft_z",
+          "weight": 0.12
+        },
+        {
+          "window": 365,
+          "signal": "window_agreement",
+          "transform": "soft_z",
+          "weight": 0.12
+        },
+        {
+          "window": 365,
+          "signal": "previous_digit_transition",
+          "transform": "soft_z",
+          "weight": 0.25
+        },
+        {
+          "window": 42,
+          "signal": "local_pair",
+          "transform": "soft_z",
+          "weight": 0.12
+        },
+        {
+          "window": 42,
+          "signal": "local_vs_pool",
+          "transform": "percentile",
+          "weight": 0.12
+        }
+      ],
+      "variants": [
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1349,
+          "gains": [
+            -3,
+            0,
+            -3,
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 409,
+          "gains": [
+            -1,
+            0,
+            -2,
+            -3,
+            2,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 78,
+          "gains": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1349,
+          "gains": [
+            -4,
+            0,
+            -2,
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 683,
+          "gains": [
+            -4,
+            0,
+            -2,
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 126,
+          "gains": [
+            1,
+            0,
+            -1,
+            -2,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1429,
+          "gains": [
+            -4,
+            1,
+            0,
+            0,
+            2,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 770,
+          "gains": [
+            -5,
+            -1,
+            -1,
+            0,
+            3,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 20,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 276,
+          "gains": [
+            -1,
+            1,
+            -1,
+            -1,
+            2,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 1123,
+          "gains": [
+            -2,
+            -1,
+            -2,
+            2,
+            2,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 347,
+          "gains": [
+            -1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 78,
+          "gains": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1300,
+          "gains": [
+            -3,
+            -2,
+            2,
+            0,
+            -1,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 557,
+          "gains": [
+            -1,
+            0,
+            1,
+            -1,
+            3,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 101,
+          "gains": [
+            -1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1469,
+          "gains": [
+            -3,
+            -3,
+            3,
+            2,
+            -1,
+            -4
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 845,
+          "gains": [
+            -4,
+            -2,
+            1,
+            3,
+            3,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 40,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 278,
+          "gains": [
+            -2,
+            0,
+            1,
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0025,
+          "switches": 836,
+          "gains": [
+            -2,
+            -2,
+            0,
+            -3,
+            -2,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.0125,
+          "switches": 312,
+          "gains": [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0,
+          "edge_floor": 0.025,
+          "switches": 78,
+          "gains": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0025,
+          "switches": 1258,
+          "gains": [
+            -3,
+            -7,
+            0,
+            -1,
+            0,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.0125,
+          "switches": 434,
+          "gains": [
+            -1,
+            -1,
+            1,
+            1,
+            1,
+            -2
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 0.5,
+          "edge_floor": 0.025,
+          "switches": 87,
+          "gains": [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0025,
+          "switches": 1497,
+          "gains": [
+            -3,
+            -6,
+            0,
+            -2,
+            0,
+            -5
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.0125,
+          "switches": 833,
+          "gains": [
+            -4,
+            -5,
+            1,
+            1,
+            2,
+            -3
+          ]
+        },
+        {
+          "lookback_dates": 80,
+          "market_weight": 1,
+          "edge_floor": 0.025,
+          "switches": 267,
+          "gains": [
+            -2,
+            -1,
+            3,
+            2,
+            0,
+            -2
+          ]
+        }
+      ],
+      "evaluation": {
+        "interval_pp": [
+          0.0,
+          0.0
+        ],
+        "one_sided_p": 1.0,
+        "weekly_gains": {
+          "2026-09-28": 0,
+          "2026-10-05": 0,
+          "2026-10-12": 0,
+          "2026-10-19": 0,
+          "2026-10-26": 0,
+          "2026-11-02": 0,
+          "2026-11-09": 0,
+          "2026-11-16": 0,
+          "2026-11-23": 0
+        }
+      }
+    }
+  }
+}
