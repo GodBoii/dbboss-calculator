@@ -11,7 +11,7 @@ V2 is an experimental weighted combination. It ports the fixed `all10`, `sp30` a
 - Top 10 Open and Close panels use the endpoint's combined ranking in V2, with the weekday pre-Open Close route below.
 - Expandable SP sections contain exactly 30 panels with three distinct digits.
 - DP lists contain exactly 20 panels with two distinct digits.
-- Sutta rankings and present/absent pairs come from summed probabilities of the combined panel distribution. Scores are experimental ratings, not verified betting probabilities.
+- V2 normally derives Sutta rankings and present/absent pairs from the combined panel distribution. After a full Open panel on Monday through Thursday, the Close Sutta ranking blends the combined order with the production Close Sutta order.
 - The existing count control still selects 1-10 Open and Close Suttas, and Jodi remains their count-squared Cartesian grid.
 - Declared Open panels activate the known-Open Close model. A Sutta-only input uses smoothed historical Open-to-Close conditioning with a minimum weight of 0.25; exact-panel features remain unavailable in that case.
 - The verified DP-call boundary remains unchanged. V2 does not emit a verified DP alert.
@@ -22,9 +22,11 @@ V2 uses only complete legal rows strictly before its target date, within the exi
 
 Both versions use cross-market panel frequency for Close Top-10 before Open on Monday through Thursday in India time, when sufficient pooled history is available. V1's Open and Close SP-30 lists blend their baseline order with historical frequency on those days. Friday through Sunday use the baseline rankings and remain available. The [weekday audit](../backtest_reports/2026-11-29/weekday-panel-audit.md) reports paired hit counts, the model history and the replay procedure.
 
+With a full Open panel on those days, V1 Jodi Close blends 75% of its dedicated Close panel rank with 25% of the V2 Close panel rank. V2 Close Sutta blends 25% of the combined rank with 75% of the native production Sutta rank. Manual Open entry uses the original India target date and keeps the target day's Close out of the history. The [Jodi Close audit](../backtest_reports/2026-11-29/jodi-close-audit.md) reports both before-Open and after-Open accuracy.
+
 ## Responsiveness and metrics
 
-V2 runs in a dedicated worker. It sends live predictions before calculating the 30-day panel backtest and 7-day Sutta/Jodi report. The backtest uses V2 callbacks; V1's default backtest path stays unchanged. Historical replays disclose today's Open only for the after-Open Close forecast.
+V2 runs in a dedicated worker. It sends live predictions before calculating the 30-day panel backtest and 7-day Sutta/Jodi report. V1's panel backtest applies its Jodi Close blend in the Jodi bucket. V2 uses its own callbacks. Historical replays disclose today's Open only for the after-Open Close forecast.
 
 Changing market/version cancels the old worker. Editing Open inputs preserves the input element and shows an updating state; prediction copy controls are disabled while their result is stale. Changes to the count preserve the live ranking and hide accuracy computed for another count until its replacement is ready. Responses from cancelled workers are ignored.
 
