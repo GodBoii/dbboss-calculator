@@ -96,6 +96,26 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   const v1 = analyzeMarket(market, own, history, target)
   const v2 = buildCombinedAnalysis(market, own, history, target)
   assert.equal(v2.status, "ready")
+  assert.equal(v1.combinedPanelShortlist, undefined)
+  for (const combined of [v2, buildCombinedAnalysis(market, own, history, target, null, "550")]) {
+    assert.equal(combined.status, "ready")
+    for (const side of ["open", "close"]) {
+      const shortlist = combined.prediction.combinedPanelShortlist[side]
+      assert.equal(shortlist.length, 60)
+      assert.equal(new Set(shortlist).size, 60)
+      assert(shortlist.every(panel => legal.has(panel)))
+      const { panelPicks, spPicks, dpPicks, rankedPanels } = combined[side]
+      const top = panelPicks.map(pick => pick.panel)
+      const expected = [...top]
+      for (const [picks, size] of [[spPicks, 3], [dpPicks, 2]]) {
+        const eligible = new Set([...picks, ...rankedPanels]
+          .map(pick => pick.panel).filter(panel => !top.includes(panel) && new Set(panel).size === size))
+        expected.push(...[...eligible].slice(0, picks.length))
+      }
+      assert.deepEqual(shortlist, expected)
+      assert([...panelPicks, ...spPicks, ...dpPicks].every(pick => shortlist.includes(pick.panel)))
+    }
+  }
   for (const prediction of [v1, v2.prediction]) {
     assert.equal(prediction.closePanelModel, iso === "2026-10-05" ? "pooled-pre-open" : "legacy-pre-open")
     for (const side of ["open", "close"]) {
