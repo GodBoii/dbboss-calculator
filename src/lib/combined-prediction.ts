@@ -1,7 +1,7 @@
 import { getRecordISODate, type PanelRecord } from "./db"
 import { historicalCutoffISO } from "./prediction-contract"
 import { analyzeMarket } from "./predictor/analyze"
-import { ALL_PANELS, DOUBLE_PANELS, calculateSutta } from "./predictor/panel-utils"
+import { ALL_PANELS, DOUBLE_PANELS, calculateSutta, canonicalPanel } from "./predictor/panel-utils"
 import { scorePanelsTop10Model } from "./predictor/panel-top10-model"
 import { predictDpPanels } from "./predictor/dp-panel-model"
 import { buildDpDigitFocus, buildKindPrediction } from "./predictor/scoring"
@@ -9,11 +9,13 @@ import type { PanelPick, PredictionResult } from "./predictor/types"
 import { buildCloseSuttaRanking, buildOpenSuttaRanking } from "./sutta-model/production"
 import { toIstIsoDate } from "./sutta-model/v2-recency"
 import type { SuttaPick } from "./sutta-model/types"
+import { applyRankProbabilities } from "./sutta-model/shared"
 import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
 import { buildPresentDigitsPredictionFromPanels } from "./present-digits"
 import { COMBINED_POLICY, type CombinedChannel, type CombinedEndpoint, type CombinationWeights } from "./combined-policy"
 import { buildSelectiveCombinedOutputs } from "./combined-selective"
-import { rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
+import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
+import { mergeRankings } from "./predictor/merge-rankings"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
@@ -77,12 +79,6 @@ function suttaProbabilities(picks: SuttaPick[]) {
   return values
 }
 
-/** A declared panel is unordered; canonical spelling puts zero last. */
-function canonicalPanel(value: string | null) {
-  if (!value || !/^\d{3}$/.test(value)) return null
-  return [...value].sort((a, b) => (Number(a) || 10) - (Number(b) || 10)).join("")
-}
-
 export function buildCombinedAnalysis(
   market: string,
   records: PanelRecord[],
@@ -130,7 +126,8 @@ export function buildCombinedAnalysis(
   const absentInputs = absent
   const presentInputs = present
   const openSutta = suttaProbabilities(buildOpenSuttaRanking([], {}, prior, market, date))
-  const closeSutta = suttaProbabilities(buildCloseSuttaRanking([], {}, prior, market, null, {}, date))
+  const nativeCloseRanking = buildCloseSuttaRanking([], {}, prior, market, null, {}, date)
+  const closeSutta = suttaProbabilities(nativeCloseRanking)
   const conditionalCounts = Array.from({ length: 10 }, () => Array<number>(10).fill(0))
   const closeCounts = Array<number>(10).fill(0)
   for (const row of prior) { conditionalCounts[row.openSutta][row.closeSutta]++; closeCounts[row.closeSutta]++ }
@@ -198,8 +195,15 @@ export function buildCombinedAnalysis(
     const selective = buildSelectiveCombinedOutputs(market, channel, prior, full, target)
     const suttaMass = Array<number>(10).fill(0)
     full.forEach((p, i) => { suttaMass[SUTTAS[i]] += p })
-    const suttas = suttaMass.map((p, sutta) => ({ sutta, probabilityPct: p * 100, score: p * 100, rank: 0 }))
+    let suttas = suttaMass.map((p, sutta) => ({ sutta, probabilityPct: p * 100, score: p * 100, rank: 0 }))
       .sort((a, b) => b.score - a.score || a.sutta - b.sutta).map((pick, index) => ({ ...pick, rank: index + 1 }))
+    if (options.panelPolicy !== "baseline" && channel === "close_known" && declaredPanel && isPriorityPanelDay(target)) {
+      const ranking = mergeRankings(suttas.map(pick => pick.sutta), nativeCloseRanking.map(pick => pick.sutta),
+        suttaMass.map((_, digit) => digit), 0.75)
+      suttas = applyRankProbabilities(ranking.map((sutta, index) => ({
+        sutta, rank: index + 1, score: 100 - index * 10, probabilityPct: 0,
+      })))
+    }
     const pair = (absentPair: boolean, values = full, rounded = false) => {
       let best = PAIRS[0], maximum = -1
       for (const candidate of PAIRS) {
