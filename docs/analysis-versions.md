@@ -48,3 +48,22 @@ npm run build
 The verification script uses tracked fixtures and the tracked frozen chart CSV. It needs no downloaded replay cache, network request, or historical Git object. It checks 21 complete V1 baseline snapshots, three original backtests, 189 baseline combined lists against the frozen research reference, weekday routing, V1 SP-30 and known-Open DP handling, copy counts, input immutability, future exclusion, insufficient history, and Sutta zero.
 
 Manual browser checks cover V1/V2 switching, the declared panel and Sutta-zero inputs, cancelled requests, SP expansion and copying, count changes, V2 Stats, and responsive layout. App/PWA version 1.0.26 is synchronized across package metadata, lockfile, manifest, service worker, and the in-app version.
+
+## V2 one-digit picks
+
+Select **One digit may appear** in the V2 digit selector. The Open forecast
+uses the 60-day adaptive rule from the pre-Open digit study on Monday–Thursday.
+The baseline covers other dates and insufficient history. The experts were
+frozen as of October 2026. The bundled replay seeds the rolling history through
+November 26, and the digit worker replays more recent dates from available charts
+when the view is selected.
+
+Close uses the original before-Open V2 appearance probabilities, including
+when an Open result has been entered. The adaptive Open replay gained 11 hits
+across 2,363 panels. Its paired 95% weekly interval was −0.59 to +1.53
+percentage points.
+
+Run `node scripts/verify-one-digit-open.cjs` to check the runtime against
+the research replay.
+
+To regenerate the fitted artifact, run the timing and edge replays from the timing study, then pass their output directory to the Open digit fit exporter in the same research folder.
