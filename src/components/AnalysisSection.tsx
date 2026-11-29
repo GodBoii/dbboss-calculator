@@ -138,7 +138,7 @@ function PresentDigitColumn({
 }
 // ─── Component ────────────────────────────────────────────────────────────────
 type Session = "day" | "night"
-type DigitPanelMode = "present" | "absent"
+type DigitPanelMode = "present" | "absent" | "single"
 
 export default function AnalysisSection() {
   const verifiedDpCalls = getVerifiedDpCalls()
@@ -171,7 +171,7 @@ export default function AnalysisSection() {
   const cachedRecordsRef = useRef<PanelRecord[]>([])
   const allMarketsRecordsRef = useRef<Record<string, PanelRecord[]>>({})
   const combinedState = useCombinedAnalysis(analysisVersion, baseResult, cachedRecords, allMarketsRecords,
-    openSuttaInput, openPanelInput.length === 3 ? openPanelInput : null, copyCount)
+    openSuttaInput, openPanelInput.length === 3 ? openPanelInput : null, copyCount, digitPanelMode === "single")
   const combined = combinedState.analysis?.status === "ready" ? combinedState.analysis : null
   const result = analysisVersion === "v2" && combined ? combined.prediction : baseResult
   const v1Metrics = useAnalysisMetrics(analysisVersion, baseResult, cachedRecords, allMarketsRecords, copyCount)
@@ -365,6 +365,7 @@ export default function AnalysisSection() {
       : null,
     [analysisVersion, result, selectedMarket, cachedRecords],
   )
+  const displayedDigitMode = analysisVersion === "v1" && digitPanelMode === "single" ? "present" : digitPanelMode
   const suttaAccuracyReport = analysisVersion === "v2" ? combinedState.accuracy : v1Metrics.accuracy
   const displayedCloseAccuracy = openSuttaInput === null
     ? suttaAccuracyReport?.close
@@ -640,21 +641,23 @@ export default function AnalysisSection() {
               )}
             </div>
 
-            <div className={`glass-panel avoid-digit-panel digit-panel ${digitPanelMode === "present" ? "present-digit-panel" : ""}`}>
+            <div className={`glass-panel avoid-digit-panel digit-panel ${displayedDigitMode !== "absent" ? "present-digit-panel" : ""}`}>
               <div className="digit-panel-toolbar">
-                <h3 className="section-title">2-digit picks</h3>
+                <h3 className="section-title">{displayedDigitMode === "single" ? "1-digit picks" : "2-digit picks"}</h3>
 
                 <select
                   className="digit-panel-select"
-                  aria-label="Choose two-digit prediction"
-                  value={digitPanelMode}
+                  aria-label="Choose digit prediction"
+                  value={displayedDigitMode}
                   onChange={(event) => {
                     haptic()
-                    setDigitPanelMode(event.target.value === "absent" ? "absent" : "present")
+                    const mode = event.target.value
+                    setDigitPanelMode(mode === "absent" || mode === "single" ? mode : "present")
                   }}
                 >
                   <option value="present">May appear</option>
                   <option value="absent">May be absent</option>
+                  {analysisVersion === "v2" && <option value="single">One digit may appear</option>}
                 </select>
               </div>
 
@@ -662,10 +665,12 @@ export default function AnalysisSection() {
                 {analysisVersion === "v2" && combined ? (
                   <>{(["open", "close"] as const).map((side) => <div className="avoid-digit-column" key={side}>
                     <div className="avoid-digit-column-head"><span className="avoid-digit-label">{side === "open" ? "Open" : "Close"}</span></div>
-                    <div className="avoid-digit-row">{(digitPanelMode === "present" ? combined[side].presentDigits : combined[side].absentDigits).map((digit) => <div key={digit} className="avoid-digit-chip"><span className="avoid-digit-number">{digit}</span></div>)}</div>
-
+                    <div className="avoid-digit-row">{(displayedDigitMode === "single"
+                      ? combinedState.digits ? [combinedState.digits[side]] : []
+                      : displayedDigitMode === "present" ? combined[side].presentDigits : combined[side].absentDigits).map((digit) => <div key={digit} className="avoid-digit-chip"><span className="avoid-digit-number">{digit}</span></div>)}</div>
+                    {displayedDigitMode === "single" && !combinedState.digits && <p className="avoid-digit-status" role="status">{combinedState.digitError ?? "Calculating one-digit pick…"}</p>}
                   </div>)}</>
-                ) : digitPanelMode === "present" ? (
+                ) : displayedDigitMode === "present" ? (
                   <>
                     <PresentDigitColumn label="Open" prediction={presentDigitsPrediction?.open ?? null} />
                     <PresentDigitColumn label="Close" prediction={presentDigitsPrediction?.close ?? null} />
