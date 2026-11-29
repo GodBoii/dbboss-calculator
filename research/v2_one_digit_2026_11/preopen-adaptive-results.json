@@ -1,0 +1,2152 @@
+{
+  "open": {
+    "variants": 144,
+    "finalist": "60d / local=0.5 / sharpness=32 / mix=0.25 / gate=0",
+    "validation_hits": 195,
+    "validation_baseline": 179,
+    "checks": {
+      "selection": {
+        "n": 1333,
+        "hits": 374,
+        "baseline": 353,
+        "delta_pp": 1.5753938484621155,
+        "weekly_CI95": [
+          0.3039455980133535,
+          2.742806826088855
+        ]
+      },
+      "early": {
+        "n": 1335,
+        "hits": 380,
+        "baseline": 364,
+        "delta_pp": 1.198501872659176,
+        "weekly_CI95": [
+          -0.0795560783181065,
+          2.5185185185185186
+        ]
+      },
+      "late": {
+        "n": 1028,
+        "hits": 311,
+        "baseline": 316,
+        "delta_pp": -0.48638132295719844,
+        "weekly_CI95": [
+          -2.1355617455896008,
+          1.2229610961993778
+        ]
+      },
+      "november": {
+        "n": 159,
+        "hits": 48,
+        "baseline": 41,
+        "delta_pp": 4.40251572327044,
+        "weekly_CI95": [
+          2.4096385542168677,
+          5.392156862745098
+        ]
+      },
+      "all checks": {
+        "n": 2363,
+        "hits": 691,
+        "baseline": 680,
+        "delta_pp": 0.46550994498518833,
+        "weekly_CI95": [
+          -0.5922175456448089,
+          1.5277732690030625
+        ]
+      }
+    },
+    "all_rule_hits": {
+      "V2": {
+        "selection": 353,
+        "early": 364,
+        "late": 316,
+        "november": 41,
+        "all checks": 680
+      },
+      "30d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 354,
+        "early": 360,
+        "late": 308,
+        "november": 42,
+        "all checks": 668
+      },
+      "30d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 354,
+        "early": 360,
+        "late": 309,
+        "november": 42,
+        "all checks": 669
+      },
+      "30d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 362,
+        "early": 377,
+        "late": 312,
+        "november": 46,
+        "all checks": 689
+      },
+      "30d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 362,
+        "early": 375,
+        "late": 310,
+        "november": 46,
+        "all checks": 685
+      },
+      "30d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 366,
+        "early": 366,
+        "late": 304,
+        "november": 40,
+        "all checks": 670
+      },
+      "30d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 366,
+        "early": 363,
+        "late": 304,
+        "november": 40,
+        "all checks": 667
+      },
+      "30d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 351,
+        "early": 365,
+        "late": 309,
+        "november": 43,
+        "all checks": 674
+      },
+      "30d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 351,
+        "early": 365,
+        "late": 309,
+        "november": 43,
+        "all checks": 674
+      },
+      "30d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 362,
+        "early": 372,
+        "late": 309,
+        "november": 46,
+        "all checks": 681
+      },
+      "30d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 362,
+        "early": 371,
+        "late": 307,
+        "november": 46,
+        "all checks": 678
+      },
+      "30d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 371,
+        "early": 369,
+        "late": 297,
+        "november": 41,
+        "all checks": 666
+      },
+      "30d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 371,
+        "early": 368,
+        "late": 298,
+        "november": 41,
+        "all checks": 666
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 353,
+        "early": 362,
+        "late": 305,
+        "november": 42,
+        "all checks": 667
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 353,
+        "early": 362,
+        "late": 303,
+        "november": 41,
+        "all checks": 665
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 365,
+        "early": 377,
+        "late": 301,
+        "november": 46,
+        "all checks": 678
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 364,
+        "early": 377,
+        "late": 301,
+        "november": 45,
+        "all checks": 678
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 365,
+        "early": 367,
+        "late": 299,
+        "november": 40,
+        "all checks": 666
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 363,
+        "early": 370,
+        "late": 300,
+        "november": 39,
+        "all checks": 670
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 353,
+        "early": 365,
+        "late": 310,
+        "november": 42,
+        "all checks": 675
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 353,
+        "early": 365,
+        "late": 308,
+        "november": 41,
+        "all checks": 673
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 366,
+        "early": 373,
+        "late": 308,
+        "november": 47,
+        "all checks": 681
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 365,
+        "early": 374,
+        "late": 307,
+        "november": 46,
+        "all checks": 681
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 376,
+        "early": 366,
+        "late": 299,
+        "november": 39,
+        "all checks": 665
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 374,
+        "early": 367,
+        "late": 299,
+        "november": 38,
+        "all checks": 666
+      },
+      "30d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 362,
+        "late": 304,
+        "november": 42,
+        "all checks": 666
+      },
+      "30d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 362,
+        "late": 304,
+        "november": 42,
+        "all checks": 666
+      },
+      "30d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 370,
+        "early": 378,
+        "late": 300,
+        "november": 43,
+        "all checks": 678
+      },
+      "30d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 370,
+        "early": 378,
+        "late": 300,
+        "november": 43,
+        "all checks": 678
+      },
+      "30d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 362,
+        "early": 371,
+        "late": 308,
+        "november": 42,
+        "all checks": 679
+      },
+      "30d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 362,
+        "early": 371,
+        "late": 308,
+        "november": 42,
+        "all checks": 679
+      },
+      "30d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 361,
+        "early": 361,
+        "late": 307,
+        "november": 41,
+        "all checks": 668
+      },
+      "30d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 361,
+        "early": 361,
+        "late": 307,
+        "november": 41,
+        "all checks": 668
+      },
+      "30d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 367,
+        "early": 375,
+        "late": 303,
+        "november": 46,
+        "all checks": 678
+      },
+      "30d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 367,
+        "early": 375,
+        "late": 303,
+        "november": 46,
+        "all checks": 678
+      },
+      "30d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 365,
+        "early": 371,
+        "late": 302,
+        "november": 41,
+        "all checks": 673
+      },
+      "30d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 365,
+        "early": 371,
+        "late": 302,
+        "november": 41,
+        "all checks": 673
+      },
+      "60d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 364,
+        "late": 305,
+        "november": 42,
+        "all checks": 669
+      },
+      "60d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 362,
+        "late": 308,
+        "november": 42,
+        "all checks": 670
+      },
+      "60d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 362,
+        "early": 378,
+        "late": 297,
+        "november": 45,
+        "all checks": 675
+      },
+      "60d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 362,
+        "early": 374,
+        "late": 300,
+        "november": 45,
+        "all checks": 674
+      },
+      "60d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 364,
+        "early": 366,
+        "late": 304,
+        "november": 40,
+        "all checks": 670
+      },
+      "60d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 364,
+        "early": 361,
+        "late": 303,
+        "november": 40,
+        "all checks": 664
+      },
+      "60d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 353,
+        "early": 366,
+        "late": 306,
+        "november": 43,
+        "all checks": 672
+      },
+      "60d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 353,
+        "early": 363,
+        "late": 308,
+        "november": 43,
+        "all checks": 671
+      },
+      "60d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 362,
+        "early": 382,
+        "late": 299,
+        "november": 45,
+        "all checks": 681
+      },
+      "60d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 362,
+        "early": 378,
+        "late": 301,
+        "november": 45,
+        "all checks": 679
+      },
+      "60d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 372,
+        "early": 370,
+        "late": 301,
+        "november": 41,
+        "all checks": 671
+      },
+      "60d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 372,
+        "early": 366,
+        "late": 297,
+        "november": 41,
+        "all checks": 663
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 354,
+        "early": 363,
+        "late": 302,
+        "november": 41,
+        "all checks": 665
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 354,
+        "early": 362,
+        "late": 304,
+        "november": 41,
+        "all checks": 666
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 367,
+        "early": 376,
+        "late": 303,
+        "november": 45,
+        "all checks": 679
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 366,
+        "early": 374,
+        "late": 301,
+        "november": 44,
+        "all checks": 675
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 362,
+        "early": 369,
+        "late": 308,
+        "november": 42,
+        "all checks": 677
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 361,
+        "early": 368,
+        "late": 302,
+        "november": 41,
+        "all checks": 670
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 357,
+        "early": 364,
+        "late": 303,
+        "november": 41,
+        "all checks": 667
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 357,
+        "early": 363,
+        "late": 305,
+        "november": 41,
+        "all checks": 668
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 374,
+        "early": 380,
+        "late": 311,
+        "november": 48,
+        "all checks": 691
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 373,
+        "early": 378,
+        "late": 310,
+        "november": 47,
+        "all checks": 688
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 379,
+        "early": 367,
+        "late": 309,
+        "november": 39,
+        "all checks": 676
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 378,
+        "early": 367,
+        "late": 306,
+        "november": 38,
+        "all checks": 673
+      },
+      "60d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 362,
+        "late": 301,
+        "november": 40,
+        "all checks": 663
+      },
+      "60d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 362,
+        "late": 301,
+        "november": 40,
+        "all checks": 663
+      },
+      "60d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 370,
+        "early": 378,
+        "late": 305,
+        "november": 45,
+        "all checks": 683
+      },
+      "60d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 370,
+        "early": 378,
+        "late": 305,
+        "november": 45,
+        "all checks": 683
+      },
+      "60d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 362,
+        "early": 373,
+        "late": 315,
+        "november": 44,
+        "all checks": 688
+      },
+      "60d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 362,
+        "early": 373,
+        "late": 315,
+        "november": 44,
+        "all checks": 688
+      },
+      "60d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 360,
+        "early": 364,
+        "late": 307,
+        "november": 41,
+        "all checks": 671
+      },
+      "60d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 360,
+        "early": 364,
+        "late": 307,
+        "november": 41,
+        "all checks": 671
+      },
+      "60d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 368,
+        "early": 374,
+        "late": 308,
+        "november": 48,
+        "all checks": 682
+      },
+      "60d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 368,
+        "early": 374,
+        "late": 308,
+        "november": 48,
+        "all checks": 682
+      },
+      "60d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 367,
+        "early": 369,
+        "late": 303,
+        "november": 40,
+        "all checks": 672
+      },
+      "60d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 367,
+        "early": 369,
+        "late": 303,
+        "november": 40,
+        "all checks": 672
+      },
+      "120d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 363,
+        "late": 314,
+        "november": 42,
+        "all checks": 677
+      },
+      "120d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 362,
+        "late": 315,
+        "november": 42,
+        "all checks": 677
+      },
+      "120d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 362,
+        "early": 375,
+        "late": 302,
+        "november": 44,
+        "all checks": 677
+      },
+      "120d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 362,
+        "early": 374,
+        "late": 315,
+        "november": 46,
+        "all checks": 689
+      },
+      "120d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 366,
+        "early": 370,
+        "late": 298,
+        "november": 38,
+        "all checks": 668
+      },
+      "120d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 366,
+        "early": 371,
+        "late": 305,
+        "november": 38,
+        "all checks": 676
+      },
+      "120d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 352,
+        "early": 362,
+        "late": 316,
+        "november": 43,
+        "all checks": 678
+      },
+      "120d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 352,
+        "early": 361,
+        "late": 317,
+        "november": 43,
+        "all checks": 678
+      },
+      "120d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 364,
+        "early": 375,
+        "late": 306,
+        "november": 44,
+        "all checks": 681
+      },
+      "120d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 364,
+        "early": 374,
+        "late": 313,
+        "november": 44,
+        "all checks": 687
+      },
+      "120d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 373,
+        "early": 372,
+        "late": 301,
+        "november": 41,
+        "all checks": 673
+      },
+      "120d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 373,
+        "early": 374,
+        "late": 307,
+        "november": 40,
+        "all checks": 681
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 354,
+        "early": 362,
+        "late": 306,
+        "november": 42,
+        "all checks": 668
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 354,
+        "early": 363,
+        "late": 304,
+        "november": 41,
+        "all checks": 667
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 367,
+        "early": 379,
+        "late": 309,
+        "november": 47,
+        "all checks": 688
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 366,
+        "early": 380,
+        "late": 309,
+        "november": 45,
+        "all checks": 689
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 362,
+        "early": 362,
+        "late": 309,
+        "november": 42,
+        "all checks": 671
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 361,
+        "early": 363,
+        "late": 311,
+        "november": 44,
+        "all checks": 674
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 352,
+        "early": 360,
+        "late": 310,
+        "november": 42,
+        "all checks": 670
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 352,
+        "early": 361,
+        "late": 307,
+        "november": 41,
+        "all checks": 668
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 371,
+        "early": 372,
+        "late": 310,
+        "november": 47,
+        "all checks": 682
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 370,
+        "early": 373,
+        "late": 310,
+        "november": 46,
+        "all checks": 683
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 374,
+        "early": 362,
+        "late": 307,
+        "november": 41,
+        "all checks": 669
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 373,
+        "early": 365,
+        "late": 309,
+        "november": 44,
+        "all checks": 674
+      },
+      "120d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 363,
+        "late": 302,
+        "november": 40,
+        "all checks": 665
+      },
+      "120d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 363,
+        "late": 302,
+        "november": 40,
+        "all checks": 665
+      },
+      "120d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 371,
+        "early": 378,
+        "late": 306,
+        "november": 46,
+        "all checks": 684
+      },
+      "120d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 371,
+        "early": 378,
+        "late": 306,
+        "november": 46,
+        "all checks": 684
+      },
+      "120d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 362,
+        "early": 363,
+        "late": 311,
+        "november": 41,
+        "all checks": 674
+      },
+      "120d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 362,
+        "early": 363,
+        "late": 311,
+        "november": 41,
+        "all checks": 674
+      },
+      "120d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 361,
+        "late": 310,
+        "november": 41,
+        "all checks": 671
+      },
+      "120d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 361,
+        "late": 310,
+        "november": 41,
+        "all checks": 671
+      },
+      "120d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 371,
+        "early": 374,
+        "late": 310,
+        "november": 44,
+        "all checks": 684
+      },
+      "120d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 371,
+        "early": 374,
+        "late": 310,
+        "november": 44,
+        "all checks": 684
+      },
+      "120d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 371,
+        "early": 363,
+        "late": 303,
+        "november": 39,
+        "all checks": 666
+      },
+      "120d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 371,
+        "early": 363,
+        "late": 303,
+        "november": 39,
+        "all checks": 666
+      },
+      "240d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 362,
+        "late": 307,
+        "november": 41,
+        "all checks": 669
+      },
+      "240d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 362,
+        "late": 316,
+        "november": 41,
+        "all checks": 678
+      },
+      "240d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 362,
+        "early": 377,
+        "late": 299,
+        "november": 41,
+        "all checks": 676
+      },
+      "240d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 362,
+        "early": 377,
+        "late": 315,
+        "november": 41,
+        "all checks": 692
+      },
+      "240d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 367,
+        "early": 374,
+        "late": 307,
+        "november": 41,
+        "all checks": 681
+      },
+      "240d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 367,
+        "early": 374,
+        "late": 316,
+        "november": 41,
+        "all checks": 690
+      },
+      "240d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 351,
+        "early": 364,
+        "late": 307,
+        "november": 41,
+        "all checks": 671
+      },
+      "240d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 351,
+        "early": 364,
+        "late": 316,
+        "november": 41,
+        "all checks": 680
+      },
+      "240d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 367,
+        "early": 375,
+        "late": 301,
+        "november": 41,
+        "all checks": 676
+      },
+      "240d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 367,
+        "early": 375,
+        "late": 315,
+        "november": 41,
+        "all checks": 690
+      },
+      "240d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 373,
+        "early": 372,
+        "late": 306,
+        "november": 41,
+        "all checks": 678
+      },
+      "240d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 373,
+        "early": 372,
+        "late": 316,
+        "november": 41,
+        "all checks": 688
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 354,
+        "early": 361,
+        "late": 308,
+        "november": 42,
+        "all checks": 669
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 354,
+        "early": 361,
+        "late": 307,
+        "november": 42,
+        "all checks": 668
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 366,
+        "early": 374,
+        "late": 312,
+        "november": 45,
+        "all checks": 686
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 365,
+        "early": 373,
+        "late": 310,
+        "november": 43,
+        "all checks": 683
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 362,
+        "early": 362,
+        "late": 313,
+        "november": 44,
+        "all checks": 675
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 361,
+        "early": 363,
+        "late": 310,
+        "november": 42,
+        "all checks": 673
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 352,
+        "early": 360,
+        "late": 305,
+        "november": 41,
+        "all checks": 665
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 352,
+        "early": 360,
+        "late": 304,
+        "november": 41,
+        "all checks": 664
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 368,
+        "early": 376,
+        "late": 311,
+        "november": 45,
+        "all checks": 687
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 367,
+        "early": 376,
+        "late": 310,
+        "november": 43,
+        "all checks": 686
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 373,
+        "early": 358,
+        "late": 313,
+        "november": 44,
+        "all checks": 671
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 372,
+        "early": 360,
+        "late": 310,
+        "november": 42,
+        "all checks": 670
+      },
+      "240d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 356,
+        "early": 361,
+        "late": 308,
+        "november": 42,
+        "all checks": 669
+      },
+      "240d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 356,
+        "early": 361,
+        "late": 308,
+        "november": 42,
+        "all checks": 669
+      },
+      "240d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 370,
+        "early": 376,
+        "late": 313,
+        "november": 45,
+        "all checks": 689
+      },
+      "240d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 370,
+        "early": 376,
+        "late": 313,
+        "november": 45,
+        "all checks": 689
+      },
+      "240d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 359,
+        "early": 366,
+        "late": 317,
+        "november": 44,
+        "all checks": 683
+      },
+      "240d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 359,
+        "early": 366,
+        "late": 317,
+        "november": 44,
+        "all checks": 683
+      },
+      "240d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 355,
+        "early": 361,
+        "late": 308,
+        "november": 41,
+        "all checks": 669
+      },
+      "240d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 355,
+        "early": 361,
+        "late": 308,
+        "november": 41,
+        "all checks": 669
+      },
+      "240d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 371,
+        "early": 372,
+        "late": 312,
+        "november": 44,
+        "all checks": 684
+      },
+      "240d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 371,
+        "early": 372,
+        "late": 312,
+        "november": 44,
+        "all checks": 684
+      },
+      "240d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 369,
+        "early": 361,
+        "late": 316,
+        "november": 41,
+        "all checks": 677
+      },
+      "240d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 369,
+        "early": 361,
+        "late": 316,
+        "november": 41,
+        "all checks": 677
+      }
+    }
+  },
+  "close_pre": {
+    "variants": 144,
+    "finalist": "30d / local=1 / sharpness=32 / mix=0.25 / gate=0",
+    "validation_hits": 182,
+    "validation_baseline": 173,
+    "checks": {
+      "selection": {
+        "n": 1333,
+        "hits": 387,
+        "baseline": 386,
+        "delta_pp": 0.07501875468867217,
+        "weekly_CI95": [
+          -0.9009178224054257,
+          1.0638500121349401
+        ]
+      },
+      "early": {
+        "n": 1335,
+        "hits": 402,
+        "baseline": 402,
+        "delta_pp": 0.0,
+        "weekly_CI95": [
+          -1.111934766493699,
+          1.1054348992099094
+        ]
+      },
+      "late": {
+        "n": 1028,
+        "hits": 300,
+        "baseline": 303,
+        "delta_pp": -0.2918287937743191,
+        "weekly_CI95": [
+          -1.60481444332999,
+          1.2683039356345118
+        ]
+      },
+      "november": {
+        "n": 159,
+        "hits": 47,
+        "baseline": 44,
+        "delta_pp": 1.8867924528301887,
+        "weekly_CI95": [
+          0.0,
+          5.084745762711864
+        ]
+      },
+      "all checks": {
+        "n": 2363,
+        "hits": 702,
+        "baseline": 705,
+        "delta_pp": -0.12695725772323319,
+        "weekly_CI95": [
+          -0.9868522537833683,
+          0.7846641782674307
+        ]
+      }
+    },
+    "all_rule_hits": {
+      "V2": {
+        "selection": 386,
+        "early": 402,
+        "late": 303,
+        "november": 44,
+        "all checks": 705
+      },
+      "30d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 385,
+        "early": 400,
+        "late": 301,
+        "november": 44,
+        "all checks": 701
+      },
+      "30d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 384,
+        "early": 400,
+        "late": 301,
+        "november": 44,
+        "all checks": 701
+      },
+      "30d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 388,
+        "early": 397,
+        "late": 300,
+        "november": 43,
+        "all checks": 697
+      },
+      "30d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 387,
+        "early": 397,
+        "late": 298,
+        "november": 43,
+        "all checks": 695
+      },
+      "30d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 383,
+        "early": 408,
+        "late": 297,
+        "november": 45,
+        "all checks": 705
+      },
+      "30d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 381,
+        "early": 408,
+        "late": 294,
+        "november": 44,
+        "all checks": 702
+      },
+      "30d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 386,
+        "early": 404,
+        "late": 302,
+        "november": 44,
+        "all checks": 706
+      },
+      "30d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 386,
+        "early": 403,
+        "late": 302,
+        "november": 44,
+        "all checks": 705
+      },
+      "30d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 390,
+        "early": 397,
+        "late": 300,
+        "november": 43,
+        "all checks": 697
+      },
+      "30d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 389,
+        "early": 397,
+        "late": 298,
+        "november": 43,
+        "all checks": 695
+      },
+      "30d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 381,
+        "early": 414,
+        "late": 294,
+        "november": 44,
+        "all checks": 708
+      },
+      "30d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 379,
+        "early": 414,
+        "late": 292,
+        "november": 43,
+        "all checks": 706
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 383,
+        "early": 401,
+        "late": 302,
+        "november": 45,
+        "all checks": 703
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 385,
+        "early": 401,
+        "late": 303,
+        "november": 46,
+        "all checks": 704
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 385,
+        "early": 401,
+        "late": 300,
+        "november": 43,
+        "all checks": 701
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 386,
+        "early": 402,
+        "late": 300,
+        "november": 44,
+        "all checks": 702
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 376,
+        "early": 414,
+        "late": 294,
+        "november": 45,
+        "all checks": 708
+      },
+      "30d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 375,
+        "early": 413,
+        "late": 296,
+        "november": 46,
+        "all checks": 709
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 383,
+        "early": 400,
+        "late": 303,
+        "november": 44,
+        "all checks": 703
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 385,
+        "early": 400,
+        "late": 304,
+        "november": 45,
+        "all checks": 704
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 382,
+        "early": 402,
+        "late": 299,
+        "november": 43,
+        "all checks": 701
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 384,
+        "early": 403,
+        "late": 301,
+        "november": 44,
+        "all checks": 704
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 382,
+        "early": 424,
+        "late": 296,
+        "november": 45,
+        "all checks": 720
+      },
+      "30d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 381,
+        "early": 423,
+        "late": 300,
+        "november": 46,
+        "all checks": 723
+      },
+      "30d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 382,
+        "early": 400,
+        "late": 304,
+        "november": 46,
+        "all checks": 704
+      },
+      "30d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 382,
+        "early": 400,
+        "late": 304,
+        "november": 46,
+        "all checks": 704
+      },
+      "30d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 385,
+        "early": 399,
+        "late": 302,
+        "november": 45,
+        "all checks": 701
+      },
+      "30d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 385,
+        "early": 399,
+        "late": 302,
+        "november": 45,
+        "all checks": 701
+      },
+      "30d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 380,
+        "early": 414,
+        "late": 295,
+        "november": 47,
+        "all checks": 709
+      },
+      "30d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 380,
+        "early": 414,
+        "late": 295,
+        "november": 47,
+        "all checks": 709
+      },
+      "30d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 382,
+        "early": 399,
+        "late": 302,
+        "november": 44,
+        "all checks": 701
+      },
+      "30d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 382,
+        "early": 399,
+        "late": 302,
+        "november": 44,
+        "all checks": 701
+      },
+      "30d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 387,
+        "early": 402,
+        "late": 300,
+        "november": 47,
+        "all checks": 702
+      },
+      "30d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 387,
+        "early": 402,
+        "late": 300,
+        "november": 47,
+        "all checks": 702
+      },
+      "30d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 375,
+        "early": 421,
+        "late": 300,
+        "november": 49,
+        "all checks": 721
+      },
+      "30d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 375,
+        "early": 421,
+        "late": 300,
+        "november": 49,
+        "all checks": 721
+      },
+      "60d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 386,
+        "early": 399,
+        "late": 296,
+        "november": 43,
+        "all checks": 695
+      },
+      "60d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 385,
+        "early": 399,
+        "late": 298,
+        "november": 43,
+        "all checks": 697
+      },
+      "60d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 388,
+        "early": 397,
+        "late": 295,
+        "november": 44,
+        "all checks": 692
+      },
+      "60d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 388,
+        "early": 397,
+        "late": 297,
+        "november": 43,
+        "all checks": 694
+      },
+      "60d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 381,
+        "early": 407,
+        "late": 287,
+        "november": 46,
+        "all checks": 694
+      },
+      "60d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 377,
+        "early": 408,
+        "late": 289,
+        "november": 45,
+        "all checks": 697
+      },
+      "60d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 388,
+        "early": 402,
+        "late": 298,
+        "november": 44,
+        "all checks": 700
+      },
+      "60d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 387,
+        "early": 402,
+        "late": 300,
+        "november": 44,
+        "all checks": 702
+      },
+      "60d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 392,
+        "early": 395,
+        "late": 299,
+        "november": 44,
+        "all checks": 694
+      },
+      "60d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 393,
+        "early": 395,
+        "late": 300,
+        "november": 43,
+        "all checks": 695
+      },
+      "60d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 381,
+        "early": 417,
+        "late": 287,
+        "november": 45,
+        "all checks": 704
+      },
+      "60d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 379,
+        "early": 417,
+        "late": 290,
+        "november": 45,
+        "all checks": 707
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 384,
+        "early": 400,
+        "late": 301,
+        "november": 45,
+        "all checks": 701
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 386,
+        "early": 400,
+        "late": 301,
+        "november": 45,
+        "all checks": 701
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 385,
+        "early": 397,
+        "late": 297,
+        "november": 44,
+        "all checks": 694
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 387,
+        "early": 399,
+        "late": 299,
+        "november": 46,
+        "all checks": 698
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 378,
+        "early": 408,
+        "late": 288,
+        "november": 45,
+        "all checks": 696
+      },
+      "60d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 378,
+        "early": 409,
+        "late": 291,
+        "november": 47,
+        "all checks": 700
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 384,
+        "early": 401,
+        "late": 302,
+        "november": 46,
+        "all checks": 703
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 386,
+        "early": 401,
+        "late": 302,
+        "november": 46,
+        "all checks": 703
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 384,
+        "early": 399,
+        "late": 296,
+        "november": 45,
+        "all checks": 695
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 387,
+        "early": 401,
+        "late": 296,
+        "november": 46,
+        "all checks": 697
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 380,
+        "early": 416,
+        "late": 297,
+        "november": 46,
+        "all checks": 713
+      },
+      "60d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 380,
+        "early": 418,
+        "late": 299,
+        "november": 48,
+        "all checks": 717
+      },
+      "60d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 382,
+        "early": 398,
+        "late": 300,
+        "november": 45,
+        "all checks": 698
+      },
+      "60d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 382,
+        "early": 398,
+        "late": 300,
+        "november": 45,
+        "all checks": 698
+      },
+      "60d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 380,
+        "early": 399,
+        "late": 300,
+        "november": 46,
+        "all checks": 699
+      },
+      "60d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 380,
+        "early": 399,
+        "late": 300,
+        "november": 46,
+        "all checks": 699
+      },
+      "60d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 376,
+        "early": 413,
+        "late": 290,
+        "november": 46,
+        "all checks": 703
+      },
+      "60d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 376,
+        "early": 413,
+        "late": 290,
+        "november": 46,
+        "all checks": 703
+      },
+      "60d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 380,
+        "early": 399,
+        "late": 299,
+        "november": 45,
+        "all checks": 698
+      },
+      "60d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 380,
+        "early": 399,
+        "late": 299,
+        "november": 45,
+        "all checks": 698
+      },
+      "60d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 381,
+        "early": 399,
+        "late": 299,
+        "november": 47,
+        "all checks": 698
+      },
+      "60d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 381,
+        "early": 399,
+        "late": 299,
+        "november": 47,
+        "all checks": 698
+      },
+      "60d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 368,
+        "early": 420,
+        "late": 295,
+        "november": 48,
+        "all checks": 715
+      },
+      "60d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 368,
+        "early": 420,
+        "late": 295,
+        "november": 48,
+        "all checks": 715
+      },
+      "120d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 385,
+        "early": 399,
+        "late": 300,
+        "november": 45,
+        "all checks": 699
+      },
+      "120d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 385,
+        "early": 399,
+        "late": 298,
+        "november": 44,
+        "all checks": 697
+      },
+      "120d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 384,
+        "early": 399,
+        "late": 298,
+        "november": 43,
+        "all checks": 697
+      },
+      "120d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 384,
+        "early": 399,
+        "late": 297,
+        "november": 44,
+        "all checks": 696
+      },
+      "120d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 378,
+        "early": 408,
+        "late": 291,
+        "november": 43,
+        "all checks": 699
+      },
+      "120d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 377,
+        "early": 408,
+        "late": 288,
+        "november": 43,
+        "all checks": 696
+      },
+      "120d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 388,
+        "early": 398,
+        "late": 302,
+        "november": 45,
+        "all checks": 700
+      },
+      "120d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 387,
+        "early": 398,
+        "late": 300,
+        "november": 44,
+        "all checks": 698
+      },
+      "120d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 387,
+        "early": 397,
+        "late": 297,
+        "november": 43,
+        "all checks": 694
+      },
+      "120d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 386,
+        "early": 397,
+        "late": 296,
+        "november": 44,
+        "all checks": 693
+      },
+      "120d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 379,
+        "early": 408,
+        "late": 288,
+        "november": 42,
+        "all checks": 696
+      },
+      "120d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 378,
+        "early": 408,
+        "late": 286,
+        "november": 43,
+        "all checks": 694
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 385,
+        "early": 400,
+        "late": 301,
+        "november": 44,
+        "all checks": 701
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 384,
+        "early": 400,
+        "late": 301,
+        "november": 44,
+        "all checks": 701
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 384,
+        "early": 394,
+        "late": 301,
+        "november": 44,
+        "all checks": 695
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 382,
+        "early": 394,
+        "late": 302,
+        "november": 44,
+        "all checks": 696
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 379,
+        "early": 409,
+        "late": 293,
+        "november": 46,
+        "all checks": 702
+      },
+      "120d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 380,
+        "early": 409,
+        "late": 295,
+        "november": 46,
+        "all checks": 704
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 384,
+        "early": 400,
+        "late": 302,
+        "november": 44,
+        "all checks": 702
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 383,
+        "early": 400,
+        "late": 302,
+        "november": 44,
+        "all checks": 702
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 386,
+        "early": 399,
+        "late": 298,
+        "november": 44,
+        "all checks": 697
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 385,
+        "early": 399,
+        "late": 299,
+        "november": 44,
+        "all checks": 698
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 386,
+        "early": 414,
+        "late": 289,
+        "november": 45,
+        "all checks": 703
+      },
+      "120d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 385,
+        "early": 414,
+        "late": 291,
+        "november": 45,
+        "all checks": 705
+      },
+      "120d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 382,
+        "early": 399,
+        "late": 300,
+        "november": 43,
+        "all checks": 699
+      },
+      "120d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 382,
+        "early": 399,
+        "late": 300,
+        "november": 43,
+        "all checks": 699
+      },
+      "120d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 381,
+        "early": 394,
+        "late": 302,
+        "november": 43,
+        "all checks": 696
+      },
+      "120d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 381,
+        "early": 394,
+        "late": 302,
+        "november": 43,
+        "all checks": 696
+      },
+      "120d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 379,
+        "early": 405,
+        "late": 293,
+        "november": 45,
+        "all checks": 698
+      },
+      "120d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 379,
+        "early": 405,
+        "late": 293,
+        "november": 45,
+        "all checks": 698
+      },
+      "120d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 380,
+        "early": 399,
+        "late": 302,
+        "november": 44,
+        "all checks": 701
+      },
+      "120d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 380,
+        "early": 399,
+        "late": 302,
+        "november": 44,
+        "all checks": 701
+      },
+      "120d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 380,
+        "early": 401,
+        "late": 303,
+        "november": 44,
+        "all checks": 704
+      },
+      "120d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 380,
+        "early": 401,
+        "late": 303,
+        "november": 44,
+        "all checks": 704
+      },
+      "120d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 379,
+        "early": 422,
+        "late": 290,
+        "november": 46,
+        "all checks": 712
+      },
+      "120d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 379,
+        "early": 422,
+        "late": 290,
+        "november": 46,
+        "all checks": 712
+      },
+      "240d / local=0 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 385,
+        "early": 402,
+        "late": 299,
+        "november": 44,
+        "all checks": 701
+      },
+      "240d / local=0 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 385,
+        "early": 400,
+        "late": 299,
+        "november": 44,
+        "all checks": 699
+      },
+      "240d / local=0 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 381,
+        "early": 401,
+        "late": 300,
+        "november": 44,
+        "all checks": 701
+      },
+      "240d / local=0 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 386,
+        "early": 398,
+        "late": 300,
+        "november": 44,
+        "all checks": 698
+      },
+      "240d / local=0 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 374,
+        "early": 414,
+        "late": 293,
+        "november": 46,
+        "all checks": 707
+      },
+      "240d / local=0 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 378,
+        "early": 407,
+        "late": 293,
+        "november": 46,
+        "all checks": 700
+      },
+      "240d / local=0 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 387,
+        "early": 401,
+        "late": 301,
+        "november": 44,
+        "all checks": 702
+      },
+      "240d / local=0 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 387,
+        "early": 400,
+        "late": 301,
+        "november": 44,
+        "all checks": 701
+      },
+      "240d / local=0 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 382,
+        "early": 402,
+        "late": 302,
+        "november": 44,
+        "all checks": 704
+      },
+      "240d / local=0 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 388,
+        "early": 400,
+        "late": 302,
+        "november": 44,
+        "all checks": 702
+      },
+      "240d / local=0 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 376,
+        "early": 414,
+        "late": 295,
+        "november": 46,
+        "all checks": 709
+      },
+      "240d / local=0 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 380,
+        "early": 409,
+        "late": 295,
+        "november": 46,
+        "all checks": 704
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 385,
+        "early": 400,
+        "late": 298,
+        "november": 43,
+        "all checks": 698
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 384,
+        "early": 399,
+        "late": 298,
+        "november": 43,
+        "all checks": 697
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 385,
+        "early": 396,
+        "late": 299,
+        "november": 44,
+        "all checks": 695
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 384,
+        "early": 396,
+        "late": 298,
+        "november": 44,
+        "all checks": 694
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 381,
+        "early": 406,
+        "late": 291,
+        "november": 46,
+        "all checks": 697
+      },
+      "240d / local=0.5 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 380,
+        "early": 406,
+        "late": 295,
+        "november": 46,
+        "all checks": 701
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 384,
+        "early": 402,
+        "late": 303,
+        "november": 45,
+        "all checks": 705
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 383,
+        "early": 400,
+        "late": 302,
+        "november": 45,
+        "all checks": 702
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 386,
+        "early": 397,
+        "late": 298,
+        "november": 44,
+        "all checks": 695
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 385,
+        "early": 397,
+        "late": 297,
+        "november": 44,
+        "all checks": 694
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 388,
+        "early": 405,
+        "late": 284,
+        "november": 45,
+        "all checks": 689
+      },
+      "240d / local=0.5 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 388,
+        "early": 404,
+        "late": 288,
+        "november": 45,
+        "all checks": 692
+      },
+      "240d / local=1 / sharpness=8 / mix=0.1 / gate=0": {
+        "selection": 382,
+        "early": 400,
+        "late": 299,
+        "november": 44,
+        "all checks": 699
+      },
+      "240d / local=1 / sharpness=8 / mix=0.1 / gate=0.005": {
+        "selection": 382,
+        "early": 400,
+        "late": 299,
+        "november": 44,
+        "all checks": 699
+      },
+      "240d / local=1 / sharpness=8 / mix=0.25 / gate=0": {
+        "selection": 381,
+        "early": 394,
+        "late": 299,
+        "november": 44,
+        "all checks": 693
+      },
+      "240d / local=1 / sharpness=8 / mix=0.25 / gate=0.005": {
+        "selection": 381,
+        "early": 394,
+        "late": 299,
+        "november": 44,
+        "all checks": 693
+      },
+      "240d / local=1 / sharpness=8 / mix=0.5 / gate=0": {
+        "selection": 381,
+        "early": 405,
+        "late": 288,
+        "november": 46,
+        "all checks": 693
+      },
+      "240d / local=1 / sharpness=8 / mix=0.5 / gate=0.005": {
+        "selection": 381,
+        "early": 405,
+        "late": 288,
+        "november": 46,
+        "all checks": 693
+      },
+      "240d / local=1 / sharpness=32 / mix=0.1 / gate=0": {
+        "selection": 380,
+        "early": 401,
+        "late": 301,
+        "november": 45,
+        "all checks": 702
+      },
+      "240d / local=1 / sharpness=32 / mix=0.1 / gate=0.005": {
+        "selection": 380,
+        "early": 401,
+        "late": 301,
+        "november": 45,
+        "all checks": 702
+      },
+      "240d / local=1 / sharpness=32 / mix=0.25 / gate=0": {
+        "selection": 382,
+        "early": 397,
+        "late": 294,
+        "november": 44,
+        "all checks": 691
+      },
+      "240d / local=1 / sharpness=32 / mix=0.25 / gate=0.005": {
+        "selection": 382,
+        "early": 397,
+        "late": 294,
+        "november": 44,
+        "all checks": 691
+      },
+      "240d / local=1 / sharpness=32 / mix=0.5 / gate=0": {
+        "selection": 381,
+        "early": 405,
+        "late": 281,
+        "november": 46,
+        "all checks": 686
+      },
+      "240d / local=1 / sharpness=32 / mix=0.5 / gate=0.005": {
+        "selection": 381,
+        "early": 405,
+        "late": 281,
+        "november": 46,
+        "all checks": 686
+      }
+    }
+  }
+}
