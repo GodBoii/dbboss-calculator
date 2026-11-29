@@ -12,7 +12,7 @@ V2 is an experimental weighted combination. It ports the fixed `all10`, `sp30` a
 - Expandable SP sections contain exactly 30 panels with three distinct digits.
 - DP lists contain exactly 20 panels with two distinct digits.
 - The V2 Open, Close and Jodi Close tabs can copy 60 unique panels. The copy includes every panel in the Top 10, SP-30 and DP-20 and fills overlaps with the next ranked panel of the same type.
-- V2 also offers a model-ranked Close 60 on Monday through Thursday. The separate copy uses a fitted Close ranking at the same 60-panel budget. Entering a full Open panel switches to a blend that includes the known-Open V2 ranking. [Fitted Close study](../research/v2_weekday_1000/JOINT_REPORT.md)
+- V2 also offers a model-ranked Close 60 on Monday through Thursday. The separate copy uses a fitted Close ranking at the same 60-panel budget. When all picks are SP, the copy label says **Copy fitted Close 60 SP**. Entering a full Open panel switches to a blend that includes the known-Open V2 ranking. [Fitted Close study](../research/v2_weekday_1000/JOINT_REPORT.md)
 - V2 normally derives Sutta rankings and present/absent pairs from the combined panel distribution. After a full Open panel on Monday through Thursday, the Close Sutta ranking blends the combined order with the production Close Sutta order.
 - The existing count control still selects 1-10 Open and Close Suttas, and Jodi remains their count-squared Cartesian grid.
 - Declared Open panels activate the known-Open Close model. A Sutta-only input uses smoothed historical Open-to-Close conditioning with a minimum weight of 0.25; exact-panel features remain unavailable in that case.
