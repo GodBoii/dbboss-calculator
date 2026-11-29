@@ -1,0 +1,2760 @@
+{
+  "periods": [
+    "Mar\u2013Apr",
+    "May\u2013Jun",
+    "Jul\u2013Aug",
+    "Sep",
+    "Oct",
+    "Nov"
+  ],
+  "draws": [
+    455,
+    465,
+    429,
+    231,
+    209,
+    159
+  ],
+  "channels": {
+    "open": {
+      "filled60": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          148,
+          154,
+          165,
+          74,
+          69,
+          49
+        ],
+        "selected": [
+          {
+            "window": 700,
+            "signal": "positive_pair",
+            "transform": "percentile",
+            "weight": 0.45,
+            "incremental_gains": [
+              2,
+              8,
+              12,
+              1,
+              2,
+              2
+            ],
+            "hits": [
+              150,
+              162,
+              177,
+              75,
+              71,
+              51
+            ]
+          }
+        ],
+        "final_hits": [
+          150,
+          162,
+          177,
+          75,
+          71,
+          51
+        ],
+        "qualifiers": {
+          "pooled_pair": 11,
+          "local_pair": 3,
+          "shrunk_local_pair": 9,
+          "weekday_pair": 10,
+          "opposite_side_pair": 6,
+          "recent_pair_drift": 1,
+          "local_vs_pool": 4,
+          "side_difference": 5,
+          "market_agreement": 7,
+          "best_pair": 6,
+          "weakest_pair": 11,
+          "positive_pair": 6,
+          "negative_pair": 9,
+          "pair_dispersion": 7,
+          "repeated_pair": 7,
+          "distinct_pair": 11,
+          "independent_digits": 2,
+          "pair_plus_digits": 2,
+          "exact_panel_residual": 4,
+          "sutta_pair": 4,
+          "previous_digit_transition": 1,
+          "previous_pair_context": 5,
+          "cross_side_digit_transition": 8,
+          "cross_side_pair_context": 0,
+          "window_agreement": 8
+        },
+        "changed_hits": [
+          19,
+          15
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -3.0889025992118775,
+            4.761904761904762
+          ],
+          "one_sided_p": 0.3292556914769508,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": 1,
+            "2026-10-12": 1,
+            "2026-10-19": 1,
+            "2026-10-26": -1,
+            "2026-11-02": -5,
+            "2026-11-09": 0,
+            "2026-11-16": 5,
+            "2026-11-23": 2
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            15,
+            14
+          ],
+          "Kalyan Night": [
+            28,
+            9,
+            12
+          ],
+          "Madhur Day": [
+            29,
+            12,
+            13
+          ],
+          "Madhur Night": [
+            13,
+            4,
+            4
+          ],
+          "Main Bazar": [
+            28,
+            6,
+            8
+          ],
+          "Milan Day": [
+            29,
+            6,
+            4
+          ],
+          "Milan Night": [
+            28,
+            9,
+            9
+          ],
+          "Rajdhani Day": [
+            29,
+            5,
+            5
+          ],
+          "Rajdhani Night": [
+            28,
+            10,
+            12
+          ],
+          "Sridevi": [
+            33,
+            14,
+            11
+          ],
+          "Sridevi Night": [
+            32,
+            9,
+            10
+          ],
+          "Supreme Day": [
+            33,
+            10,
+            11
+          ],
+          "Time Bazar": [
+            29,
+            9,
+            9
+          ]
+        },
+        "selection_draws": 1580,
+        "cutoff_challenge": {
+          "selected": {
+            "width": 8,
+            "window": 700,
+            "signal": "positive_pair",
+            "transform": "percentile",
+            "weight": 0.45
+          },
+          "hits": [
+            153,
+            161,
+            175,
+            75,
+            72,
+            49
+          ],
+          "evaluation": {
+            "interval_pp": [
+              -2.7522935779816513,
+              3.926701570680628
+            ],
+            "one_sided_p": 0.378120729309023,
+            "weekly_gains": {
+              "2026-09-28": 0,
+              "2026-10-05": 2,
+              "2026-10-12": 0,
+              "2026-10-19": 2,
+              "2026-10-26": -1,
+              "2026-11-02": -4,
+              "2026-11-09": 0,
+              "2026-11-16": 4,
+              "2026-11-23": 0
+            },
+            "holm_p": 1.0
+          }
+        }
+      },
+      "original": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          116,
+          137,
+          149,
+          65,
+          60,
+          42
+        ],
+        "selected": [
+          {
+            "window": 180,
+            "signal": "weekday_pair",
+            "transform": "percentile",
+            "weight": 0.12,
+            "incremental_gains": [
+              8,
+              1,
+              7,
+              1,
+              -1,
+              3
+            ],
+            "hits": [
+              124,
+              138,
+              156,
+              66,
+              59,
+              45
+            ]
+          }
+        ],
+        "final_hits": [
+          124,
+          138,
+          156,
+          66,
+          59,
+          45
+        ],
+        "qualifiers": {
+          "pooled_pair": 4,
+          "local_pair": 1,
+          "shrunk_local_pair": 1,
+          "weekday_pair": 6,
+          "opposite_side_pair": 0,
+          "recent_pair_drift": 0,
+          "local_vs_pool": 2,
+          "side_difference": 2,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 2,
+          "negative_pair": 1,
+          "pair_dispersion": 0,
+          "repeated_pair": 0,
+          "distinct_pair": 5,
+          "independent_digits": 1,
+          "pair_plus_digits": 1,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 0,
+          "window_agreement": 6
+        },
+        "changed_hits": [
+          4,
+          2
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -0.48426150121065376,
+            1.7123287671232876
+          ],
+          "one_sided_p": 0.31148961701276623,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": -1,
+            "2026-10-12": 0,
+            "2026-10-19": 0,
+            "2026-10-26": 0,
+            "2026-11-02": 1,
+            "2026-11-09": 1,
+            "2026-11-16": 1,
+            "2026-11-23": 0
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            8,
+            8
+          ],
+          "Kalyan Night": [
+            28,
+            9,
+            10
+          ],
+          "Madhur Day": [
+            29,
+            10,
+            10
+          ],
+          "Madhur Night": [
+            13,
+            4,
+            4
+          ],
+          "Main Bazar": [
+            28,
+            5,
+            5
+          ],
+          "Milan Day": [
+            29,
+            4,
+            5
+          ],
+          "Milan Night": [
+            28,
+            9,
+            9
+          ],
+          "Rajdhani Day": [
+            29,
+            5,
+            5
+          ],
+          "Rajdhani Night": [
+            28,
+            10,
+            10
+          ],
+          "Sridevi": [
+            33,
+            13,
+            12
+          ],
+          "Sridevi Night": [
+            32,
+            9,
+            10
+          ],
+          "Supreme Day": [
+            33,
+            9,
+            8
+          ],
+          "Time Bazar": [
+            29,
+            7,
+            8
+          ]
+        },
+        "selection_draws": 1580
+      },
+      "top10": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          31,
+          38,
+          37,
+          11,
+          17,
+          13
+        ],
+        "selected": [
+          {
+            "window": 700,
+            "signal": "positive_pair",
+            "transform": "soft_z",
+            "weight": 0.45,
+            "incremental_gains": [
+              5,
+              5,
+              6,
+              3,
+              -3,
+              -2
+            ],
+            "hits": [
+              36,
+              43,
+              43,
+              14,
+              14,
+              11
+            ]
+          }
+        ],
+        "final_hits": [
+          36,
+          43,
+          43,
+          14,
+          14,
+          11
+        ],
+        "qualifiers": {
+          "pooled_pair": 1,
+          "local_pair": 1,
+          "shrunk_local_pair": 1,
+          "weekday_pair": 2,
+          "opposite_side_pair": 1,
+          "recent_pair_drift": 3,
+          "local_vs_pool": 3,
+          "side_difference": 0,
+          "market_agreement": 2,
+          "best_pair": 4,
+          "weakest_pair": 0,
+          "positive_pair": 4,
+          "negative_pair": 1,
+          "pair_dispersion": 1,
+          "repeated_pair": 1,
+          "distinct_pair": 1,
+          "independent_digits": 1,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 1,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 2,
+          "window_agreement": 1
+        },
+        "changed_hits": [
+          5,
+          10
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -2.4725274725274726,
+            0.0
+          ],
+          "one_sided_p": 0.9835672144261858,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": -1,
+            "2026-10-12": -1,
+            "2026-10-19": -2,
+            "2026-10-26": 1,
+            "2026-11-02": -1,
+            "2026-11-09": 0,
+            "2026-11-16": -1,
+            "2026-11-23": 0
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            4,
+            4
+          ],
+          "Kalyan Night": [
+            28,
+            1,
+            1
+          ],
+          "Madhur Day": [
+            29,
+            1,
+            2
+          ],
+          "Madhur Night": [
+            13,
+            2,
+            1
+          ],
+          "Main Bazar": [
+            28,
+            2,
+            1
+          ],
+          "Milan Day": [
+            29,
+            1,
+            1
+          ],
+          "Milan Night": [
+            28,
+            4,
+            2
+          ],
+          "Rajdhani Day": [
+            29,
+            2,
+            2
+          ],
+          "Rajdhani Night": [
+            28,
+            3,
+            2
+          ],
+          "Sridevi": [
+            33,
+            4,
+            3
+          ],
+          "Sridevi Night": [
+            32,
+            3,
+            4
+          ],
+          "Supreme Day": [
+            33,
+            3,
+            2
+          ],
+          "Time Bazar": [
+            29,
+            0,
+            0
+          ]
+        },
+        "selection_draws": 1580
+      },
+      "sp30": {
+        "draws": [
+          322,
+          332,
+          324,
+          159,
+          154,
+          105
+        ],
+        "baseline": [
+          89,
+          96,
+          112,
+          46,
+          47,
+          27
+        ],
+        "selected": [
+          {
+            "window": 180,
+            "signal": "weekday_pair",
+            "transform": "percentile",
+            "weight": 0.12,
+            "incremental_gains": [
+              8,
+              0,
+              3,
+              2,
+              -1,
+              0
+            ],
+            "hits": [
+              97,
+              96,
+              115,
+              48,
+              46,
+              27
+            ]
+          },
+          {
+            "window": 90,
+            "signal": "opposite_side_pair",
+            "transform": "soft_z",
+            "weight": 0.06,
+            "incremental_gains": [
+              1,
+              3,
+              0,
+              1,
+              1,
+              0
+            ],
+            "hits": [
+              98,
+              99,
+              115,
+              49,
+              47,
+              27
+            ]
+          }
+        ],
+        "final_hits": [
+          98,
+          99,
+          115,
+          49,
+          47,
+          27
+        ],
+        "qualifiers": {
+          "pooled_pair": 2,
+          "local_pair": 0,
+          "shrunk_local_pair": 0,
+          "weekday_pair": 4,
+          "opposite_side_pair": 8,
+          "recent_pair_drift": 0,
+          "local_vs_pool": 1,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 2,
+          "weakest_pair": 0,
+          "positive_pair": 1,
+          "negative_pair": 0,
+          "pair_dispersion": 1,
+          "repeated_pair": 2,
+          "distinct_pair": 2,
+          "independent_digits": 1,
+          "pair_plus_digits": 1,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 1,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 0,
+          "window_agreement": 4
+        },
+        "changed_hits": [
+          2,
+          2
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -1.0714285714285714,
+            1.0869565217391304
+          ],
+          "one_sided_p": 0.7527749075030832,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": -1,
+            "2026-10-12": 0,
+            "2026-10-19": 1,
+            "2026-10-26": 0,
+            "2026-11-02": 0,
+            "2026-11-09": 0,
+            "2026-11-16": 0,
+            "2026-11-23": 0
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            25,
+            7,
+            8
+          ],
+          "Kalyan Night": [
+            18,
+            7,
+            7
+          ],
+          "Madhur Day": [
+            17,
+            5,
+            5
+          ],
+          "Madhur Night": [
+            9,
+            4,
+            4
+          ],
+          "Main Bazar": [
+            20,
+            2,
+            2
+          ],
+          "Milan Day": [
+            17,
+            1,
+            1
+          ],
+          "Milan Night": [
+            23,
+            8,
+            8
+          ],
+          "Rajdhani Day": [
+            22,
+            4,
+            4
+          ],
+          "Rajdhani Night": [
+            24,
+            8,
+            8
+          ],
+          "Sridevi": [
+            21,
+            9,
+            8
+          ],
+          "Sridevi Night": [
+            20,
+            6,
+            6
+          ],
+          "Supreme Day": [
+            26,
+            7,
+            6
+          ],
+          "Time Bazar": [
+            17,
+            6,
+            7
+          ]
+        },
+        "selection_draws": 1137
+      },
+      "dp20": {
+        "draws": [
+          132,
+          132,
+          104,
+          70,
+          55,
+          54
+        ],
+        "baseline": [
+          23,
+          35,
+          32,
+          17,
+          12,
+          14
+        ],
+        "selected": [
+          {
+            "window": 700,
+            "signal": "distinct_pair",
+            "transform": "percentile",
+            "weight": 0.45,
+            "incremental_gains": [
+              7,
+              5,
+              2,
+              0,
+              -2,
+              3
+            ],
+            "hits": [
+              30,
+              40,
+              34,
+              17,
+              10,
+              17
+            ]
+          }
+        ],
+        "final_hits": [
+          30,
+          40,
+          34,
+          17,
+          10,
+          17
+        ],
+        "qualifiers": {
+          "pooled_pair": 3,
+          "local_pair": 3,
+          "shrunk_local_pair": 2,
+          "weekday_pair": 9,
+          "opposite_side_pair": 3,
+          "recent_pair_drift": 2,
+          "local_vs_pool": 3,
+          "side_difference": 12,
+          "market_agreement": 4,
+          "best_pair": 7,
+          "weakest_pair": 4,
+          "positive_pair": 6,
+          "negative_pair": 9,
+          "pair_dispersion": 0,
+          "repeated_pair": 2,
+          "distinct_pair": 15,
+          "independent_digits": 0,
+          "pair_plus_digits": 1,
+          "exact_panel_residual": 2,
+          "sutta_pair": 1,
+          "previous_digit_transition": 1,
+          "previous_pair_context": 2,
+          "cross_side_digit_transition": 1,
+          "cross_side_pair_context": 1,
+          "window_agreement": 12
+        },
+        "changed_hits": [
+          4,
+          3
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -5.405405405405405,
+            7.273200757575716
+          ],
+          "one_sided_p": 0.5023165894470184,
+          "weekly_gains": {
+            "2026-09-28": -1,
+            "2026-10-05": -1,
+            "2026-10-12": 1,
+            "2026-10-19": -1,
+            "2026-10-26": 0,
+            "2026-11-02": 0,
+            "2026-11-09": 0,
+            "2026-11-16": 3,
+            "2026-11-23": 0
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            4,
+            1,
+            1
+          ],
+          "Kalyan Night": [
+            10,
+            2,
+            5
+          ],
+          "Madhur Day": [
+            12,
+            5,
+            6
+          ],
+          "Madhur Night": [
+            4,
+            0,
+            0
+          ],
+          "Main Bazar": [
+            8,
+            3,
+            2
+          ],
+          "Milan Day": [
+            12,
+            3,
+            2
+          ],
+          "Milan Night": [
+            5,
+            1,
+            1
+          ],
+          "Rajdhani Day": [
+            7,
+            0,
+            0
+          ],
+          "Rajdhani Night": [
+            4,
+            2,
+            1
+          ],
+          "Sridevi": [
+            12,
+            3,
+            3
+          ],
+          "Sridevi Night": [
+            12,
+            3,
+            3
+          ],
+          "Supreme Day": [
+            7,
+            2,
+            2
+          ],
+          "Time Bazar": [
+            12,
+            1,
+            1
+          ]
+        },
+        "selection_draws": 438
+      }
+    },
+    "close_pre": {
+      "filled60": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          148,
+          166,
+          132,
+          75,
+          66,
+          47
+        ],
+        "selected": [
+          {
+            "window": 180,
+            "signal": "previous_pair_context",
+            "transform": "soft_z",
+            "weight": 0.45,
+            "incremental_gains": [
+              0,
+              4,
+              9,
+              3,
+              -5,
+              4
+            ],
+            "hits": [
+              148,
+              170,
+              141,
+              78,
+              61,
+              51
+            ]
+          }
+        ],
+        "final_hits": [
+          148,
+          170,
+          141,
+          78,
+          61,
+          51
+        ],
+        "qualifiers": {
+          "pooled_pair": 0,
+          "local_pair": 1,
+          "shrunk_local_pair": 2,
+          "weekday_pair": 0,
+          "opposite_side_pair": 3,
+          "recent_pair_drift": 1,
+          "local_vs_pool": 1,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 2,
+          "positive_pair": 0,
+          "negative_pair": 0,
+          "pair_dispersion": 2,
+          "repeated_pair": 0,
+          "distinct_pair": 0,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 7,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 2,
+          "window_agreement": 0
+        },
+        "changed_hits": [
+          13,
+          14
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -3.104212860310421,
+            3.3426183844011144
+          ],
+          "one_sided_p": 0.6190793640211993,
+          "weekly_gains": {
+            "2026-09-28": 1,
+            "2026-10-05": -3,
+            "2026-10-12": 0,
+            "2026-10-19": -1,
+            "2026-10-26": -2,
+            "2026-11-02": 1,
+            "2026-11-09": 1,
+            "2026-11-16": -2,
+            "2026-11-23": 4
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            11,
+            11
+          ],
+          "Kalyan Night": [
+            28,
+            12,
+            10
+          ],
+          "Madhur Day": [
+            29,
+            7,
+            10
+          ],
+          "Madhur Night": [
+            13,
+            2,
+            2
+          ],
+          "Main Bazar": [
+            28,
+            10,
+            9
+          ],
+          "Milan Day": [
+            29,
+            7,
+            7
+          ],
+          "Milan Night": [
+            28,
+            5,
+            6
+          ],
+          "Rajdhani Day": [
+            29,
+            6,
+            7
+          ],
+          "Rajdhani Night": [
+            28,
+            11,
+            9
+          ],
+          "Sridevi": [
+            33,
+            6,
+            10
+          ],
+          "Sridevi Night": [
+            32,
+            12,
+            10
+          ],
+          "Supreme Day": [
+            33,
+            9,
+            7
+          ],
+          "Time Bazar": [
+            29,
+            15,
+            14
+          ]
+        },
+        "selection_draws": 1580,
+        "cutoff_challenge": {
+          "selected": {
+            "width": 8,
+            "window": 42,
+            "signal": "local_vs_pool",
+            "transform": "percentile",
+            "weight": 0.12
+          },
+          "hits": [
+            149,
+            169,
+            136,
+            79,
+            71,
+            41
+          ],
+          "evaluation": {
+            "interval_pp": [
+              -2.73972602739726,
+              2.0338983050847457
+            ],
+            "one_sided_p": 0.6544781840605313,
+            "weekly_gains": {
+              "2026-09-28": 0,
+              "2026-10-05": 1,
+              "2026-10-12": 1,
+              "2026-10-19": 2,
+              "2026-10-26": 1,
+              "2026-11-02": -1,
+              "2026-11-09": 0,
+              "2026-11-16": -3,
+              "2026-11-23": -2
+            },
+            "holm_p": 1.0
+          }
+        }
+      },
+      "original": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          139,
+          153,
+          124,
+          73,
+          63,
+          42
+        ],
+        "selected": [
+          {
+            "window": 365,
+            "signal": "previous_pair_context",
+            "transform": "soft_z",
+            "weight": 0.45,
+            "incremental_gains": [
+              3,
+              3,
+              6,
+              4,
+              -2,
+              5
+            ],
+            "hits": [
+              142,
+              156,
+              130,
+              77,
+              61,
+              47
+            ]
+          }
+        ],
+        "final_hits": [
+          142,
+          156,
+          130,
+          77,
+          61,
+          47
+        ],
+        "qualifiers": {
+          "pooled_pair": 0,
+          "local_pair": 0,
+          "shrunk_local_pair": 0,
+          "weekday_pair": 0,
+          "opposite_side_pair": 3,
+          "recent_pair_drift": 0,
+          "local_vs_pool": 1,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 0,
+          "negative_pair": 1,
+          "pair_dispersion": 3,
+          "repeated_pair": 0,
+          "distinct_pair": 0,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 7,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 1,
+          "window_agreement": 0
+        },
+        "changed_hits": [
+          15,
+          12
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -1.3888888888888888,
+            3.6253776435045317
+          ],
+          "one_sided_p": 0.372820905969801,
+          "weekly_gains": {
+            "2026-09-28": 1,
+            "2026-10-05": 0,
+            "2026-10-12": 0,
+            "2026-10-19": -2,
+            "2026-10-26": -1,
+            "2026-11-02": 1,
+            "2026-11-09": 0,
+            "2026-11-16": 0,
+            "2026-11-23": 4
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            10,
+            11
+          ],
+          "Kalyan Night": [
+            28,
+            12,
+            10
+          ],
+          "Madhur Day": [
+            29,
+            7,
+            7
+          ],
+          "Madhur Night": [
+            13,
+            2,
+            2
+          ],
+          "Main Bazar": [
+            28,
+            9,
+            9
+          ],
+          "Milan Day": [
+            29,
+            6,
+            9
+          ],
+          "Milan Night": [
+            28,
+            4,
+            6
+          ],
+          "Rajdhani Day": [
+            29,
+            6,
+            5
+          ],
+          "Rajdhani Night": [
+            28,
+            10,
+            10
+          ],
+          "Sridevi": [
+            33,
+            6,
+            8
+          ],
+          "Sridevi Night": [
+            32,
+            12,
+            9
+          ],
+          "Supreme Day": [
+            33,
+            7,
+            8
+          ],
+          "Time Bazar": [
+            29,
+            14,
+            14
+          ]
+        },
+        "selection_draws": 1580
+      },
+      "top10": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          34,
+          39,
+          28,
+          12,
+          16,
+          10
+        ],
+        "selected": [
+          {
+            "window": 90,
+            "signal": "recent_pair_drift",
+            "transform": "percentile",
+            "weight": -0.25,
+            "incremental_gains": [
+              7,
+              10,
+              2,
+              1,
+              -2,
+              2
+            ],
+            "hits": [
+              41,
+              49,
+              30,
+              13,
+              14,
+              12
+            ]
+          }
+        ],
+        "final_hits": [
+          41,
+          49,
+          30,
+          13,
+          14,
+          12
+        ],
+        "qualifiers": {
+          "pooled_pair": 4,
+          "local_pair": 4,
+          "shrunk_local_pair": 2,
+          "weekday_pair": 2,
+          "opposite_side_pair": 0,
+          "recent_pair_drift": 1,
+          "local_vs_pool": 3,
+          "side_difference": 1,
+          "market_agreement": 2,
+          "best_pair": 1,
+          "weakest_pair": 4,
+          "positive_pair": 2,
+          "negative_pair": 7,
+          "pair_dispersion": 6,
+          "repeated_pair": 4,
+          "distinct_pair": 4,
+          "independent_digits": 7,
+          "pair_plus_digits": 6,
+          "exact_panel_residual": 2,
+          "sutta_pair": 4,
+          "previous_digit_transition": 4,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 1,
+          "cross_side_pair_context": 2,
+          "window_agreement": 4
+        },
+        "changed_hits": [
+          8,
+          8
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -1.5151515151515151,
+            1.518987341772152
+          ],
+          "one_sided_p": 0.620979300689977,
+          "weekly_gains": {
+            "2026-09-28": -1,
+            "2026-10-05": 0,
+            "2026-10-12": 0,
+            "2026-10-19": -1,
+            "2026-10-26": 0,
+            "2026-11-02": 2,
+            "2026-11-09": 0,
+            "2026-11-16": -1,
+            "2026-11-23": 1
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            3,
+            3
+          ],
+          "Kalyan Night": [
+            28,
+            4,
+            1
+          ],
+          "Madhur Day": [
+            29,
+            0,
+            1
+          ],
+          "Madhur Night": [
+            13,
+            1,
+            0
+          ],
+          "Main Bazar": [
+            28,
+            2,
+            4
+          ],
+          "Milan Day": [
+            29,
+            1,
+            0
+          ],
+          "Milan Night": [
+            28,
+            0,
+            1
+          ],
+          "Rajdhani Day": [
+            29,
+            1,
+            1
+          ],
+          "Rajdhani Night": [
+            28,
+            3,
+            4
+          ],
+          "Sridevi": [
+            33,
+            3,
+            4
+          ],
+          "Sridevi Night": [
+            32,
+            1,
+            0
+          ],
+          "Supreme Day": [
+            33,
+            2,
+            2
+          ],
+          "Time Bazar": [
+            29,
+            5,
+            5
+          ]
+        },
+        "selection_draws": 1580
+      },
+      "sp30": {
+        "draws": [
+          339,
+          344,
+          303,
+          167,
+          156,
+          117
+        ],
+        "baseline": [
+          88,
+          96,
+          73,
+          51,
+          36,
+          22
+        ],
+        "selected": [
+          {
+            "window": 90,
+            "signal": "previous_pair_context",
+            "transform": "percentile",
+            "weight": 0.25,
+            "incremental_gains": [
+              3,
+              5,
+              4,
+              3,
+              2,
+              5
+            ],
+            "hits": [
+              91,
+              101,
+              77,
+              54,
+              38,
+              27
+            ]
+          },
+          {
+            "window": 365,
+            "signal": "weekday_pair",
+            "transform": "soft_z",
+            "weight": 0.06,
+            "incremental_gains": [
+              0,
+              1,
+              2,
+              1,
+              0,
+              0
+            ],
+            "hits": [
+              91,
+              102,
+              79,
+              55,
+              38,
+              27
+            ]
+          }
+        ],
+        "final_hits": [
+          91,
+          102,
+          79,
+          55,
+          38,
+          27
+        ],
+        "qualifiers": {
+          "pooled_pair": 0,
+          "local_pair": 0,
+          "shrunk_local_pair": 0,
+          "weekday_pair": 0,
+          "opposite_side_pair": 2,
+          "recent_pair_drift": 0,
+          "local_vs_pool": 3,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 0,
+          "negative_pair": 0,
+          "pair_dispersion": 1,
+          "repeated_pair": 0,
+          "distinct_pair": 0,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 12,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 1,
+          "window_agreement": 0
+        },
+        "changed_hits": [
+          12,
+          5
+        ],
+        "evaluation": {
+          "interval_pp": [
+            0.31844606207663534,
+            4.838709677419355
+          ],
+          "one_sided_p": 0.07536415452818239,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": -1,
+            "2026-10-12": 1,
+            "2026-10-19": 1,
+            "2026-10-26": 1,
+            "2026-11-02": 3,
+            "2026-11-09": 0,
+            "2026-11-16": 0,
+            "2026-11-23": 2
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            23,
+            4,
+            8
+          ],
+          "Kalyan Night": [
+            19,
+            8,
+            7
+          ],
+          "Madhur Day": [
+            22,
+            3,
+            4
+          ],
+          "Madhur Night": [
+            12,
+            1,
+            1
+          ],
+          "Main Bazar": [
+            22,
+            7,
+            6
+          ],
+          "Milan Day": [
+            14,
+            2,
+            2
+          ],
+          "Milan Night": [
+            18,
+            3,
+            4
+          ],
+          "Rajdhani Day": [
+            25,
+            5,
+            4
+          ],
+          "Rajdhani Night": [
+            23,
+            8,
+            8
+          ],
+          "Sridevi": [
+            28,
+            3,
+            4
+          ],
+          "Sridevi Night": [
+            22,
+            6,
+            6
+          ],
+          "Supreme Day": [
+            21,
+            2,
+            5
+          ],
+          "Time Bazar": [
+            24,
+            6,
+            6
+          ]
+        },
+        "selection_draws": 1153
+      },
+      "dp20": {
+        "draws": [
+          116,
+          119,
+          125,
+          63,
+          52,
+          42
+        ],
+        "baseline": [
+          28,
+          27,
+          31,
+          13,
+          15,
+          11
+        ],
+        "selected": [
+          {
+            "window": 180,
+            "signal": "previous_digit_transition",
+            "transform": "soft_z",
+            "weight": 0.25,
+            "incremental_gains": [
+              1,
+              2,
+              1,
+              3,
+              1,
+              -1
+            ],
+            "hits": [
+              29,
+              29,
+              32,
+              16,
+              16,
+              10
+            ]
+          }
+        ],
+        "final_hits": [
+          29,
+          29,
+          32,
+          16,
+          16,
+          10
+        ],
+        "qualifiers": {
+          "pooled_pair": 0,
+          "local_pair": 1,
+          "shrunk_local_pair": 4,
+          "weekday_pair": 0,
+          "opposite_side_pair": 0,
+          "recent_pair_drift": 0,
+          "local_vs_pool": 4,
+          "side_difference": 2,
+          "market_agreement": 1,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 0,
+          "negative_pair": 0,
+          "pair_dispersion": 2,
+          "repeated_pair": 1,
+          "distinct_pair": 0,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 2,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 1,
+          "window_agreement": 1
+        },
+        "changed_hits": [
+          4,
+          4
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -7.6923076923076925,
+            6.410256410256411
+          ],
+          "one_sided_p": 0.5585480483983867,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": 0,
+            "2026-10-12": 0,
+            "2026-10-19": 0,
+            "2026-10-26": 1,
+            "2026-11-02": 1,
+            "2026-11-09": 0,
+            "2026-11-16": -3,
+            "2026-11-23": 1
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            6,
+            3,
+            3
+          ],
+          "Kalyan Night": [
+            9,
+            2,
+            1
+          ],
+          "Madhur Day": [
+            7,
+            4,
+            4
+          ],
+          "Madhur Night": [
+            1,
+            0,
+            0
+          ],
+          "Main Bazar": [
+            6,
+            0,
+            1
+          ],
+          "Milan Day": [
+            15,
+            3,
+            4
+          ],
+          "Milan Night": [
+            10,
+            1,
+            2
+          ],
+          "Rajdhani Day": [
+            4,
+            0,
+            0
+          ],
+          "Rajdhani Night": [
+            5,
+            0,
+            0
+          ],
+          "Sridevi": [
+            4,
+            1,
+            1
+          ],
+          "Sridevi Night": [
+            10,
+            5,
+            4
+          ],
+          "Supreme Day": [
+            12,
+            3,
+            1
+          ],
+          "Time Bazar": [
+            5,
+            4,
+            5
+          ]
+        },
+        "selection_draws": 423
+      }
+    },
+    "close_known": {
+      "filled60": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          160,
+          145,
+          153,
+          94,
+          67,
+          53
+        ],
+        "selected": [
+          {
+            "window": 365,
+            "signal": "previous_pair_context",
+            "transform": "soft_z",
+            "weight": 0.45,
+            "incremental_gains": [
+              2,
+              1,
+              4,
+              5,
+              2,
+              -1
+            ],
+            "hits": [
+              162,
+              146,
+              157,
+              99,
+              69,
+              52
+            ]
+          },
+          {
+            "window": 90,
+            "signal": "pair_dispersion",
+            "transform": "percentile",
+            "weight": 0.06,
+            "incremental_gains": [
+              2,
+              4,
+              -2,
+              1,
+              -3,
+              1
+            ],
+            "hits": [
+              164,
+              150,
+              155,
+              100,
+              66,
+              53
+            ]
+          }
+        ],
+        "final_hits": [
+          164,
+          150,
+          155,
+          100,
+          66,
+          53
+        ],
+        "qualifiers": {
+          "pooled_pair": 1,
+          "local_pair": 3,
+          "shrunk_local_pair": 1,
+          "weekday_pair": 0,
+          "opposite_side_pair": 2,
+          "recent_pair_drift": 4,
+          "local_vs_pool": 1,
+          "side_difference": 0,
+          "market_agreement": 1,
+          "best_pair": 1,
+          "weakest_pair": 1,
+          "positive_pair": 1,
+          "negative_pair": 0,
+          "pair_dispersion": 1,
+          "repeated_pair": 0,
+          "distinct_pair": 4,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 1,
+          "previous_pair_context": 4,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 0,
+          "window_agreement": 2
+        },
+        "changed_hits": [
+          9,
+          10
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -1.9337016574585635,
+            1.6574585635359116
+          ],
+          "one_sided_p": 0.71877604079864,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": 0,
+            "2026-10-12": 2,
+            "2026-10-19": -1,
+            "2026-10-26": -2,
+            "2026-11-02": 0,
+            "2026-11-09": 1,
+            "2026-11-16": 0,
+            "2026-11-23": -1
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            9,
+            9
+          ],
+          "Kalyan Night": [
+            28,
+            9,
+            8
+          ],
+          "Madhur Day": [
+            29,
+            14,
+            11
+          ],
+          "Madhur Night": [
+            13,
+            4,
+            4
+          ],
+          "Main Bazar": [
+            28,
+            5,
+            5
+          ],
+          "Milan Day": [
+            29,
+            8,
+            7
+          ],
+          "Milan Night": [
+            28,
+            9,
+            9
+          ],
+          "Rajdhani Day": [
+            29,
+            10,
+            10
+          ],
+          "Rajdhani Night": [
+            28,
+            10,
+            11
+          ],
+          "Sridevi": [
+            33,
+            9,
+            9
+          ],
+          "Sridevi Night": [
+            32,
+            9,
+            9
+          ],
+          "Supreme Day": [
+            33,
+            13,
+            16
+          ],
+          "Time Bazar": [
+            29,
+            11,
+            11
+          ]
+        },
+        "selection_draws": 1580,
+        "cutoff_challenge": {
+          "selected": {
+            "width": 4,
+            "window": 180,
+            "signal": "distinct_pair",
+            "transform": "soft_z",
+            "weight": 0.12
+          },
+          "hits": [
+            161,
+            151,
+            155,
+            97,
+            67,
+            54
+          ],
+          "evaluation": {
+            "interval_pp": [
+              -0.5434782608695652,
+              1.3840830449826989
+            ],
+            "one_sided_p": 0.5001499950001667,
+            "weekly_gains": {
+              "2026-09-28": 0,
+              "2026-10-05": -1,
+              "2026-10-12": 0,
+              "2026-10-19": 1,
+              "2026-10-26": 0,
+              "2026-11-02": 0,
+              "2026-11-09": 1,
+              "2026-11-16": 0,
+              "2026-11-23": 0
+            },
+            "holm_p": 1.0
+          }
+        }
+      },
+      "original": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          156,
+          139,
+          143,
+          89,
+          63,
+          52
+        ],
+        "selected": [
+          {
+            "window": 365,
+            "signal": "previous_pair_context",
+            "transform": "soft_z",
+            "weight": 0.45,
+            "incremental_gains": [
+              0,
+              3,
+              4,
+              9,
+              -4,
+              0
+            ],
+            "hits": [
+              156,
+              142,
+              147,
+              98,
+              59,
+              52
+            ]
+          }
+        ],
+        "final_hits": [
+          156,
+          142,
+          147,
+          98,
+          59,
+          52
+        ],
+        "qualifiers": {
+          "pooled_pair": 1,
+          "local_pair": 2,
+          "shrunk_local_pair": 4,
+          "weekday_pair": 2,
+          "opposite_side_pair": 0,
+          "recent_pair_drift": 2,
+          "local_vs_pool": 5,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 1,
+          "positive_pair": 0,
+          "negative_pair": 1,
+          "pair_dispersion": 0,
+          "repeated_pair": 0,
+          "distinct_pair": 2,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 2,
+          "sutta_pair": 2,
+          "previous_digit_transition": 1,
+          "previous_pair_context": 1,
+          "cross_side_digit_transition": 2,
+          "cross_side_pair_context": 0,
+          "window_agreement": 0
+        },
+        "changed_hits": [
+          7,
+          11
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -4.166666666666667,
+            1.3468013468013469
+          ],
+          "one_sided_p": 0.7489083697210093,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": 1,
+            "2026-10-12": 1,
+            "2026-10-19": -1,
+            "2026-10-26": -5,
+            "2026-11-02": 0,
+            "2026-11-09": 1,
+            "2026-11-16": -1,
+            "2026-11-23": 0
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            9,
+            9
+          ],
+          "Kalyan Night": [
+            28,
+            9,
+            8
+          ],
+          "Madhur Day": [
+            29,
+            13,
+            11
+          ],
+          "Madhur Night": [
+            13,
+            3,
+            4
+          ],
+          "Main Bazar": [
+            28,
+            5,
+            5
+          ],
+          "Milan Day": [
+            29,
+            8,
+            7
+          ],
+          "Milan Night": [
+            28,
+            9,
+            8
+          ],
+          "Rajdhani Day": [
+            29,
+            10,
+            9
+          ],
+          "Rajdhani Night": [
+            28,
+            10,
+            9
+          ],
+          "Sridevi": [
+            33,
+            8,
+            8
+          ],
+          "Sridevi Night": [
+            32,
+            8,
+            9
+          ],
+          "Supreme Day": [
+            33,
+            13,
+            15
+          ],
+          "Time Bazar": [
+            29,
+            10,
+            9
+          ]
+        },
+        "selection_draws": 1580
+      },
+      "top10": {
+        "draws": [
+          455,
+          465,
+          429,
+          231,
+          209,
+          159
+        ],
+        "baseline": [
+          34,
+          28,
+          38,
+          18,
+          9,
+          10
+        ],
+        "selected": [
+          {
+            "window": 365,
+            "signal": "window_agreement",
+            "transform": "percentile",
+            "weight": -0.25,
+            "incremental_gains": [
+              8,
+              1,
+              2,
+              1,
+              -1,
+              2
+            ],
+            "hits": [
+              42,
+              29,
+              40,
+              19,
+              8,
+              12
+            ]
+          }
+        ],
+        "final_hits": [
+          42,
+          29,
+          40,
+          19,
+          8,
+          12
+        ],
+        "qualifiers": {
+          "pooled_pair": 2,
+          "local_pair": 1,
+          "shrunk_local_pair": 0,
+          "weekday_pair": 0,
+          "opposite_side_pair": 1,
+          "recent_pair_drift": 1,
+          "local_vs_pool": 2,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 0,
+          "negative_pair": 1,
+          "pair_dispersion": 0,
+          "repeated_pair": 2,
+          "distinct_pair": 2,
+          "independent_digits": 1,
+          "pair_plus_digits": 1,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 0,
+          "window_agreement": 1
+        },
+        "changed_hits": [
+          8,
+          7
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -0.819672131147541,
+            1.6216843293409364
+          ],
+          "one_sided_p": 0.49545015166161127,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": 0,
+            "2026-10-12": 0,
+            "2026-10-19": -1,
+            "2026-10-26": 0,
+            "2026-11-02": 1,
+            "2026-11-09": 1,
+            "2026-11-16": -1,
+            "2026-11-23": 1
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            29,
+            3,
+            2
+          ],
+          "Kalyan Night": [
+            28,
+            0,
+            0
+          ],
+          "Madhur Day": [
+            29,
+            1,
+            4
+          ],
+          "Madhur Night": [
+            13,
+            0,
+            0
+          ],
+          "Main Bazar": [
+            28,
+            3,
+            3
+          ],
+          "Milan Day": [
+            29,
+            1,
+            0
+          ],
+          "Milan Night": [
+            28,
+            3,
+            3
+          ],
+          "Rajdhani Day": [
+            29,
+            2,
+            1
+          ],
+          "Rajdhani Night": [
+            28,
+            2,
+            3
+          ],
+          "Sridevi": [
+            33,
+            0,
+            1
+          ],
+          "Sridevi Night": [
+            32,
+            0,
+            0
+          ],
+          "Supreme Day": [
+            33,
+            2,
+            2
+          ],
+          "Time Bazar": [
+            29,
+            2,
+            1
+          ]
+        },
+        "selection_draws": 1580
+      },
+      "sp30": {
+        "draws": [
+          339,
+          344,
+          303,
+          167,
+          156,
+          117
+        ],
+        "baseline": [
+          95,
+          88,
+          88,
+          55,
+          47,
+          34
+        ],
+        "selected": [
+          {
+            "window": 42,
+            "signal": "shrunk_local_pair",
+            "transform": "percentile",
+            "weight": 0.45,
+            "incremental_gains": [
+              2,
+              9,
+              3,
+              1,
+              -6,
+              -2
+            ],
+            "hits": [
+              97,
+              97,
+              91,
+              56,
+              41,
+              32
+            ]
+          },
+          {
+            "window": 180,
+            "signal": "pair_plus_digits",
+            "transform": "soft_z",
+            "weight": 0.06,
+            "incremental_gains": [
+              1,
+              1,
+              1,
+              1,
+              -1,
+              1
+            ],
+            "hits": [
+              98,
+              98,
+              92,
+              57,
+              40,
+              33
+            ]
+          }
+        ],
+        "final_hits": [
+          98,
+          98,
+          92,
+          57,
+          40,
+          33
+        ],
+        "qualifiers": {
+          "pooled_pair": 2,
+          "local_pair": 1,
+          "shrunk_local_pair": 2,
+          "weekday_pair": 3,
+          "opposite_side_pair": 0,
+          "recent_pair_drift": 1,
+          "local_vs_pool": 3,
+          "side_difference": 0,
+          "market_agreement": 1,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 0,
+          "negative_pair": 1,
+          "pair_dispersion": 0,
+          "repeated_pair": 2,
+          "distinct_pair": 2,
+          "independent_digits": 2,
+          "pair_plus_digits": 2,
+          "exact_panel_residual": 4,
+          "sutta_pair": 5,
+          "previous_digit_transition": 1,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 0,
+          "cross_side_pair_context": 0,
+          "window_agreement": 2
+        },
+        "changed_hits": [
+          12,
+          20
+        ],
+        "evaluation": {
+          "interval_pp": [
+            -6.557377049180328,
+            0.4444444444444444
+          ],
+          "one_sided_p": 0.952201593280224,
+          "weekly_gains": {
+            "2026-09-28": 1,
+            "2026-10-05": -1,
+            "2026-10-12": -1,
+            "2026-10-19": -1,
+            "2026-10-26": -5,
+            "2026-11-02": 0,
+            "2026-11-09": 1,
+            "2026-11-16": 0,
+            "2026-11-23": -2
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            23,
+            3,
+            3
+          ],
+          "Kalyan Night": [
+            19,
+            8,
+            6
+          ],
+          "Madhur Day": [
+            22,
+            9,
+            7
+          ],
+          "Madhur Night": [
+            12,
+            3,
+            2
+          ],
+          "Main Bazar": [
+            22,
+            5,
+            4
+          ],
+          "Milan Day": [
+            14,
+            4,
+            3
+          ],
+          "Milan Night": [
+            18,
+            6,
+            6
+          ],
+          "Rajdhani Day": [
+            25,
+            8,
+            9
+          ],
+          "Rajdhani Night": [
+            23,
+            8,
+            7
+          ],
+          "Sridevi": [
+            28,
+            8,
+            9
+          ],
+          "Sridevi Night": [
+            22,
+            4,
+            4
+          ],
+          "Supreme Day": [
+            21,
+            7,
+            7
+          ],
+          "Time Bazar": [
+            24,
+            8,
+            6
+          ]
+        },
+        "selection_draws": 1153
+      },
+      "dp20": {
+        "draws": [
+          116,
+          119,
+          125,
+          63,
+          52,
+          42
+        ],
+        "baseline": [
+          33,
+          29,
+          35,
+          19,
+          10,
+          9
+        ],
+        "selected": [
+          {
+            "window": 90,
+            "signal": "recent_pair_drift",
+            "transform": "percentile",
+            "weight": -0.25,
+            "incremental_gains": [
+              3,
+              1,
+              2,
+              1,
+              1,
+              0
+            ],
+            "hits": [
+              36,
+              30,
+              37,
+              20,
+              11,
+              9
+            ]
+          }
+        ],
+        "final_hits": [
+          36,
+          30,
+          37,
+          20,
+          11,
+          9
+        ],
+        "qualifiers": {
+          "pooled_pair": 0,
+          "local_pair": 1,
+          "shrunk_local_pair": 0,
+          "weekday_pair": 0,
+          "opposite_side_pair": 5,
+          "recent_pair_drift": 1,
+          "local_vs_pool": 1,
+          "side_difference": 0,
+          "market_agreement": 0,
+          "best_pair": 0,
+          "weakest_pair": 0,
+          "positive_pair": 0,
+          "negative_pair": 0,
+          "pair_dispersion": 0,
+          "repeated_pair": 0,
+          "distinct_pair": 0,
+          "independent_digits": 0,
+          "pair_plus_digits": 0,
+          "exact_panel_residual": 0,
+          "sutta_pair": 0,
+          "previous_digit_transition": 0,
+          "previous_pair_context": 0,
+          "cross_side_digit_transition": 3,
+          "cross_side_pair_context": 0,
+          "window_agreement": 0
+        },
+        "changed_hits": [
+          1,
+          0
+        ],
+        "evaluation": {
+          "interval_pp": [
+            0.0,
+            3.061224489795918
+          ],
+          "one_sided_p": 0.5002499916669444,
+          "weekly_gains": {
+            "2026-09-28": 0,
+            "2026-10-05": 0,
+            "2026-10-12": 1,
+            "2026-10-19": 0,
+            "2026-10-26": 0,
+            "2026-11-02": 0,
+            "2026-11-09": 0,
+            "2026-11-16": 0,
+            "2026-11-23": 0
+          },
+          "holm_p": 1.0
+        },
+        "markets": {
+          "Kalyan": [
+            6,
+            3,
+            3
+          ],
+          "Kalyan Night": [
+            9,
+            1,
+            1
+          ],
+          "Madhur Day": [
+            7,
+            3,
+            3
+          ],
+          "Madhur Night": [
+            1,
+            0,
+            0
+          ],
+          "Main Bazar": [
+            6,
+            0,
+            1
+          ],
+          "Milan Day": [
+            15,
+            3,
+            3
+          ],
+          "Milan Night": [
+            10,
+            0,
+            0
+          ],
+          "Rajdhani Day": [
+            4,
+            0,
+            0
+          ],
+          "Rajdhani Night": [
+            5,
+            0,
+            0
+          ],
+          "Sridevi": [
+            4,
+            0,
+            0
+          ],
+          "Sridevi Night": [
+            10,
+            4,
+            4
+          ],
+          "Supreme Day": [
+            12,
+            4,
+            4
+          ],
+          "Time Bazar": [
+            5,
+            1,
+            1
+          ]
+        },
+        "selection_draws": 423
+      }
+    }
+  },
+  "legacy_pre_open_pair": {
+    "baseline": [
+      148,
+      166,
+      132,
+      75,
+      66,
+      47
+    ],
+    "hits": [
+      146,
+      158,
+      132,
+      80,
+      67,
+      49
+    ]
+  }
+}
