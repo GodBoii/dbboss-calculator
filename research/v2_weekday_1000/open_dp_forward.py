@@ -10,7 +10,7 @@ from pair_screen import endpoints, transformed
 from panel_branches import features, fit_weights, load_training, parent_scores
 from study import KIND, load_history
 
-MODEL = Path(__file__).with_name("open-dp-forward-model.json")
+MODEL = Path(__file__).resolve().parents[2] / "src/lib/combined-open-dp-weights.json"
 BRANCH_RESULTS = Path(__file__).with_name("panel-branch-results.json")
 
 
