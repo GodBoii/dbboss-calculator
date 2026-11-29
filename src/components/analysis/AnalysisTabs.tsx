@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react"
-import type { JodiAnalysis, PredictionResult, PanelPick } from "@/lib/predictor"
+import type { JodiAnalysis, PredictionResult } from "@/lib/predictor"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
 import type { BacktestReport } from "@/lib/backtest"
 import { PANEL_PREDICTION_COUNT } from "@/lib/prediction-contract"
@@ -49,7 +49,6 @@ function AnalysisIcon({ kind, size = 16 }: { kind: AnalysisIconKind; size?: numb
 interface AnalysisTabsProps {
   analysisVersion?: AnalysisVersion
   updatingCombined?: boolean
-  combinedSpPicks?: { open: PanelPick[]; close: PanelPick[] }
   result: PredictionResult
   jodiResult: JodiAnalysis | null
   backtestReport: BacktestReport | null
@@ -67,7 +66,6 @@ interface AnalysisTabsProps {
 export function AnalysisTabs({
   analysisVersion = "v1",
   updatingCombined = false,
-  combinedSpPicks,
   result,
   jodiResult,
   backtestReport,
@@ -82,16 +80,22 @@ export function AnalysisTabs({
   pct,
   dpPrecision,
 }: AnalysisTabsProps) {
-  const combinedSpSection = (side: "open" | "close") => analysisVersion === "v2" && combinedSpPicks ? (
-    <details className="combined-sp-section">
-      <summary>Top 30 {side === "open" ? "Open" : "Close"} SP panels</summary>
-      <div className="combined-sp-content">
-        <CopyButton label={`Copy ${side === "open" ? "Open" : "Close"} SP 30`} isCopied={copyingKey === `sp-${side}`}
-          onClick={() => handleCopy(`sp-${side}`, formatPicksForCopy(combinedSpPicks[side], `${selectedMarket} - V2 ${side} SP 30`))} />
-        <PicksList picks={combinedSpPicks[side]} getScoreColor={getScoreColor} />
-      </div>
-    </details>
-  ) : null
+  const spSection = (side: "open" | "close") => {
+    const picks = result.spPanelPicks?.[side]
+    if (!picks?.length) return null
+    const label = side === "open" ? "Open" : "Close"
+    const copyKey = `sp-${side}`
+    return (
+      <details className="combined-sp-section">
+        <summary>Top 30 {label} SP panels</summary>
+        <div className="combined-sp-content">
+          <CopyButton label={`Copy ${label} SP 30`} isCopied={copyingKey === copyKey}
+            onClick={() => handleCopy(copyKey, formatPicksForCopy(picks, `${selectedMarket} - ${analysisVersion.toUpperCase()} ${label} SP 30`))} />
+          <PicksList picks={picks} getScoreColor={getScoreColor} />
+        </div>
+      </details>
+    )
+  }
   const effectivePicksSubTab = picksSubTab === "jodi" && !jodiResult ? "close" : picksSubTab
   const activePickLabel =
     effectivePicksSubTab === "open" ? "Open" : effectivePicksSubTab === "jodi" ? "Jodi Close" : "Close"
@@ -174,7 +178,7 @@ export function AnalysisTabs({
                           />
                         </div>
                         <PicksList picks={result.openPanelPicks} getScoreColor={getScoreColor} />
-                        {combinedSpSection("open")}
+                        {spSection("open")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "Open DP Top 20" : "Open DP Focus"}
                           description={analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
@@ -216,9 +220,12 @@ export function AnalysisTabs({
                         <KindForecastCard label="Close Kind Forecast" prediction={result.closeKindPrediction} />
                         <div className="picks-hint-row">
                           <p className="picks-hint" style={{ margin: 0 }}>
-                            {analysisVersion === "v2" ? "Top 10 Close panels - V2 combined" : result.closePanelModel === "top10-with-open"
-                              ? `Top ${PANEL_PREDICTION_COUNT} Close panels - Top-10 model using today's Open ${result.declaredOpenPanel}`
-                              : `Top ${PANEL_PREDICTION_COUNT} Close panels - pre-Open ranking; refresh after Open for the Top-10 model`}
+                            {result.closePanelModel === "pooled-pre-open"
+                              ? "Top 10 Close panels - pooled market history before Open"
+                              : analysisVersion === "v2" ? "Top 10 Close panels - V2 combined"
+                                : result.declaredOpenPanel
+                                  ? `Top 10 Close panels using today's Open ${result.declaredOpenPanel}`
+                                  : "Top 10 Close panels - pre-Open ranking"}
                           </p>
                           <CopyButton
                             label={`Copy Close ${PANEL_PREDICTION_COUNT}`}
@@ -232,7 +239,7 @@ export function AnalysisTabs({
                           />
                         </div>
                         <PicksList picks={result.closePanelPicks} getScoreColor={getScoreColor} />
-                        {combinedSpSection("close")}
+                        {spSection("close")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "Close DP Top 20" : "Close DP Focus"}
                           description={analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
@@ -360,7 +367,7 @@ export function AnalysisTabs({
                           />
                         </div>
                         <PicksList picks={jodiResult.adjustedClosePanelPicks} getScoreColor={getScoreColor} />
-                        {combinedSpSection("close")}
+                        {analysisVersion === "v2" && spSection("close")}
                         <DpDigitFocusSection
                           title="Jodi Close DP Numbers"
                           copyLabel="Copy DP Numbers"
