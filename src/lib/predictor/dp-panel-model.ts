@@ -42,7 +42,6 @@ const PAIR_IDX = PAIR_KEYS.map((k) => PAIRS.indexOf(k));
 const DIGITS = DOUBLE_PANELS.map((p) => [...new Set(p.split(""))].map(Number));
 
 interface SideSeq {
-  dates: string[];
   idx: number[]; // DP index or -1
   weekday: number[]; // Monday = 0
   panels: string[];
@@ -76,29 +75,29 @@ function localISO(date: Date): string {
 
 const validPanel = (p: string | undefined | null): p is string => Boolean(p && /^\d{3}$/.test(p));
 
-function datedRows(records: PanelRecord[]) {
+function recordsByDate(records: PanelRecord[]) {
   const byDate = new Map<string, PanelRecord>();
   for (const record of records) {
     const iso = getRecordISODate(record);
     if (iso) byDate.set(iso, record);
   }
-  return [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  return byDate;
 }
 
 function buildSeqs(rows: Array<[string, PanelRecord]>, start: string, endExcl: string) {
   const seqs: Record<"open" | "close", SideSeq> = {
-    open: { dates: [], idx: [], weekday: [], panels: [] },
-    close: { dates: [], idx: [], weekday: [], panels: [] },
+    open: { idx: [], weekday: [], panels: [] },
+    close: { idx: [], weekday: [], panels: [] },
   };
   for (const [iso, record] of rows) {
     if (iso < start || iso >= endExcl) continue;
+    const weekday = mondayWeekday(iso);
     for (const side of ["open", "close"] as const) {
       const panel = side === "open" ? record.openPanel : record.closePanel;
       if (!validPanel(panel)) continue;
       const s = seqs[side];
-      s.dates.push(iso);
       s.idx.push(DP_INDEX.get(panel) ?? -1);
-      s.weekday.push(mondayWeekday(iso));
+      s.weekday.push(weekday);
       s.panels.push(panel);
     }
   }
@@ -249,30 +248,33 @@ export function predictDpPanels(
   records: PanelRecord[],
   allMarketsRecords: Record<string, PanelRecord[]>,
   analysisDate = new Date(),
-  options: { includeProbabilities?: boolean } = {},
+  options: { includeProbabilities?: boolean; knownOpenPanel?: string | null } = {},
 ): DpPanelPrediction | null {
-  const ownRows = datedRows(records);
-  if (ownRows.length === 0) return null;
+  const ownRows = recordsByDate(records);
+  if (ownRows.size === 0) return null;
 
   let targetISO = localISO(analysisDate);
-  const todayRecord = ownRows.find(([iso]) => iso === targetISO)?.[1];
-  let openToday: string | null = null;
-  if (todayRecord && validPanel(todayRecord.openPanel) && validPanel(todayRecord.closePanel)) {
+  const todayRecord = ownRows.get(targetISO);
+  let openToday = validPanel(options.knownOpenPanel) ? options.knownOpenPanel : null;
+  if (!openToday && todayRecord && validPanel(todayRecord.openPanel) && validPanel(todayRecord.closePanel)) {
     targetISO = isoAddDays(targetISO, 1);
-  } else if (todayRecord && validPanel(todayRecord.openPanel)) {
+  } else if (options.knownOpenPanel === undefined && todayRecord && validPanel(todayRecord.openPanel)) {
     openToday = todayRecord.openPanel;
   }
 
   const start = historicalCutoffISO(isoAddDays(targetISO, -1));
-  const own = buildSeqs(ownRows, start, targetISO);
+  const own = buildSeqs([...ownRows].sort(([a], [b]) => a.localeCompare(b)), start, targetISO);
   if (own.open.idx.length + own.close.idx.length === 0) return null;
 
   const globalBySide = { open: new Array<number>(N).fill(0), close: new Array<number>(N).fill(0) };
   for (const market of APP_MARKETS) {
-    const rows = market === marketName ? ownRows : datedRows(allMarketsRecords[market] ?? []);
-    const seqs = market === marketName ? own : buildSeqs(rows, start, targetISO);
-    for (const side of ["open", "close"] as const) {
-      counts(seqs[side]).forEach((v, i) => { globalBySide[side][i] += v; });
+    const rows = market === marketName ? ownRows : recordsByDate(allMarketsRecords[market] ?? []);
+    for (const [iso, row] of rows) {
+      if (iso < start || iso >= targetISO) continue;
+      const open = DP_INDEX.get(row.openPanel);
+      const close = DP_INDEX.get(row.closePanel);
+      if (open !== undefined) globalBySide.open[open]++;
+      if (close !== undefined) globalBySide.close[close]++;
     }
   }
   const globalAll = globalBySide.open.map((v, i) => v + globalBySide.close[i]);
