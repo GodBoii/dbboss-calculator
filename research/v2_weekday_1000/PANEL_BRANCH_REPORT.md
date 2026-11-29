@@ -31,7 +31,7 @@ python research/v2_weekday_1000/panel_rollback.py <recent-replay> <early-replay>
 
 [Supervised and specialist-transfer results](panel-branch-results.json) · [Adaptive fallback results](panel-rollback-results.json)
 
-The [frozen Open DP coefficients](open-dp-forward-model.json) can score both Open DP-20 and the original deduplicated list on new replay ledgers. The scorer uses the archived coefficients so later outcomes do not change the candidate.
+The [frozen Open DP coefficients](../../src/lib/combined-open-dp-weights.json) can score both Open DP-20 and the original deduplicated list on new replay ledgers. The scorer uses the archived coefficients so later outcomes do not change the candidate.
 
 ```text
 python research/v2_weekday_1000/open_dp_forward.py score <updated-chart.csv.gz> <new-replay.jsonl>
