@@ -54,6 +54,7 @@ const scoreOnly = {
 }
 const panelOrder = new Map(ALL_PANELS.map((panel, index) => [panel, index]))
 const channels = ["open", "close_pre", "close_known"]
+const frozenBaseline = { openDpPolicy: "baseline" }
 const args = [shard, shards].map(Number)
 assert(args.every(Number.isInteger) && args[0] >= 0 && args[1] > args[0])
 
@@ -82,8 +83,8 @@ for (const [index, [market, history]] of Object.entries(charts).entries()) {
     assert(own.length >= 180, market + " " + iso)
     const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, past(charts[name] ?? [])]))
     const date = new Date(iso + "T12:00:00+05:30")
-    const before = buildCombinedAnalysis(market, own, pool, date)
-    const after = buildCombinedAnalysis(market, own, pool, date, null, row.openPanel)
+    const before = buildCombinedAnalysis(market, own, pool, date, null, null, frozenBaseline)
+    const after = buildCombinedAnalysis(market, own, pool, date, null, row.openPanel, frozenBaseline)
     for (const result of [before, after]) assert.equal(result.status, "ready", result.reason)
     const outputs = [encode(before.open, row.openPanel), encode(before.close, row.closePanel), encode(after.close, row.closePanel)]
     console.log(JSON.stringify({ iso, market, open: panelOrder.get(row.openPanel), outputs: Object.fromEntries(channels.map((channel, i) => [channel, outputs[i]])) }))
