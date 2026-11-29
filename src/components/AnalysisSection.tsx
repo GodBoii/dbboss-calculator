@@ -880,7 +880,6 @@ export default function AnalysisSection() {
           <AnalysisTabs
             analysisVersion={analysisVersion}
             updatingCombined={analysisVersion === "v2" && combinedState.pending}
-            combinedSpPicks={combined ? { open: combined.open.spPicks, close: combined.close.spPicks } : undefined}
             result={result}
             jodiResult={jodiResult}
             backtestReport={backtestReport}
