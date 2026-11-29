@@ -33,6 +33,7 @@ export interface CombinedSide {
   rankedPanels: PanelPick[]
   suttas: SuttaPick[]
   presentDigits: number[]
+  appearanceProbabilities?: number[]
   absentDigits: number[]
 }
 
@@ -102,7 +103,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; includeFittedClose?: boolean } = {},
+  options: { panelPolicy?: "baseline"; includeFittedClose?: boolean; includeDigitProbabilities?: boolean } = {},
 ): CombinedAnalysis {
   let target = toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -238,6 +239,10 @@ export function buildCombinedAnalysis(
       rankedPanels: ranked(full),
       suttas,
       presentDigits: pair(false),
+      ...(options.includeDigitProbabilities ? {
+        appearanceProbabilities: Array.from({ length: 10 }, (_, digit) =>
+          full.reduce((total, probability, index) => total + (DIGITS[index].includes(digit) ? probability : 0), 0)),
+      } : {}),
       absentDigits: selective?.kind === "sridevi-open" ? pair(true, selective.absent, true) : pair(true),
     }
   }
