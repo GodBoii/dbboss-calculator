@@ -2,13 +2,13 @@
 
 The Analysis section defaults to V1. Switching versions keeps the selected market, session, declared Open input, copy count, and active view. Loading another market retains the chosen version. Leaving and reopening the Analysis component follows its existing reset behavior.
 
-V1 uses the existing predictor, Sutta rankings, digit models, copy formats and historical backtest. The full-score APIs added for V2 are opt-in. V1 does not receive the added full-order/probability fields.
+V1 uses the dedicated panel and DP rankers, with separate Open and Close SP-30 lists. The full-score APIs added for V2 are opt-in. V1 does not receive the added full-order/probability fields.
 
 V2 is an experimental weighted combination. It ports the fixed `all10`, `sp30` and `dp20` selections and market overrides from `research/combined_prediction_v1/selection.json` into `src/lib/combined-policy.ts`. It does not run research searches or fit coefficients in the browser. These rules did not establish a consistent accuracy improvement on the later October audit.
 
 ## Outputs
 
-- Top 10 Open and Close panels use the endpoint's combined ranking.
+- Top 10 Open and Close panels use the endpoint's combined ranking in V2, with the weekday pre-Open Close route below.
 - Expandable SP sections contain exactly 30 panels with three distinct digits.
 - DP lists contain exactly 20 panels with two distinct digits.
 - Sutta rankings and present/absent pairs come from summed probabilities of the combined panel distribution. Scores are experimental ratings, not verified betting probabilities.
@@ -17,6 +17,10 @@ V2 is an experimental weighted combination. It ports the fixed `all10`, `sp30` a
 - The verified DP-call boundary remains unchanged. V2 does not emit a verified DP alert.
 
 V2 uses only complete legal rows strictly before its target date, within the existing 28-calendar-month history. It derives Suttas/Jodi from panel digits, rejects conflicting dates, and requires 180 completed draws. A complete current-day result advances the unconditioned target by one calendar day. A declared Open explicitly targets the current date. Missing operating calendars are not guessed.
+
+## Monday–Thursday panel rankings
+
+Both versions use cross-market panel frequency for Close Top-10 before Open on Monday through Thursday in India time, when sufficient pooled history is available. V1's Open and Close SP-30 lists blend their baseline order with historical frequency on those days. Friday through Sunday use the baseline rankings and remain available. The [weekday audit](../backtest_reports/2026-11-29/weekday-panel-audit.md) reports paired hit counts, the model history and the replay procedure.
 
 ## Responsiveness and metrics
 
@@ -37,6 +41,6 @@ npm run lint
 npm run build
 ```
 
-The verification script uses tracked fixtures and the tracked frozen chart CSV. It needs no downloaded replay cache, network request, or historical Git object. It checks 21 complete V1 baseline snapshots, three original default backtests, 189 combined lists against the frozen research reference, unique panel/Sutta counts, every copy-count contract, input immutability, future exclusion, insufficient history, and Sutta zero.
+The verification script uses tracked fixtures and the tracked frozen chart CSV. It needs no downloaded replay cache, network request, or historical Git object. It checks 21 complete V1 baseline snapshots, three original backtests, 189 baseline combined lists against the frozen research reference, weekday routing, V1 SP-30 and known-Open DP handling, copy counts, input immutability, future exclusion, insufficient history, and Sutta zero.
 
 Manual browser checks cover V1/V2 switching, the declared panel and Sutta-zero inputs, cancelled requests, SP expansion and copying, count changes, V2 Stats, and responsive layout. App/PWA version 1.0.26 is synchronized across package metadata, lockfile, manifest, service worker, and the in-app version.
