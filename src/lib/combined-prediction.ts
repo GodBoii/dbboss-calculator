@@ -17,6 +17,7 @@ import { buildSelectiveCombinedOutputs } from "./combined-selective"
 import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
 import { mergeRankings } from "./predictor/merge-rankings"
 import { rankFittedClosePanels } from "./combined-close-model"
+import { rankFittedOpenDp } from "./combined-open-dp-model"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
@@ -103,7 +104,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; includeFittedClose?: boolean; includeDigitProbabilities?: boolean } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeFittedClose?: boolean; includeDigitProbabilities?: boolean } = {},
 ): CombinedAnalysis {
   let target = toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -231,12 +232,19 @@ export function buildCombinedAnalysis(
       return [...best]
     }
     const panelRanking = selective?.kind === "sridevi-open" ? ranked(selective.panel, undefined, true) : ranked(distribution("all10"))
+    const panelPicks = (channel === "close_pre" && pooledClose
+      ? rankWithPanelFrequencies(panelRanking, pooledClose, 0) : panelRanking).slice(0, 10)
+    const dpRanking = selective?.kind === "sridevi-open" ? ranked(selective.dp, "DP", true) : ranked(distribution("dp20"), "DP")
+    const rankedPanels = ranked(full)
+    const dpPicks = channel === "open" && options.panelPolicy !== "baseline" && options.openDpPolicy !== "baseline"
+      ? rankFittedOpenDp({ market, target, weekday: baseResult.analysisDayName, histories: priorMarkets,
+        full: rankedPanels, specialist: dpRanking, top: panelPicks, suttas })
+      : dpRanking.slice(0, 20)
     return {
-      panelPicks: (channel === "close_pre" && pooledClose
-        ? rankWithPanelFrequencies(panelRanking, pooledClose, 0) : panelRanking).slice(0, 10),
+      panelPicks,
       spPicks: selective ? ranked(selective.sp, "SP", true).slice(0, 30) : ranked(full, "SP").slice(0, 30),
-      dpPicks: selective?.kind === "sridevi-open" ? ranked(selective.dp, "DP", true).slice(0, 20) : ranked(distribution("dp20"), "DP").slice(0, 20),
-      rankedPanels: ranked(full),
+      dpPicks,
+      rankedPanels,
       suttas,
       presentDigits: pair(false),
       ...(options.includeDigitProbabilities ? {
