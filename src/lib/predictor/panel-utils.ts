@@ -33,6 +33,12 @@ export function calculateSutta(panel: string): number {
   return (parseInt(panel[0]) + parseInt(panel[1]) + parseInt(panel[2])) % 10;
 }
 
+/** Panel digits are unordered in manual input. Chart notation puts zero last. */
+export function canonicalPanel(value: string | null): string | null {
+  if (!value || !/^\d{3}$/.test(value)) return null;
+  return [...value].sort((a, b) => (Number(a) || 10) - (Number(b) || 10)).join("");
+}
+
 function countLuckyDigits(panel: string): number {
   return panel.split("").filter((d) => ["7", "8", "9"].includes(d)).length;
 }
