@@ -8,6 +8,7 @@ const { analyzeMarket, computeJodiAnalysis, buildContextFromResult, ALL_PANELS, 
 const { buildOpenSuttaRanking, buildCloseSuttaRanking, buildJodis } = require("../src/lib/sutta-model/production.ts")
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { improveJodiClosePicks } = require("../src/lib/predictor/jodi-close-picks.ts")
 const { runMarketBacktest } = require("../src/lib/backtest.ts")
 
 const fixtures = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/analysis-v1-baseline.json"))).cases
@@ -122,11 +123,45 @@ assert.equal(confirmed.closePanelModel, "top10-with-open")
 assert.deepEqual(confirmed, detected)
 assert.notDeepEqual(confirmed.closeDpPicks, analyzeMarket("Kalyan", kalyan, pool, monday).closeDpPicks)
 
+let revisedV1 = 0, revisedV2 = 0
+for (const fixture of fixtures) {
+  const { market, date: iso } = fixture
+  const history = histories(iso)
+  const own = history[market]
+  const actual = events.find(event => event.market === market && event.date === iso)
+  const date = new Date(`${iso}T12:00:00+05:30`)
+  const started = analyzeMarket(market, own, history, date)
+  const original = computeJodiAnalysis(actual.record.openSutta, actual.open, own,
+    buildContextFromResult(started), started.closeDpKindContext, { includeFullPanelOrder: true })
+  const improved = improveJodiClosePicks(original, market, own, history, date)
+  const previous = buildCombinedAnalysis(market, own, history, date, null, actual.open, baselinePolicy)
+  const current = buildCombinedAnalysis(market, own, history, date, null, actual.open)
+  assert.equal(current.status, "ready")
+  assert.equal(previous.status, "ready")
+  assert.deepEqual(current.open, previous.open)
+  assert.deepEqual(current.close.panelPicks, previous.close.panelPicks)
+  assert.deepEqual(current.close.spPicks, previous.close.spPicks)
+  assert.deepEqual(current.close.dpPicks, previous.close.dpPicks)
+  assert.equal(new Set(improved.adjustedClosePanelPicks.map(pick => pick.panel)).size, 10)
+  assert.equal(new Set(current.close.suttas.map(pick => pick.sutta)).size, 10)
+  assert(Math.abs(current.close.suttas.reduce((sum, pick) => sum + pick.probabilityPct, 0) - 100) < 1e-8)
+  const day = new Date(iso + "T00:00:00Z").getUTCDay()
+  if (day < 1 || day > 4) {
+    assert.deepEqual(improved, original)
+    assert.deepEqual(current.close.suttas, previous.close.suttas)
+  }
+  revisedV1 += Number(JSON.stringify(improved.adjustedClosePanelPicks.map(pick => pick.panel))
+    !== JSON.stringify(original.adjustedClosePanelPicks.map(pick => pick.panel)))
+  revisedV2 += Number(current.close.suttas.some((pick, i) => pick.sutta !== previous.close.suttas[i].sutta))
+}
+assert(revisedV1 > 0 && revisedV2 > 0, "Known-Open rank blends were never applied")
+
 // These hashes came from the exact pre-integration backtest implementation.
 for(const fixture of JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/analysis-v1-baseline.json'))).backtests) {
   const history=histories(fixture.date)
   const report=runMarketBacktest(fixture.market,history[fixture.market],history,{
     days:fixture.days, predictor:(market,records,all,date,options)=>analyzeMarket(market,records,all,date,{...options,...baselinePolicy}),
+    adjustJodi: analysis=>analysis,
   })
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(report)).digest('hex'),fixture.sha256,'V1 backtest changed')
 }
