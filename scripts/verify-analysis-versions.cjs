@@ -97,8 +97,21 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   const v2 = buildCombinedAnalysis(market, own, history, target)
   assert.equal(v2.status, "ready")
   assert.equal(v1.combinedPanelShortlist, undefined)
-  for (const combined of [v2, buildCombinedAnalysis(market, own, history, target, null, "550")]) {
+  const variants = [
+    buildCombinedAnalysis(market, own, history, target, null, null, { includeFittedClose: true }),
+    buildCombinedAnalysis(market, own, history, target, null, "550", { includeFittedClose: true }),
+  ]
+  for (const combined of variants) {
     assert.equal(combined.status, "ready")
+    const fitted = combined.prediction.fittedCloseShortlist
+    if (iso === "2026-10-05") {
+      assert.equal(fitted.length, 60)
+      assert.equal(new Set(fitted).size, 60)
+      assert(fitted.every(panel => legal.has(panel)))
+      assert.notDeepEqual(fitted, combined.prediction.combinedPanelShortlist.close)
+    } else {
+      assert.equal(fitted, undefined)
+    }
     for (const side of ["open", "close"]) {
       const shortlist = combined.prediction.combinedPanelShortlist[side]
       assert.equal(shortlist.length, 60)
@@ -126,6 +139,14 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   }
   const oldV1 = analyzeMarket(market, own, history, target, baselinePolicy)
   const oldV2 = buildCombinedAnalysis(market, own, history, target, null, null, baselinePolicy)
+  assert.equal(v2.prediction.fittedCloseShortlist, undefined)
+  assert.deepEqual(variants[0].close, v2.close)
+  if (iso === "2026-10-05") {
+    assert.notDeepEqual(variants[0].prediction.fittedCloseShortlist, variants[1].prediction.fittedCloseShortlist)
+    const digitOnly = buildCombinedAnalysis(market, own, history, target, 0, null, { includeFittedClose: true })
+    assert.equal(digitOnly.status, "ready")
+    assert.equal(digitOnly.prediction.fittedCloseShortlist, undefined)
+  }
   for (const [current, old] of [[v1, oldV1], [v2.prediction, oldV2.prediction]]) {
     assert.deepEqual(current.openPicks, old.openPicks)
     assert.deepEqual(current.closePicks, old.closePicks)
