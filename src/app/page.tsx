@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import ProfilePanel from "@/components/ProfilePanel";
@@ -168,14 +168,49 @@ export default function LakshmiBossApp() {
 }
 
 // ─── Calculator Section ───────────────────────────────────────────────────────
+function CalculatorCopyButton({ panels, haptic }: { panels: string[]; haptic: (ms: number) => void }) {
+  const [feedback, setFeedback] = useState<"copied" | "failed" | null>(null);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const disabled = panels.length === 0;
+  const isCopied = feedback === "copied";
+
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
+
+  const handleCopy = async () => {
+    haptic(12);
+    try {
+      await navigator.clipboard.writeText(formatRandomBetForCopy(panels.join("-")));
+      setFeedback("copied");
+    } catch {
+      setFeedback("failed");
+    }
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setFeedback(null), 2000);
+  };
+
+  return (
+    <button
+      type="button"
+      className={`calc-copy-btn shrink-0 whitespace-nowrap ${isCopied ? "calc-copy-btn--done" : ""} ${disabled ? "calc-copy-btn--disabled" : ""}`}
+      onClick={handleCopy}
+      disabled={disabled}
+    >
+      {isCopied ? (
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-7" stroke="#34D399" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      ) : (
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="1" width="9" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3"/><path d="M1 4.5v7A1.5 1.5 0 002.5 13h7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
+      )}
+      {isCopied ? "Copied" : feedback === "failed" ? "Copy failed" : "Copy all"}
+    </button>
+  );
+}
+
 function CalculatorSection() {
   const [mode, setMode] = useState<CalcMode>("SP");
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [selectedPanelDigits, setSelectedPanelDigits] = useState<number[]>([]);
   const [common1, setCommon1] = useState("");
   const [common2, setCommon2] = useState("");
-  const [isCopied, setIsCopied] = useState(false);
-  const [isSkippedCopied, setIsSkippedCopied] = useState(false);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   const haptic = (ms = 8) => {
@@ -233,22 +268,6 @@ function CalculatorSection() {
 
     return { results: matched, commonFilteredResults: commonFiltered, commonFilterLabel, skippedResults: skipped };
   }, [mode, multiPanelMode, selectedNumbers, selectedPanelDigits, common1, common2]);
-
-  const handleCopy = async () => {
-    if (!results.length) return;
-    haptic(12);
-    await navigator.clipboard.writeText(formatRandomBetForCopy(results.join("-")));
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
-  };
-
-  const handleCopySkipped = async () => {
-    if (!skippedResults.length) return;
-    haptic(12);
-    await navigator.clipboard.writeText(formatRandomBetForCopy(skippedResults.join("-")));
-    setIsSkippedCopied(true);
-    setTimeout(() => setIsSkippedCopied(false), 2000);
-  };
 
   return (
     <div className="calc-page">
@@ -385,23 +404,7 @@ function CalculatorSection() {
               {results.length}
             </div>
           </div>
-          <button
-            className={`calc-copy-btn ${isCopied ? "calc-copy-btn--done" : ""} ${!results.length ? "calc-copy-btn--disabled" : ""}`}
-            onClick={handleCopy}
-            disabled={!results.length}
-          >
-            {isCopied ? (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-7" stroke="#34D399" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                Copied
-              </>
-            ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="1" width="9" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3"/><path d="M1 4.5v7A1.5 1.5 0 002.5 13h7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-                Copy all
-              </>
-            )}
-          </button>
+          <CalculatorCopyButton panels={results} haptic={haptic} />
         </div>
 
         {results.length > 0 ? (
@@ -420,7 +423,7 @@ function CalculatorSection() {
 
       {commonFilteredResults.length > 0 && (
         <section className="card calc-results-card" aria-labelledby="common-filtered-results-title">
-          <div className="calc-results-header">
+          <div className="calc-results-header gap-2">
             <div className="calc-results-title-row">
               <h2 id="common-filtered-results-title" className="calc-results-title">
                 Filtered out by {commonFilterLabel}
@@ -429,6 +432,7 @@ function CalculatorSection() {
                 {commonFilteredResults.length}
               </span>
             </div>
+            <CalculatorCopyButton panels={commonFilteredResults} haptic={haptic} />
           </div>
           <div className="calc-results-grid">
             {commonFilteredResults.map((panel) => (
@@ -445,22 +449,7 @@ function CalculatorSection() {
             <span className="calc-results-count-badge calc-results-count-badge--muted">{skippedResults.length}</span>
           </summary>
           <div className="calc-skipped-body">
-            <button
-              className={`calc-copy-btn ${isSkippedCopied ? "calc-copy-btn--done" : ""}`}
-              onClick={handleCopySkipped}
-            >
-              {isSkippedCopied ? (
-                <>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-7" stroke="#34D399" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  Copied
-                </>
-              ) : (
-                <>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="4" y="1" width="9" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3"/><path d="M1 4.5v7A1.5 1.5 0 002.5 13h7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-                  Copy all
-                </>
-              )}
-            </button>
+            <CalculatorCopyButton panels={skippedResults} haptic={haptic} />
             <div className="calc-results-grid calc-results-grid--skipped">
               {skippedResults.map((r) => (
                 <span key={r} className="calc-result-chip calc-result-chip--skipped">{r}</span>
