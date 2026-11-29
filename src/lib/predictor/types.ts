@@ -26,6 +26,7 @@ export interface PredictionResult {
   closePicks: PanelPick[];
   closePanelPicks: PanelPick[];
   spPanelPicks?: { open: PanelPick[]; close: PanelPick[] };
+  combinedPanelShortlist?: { open: string[]; close: string[] };
   /** Opt-in full orders for combined analysis. Absent from the V1 result. */
   panelRankings?: { open: PanelPick[]; close: PanelPick[] };
   /** Which ranker produced closePanelPicks. */
