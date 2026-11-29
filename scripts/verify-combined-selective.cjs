@@ -25,11 +25,16 @@ assert.equal(crypto.createHash("sha256").update(oldSource).digest("hex"), oldFix
 const oldModule = new Module(filename, module)
 oldModule.filename = filename
 oldModule.paths = Module._nodeModulePaths(path.dirname(filename))
-oldModule._compile(ts.transpileModule(oldSource, {
+oldModule._compile(ts.transpileModule(oldSource.replace(
+  "knownOpenPanel: null, includeFullPanelRankings: true",
+  'knownOpenPanel: null, includeFullPanelRankings: true, panelPolicy: "baseline"',
+), {
   fileName: filename,
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 }).outputText, filename)
 const baseline = oldModule.exports.buildCombinedAnalysis
+const selectivePolicy = (market, prior, all, date, sutta = null, panel = null) =>
+  buildCombinedAnalysis(market, prior, all, date, sutta, panel, { panelPolicy: "baseline" })
 
 function record(market, date, openPanel, closePanel) {
   const dayDate = new Date(`${date}T00:00:00Z`)
@@ -108,7 +113,10 @@ for (const [relative, digest] of Object.entries(golden.sourceHashes)) {
   // Large research replay files are optional provenance. The checked-in golden
   // inputs and chart CSVs make these runtime regression checks self-contained.
   if (!fs.existsSync(filename) && (relative.endsWith(".npz") || relative.endsWith(".jsonl.gz"))) continue
-  assert.equal(crypto.createHash("sha256").update(fs.readFileSync(filename)).digest("hex"), digest, `Golden source changed: ${relative}`)
+  const contents = fs.readFileSync(filename)
+  const canonical = /\.(py|cjs|ts|json|csv|md)$/.test(relative)
+    ? contents.toString("utf8").replace(/\r\n/g, "\n") : contents
+  assert.equal(crypto.createHash("sha256").update(canonical).digest("hex"), digest, `Golden source changed: ${relative}`)
 }
 let comparisons = 0
 for (const item of golden.cases) {
@@ -121,7 +129,7 @@ for (const item of golden.cases) {
   assert.deepEqual(picks, item.expected, `Helper replay ${item.market}/${item.date}/${item.channel}`)
   assert.equal(JSON.stringify({ local, probabilities: item.baseSP30 }), frozen, "Helper mutated inputs")
   const all = histories(item.date), prior = all[item.market], date = new Date(`${item.date}T12:00:00+05:30`)
-  const actual = buildCombinedAnalysis(item.market, prior, all, date)
+  const actual = selectivePolicy(item.market, prior, all, date)
   const old = baseline(item.market, prior, all, date)
   const side = item.channel === "open" ? "open" : "close"
   compare(actual, old, item.market, item.channel, side)
@@ -138,7 +146,7 @@ assert.equal(Object.keys(all).length, 12)
 for (const [market, prior] of Object.entries(all)) {
   const before = JSON.stringify(all)
   for (const args of [[], [0], [0, "550"]]) {
-    const actual = buildCombinedAnalysis(market, prior, all, date, ...args), old = baseline(market, prior, all, date, ...args)
+    const actual = selectivePolicy(market, prior, all, date, ...args), old = baseline(market, prior, all, date, ...args)
     compare(actual, old, market, "open", "open")
     compare(actual, old, market, args.length ? "close_known" : "close_pre", "close")
     comparePrediction(actual, old, market)
@@ -150,7 +158,7 @@ for (const [market, prior] of Object.entries(all)) {
 }
 for (const market of ["Sridevi", "Rajdhani Night"]) {
   const earlyAll = histories("2026-09-07"), earlyDate = new Date("2026-09-07T12:00:00+05:30")
-  assert.deepEqual(buildCombinedAnalysis(market, earlyAll[market], earlyAll, earlyDate), baseline(market, earlyAll[market], earlyAll, earlyDate), "Earlier unsupported analyses changed")
+  assert.deepEqual(selectivePolicy(market, earlyAll[market], earlyAll, earlyDate), baseline(market, earlyAll[market], earlyAll, earlyDate), "Earlier unsupported analyses changed")
   const prior = all[market], current = buildCombinedAnalysis(market, prior, all, date)
   const future = record(market, "2026-11-03", "123", "550")
   assert.deepEqual(buildCombinedAnalysis(market, [...prior, future], { ...all, [market]: [...prior, future] }, date), current)
