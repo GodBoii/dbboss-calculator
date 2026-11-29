@@ -17,7 +17,7 @@ import {
   buildPresentDigitsPredictionFromPanels,
   type PresentDigitSidePrediction,
 } from "@/lib/present-digits"
-import type { PanelRecord } from "@/lib/db"
+import { getRecordISODate, type PanelRecord } from "@/lib/db"
 import {
   buildCloseSuttaRanking,
   buildJodis,
@@ -29,7 +29,9 @@ import { ConfidenceBadge } from "./analysis/AnalysisWidgets"
 import { getVerifiedDpCalls } from "@/lib/verified-dp-call"
 import { loadAnalysisHistory } from "@/lib/analysis-history"
 import { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "@/lib/analysis-markets"
-import { indiaHour } from "@/lib/india-time"
+import { indiaHour, indiaISODate } from "@/lib/india-time"
+import { canonicalPanel } from "@/lib/predictor/panel-utils"
+import { improveJodiClosePicks } from "@/lib/predictor/jodi-close-picks"
 import { useAnalysisMetrics } from "@/hooks/useAnalysisMetrics"
 import { SUTTA_MODEL_VERSION } from "@/lib/app-version"
 import { SUTTA_PREDICTION_COUNT } from "@/lib/prediction-contract"
@@ -177,11 +179,18 @@ export default function AnalysisSection() {
   const requestRef = useRef<AbortController | null>(null)
   const [historyNotice, setHistoryNotice] = useState("")
   useEffect(() => () => requestRef.current?.abort(), [])
-  const jodiResult = useMemo(() => analysisVersion === "v2" && combined && baseJodiResult ? {
-    ...baseJodiResult, adjustedClosePicks: combined.close.rankedPanels, adjustedClosePanelPicks: combined.close.panelPicks,
-    adjustedCloseDpPicks: combined.close.dpPicks, adjustedCloseDpDigitFocus: combined.prediction.closeDpDigitFocus,
-    kindPrediction: combined.prediction.closeKindPrediction,
-  } : baseJodiResult, [analysisVersion, combined, baseJodiResult])
+  const jodiResult = useMemo(() => {
+    if (!baseJodiResult || !baseResult) return null
+    if (analysisVersion === "v1") {
+      return improveJodiClosePicks(baseJodiResult, baseResult.market, cachedRecords, allMarketsRecords,
+        new Date(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO))
+    }
+    return combined ? {
+      ...baseJodiResult, adjustedClosePicks: combined.close.rankedPanels, adjustedClosePanelPicks: combined.close.panelPicks,
+      adjustedCloseDpPicks: combined.close.dpPicks, adjustedCloseDpDigitFocus: combined.prediction.closeDpDigitFocus,
+      kindPrediction: combined.prediction.closeKindPrediction,
+    } : baseJodiResult
+  }, [analysisVersion, combined, baseJodiResult, baseResult, cachedRecords, allMarketsRecords])
 
   // ── Copy helpers ─────────────────────────────────────────────────────────
   const [copyingKey, setCopyingKey] = useState<string | null>(null)
@@ -198,8 +207,19 @@ export default function AnalysisSection() {
   // ── Jodi Model: compute when user enters Open Sutta ──────────────────────
   const runJodiModel = useCallback((sutta: number, panelStr: string | null) => {
     if (!baseResult) return
-    const ctx = buildContextFromResult(baseResult)
-    const analysis = computeJodiAnalysis(sutta, panelStr, cachedRecordsRef.current, ctx, baseResult.closeDpKindContext)
+    const target = new Date(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO)
+    const iso = indiaISODate(target)
+    const prior = cachedRecordsRef.current.filter(row => {
+      const date = getRecordISODate(row)
+      return date !== null && date < iso
+    })
+    const contextResult = baseResult.analysisAsOfISO
+      ? analyzeMarket(baseResult.market, prior, allMarketsRecordsRef.current, target, { knownOpenPanel: null })
+      : baseResult
+    if (!contextResult) return
+    const ctx = buildContextFromResult(contextResult)
+    const analysis = computeJodiAnalysis(sutta, canonicalPanel(panelStr), prior, ctx, contextResult.closeDpKindContext,
+      { includeFullPanelOrder: true })
     setJodiResult(analysis)
     setPicksSubTab("jodi")
   }, [baseResult])
@@ -316,7 +336,7 @@ export default function AnalysisSection() {
           selectedMarket,
           openSuttaInput,
           allMarketsRecords,
-          new Date(result.analysisDateISO),
+          new Date(openSuttaInput === null ? result.analysisDateISO : result.analysisAsOfISO ?? result.analysisDateISO),
         )
       : [],
     [analysisVersion, combined, result, jodiResult, cachedRecords, selectedMarket, openSuttaInput, allMarketsRecords],
