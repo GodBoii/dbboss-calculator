@@ -77,6 +77,14 @@ export function formatBetForCopy(
   return tokens.join("\u0000") === formattedTokens.join("\u0000") ? formatted : rawBet
 }
 
+export function formatRandomBetForCopy(rawBet: string): string {
+  if (!rawBet) return rawBet
+
+  const format = BET_COPY_FORMATS[Math.floor(Math.random() * BET_COPY_FORMATS.length)]
+  const style = BET_COPY_TEXT_STYLES[Math.floor(Math.random() * BET_COPY_TEXT_STYLES.length)]
+  return convertStandardBetText(rawBet, format.id, style.id).output
+}
+
 export function convertStandardBetText(
   input: string,
   format: BetCopyFormatId,
