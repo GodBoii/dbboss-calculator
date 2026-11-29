@@ -27,6 +27,7 @@ import { AnalysisTabs } from "./analysis/AnalysisTabs"
 import { BetCopyDesk } from "./analysis/BetCopyDesk"
 import { ConfidenceBadge } from "./analysis/AnalysisWidgets"
 import { getVerifiedDpCalls } from "@/lib/verified-dp-call"
+import { formatRandomBetForCopy } from "@/lib/bet-copy-format"
 import { loadAnalysisHistory } from "@/lib/analysis-history"
 import { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "@/lib/analysis-markets"
 import { indiaHour, indiaISODate } from "@/lib/india-time"
@@ -196,7 +197,8 @@ export default function AnalysisSection() {
   const [copyingKey, setCopyingKey] = useState<string | null>(null)
 
   const handleCopy = useCallback((key: string, text: string) => {
-    navigator.clipboard.writeText(text).then(() => {
+    if (!text) return
+    navigator.clipboard.writeText(formatRandomBetForCopy(text)).then(() => {
       setCopyingKey(key)
       setTimeout(() => setCopyingKey(null), 1800)
     }).catch(() => {
