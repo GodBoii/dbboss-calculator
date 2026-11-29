@@ -1,7 +1,7 @@
 import { getRecordISODate, type PanelRecord } from "../db";
 import { indiaISODate, indiaDayOfMonth, indiaDayIndex, indiaNoon } from "../india-time";
 import type { PredictionResult } from "./types";
-import { PANEL_PREDICTION_COUNT } from "../prediction-contract";
+import { historicalCutoffISO, PANEL_PREDICTION_COUNT } from "../prediction-contract";
 import { getMarketCalibration } from "./calibration";
 import {
   HIGH_VOL_SET,
@@ -9,7 +9,7 @@ import {
   MEDIUM_VOL_SET,
   VOL_MULTIPLIER,
 } from "./market-config";
-import { isSequential, isTriple } from "./panel-utils";
+import { ALL_PANELS, isSequential, isTriple } from "./panel-utils";
 import { computeSuttaDroughts, countSuttaSignals, getSuttaSignal } from "./sutta-signals";
 import { flattenRecords } from "./data";
 import {
@@ -30,7 +30,8 @@ import {
   mergeOperatorIntoDpContext,
 } from "./operator-psychology";
 import { applyPrecisionKindOverride } from "./precision-kind-overrides";
-import { predictDpPanels } from "./dp-panel-model";
+import { predictDpPanels, type DpPanelPrediction } from "./dp-panel-model";
+import { rankWithPanelFrequencies, weekdayPanelCounts } from "./weekday-panels";
 import {
   CLOSE_SCORE_TUNING,
   CURRENT_SCORE_TUNING,
@@ -49,6 +50,7 @@ const CLOSE_LAG3_PROFILE_MARKETS = new Set([
   "Sridevi Night",
   "Main Bazar",
 ]);
+const LEGAL_PANELS = new Set(ALL_PANELS);
 
 export { PANEL_PREDICTION_COUNT } from "../prediction-contract";
 
@@ -81,11 +83,12 @@ export function analyzeMarket(
     /** Today's declared Open panel. Auto-detected from a trailing Open-only record when omitted. */
     knownOpenPanel?: string | null;
     includeFullPanelRankings?: boolean;
+    panelPolicy?: "baseline";
+    dpPrediction?: DpPanelPrediction | null;
   } = {},
 ): PredictionResult | null {
   if (records.length === 0) return null;
 
-  const suppliedRecords = records;
   const requestedISO = analysisDate.toISOString();
   const currentISO = indiaISODate(analysisDate);
   const declaredOpen = options.knownOpenPanel !== undefined ? options.knownOpenPanel : findDeclaredOpenPanel(records, analysisDate);
@@ -350,10 +353,55 @@ export function analyzeMarket(
     }
   }
 
+  const useWeekdayPanels = options.panelPolicy !== "baseline" && options.panelModel !== "legacy";
+  const pooled = useWeekdayPanels ? weekdayPanelCounts(marketName, allMarketsRecords, targetISO) : null;
+  let openSpPicks = openPanelPicks.filter(pick => pick.kind === "SP" && !pick.isTriple);
+  let closeSpPicks = closePanelPicks.filter(pick => pick.kind === "SP" && !pick.isTriple);
+  if (pooled) {
+    const completeByDate = new Map<string, PanelRecord>();
+    const cutoff = historicalCutoffISO(targetISO);
+    for (const row of records) {
+      const date = getRecordISODate(row);
+      if (date && date >= cutoff && LEGAL_PANELS.has(row.openPanel) && LEGAL_PANELS.has(row.closePanel)) {
+        completeByDate.set(date, row);
+      }
+    }
+    if (completeByDate.size >= 180) {
+      const openCounts = new Map<string, number>();
+      const openWeekdayCounts = new Map<string, number>();
+      for (const row of completeByDate.values()) {
+        openCounts.set(row.openPanel, (openCounts.get(row.openPanel) ?? 0) + 1);
+        if (row.day === todayDayName) {
+          openWeekdayCounts.set(row.openPanel, (openWeekdayCounts.get(row.openPanel) ?? 0) + 1);
+        }
+      }
+      const openFrequencies = new Map(openSpPicks.map(({ panel }) => [panel,
+        (openCounts.get(panel) ?? 0) + 0.12 * (pooled.open.get(panel) ?? 0) + 0.9 * (openWeekdayCounts.get(panel) ?? 0),
+      ]));
+      openSpPicks = rankWithPanelFrequencies(openSpPicks, openFrequencies, 0.75);
+      if (closePanelModel === "top10-with-open") {
+        closeSpPicks = rankWithPanelFrequencies(closeSpPicks, pooled.close, 0.5);
+      } else if (!declaredOpenPanel) {
+        const recentClose = new Map<string, number>();
+        const recentDates = [...completeByDate.keys()].sort().slice(-180);
+        for (const date of recentDates) {
+          const { closePanel } = completeByDate.get(date)!;
+          recentClose.set(closePanel, (recentClose.get(closePanel) ?? 0) + 1);
+        }
+        const closeFrequencies = new Map(closeSpPicks.map(({ panel }) => [panel,
+          2 * (recentClose.get(panel) ?? 0) + 0.12 * (pooled.close.get(panel) ?? 0),
+        ]));
+        closeSpPicks = rankWithPanelFrequencies(closeSpPicks, closeFrequencies, 0.75);
+        closePanelPicks = rankWithPanelFrequencies(closePanelPicks, pooled.close, 0);
+        closePanelModel = "pooled-pre-open";
+      }
+    }
+  }
+
   // DP panel lists come from the v3 conditional-logit model (research/dp_panel_v3).
   // The legacy heuristic scorer is kept only as a fallback.
-  const dpRecords = declaredOpenPanel ? [...records, ...suppliedRecords.filter(row => getRecordISODate(row) === targetISO && !row.closePanel)] : records;
-  const dpModel = predictDpPanels(marketName, dpRecords, allMarketsRecords, analysisDate);
+  const dpModel = options.dpPrediction !== undefined ? options.dpPrediction
+    : predictDpPanels(marketName, records, allMarketsRecords, analysisDate, { knownOpenPanel: declaredOpenPanel });
   const openDpPicks = dpModel?.openPicks ?? boostDoublePanelFocusPicks(
     scoreDoublePanelsForPosition(
       openEntries,
@@ -438,6 +486,7 @@ export function analyzeMarket(
     openPanelPicks: openPanelPicks.slice(0, PANEL_PREDICTION_COUNT),
     closePicks: closePicks.slice(0, 30),
     closePanelPicks: closePanelPicks.slice(0, PANEL_PREDICTION_COUNT),
+    ...(options.panelPolicy !== "baseline" ? { spPanelPicks: { open: openSpPicks.slice(0, 30), close: closeSpPicks.slice(0, 30) } } : {}),
     ...(options.includeFullPanelRankings ? { panelRankings: { open: openPanelPicks, close: closePanelPicks } } : {}),
     closePanelModel,
     declaredOpenPanel: declaredOpenPanel ?? null,
