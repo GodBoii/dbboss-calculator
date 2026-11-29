@@ -16,6 +16,7 @@ const selectiveReference = JSON.parse(fs.readFileSync(path.join(__dirname, "fixt
 const source = fs.readFileSync(path.join(__dirname, "..", reference.source), "utf8").replace(/\r\n/g, "\n")
 assert.equal(crypto.createHash("sha256").update(source).digest("hex"), reference.sourceLF_SHA256, "Frozen source data changed")
 const legal = new Set(ALL_PANELS)
+const baselinePolicy = { panelPolicy: "baseline" }
 const byKey = new Map()
 for (const line of source.trim().split("\n").slice(1)) {
   const [date, market, open, close] = line.split(",")
@@ -55,14 +56,14 @@ for (const fixture of fixtures) {
   const all = histories(fixture.date), prior = all[fixture.market]
   const actual = events.find(e=>e.market===fixture.market&&e.date===fixture.date)
   const date = new Date(`${fixture.date}T12:00:00+05:30`)
-  const prediction = analyzeMarket(fixture.market,prior,all,date)
+  const prediction = analyzeMarket(fixture.market,prior,all,date,baselinePolicy)
   const adjusted = computeJodiAnalysis(actual.record.openSutta,actual.open,prior,buildContextFromResult(prediction),prediction.closeDpKindContext)
   const payload = {prediction,adjusted,open:buildOpenSuttaRanking(prediction.openPicks,prediction.openSuttaDroughts,prior,fixture.market,date,all),close:buildCloseSuttaRanking(prediction.closePicks,prediction.closeSuttaDroughts,prior,fixture.market,null,all,date)}
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'),fixture.sha256,`V1 changed: ${fixture.market}/${fixture.date}`)
   const before = JSON.stringify({ prior, all })
   const row = fixture
-  const pre = buildCombinedAnalysis(fixture.market,prior,all,date)
-  const known = buildCombinedAnalysis(fixture.market,prior,all,date,actual.record.openSutta,actual.open)
+  const pre = buildCombinedAnalysis(fixture.market,prior,all,date,null,null,baselinePolicy)
+  const known = buildCombinedAnalysis(fixture.market,prior,all,date,actual.record.openSutta,actual.open,baselinePolicy)
   assert.equal(pre.status,'ready'); assert.equal(known.status,'ready')
   for (const [side,channel,analysis] of [['open','open',pre],['close','close_pre',pre],['close','close_known',known]]) {
     for(const [field,task] of [['panelPicks','all10'],['spPicks','sp30'],['dpPicks','dp20']]) {
@@ -86,10 +87,47 @@ assert.deepEqual(buildCombinedAnalysis('Kalyan',prior,all,date),buildCombinedAna
 const zero=buildCombinedAnalysis('Kalyan',prior,all,date,0)
 assert.equal(zero.status,'ready');assert.equal(zero.knownOpenSutta,0)
 
+for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
+  const market = "Kalyan"
+  const history = histories(iso)
+  const own = history[market]
+  const target = new Date(`${iso}T12:00:00+05:30`)
+  const v1 = analyzeMarket(market, own, history, target)
+  const v2 = buildCombinedAnalysis(market, own, history, target)
+  assert.equal(v2.status, "ready")
+  for (const prediction of [v1, v2.prediction]) {
+    assert.equal(prediction.closePanelModel, iso === "2026-10-05" ? "pooled-pre-open" : "legacy-pre-open")
+    for (const side of ["open", "close"]) {
+      const panels = prediction.spPanelPicks[side].map(pick => pick.panel)
+      assert.equal(new Set(panels).size, 30)
+      assert(panels.every(panel => legal.has(panel) && new Set(panel).size === 3))
+    }
+  }
+  const oldV1 = analyzeMarket(market, own, history, target, baselinePolicy)
+  const oldV2 = buildCombinedAnalysis(market, own, history, target, null, null, baselinePolicy)
+  for (const [current, old] of [[v1, oldV1], [v2.prediction, oldV2.prediction]]) {
+    assert.deepEqual(current.openPicks, old.openPicks)
+    assert.deepEqual(current.closePicks, old.closePicks)
+    if (iso !== "2026-10-05") assert.deepEqual(current.closePanelPicks, old.closePanelPicks)
+  }
+}
+const monday = new Date("2026-10-05T12:00:00+05:30")
+const pool = histories("2026-10-05")
+const kalyan = pool.Kalyan
+const confirmed = analyzeMarket("Kalyan", kalyan, pool, monday, { knownOpenPanel: "550" })
+const partial = { ...kalyan.at(-1), id: "Kalyan|2026-10-05", dateRangeStart: "05/10/2026", day: "Monday",
+  dateRangeEnd: "2026-10-05", openPanel: "550", openSutta: 0, closePanel: "", jodi: "", closeSutta: -1 }
+const detected = analyzeMarket("Kalyan", [...kalyan, partial], pool, monday)
+assert.equal(confirmed.closePanelModel, "top10-with-open")
+assert.deepEqual(confirmed, detected)
+assert.notDeepEqual(confirmed.closeDpPicks, analyzeMarket("Kalyan", kalyan, pool, monday).closeDpPicks)
+
 // These hashes came from the exact pre-integration backtest implementation.
 for(const fixture of JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/analysis-v1-baseline.json'))).backtests) {
   const history=histories(fixture.date)
-  const report=runMarketBacktest(fixture.market,history[fixture.market],history,{days:fixture.days})
+  const report=runMarketBacktest(fixture.market,history[fixture.market],history,{
+    days:fixture.days, predictor:(market,records,all,date,options)=>analyzeMarket(market,records,all,date,{...options,...baselinePolicy}),
+  })
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(report)).digest('hex'),fixture.sha256,'V1 backtest changed')
 }
 console.log(`Passed: ${fixtures.length} unchanged V1 cases, ${parity} V2 list comparisons (original frozen lists except explicitly approved selective routes), input immutability, future exclusion, Sutta 0, all copy counts, and original backtests.`)
