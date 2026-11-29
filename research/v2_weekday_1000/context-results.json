@@ -1,0 +1,2852 @@
+{
+  "close_pre": {
+    "training": 3955,
+    "draws": [
+      429,
+      231,
+      209,
+      159
+    ],
+    "baseline": {
+      "mixed_v2": [
+        132,
+        75,
+        66,
+        47
+      ],
+      "v2_sp60": [
+        150,
+        88,
+        79,
+        57
+      ],
+      "fitted60": [
+        150,
+        91,
+        80,
+        66
+      ]
+    },
+    "candidates": [
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -1,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -1,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          0,
+          -2,
+          -4,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          0,
+          -2,
+          -4,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -5,
+          -4,
+          12
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -5,
+          -4,
+          12
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -1,
+          -1,
+          -2
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -1,
+          -1,
+          -2
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          0,
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          0,
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -5,
+          -9,
+          -7,
+          8
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -5,
+          -9,
+          -7,
+          8
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          3,
+          -5,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          3,
+          -5,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          5,
+          -1,
+          -7,
+          -5
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          5,
+          -1,
+          -7,
+          -5
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          1,
+          -3,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          1,
+          -3,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          8,
+          -1,
+          1,
+          2
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          8,
+          -1,
+          1,
+          2
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          17,
+          -2,
+          -8,
+          -5
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          17,
+          -3,
+          -8,
+          -5
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -2,
+          1,
+          -6,
+          -3
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -2,
+          1,
+          -6,
+          -3
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -4,
+          -4,
+          -6,
+          8
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -4,
+          -4,
+          -6,
+          8
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -3,
+          -1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -3,
+          -1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          1,
+          -4,
+          -4,
+          -1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          1,
+          -4,
+          -4,
+          -1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          0,
+          -8,
+          -7,
+          9
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          0,
+          -8,
+          -7,
+          9
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          0,
+          -3,
+          -2,
+          1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          0,
+          -3,
+          -2,
+          1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          3,
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          3,
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          10,
+          -10,
+          -6,
+          -7
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          10,
+          -10,
+          -6,
+          -7
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          1,
+          -4,
+          -4,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          1,
+          -4,
+          -4,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          15,
+          -5,
+          -12,
+          -3
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          15,
+          -5,
+          -12,
+          -3
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          1,
+          -2,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          1,
+          -2,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          4,
+          1,
+          -5,
+          1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          4,
+          1,
+          -5,
+          1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          2,
+          -4,
+          -8,
+          1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          2,
+          -4,
+          -8,
+          1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          2,
+          -2,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          2,
+          -2,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          4,
+          -1,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          4,
+          -1,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          2,
+          -5,
+          -5,
+          2
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          2,
+          -5,
+          -5,
+          2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          0,
+          0,
+          1,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          0,
+          0,
+          1,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          4,
+          -1,
+          3,
+          0
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          4,
+          -1,
+          3,
+          0
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          12,
+          -12,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          12,
+          -12,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -4,
+          -2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -4,
+          -2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          5,
+          -4,
+          -4,
+          -1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          5,
+          -4,
+          -4,
+          -1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          9,
+          -8,
+          -7,
+          -7
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          9,
+          -8,
+          -7,
+          -7
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -4,
+          -2,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -4,
+          -2,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          2,
+          -2,
+          -6,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          2,
+          -2,
+          -6,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -7,
+          -9,
+          4
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -7,
+          -9,
+          4
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -3,
+          -2,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -3,
+          -2,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -3,
+          -6,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -3,
+          -6,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -9,
+          -2,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -9,
+          -2,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          1,
+          -2,
+          -2,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          1,
+          -2,
+          -2,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          2,
+          -3,
+          -2,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          2,
+          -3,
+          -2,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          2,
+          -11,
+          -5,
+          -4
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          2,
+          -11,
+          -5,
+          -4
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          0,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          0,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          1,
+          -2,
+          -5,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          1,
+          -2,
+          -5,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -11,
+          -3,
+          3
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -11,
+          -3,
+          3
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          4,
+          -2,
+          -1,
+          4
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          0,
+          -5,
+          0,
+          6
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          9,
+          -2,
+          2,
+          6
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          2,
+          -1,
+          -3,
+          -1
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          2,
+          -1,
+          4,
+          3
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          7,
+          1,
+          6,
+          -2
+        ]
+      },
+      {
+        "model": "sp_tree_history_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          6,
+          -5,
+          -2,
+          -2
+        ]
+      },
+      {
+        "model": "sp_tree_history_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          6,
+          -7,
+          -10,
+          0
+        ]
+      },
+      {
+        "model": "sp_tree_history_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          0,
+          -5,
+          -11,
+          0
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          4,
+          4,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          2,
+          -3,
+          -1,
+          4
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -3,
+          -5,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          10,
+          4,
+          -1,
+          4
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          1,
+          -2,
+          3,
+          2
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          3,
+          -6,
+          4,
+          -1
+        ]
+      },
+      {
+        "model": "sp_tree_scheduled_markets_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -7,
+          -1,
+          -4,
+          -2
+        ]
+      },
+      {
+        "model": "sp_tree_scheduled_markets_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -8,
+          -2,
+          -2,
+          0
+        ]
+      },
+      {
+        "model": "sp_tree_scheduled_markets_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          0,
+          -5,
+          -6,
+          0
+        ]
+      }
+    ],
+    "selected": {
+      "all": {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          10,
+          4,
+          -1,
+          4
+        ],
+        "held_p": 0.3719314034298285,
+        "held_interval_pp": [
+          -2.2728891478891478,
+          4.032258064516129
+        ],
+        "hits_by_period": [
+          160,
+          95,
+          79,
+          70
+        ],
+        "delayed_hits_by_period": [
+          155,
+          93,
+          78,
+          69
+        ]
+      },
+      "sp_specific": {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          10,
+          4,
+          -1,
+          4
+        ],
+        "held_p": 0.3719314034298285,
+        "held_interval_pp": [
+          -2.2728891478891478,
+          4.032258064516129
+        ],
+        "hits_by_period": [
+          160,
+          95,
+          79,
+          70
+        ],
+        "delayed_hits_by_period": [
+          155,
+          93,
+          78,
+          69
+        ]
+      },
+      "no_same_day": {
+        "model": "sp_logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          7,
+          1,
+          6,
+          -2
+        ],
+        "held_p": 0.37058147092645366,
+        "held_interval_pp": [
+          -3.7791876178504085,
+          5.983033932135727
+        ],
+        "hits_by_period": [
+          157,
+          92,
+          86,
+          64
+        ],
+        "delayed_hits_by_period": [
+          157,
+          92,
+          86,
+          64
+        ]
+      },
+      "same_day_proxy": {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          10,
+          4,
+          -1,
+          4
+        ],
+        "held_p": 0.3719314034298285,
+        "held_interval_pp": [
+          -2.2728891478891478,
+          4.032258064516129
+        ],
+        "hits_by_period": [
+          160,
+          95,
+          79,
+          70
+        ],
+        "delayed_hits_by_period": [
+          155,
+          93,
+          78,
+          69
+        ]
+      }
+    },
+    "diagnostics": {
+      "sp_only": {
+        "hindsight_best_held_hits": 154,
+        "hindsight_best_recipe": [
+          "logit_history_0.03",
+          1.0,
+          true
+        ]
+      },
+      "any_type": {
+        "hindsight_best_held_hits": 154,
+        "hindsight_best_recipe": [
+          "logit_history_0.03",
+          1.0,
+          false
+        ]
+      }
+    },
+    "held_actual_kind_counts": [
+      1,
+      94,
+      273
+    ],
+    "held_perfect_kind_uniform_expected_rate": 0.5439311594202899,
+    "held_baseline_union_hits_over_60": 232,
+    "held_candidate_union_hits_over_60": 254
+  },
+  "close_known": {
+    "training": 3955,
+    "draws": [
+      429,
+      231,
+      209,
+      159
+    ],
+    "baseline": {
+      "mixed_v2": [
+        153,
+        94,
+        67,
+        53
+      ],
+      "v2_sp60": [
+        167,
+        98,
+        77,
+        60
+      ],
+      "fitted60": [
+        165,
+        102,
+        77,
+        65
+      ]
+    },
+    "candidates": [
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -4,
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -4,
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -8,
+          1,
+          5,
+          1
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -8,
+          1,
+          5,
+          1
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -17,
+          -16,
+          7,
+          10
+        ]
+      },
+      {
+        "model": "logit_history_0.03",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -17,
+          -16,
+          7,
+          10
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -6,
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -6,
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -10,
+          2,
+          5,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -10,
+          2,
+          5,
+          0
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -16,
+          -17,
+          8,
+          9
+        ]
+      },
+      {
+        "model": "logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -16,
+          -17,
+          8,
+          9
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -1,
+          2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -1,
+          2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          3,
+          0,
+          1,
+          -4
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          3,
+          0,
+          1,
+          -4
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -11,
+          -15,
+          -2,
+          -10
+        ]
+      },
+      {
+        "model": "tree_history_7",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -11,
+          -15,
+          -2,
+          -10
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -4,
+          -6,
+          -2
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -4,
+          -6,
+          -2
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -12,
+          -9,
+          -3,
+          -6
+        ]
+      },
+      {
+        "model": "tree_history_15",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -12,
+          -9,
+          -3,
+          -6
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -5,
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -5,
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -7,
+          -2,
+          4,
+          0
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -7,
+          -2,
+          4,
+          0
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -19,
+          -16,
+          3,
+          8
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.03",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -19,
+          -16,
+          3,
+          8
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -5,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -5,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -6,
+          -1,
+          3,
+          -1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -6,
+          -1,
+          3,
+          -1
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -21,
+          -21,
+          5,
+          12
+        ]
+      },
+      {
+        "model": "logit_prior_markets_0.3",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -21,
+          -21,
+          5,
+          12
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          0,
+          1,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          0,
+          1,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          2,
+          0,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          2,
+          0,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -5,
+          -14,
+          5,
+          -6
+        ]
+      },
+      {
+        "model": "tree_prior_markets_7",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -5,
+          -14,
+          5,
+          -6
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -2,
+          -1,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -2,
+          -1,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          4,
+          -2,
+          0,
+          -2
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          4,
+          -2,
+          0,
+          -2
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -1,
+          -18,
+          3,
+          -6
+        ]
+      },
+      {
+        "model": "tree_prior_markets_15",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -1,
+          -18,
+          3,
+          -6
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -3,
+          1,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -3,
+          1,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -9,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -9,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -22,
+          -14,
+          5,
+          3
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.03",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -22,
+          -14,
+          5,
+          3
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -4,
+          1,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -4,
+          1,
+          -1,
+          0
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -8,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -8,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -25,
+          -13,
+          1,
+          4
+        ]
+      },
+      {
+        "model": "logit_scheduled_markets_0.3",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -25,
+          -13,
+          1,
+          4
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -3,
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -3,
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -3,
+          1,
+          2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -3,
+          1,
+          2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -14,
+          -5,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_7",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -14,
+          -5,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -3,
+          2,
+          -1,
+          -3
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -3,
+          2,
+          -1,
+          -3
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          3,
+          5,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          3,
+          5,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -6,
+          -8,
+          -2,
+          -2
+        ]
+      },
+      {
+        "model": "tree_scheduled_markets_15",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -6,
+          -8,
+          -2,
+          -2
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -3,
+          3,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -3,
+          3,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -5,
+          5,
+          2,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -5,
+          5,
+          2,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -15,
+          -13,
+          -3,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_history",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -15,
+          -13,
+          -3,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -4,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -4,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -5,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -5,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -8,
+          -12,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_prior_markets",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -8,
+          -12,
+          -1,
+          2
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -1,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -1,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -3,
+          1,
+          1,
+          -2
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -3,
+          1,
+          1,
+          -2
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -8,
+          -13,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_scheduled_markets",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -8,
+          -13,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -2,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.25,
+        "sp_only": false,
+        "gains": [
+          -2,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -3,
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 0.5,
+        "sp_only": false,
+        "gains": [
+          -3,
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -14,
+          -15,
+          -3,
+          5
+        ]
+      },
+      {
+        "model": "ensemble_all",
+        "blend": 1.0,
+        "sp_only": false,
+        "gains": [
+          -14,
+          -15,
+          -3,
+          5
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -7,
+          -4,
+          2,
+          1
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -13,
+          -6,
+          2,
+          3
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -6,
+          -4,
+          2,
+          6
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -11,
+          -1,
+          5,
+          -1
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -16,
+          -4,
+          2,
+          3
+        ]
+      },
+      {
+        "model": "sp_logit_history_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -15,
+          -5,
+          0,
+          6
+        ]
+      },
+      {
+        "model": "sp_tree_history_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          7,
+          1,
+          -4,
+          -5
+        ]
+      },
+      {
+        "model": "sp_tree_history_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -3,
+          -5,
+          -5,
+          -3
+        ]
+      },
+      {
+        "model": "sp_tree_history_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -10,
+          -16,
+          -1,
+          -7
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.03",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -2,
+          0,
+          -1,
+          -1
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.03",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -9,
+          -6,
+          3,
+          -1
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.03",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -21,
+          -13,
+          5,
+          -2
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -6,
+          -1,
+          2,
+          -2
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -4,
+          -4,
+          3,
+          0
+        ]
+      },
+      {
+        "model": "sp_logit_scheduled_markets_0.3",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -13,
+          -6,
+          4,
+          -4
+        ]
+      },
+      {
+        "model": "sp_tree_scheduled_markets_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          -8,
+          -2,
+          1,
+          0
+        ]
+      },
+      {
+        "model": "sp_tree_scheduled_markets_7",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          -16,
+          -6,
+          -2,
+          3
+        ]
+      },
+      {
+        "model": "sp_tree_scheduled_markets_7",
+        "blend": 1.0,
+        "sp_only": true,
+        "gains": [
+          -20,
+          -19,
+          -3,
+          6
+        ]
+      }
+    ],
+    "selected": {
+      "all": {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          3,
+          5,
+          1,
+          -1
+        ],
+        "held_p": 0.6040197990100495,
+        "held_interval_pp": [
+          -1.9609220092531392,
+          2.0050125313283207
+        ],
+        "hits_by_period": [
+          168,
+          107,
+          78,
+          64
+        ],
+        "delayed_hits_by_period": [
+          168,
+          107,
+          78,
+          63
+        ]
+      },
+      "sp_specific": {
+        "model": "sp_tree_history_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          7,
+          1,
+          -4,
+          -5
+        ],
+        "held_p": 0.9626018699065046,
+        "held_interval_pp": [
+          -5.370901248234531,
+          0.5128534704370175
+        ],
+        "hits_by_period": [
+          172,
+          103,
+          73,
+          60
+        ],
+        "delayed_hits_by_period": [
+          172,
+          103,
+          73,
+          60
+        ]
+      },
+      "no_same_day": {
+        "model": "sp_tree_history_7",
+        "blend": 0.25,
+        "sp_only": true,
+        "gains": [
+          7,
+          1,
+          -4,
+          -5
+        ],
+        "held_p": 0.9626018699065046,
+        "held_interval_pp": [
+          -5.370901248234531,
+          0.5128534704370175
+        ],
+        "hits_by_period": [
+          172,
+          103,
+          73,
+          60
+        ],
+        "delayed_hits_by_period": [
+          172,
+          103,
+          73,
+          60
+        ]
+      },
+      "same_day_proxy": {
+        "model": "tree_scheduled_markets_15",
+        "blend": 0.5,
+        "sp_only": true,
+        "gains": [
+          3,
+          5,
+          1,
+          -1
+        ],
+        "held_p": 0.6040197990100495,
+        "held_interval_pp": [
+          -1.9609220092531392,
+          2.0050125313283207
+        ],
+        "hits_by_period": [
+          168,
+          107,
+          78,
+          64
+        ],
+        "delayed_hits_by_period": [
+          168,
+          107,
+          78,
+          63
+        ]
+      }
+    },
+    "diagnostics": {
+      "sp_only": {
+        "hindsight_best_held_hits": 159,
+        "hindsight_best_recipe": [
+          "logit_history_0.03",
+          1.0,
+          true
+        ]
+      },
+      "any_type": {
+        "hindsight_best_held_hits": 159,
+        "hindsight_best_recipe": [
+          "logit_history_0.03",
+          1.0,
+          false
+        ]
+      }
+    },
+    "held_actual_kind_counts": [
+      1,
+      94,
+      273
+    ],
+    "held_perfect_kind_uniform_expected_rate": 0.5439311594202899,
+    "held_baseline_union_hits_over_60": 170,
+    "held_candidate_union_hits_over_60": 254
+  }
+}
