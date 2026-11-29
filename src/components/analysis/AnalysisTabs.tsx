@@ -107,7 +107,10 @@ export function AnalysisTabs({
     const panels = result.fittedCloseShortlist
     if (analysisVersion !== "v2" || panels?.length !== 60) return null
     const key = `fitted-close-${effectivePicksSubTab}`
-    return <CopyButton label="Copy model-ranked Close 60" isCopied={copyingKey === key}
+    const label = panels.every(panel => new Set(panel).size === 3)
+      ? "Copy fitted Close 60 SP"
+      : "Copy model-ranked Close 60"
+    return <CopyButton label={label} isCopied={copyingKey === key}
       onClick={() => handleCopy(key, panels.join("-"))} />
   }
   const effectivePicksSubTab = picksSubTab === "jodi" && !jodiResult ? "close" : picksSubTab
