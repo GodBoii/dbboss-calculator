@@ -1,4 +1,4 @@
-import model from "../../research/v2_weekday_1000/open-dp-forward-model.json"
+import model from "./combined-open-dp-weights.json"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { ALL_PANELS, calculateSutta } from "./predictor/panel-utils"
