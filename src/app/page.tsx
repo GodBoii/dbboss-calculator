@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import ProfilePanel from "@/components/ProfilePanel";
+import { formatRandomBetForCopy } from "@/lib/bet-copy-format";
 
 const AnalysisSection = dynamic(() => import("@/components/AnalysisSection"), {
   ssr: false,
@@ -244,7 +245,7 @@ function CalculatorSection() {
   const handleCopy = async () => {
     if (!results.length) return;
     haptic(12);
-    await navigator.clipboard.writeText(results.join("-"));
+    await navigator.clipboard.writeText(formatRandomBetForCopy(results.join("-")));
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -252,7 +253,7 @@ function CalculatorSection() {
   const handleCopySkipped = async () => {
     if (!skippedResults.length) return;
     haptic(12);
-    await navigator.clipboard.writeText(skippedResults.join("-"));
+    await navigator.clipboard.writeText(formatRandomBetForCopy(skippedResults.join("-")));
     setIsSkippedCopied(true);
     setTimeout(() => setIsSkippedCopied(false), 2000);
   };
