@@ -123,6 +123,7 @@ export interface JodiAnalysis {
   adjustedClosePicks: PanelPick[];
   /** Displayed Top-10 Close panels (Top-10 model when the Open panel is known). */
   adjustedClosePanelPicks: PanelPick[];
+  fullClosePanelOrder?: string[];
   adjustedCloseDpPicks: PanelPick[];
   adjustedCloseDpDigitFocus: DpDigitFocus | null;
   kindPrediction: PanelKindPrediction;
