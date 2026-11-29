@@ -22,6 +22,7 @@ export function computeJodiAnalysis(
   records: PanelRecord[],
   ctx: ScoringContext,
   dpKindContext?: DpKindContext,
+  options: { includeFullPanelOrder?: boolean } = {},
 ): JodiAnalysis {
   const jodiCalibration = ctx.calibration as JodiCalibration;
   const jodiStrength = (jodiCalibration.strength ?? 0.8) * JODI_STRENGTH_SCALE;
@@ -143,11 +144,13 @@ export function computeJodiAnalysis(
     // Sutta models consume this Jodi-scored order; keep it unchanged.
     adjustedClosePicks: adjustedPicks.slice(0, 30),
     adjustedClosePanelPicks: displayedClosePicks.slice(0, PANEL_PREDICTION_COUNT),
+    ...(options.includeFullPanelOrder && top10Order ? { fullClosePanelOrder: top10Order } : {}),
     adjustedCloseDpPicks: adjustedCloseDpPicks.slice(0, 30),
     adjustedCloseDpDigitFocus,
     kindPrediction: buildKindPrediction(adjustedPicks, dpKindContext ?? 1.0, 1.3),
     totalMatchingDraws: totalMatches,
   };
+
 }
 
 /**
