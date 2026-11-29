@@ -9,13 +9,17 @@ type Side = "open" | "close";
 const legalPanels = new Set(ALL_PANELS);
 const panelIndex = new Map(ALL_PANELS.map((panel, index) => [panel, index]));
 
+export function isPriorityPanelDay(targetISO: string): boolean {
+  const day = new Date(`${targetISO}T00:00:00Z`).getUTCDay();
+  return day >= 1 && day <= 4;
+}
+
 export function weekdayPanelCounts(
   market: string,
   allMarkets: Record<string, PanelRecord[]>,
   targetISO: string,
 ): Record<Side, Map<string, number>> | null {
-  const day = new Date(`${targetISO}T00:00:00Z`).getUTCDay();
-  if (day < 1 || day > 4) return null;
+  if (!isPriorityPanelDay(targetISO)) return null;
   const cutoff = historicalCutoffISO(targetISO);
   const counts = { open: new Map<string, number>(), close: new Map<string, number>() };
   let draws = 0;
