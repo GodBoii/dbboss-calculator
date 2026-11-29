@@ -35,6 +35,21 @@ export interface CombinedSide {
   absentDigits: number[]
 }
 
+function buildPanelShortlist(side: CombinedSide): string[] {
+  const top = new Set(side.panelPicks.map(pick => pick.panel))
+  const sp = new Set(side.spPicks.map(pick => pick.panel).filter(panel => !top.has(panel)))
+  const dp = new Set(side.dpPicks.map(pick => pick.panel).filter(panel => !top.has(panel)))
+  // Keep every original selection and fill slots lost to overlaps using the
+  // underlying V2 panel order for that kind.
+  for (const pick of side.rankedPanels) {
+    if (sp.size === 30 && dp.size === 20) break
+    if (top.has(pick.panel) || pick.isTriple) continue
+    if (pick.kind === "SP" && sp.size < 30) sp.add(pick.panel)
+    if (pick.kind === "DP" && dp.size < 20) dp.add(pick.panel)
+  }
+  return [...top, ...sp, ...dp]
+}
+
 export type CombinedAnalysis = {
   status: "ready"
   targetDate: string
@@ -228,7 +243,10 @@ export function buildCombinedAnalysis(
   const open = buildSide("open")
   const close = buildSide(declaredSutta === null ? "close_pre" : "close_known")
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
-    ...(options.panelPolicy !== "baseline" ? { spPanelPicks: { open: open.spPicks, close: close.spPicks } } : {}),
+    ...(options.panelPolicy !== "baseline" ? {
+      spPanelPicks: { open: open.spPicks, close: close.spPicks },
+      combinedPanelShortlist: { open: buildPanelShortlist(open), close: buildPanelShortlist(close) },
+    } : {}),
     openPicks: open.rankedPanels, closePicks: close.rankedPanels,
     openDpPicks: open.dpPicks, closeDpPicks: close.dpPicks,
     openDpDigitFocus: buildDpDigitFocus(open.dpPicks), closeDpDigitFocus: buildDpDigitFocus(close.dpPicks),
