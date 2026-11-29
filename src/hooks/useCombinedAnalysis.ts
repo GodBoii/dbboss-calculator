@@ -6,7 +6,7 @@ import type { PanelRecord } from "@/lib/db"
 import type { BacktestReport } from "@/lib/backtest"
 import type { CombinedSuttaAccuracy } from "@/lib/combined-accuracy"
 
-type Request = Omit<CombinedRequest, "copyCount">
+type Request = Omit<CombinedRequest, "copyCount" | "digitOnly">
 interface State {
   request: Request
   analysis: CombinedAnalysis | null
@@ -17,7 +17,7 @@ interface State {
 }
 
 export function useCombinedAnalysis(version: AnalysisVersion, base: PredictionResult | null, records: PanelRecord[],
-  allMarkets: Record<string, PanelRecord[]>, knownOpenSutta: number | null, knownOpenPanel: string | null, copyCount: number) {
+  allMarkets: Record<string, PanelRecord[]>, knownOpenSutta: number | null, knownOpenPanel: string | null, copyCount: number, showOneDigit = false) {
   const request = useMemo<Request | null>(() => version === "v2" && base ? {
     market: base.market, records, allMarkets, analysisDateISO: base.analysisAsOfISO ?? base.analysisDateISO, knownOpenSutta, knownOpenPanel,
   } : null, [version, base, records, allMarkets, knownOpenSutta, knownOpenPanel])
@@ -39,7 +39,7 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: PredictionRe
         const current = previous?.request === request ? previous : initial()
         if (response.kind === "live") return { ...current, analysis: response.analysis, error: null }
         if (response.kind === "metrics") return { ...current, backtest: response.backtest, accuracy: response.accuracy, metricsCount: copyCount }
-        return { ...current, error: response.message }
+        return response.kind === "error" ? { ...current, error: response.message } : current
       })
     }
     worker.onerror = () => {
@@ -49,10 +49,32 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: PredictionRe
     catch { queueMicrotask(() => { if(active) setState({...initial(),error:"V2 inputs could not be sent. Analyze again."}) }) }
     return () => { active = false; worker.terminate() }
   }, [request, copyCount])
+  const [digitResult, setDigitResult] = useState<{ request: Request; picks?: { open: number; close: number }; error?: string } | null>(null)
+  useEffect(() => {
+    if (!request || !showOneDigit) return
+    let active = true
+    const fail = (error: string) => { if (active) setDigitResult({ request, error }) }
+    let worker: Worker | undefined
+    try {
+      worker = new Worker(new URL("../lib/combined-analysis.worker.ts", import.meta.url))
+      worker.onmessage = (event: MessageEvent<CombinedResponse>) => {
+        if (!active) return
+        const response = event.data
+        if (response.kind === "digits") setDigitResult({ request, picks: response.picks })
+        if (response.kind === "error") fail(response.message)
+      }
+      worker.onerror = () => fail("One-digit picks could not be calculated.")
+      worker.postMessage({ ...request, copyCount: 0, digitOnly: true } satisfies CombinedRequest)
+    } catch {
+      queueMicrotask(() => fail("One-digit analysis could not start."))
+    }
+    return () => { active = false; worker?.terminate() }
+  }, [request, showOneDigit])
+  const digitState = digitResult?.request === request ? digitResult : null
   const compatible = request && state && state.request.market === request.market && state.request.records === request.records
     && state.request.allMarkets === request.allMarkets && state.request.analysisDateISO === request.analysisDateISO
   const current = compatible ? state : null
   const pending = request !== null && current?.request !== request
-  return { analysis: current?.analysis ?? null, backtest: current?.backtest ?? null,
+  return { digits: digitState?.picks ?? null, digitError: digitState?.error ?? null, analysis: current?.analysis ?? null, backtest: current?.backtest ?? null,
     accuracy: current?.metricsCount === copyCount ? current.accuracy : null, error: pending ? null : current?.error ?? null, pending }
 }
