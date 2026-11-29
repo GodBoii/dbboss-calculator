@@ -21,7 +21,8 @@ export type CombinedResponse = { kind: "live"; analysis: CombinedAnalysis }
 self.onmessage = (event: MessageEvent<CombinedRequest>) => {
   const request = event.data
   try {
-    const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets, new Date(request.analysisDateISO), request.knownOpenSutta, request.knownOpenPanel)
+    const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets,
+      new Date(request.analysisDateISO), request.knownOpenSutta, request.knownOpenPanel, { includeFittedClose: true })
     self.postMessage({ kind: "live", analysis: live } satisfies CombinedResponse)
     if (live.status !== "ready") return
     const knownCache = new Map<string, CombinedAnalysis>()
