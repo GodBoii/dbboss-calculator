@@ -4,7 +4,7 @@ import {
   supplementPanelHistory,
   type PanelHistoryRecord,
 } from '@/lib/panel-history-supplement'
-import { historicalCutoffISO } from '@/lib/prediction-contract'
+import { coversHistoricalWindow, historicalCutoffISO } from '@/lib/prediction-contract'
 import { normalizeRecords, getRecordISODate } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -68,8 +68,27 @@ export async function GET(request: NextRequest) {
     // Old chart sections can overlap; validate the actual supported window only.
     const primaryPanels = normalizeRecords(filterRecentPanels(parseHtmlForPanels(html, marketName)), marketName, Date.now())
     const independentRows = await independentRowsPromise
-    const supplemented = supplementPanelHistory(primaryPanels, independentRows, marketName)
-    const panels = filterRecentPanels(normalizeRecords(supplemented.panels, marketName, Date.now()))
+    let supplemented = supplementPanelHistory(primaryPanels, independentRows, marketName)
+    let panels = filterRecentPanels(normalizeRecords(supplemented.panels, marketName, Date.now()))
+    const newestISO = panelISODate(panels.at(-1))
+
+    // A short primary chart may still provide enough overlap to verify the archive.
+    if (
+      newestISO && supplemented.audit.supported
+      && supplemented.audit.validationMatches === supplemented.audit.validationOverlap
+      && !coversHistoricalWindow(panelISODate(panels[0]), newestISO)
+    ) {
+      const archiveRows = await fetchIndependentChartRows(marketName, { fromDate: historicalCutoffISO(newestISO) })
+        .catch(() => null)
+      const archive = supplementPanelHistory(primaryPanels, archiveRows, marketName)
+      if (archive.audit.identityAccepted) {
+        const restored = filterRecentPanels(normalizeRecords(archive.panels, marketName, Date.now()))
+        if (coversHistoricalWindow(panelISODate(restored[0]), panelISODate(restored.at(-1)))) {
+          supplemented = archive
+          panels = restored
+        }
+      }
+    }
 
     return Response.json(
       {
@@ -220,8 +239,8 @@ function parseHtmlForPanels(html: string, market: string): ParsedPanel[] {
   return results
 }
 
-function panelISODate(panel: ParsedPanel): string | null {
-  return getRecordISODate(panel)
+function panelISODate(panel?: ParsedPanel): string | null {
+  return panel ? getRecordISODate(panel) : null
 }
 
 function filterRecentPanels(panels: ParsedPanel[]): ParsedPanel[] {
