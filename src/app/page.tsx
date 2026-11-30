@@ -103,11 +103,18 @@ export default function LakshmiBossApp() {
 
         <button
           className="app-profile-btn"
-          onClick={() => { haptic(); setProfileOpen(true); }}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            haptic();
+            setProfileOpen(true);
+          }}
           aria-label="Open profile and settings"
+          aria-haspopup="dialog"
+          aria-controls="profile-settings"
+          aria-expanded={profileOpen}
           id="btn-profile"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <circle cx="10" cy="7" r="3.5" stroke="currentColor" strokeWidth="1.5"/>
             <path d="M3 17c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
           </svg>
@@ -115,19 +122,21 @@ export default function LakshmiBossApp() {
       </header>
 
       <main key={activeTab} className="app-content">
-        {activeTab === "calculator" && <CalculatorSection />}
-        {activeTab === "analysis" && <AnalysisSection />}
-        {activeTab === "live-results" && <LiveResultsSection />}
+        <div className="app-view">
+          {activeTab === "calculator" && <CalculatorSection />}
+          {activeTab === "analysis" && <AnalysisSection />}
+          {activeTab === "live-results" && <LiveResultsSection />}
+        </div>
       </main>
 
-      <nav className="app-tab-bar" aria-label="Main navigation">
+      <nav className="app-tab-bar" aria-label="Main navigation" data-active-tab={activeTab}>
         <button
           id="tab-calculator"
           aria-current={activeTab === "calculator" ? "page" : undefined}
           className={`app-tab-btn ${activeTab === "calculator" ? "app-tab-btn--active" : ""}`}
           onClick={() => { haptic(); setActiveTab("calculator"); }}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
             <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.4"/>
             <path d="M5 6h2M5 9h2M5 12h2M9 6h2M9 9h2M9 12h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
             <rect x="4.5" y="3.5" width="7" height="2" rx="0.5" fill="currentColor" opacity="0.4"/>
@@ -140,7 +149,7 @@ export default function LakshmiBossApp() {
           className={`app-tab-btn ${activeTab === "analysis" ? "app-tab-btn--active" : ""}`}
           onClick={() => { haptic(); setActiveTab("analysis"); }}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
             <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.4"/>
             <path d="M8 4v4l3 2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M2 8h1M13 8h1M8 2v1M8 13v1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
@@ -153,7 +162,7 @@ export default function LakshmiBossApp() {
           className={`app-tab-btn ${activeTab === "live-results" ? "app-tab-btn--active" : ""}`}
           onClick={() => { haptic(); setActiveTab("live-results"); }}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
             <path d="M2 4.5h12M2 8h12M2 11.5h12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
             <circle cx="5" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="7" cy="11.5" r="1.4" fill="currentColor"/>
           </svg>
@@ -274,8 +283,8 @@ function CalculatorSection() {
       {/* ── Configure Card ───────────────────────────────────── */}
       <div className="card calc-configure-card">
         {/* Mode segment */}
-        <div className="calc-section-label">Mode</div>
-        <div className="calc-mode-strip">
+        <div id="calculator-mode-label" className="calc-section-label">Mode</div>
+        <div className="calc-mode-strip" data-mode={mode} role="group" aria-labelledby="calculator-mode-label">
           {CALC_MODES.map((m) => (
             <button
               key={m}
@@ -291,14 +300,14 @@ function CalculatorSection() {
 
         {/* Sutta grid */}
         <div className="calc-section-row">
-          <span className="calc-section-label" style={{ margin: 0 }}>Sutta</span>
+          <span id="calculator-sutta-label" className="calc-section-label">Sutta</span>
           {selectedNumbers.length > 0 && (
             <button className="calc-clear-btn" onClick={() => { haptic(); setSelectedNumbers([]); }}>
               Clear
             </button>
           )}
         </div>
-        <div className="calc-sutta-grid">
+        <div className="calc-sutta-grid" role="group" aria-labelledby="calculator-sutta-label">
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
             <button
               key={n}
@@ -312,16 +321,16 @@ function CalculatorSection() {
         </div>
 
         {multiPanelMode && (
-          <>
+          <div className="calc-extra-digits">
             <div className="calc-section-row">
-              <span className="calc-section-label" style={{ margin: 0 }}>{mode}</span>
+              <span id="calculator-extra-digits-label" className="calc-section-label">{mode}</span>
               {selectedPanelDigits.length > 0 && (
                 <button className="calc-clear-btn" onClick={() => { haptic(); setSelectedPanelDigits([]); }}>
                   Clear
                 </button>
               )}
             </div>
-            <div className="calc-sutta-grid">
+            <div className="calc-sutta-grid" role="group" aria-labelledby="calculator-extra-digits-label">
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <button
                   key={n}
@@ -333,66 +342,69 @@ function CalculatorSection() {
                 </button>
               ))}
             </div>
-          </>
+          </div>
         )}
 
         {/* Common filters — collapsible */}
         <button
           className="calc-filters-toggle"
           aria-expanded={filtersExpanded}
+          aria-controls="calculator-common-filters"
           onClick={() => { haptic(); setFiltersExpanded((v) => !v); }}
         >
-          <span className="calc-section-label" style={{ margin: 0 }}>
+          <span className="calc-section-label">
             Common Filters
             {(common1 || common2) && (
-              <span className="calc-filter-dot" />
+              <span className="calc-filter-dot" aria-hidden="true" />
             )}
           </span>
           <svg
             width="16" height="16" viewBox="0 0 16 16" fill="none"
-            style={{ transform: filtersExpanded ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}
+            className="calc-filters-chevron"
+            aria-hidden="true"
           >
             <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
 
-        {filtersExpanded && (
-          <div className="calc-filters-body">
-            <div className="calc-input-group">
-              <label htmlFor="common-1" className="calc-input-label">Common 1</label>
-              <input
-                id="common-1"
-                type="text"
-                inputMode="numeric"
-                className="calc-input"
-                placeholder="e.g. 1 3 7"
-                value={common1}
-                onChange={(e) => setCommon1(e.target.value.replace(/[^\d\s,-]/g, ""))}
-              />
+        <div className="calc-filters-reveal" id="calculator-common-filters" inert={!filtersExpanded}>
+          <div className="calc-filters-clip">
+            <div className="calc-filters-body">
+              <div className="calc-input-group">
+                <label htmlFor="common-1" className="calc-input-label">Common 1</label>
+                <input
+                  id="common-1"
+                  type="text"
+                  inputMode="numeric"
+                  className="calc-input"
+                  placeholder="e.g. 1 3 7"
+                  value={common1}
+                  onChange={(e) => setCommon1(e.target.value.replace(/[^\d\s,-]/g, ""))}
+                />
+              </div>
+              <div className="calc-input-group">
+                <label htmlFor="common-2" className="calc-input-label">Common 2</label>
+                <input
+                  id="common-2"
+                  type="text"
+                  inputMode="numeric"
+                  className="calc-input"
+                  placeholder="e.g. 2 5 9"
+                  value={common2}
+                  onChange={(e) => setCommon2(e.target.value.replace(/[^\d\s,-]/g, ""))}
+                />
+              </div>
+              {(common1 || common2) && (
+                <button
+                  className="calc-clear-btn calc-clear-btn--filters"
+                  onClick={() => { haptic(); setCommon1(""); setCommon2(""); }}
+                >
+                  Clear Filters
+                </button>
+              )}
             </div>
-            <div className="calc-input-group">
-              <label htmlFor="common-2" className="calc-input-label">Common 2</label>
-              <input
-                id="common-2"
-                type="text"
-                inputMode="numeric"
-                className="calc-input"
-                placeholder="e.g. 2 5 9"
-                value={common2}
-                onChange={(e) => setCommon2(e.target.value.replace(/[^\d\s,-]/g, ""))}
-              />
-            </div>
-            {(common1 || common2) && (
-              <button
-                className="calc-clear-btn"
-                style={{ alignSelf: "flex-start" }}
-                onClick={() => { haptic(); setCommon1(""); setCommon2(""); }}
-              >
-                Clear Filters
-              </button>
-            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* ── Results Card ─────────────────────────────────────── */}
@@ -400,9 +412,9 @@ function CalculatorSection() {
         <div className="calc-results-header">
           <div className="calc-results-title-row">
             <h2 className="calc-results-title">Results</h2>
-            <div className="calc-results-count-badge">
-              {results.length}
-            </div>
+            <output className="calc-results-count-badge" aria-label="Matching panels">
+              <span key={results.length}>{results.length}</span>
+            </output>
           </div>
           <CalculatorCopyButton panels={results} haptic={haptic} />
         </div>
