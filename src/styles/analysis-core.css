@@ -42,8 +42,8 @@
 
 .analysis-section .glass-panel {
   background: var(--surface-card);
-  border-color: transparent;
-  border-radius: 18px;
+  border-color: rgba(255, 242, 225, 0.085);
+  border-radius: 23px;
   box-shadow: none;
   backdrop-filter: none;
   padding: 14px;
@@ -182,7 +182,7 @@
 
 .analysis-version-control { margin-block: 0 18px; }
 .analysis-version-buttons { display: flex; gap: 6px; padding: 4px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; }
-.analysis-version-buttons button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; min-height: 48px; padding: 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #cbd5e1; font: inherit; cursor: pointer; }
+.analysis-version-buttons button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; min-height: 48px; padding: 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #cbd5e1; font: inherit; cursor: pointer; transition: background-color var(--app-motion-control) ease-out, border-color var(--app-motion-control) ease-out, color var(--app-motion-control) ease-out; }
 .analysis-version-buttons button[aria-pressed="true"] { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
 .analysis-version-buttons button:hover:not(:disabled) { background: rgba(255,255,255,.09); }
 .analysis-version-buttons button:focus-visible, .combined-sp-section summary:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
