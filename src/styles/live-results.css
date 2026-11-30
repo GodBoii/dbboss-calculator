@@ -1,10 +1,9 @@
 .live-page { padding-bottom: 18px; }
 .live-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 2px 18px; }
-.live-heading h1 { margin: 3px 0 3px; color: #fff; font-family: "Outfit", sans-serif; font-size: 25px; line-height: 1.1; }
+.live-heading h1 { margin: 3px 0; color: #fff7ed; font: 650 25px/1.1 var(--app-font); letter-spacing: -0.04em; }
 .live-date { color: var(--app-muted); font-size: 13px; }
-.live-refresh { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.7); }
+.live-refresh { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border: 1px solid var(--app-glass-rim); border-radius: 50%; background: var(--app-glass-light), rgba(255, 245, 230, 0.045); color: #fff0dc; cursor: pointer; }
 .live-refresh svg { width: 18px; height: 18px; }
-.live-refresh:active { transform: scale(0.94); }
 .live-refresh:disabled { opacity: 0.45; }
 
 .live-notice-card { display: flex; align-items: center; gap: 11px; padding: 14px; border-color: rgba(232, 160, 32, 0.2); background: linear-gradient(135deg, rgba(232, 160, 32, 0.1), rgba(255, 255, 255, 0.035)); }
