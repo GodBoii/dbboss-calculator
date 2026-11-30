@@ -1,6 +1,6 @@
 import { getRecordISODate, type PanelRecord } from "./db"
 import { MARKET_TIMINGS } from "./market-schedule"
-import { historicalCutoffISO } from "./prediction-contract"
+import { coversHistoricalWindow } from "./prediction-contract"
 
 const CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000
 const RESULT_GRACE_MINUTES = 10
@@ -48,13 +48,7 @@ export function isMarketHistoryFresh(records: PanelRecord[], marketName: string,
   // One newly saved row must not make an old or partially updated snapshot fresh.
   const newestSavedAt = records.reduce((min, record) => Math.min(min, record.savedAt ?? 0), Infinity)
   const dates = records.map(getRecordISODate).filter((date): date is string => date !== null).sort()
-  const newestDate = dates.at(-1)
-  const requiredStart = newestDate ? historicalCutoffISO(newestDate) : null
-  const startTolerance = requiredStart ? new Date(`${requiredStart}T00:00:00Z`) : null
-  startTolerance?.setUTCDate(startTolerance.getUTCDate() + 7)
-  const coversWindow = Boolean(
-    dates[0] && startTolerance && dates[0] <= startTolerance.toISOString().slice(0, 10),
-  )
+  const coversWindow = coversHistoricalWindow(dates[0], dates.at(-1))
   if (records.length <= 50 || !coversWindow || !Number.isFinite(newestSavedAt) || newestSavedAt <= 0 || newestSavedAt > now.getTime() + 60_000 || now.getTime() - newestSavedAt >= CACHE_MAX_AGE_MS) {
     return false
   }
