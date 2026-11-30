@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
 import { APP_VERSION } from "@/lib/app-version";
 import BetFormatConverter from "@/components/BetFormatConverter";
@@ -20,6 +20,14 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
   } = usePWAUpdate();
   const [toast, setToast] = useState<string | null>(null);
   const [formatterOpen, setFormatterOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open === isOpen) return;
+    if (isOpen) dialog.showModal();
+    else dialog.close();
+  }, [isOpen]);
 
   // Declared before effects so it can be referenced in them
   const showToast = useCallback((msg: string) => {
@@ -49,21 +57,24 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className={`profile-backdrop ${isOpen ? "profile-backdrop--open" : ""}`}
-        onClick={() => {
-          haptic();
+      <dialog
+        ref={dialogRef}
+        id="profile-settings"
+        className="app-dialog profile-panel"
+        aria-labelledby="profile-settings-title"
+        onCancel={(event) => {
+          event.preventDefault();
           onClose();
         }}
-        aria-hidden="true"
-      />
-
-      {/* Side Panel */}
-      <aside
-        className={`profile-panel ${isOpen ? "profile-panel--open" : ""}`}
-        role="dialog"
-        aria-label="Profile & Settings"
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX >= bounds.right ||
+              event.clientY < bounds.top || event.clientY >= bounds.bottom) {
+            haptic();
+            onClose();
+          }
+        }}
       >
         {/* Header */}
         <div className="profile-panel-header">
@@ -81,7 +92,7 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
             />
           </div>
           <div className="profile-header-info">
-            <span className="profile-name">Lakshmi Boss</span>
+            <h2 id="profile-settings-title" className="profile-name">Profile &amp; Settings</h2>
             <span className="profile-version">v{APP_VERSION} - PWA</span>
           </div>
           <button
@@ -109,7 +120,12 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
         <button
           type="button"
           className="profile-bet-generator"
-          onClick={() => { haptic(12); setFormatterOpen(true); }}
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            haptic(12);
+            setFormatterOpen(true);
+          }}
         >
           <span className="profile-bet-generator-icon">Aa</span>
           <span>
@@ -192,7 +208,7 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
         </div>
 
         {toast && <div className="profile-toast">{toast}</div>}
-      </aside>
+      </dialog>
       <BetFormatConverter isOpen={formatterOpen} onClose={() => setFormatterOpen(false)} />
     </>
   );
