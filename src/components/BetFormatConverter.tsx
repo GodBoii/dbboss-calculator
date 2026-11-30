@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   BET_COPY_FORMATS,
   BET_COPY_TEXT_STYLES,
@@ -22,8 +22,14 @@ export default function BetFormatConverter({ isOpen, onClose }: BetFormatConvert
   const [betCount, setBetCount] = useState(0)
   const [error, setError] = useState("")
   const [copied, setCopied] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
-  if (!isOpen) return null
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog || dialog.open === isOpen) return
+    if (isOpen) dialog.showModal()
+    else dialog.close()
+  }, [isOpen])
 
   const generate = () => {
     try {
@@ -55,11 +61,19 @@ export default function BetFormatConverter({ isOpen, onClose }: BetFormatConvert
   }
 
   return (
-    <div className="bet-converter-shell" role="dialog" aria-modal="true" aria-label="Generate formatted bets">
+    <dialog
+      ref={dialogRef}
+      className="app-dialog bet-converter-shell"
+      aria-labelledby="bet-converter-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
       <div className="bet-converter-header">
         <div>
           <span className="bet-converter-kicker">BET FORMATTER</span>
-          <h2>Generate formatted bets</h2>
+          <h2 id="bet-converter-title">Generate formatted bets</h2>
         </div>
         <button type="button" className="bet-converter-close" onClick={onClose} aria-label="Close bet formatter">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -135,6 +149,6 @@ export default function BetFormatConverter({ isOpen, onClose }: BetFormatConvert
           </section>
         )}
       </div>
-    </div>
+    </dialog>
   )
 }
