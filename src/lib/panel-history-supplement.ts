@@ -55,10 +55,6 @@ function shiftISODate(isoDate: string, days: number): string {
   return value.toISOString().slice(0, 10)
 }
 
-function todayISO(): string {
-  return indiaISODate()
-}
-
 function isISODate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const date = new Date(`${value}T00:00:00Z`)
@@ -132,7 +128,7 @@ function normalizeIndependentRow(row: IndependentChartRow, market: string): {
 
 export async function fetchIndependentChartRows(
   market: string,
-  throughDate = todayISO(),
+  { throughDate = indiaISODate(), fromDate = shiftISODate(throughDate, -(VALIDATION_WINDOW_DAYS - 1)) } = {},
 ): Promise<IndependentChartRow[] | null> {
   const slug = INDEPENDENT_MARKET_SLUGS[market]
   if (!slug) return null
@@ -141,7 +137,7 @@ export async function fetchIndependentChartRows(
     urlSlug: slug,
     page: 'detailed',
     type: 'detailed',
-    fromDate: shiftISODate(throughDate, -(VALIDATION_WINDOW_DAYS - 1)),
+    fromDate,
     toDate: throughDate,
   })
   const response = await fetch(`${INDEPENDENT_CHART_API}?${query}`, {
@@ -163,7 +159,7 @@ export async function fetchIndependentChartRows(
   ) {
     throw new Error('Independent chart response did not contain results')
   }
-  return payload.results as IndependentChartRow[]
+  return payload.results.filter((row): row is IndependentChartRow => row !== null && typeof row === 'object')
 }
 
 /**
