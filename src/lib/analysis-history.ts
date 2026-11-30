@@ -1,7 +1,6 @@
-import { getRecordsByMarket, normalizeRecords, replaceHistorySnapshot, type PanelRecord } from "./db"
+import { getRecordISODate, getRecordsByMarket, normalizeRecords, replaceHistorySnapshot, type PanelRecord } from "./db"
 import { isMarketHistoryFresh } from "./market-history-freshness"
-import { getRecordISODate } from "./db"
-import { historicalCutoffISO } from "./prediction-contract"
+import { coversHistoricalWindow } from "./prediction-contract"
 import { indiaISODate } from "./india-time"
 import { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "./analysis-markets"
 
@@ -51,7 +50,7 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
         if (records.length < 50) throw new Error(`${market} returned too little history. Saved history was kept.`)
         const newest = getRecordISODate(records[records.length-1])
         const oldest = getRecordISODate(records[0])
-        if (!newest || !oldest || oldest > new Date(Date.parse(`${historicalCutoffISO(newest)}T00:00:00Z`)+7*86400000).toISOString().slice(0,10)) throw new Error(`${market} returned a truncated history window. Saved history was kept.`)
+        if (!coversHistoricalWindow(oldest, newest)) throw new Error(`${market} returned a truncated history window. Saved history was kept.`)
         const historyIssue = additionalMarketHistoryIssue(records,market,new Date())
         if (historyIssue) throw new Error(historyIssue)
         histories[market] = records
