@@ -24,3 +24,15 @@ export function historicalCutoffISO(
   anchor.setUTCDate(Math.min(targetDay, monthEnd))
   return anchor.toISOString().slice(0, 10)
 }
+
+/** Allow one week for non-draw days at the start of the lookback. */
+export function coversHistoricalWindow(
+  oldestISO: string | null | undefined,
+  newestISO: string | null | undefined,
+): boolean {
+  if (!oldestISO || !newestISO) return false
+
+  const startTolerance = new Date(`${historicalCutoffISO(newestISO)}T00:00:00Z`)
+  startTolerance.setUTCDate(startTolerance.getUTCDate() + 7)
+  return oldestISO <= startTolerance.toISOString().slice(0, 10)
+}
