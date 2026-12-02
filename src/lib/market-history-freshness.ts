@@ -1,37 +1,18 @@
 import { getRecordISODate, type PanelRecord } from "./db"
-import { MARKET_TIMINGS } from "./market-schedule"
+import { indiaISODate } from "./india-time"
+import { MARKET_TIMINGS, type MarketSide } from "./market-schedule"
 import { coversHistoricalWindow } from "./prediction-contract"
 
 const CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000
+const RESULT_CHECK_LEAD_MINUTES = 10
 const RESULT_GRACE_MINUTES = 10
+const RESULT_RETRY_MS = 60_000
+const DAY_MS = 86_400_000
 
-function indiaDateAndMinute(now: Date): { isoDate: string; minute: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now)
-  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value
-  const year = value("year")
-  const month = value("month")
-  const day = value("day")
-  const hour = Number(value("hour"))
-  const minute = Number(value("minute"))
-  if (!year || !month || !day || !Number.isInteger(hour) || !Number.isInteger(minute)) {
-    throw new Error("Could not read current market time in Asia/Kolkata")
-  }
-  return { isoDate: `${year}-${month}-${day}`, minute: hour * 60 + minute }
-}
-
-function previousISODate(isoDate: string): string {
-  const previous = new Date(`${isoDate}T00:00:00Z`)
-  previous.setUTCDate(previous.getUTCDate() - 1)
-  return previous.toISOString().slice(0, 10)
-}
+type MarketHistoryStatus =
+  | { kind: "refresh" }
+  | { kind: "current" }
+  | { kind: "waiting"; date: string; side: MarketSide; overdue: boolean; shouldRetry: boolean }
 
 function usuallyClosedThisWeekday(dates: string[], marketDate: string): boolean {
   const target = new Date(`${marketDate}T00:00:00Z`)
@@ -43,33 +24,63 @@ function usuallyClosedThisWeekday(dates: string[], marketDate: string): boolean 
     && !recent.some((date) => new Date(`${date}T00:00:00Z`).getUTCDay() === target.getUTCDay())
 }
 
-/** A six-hour-old snapshot must still contain results already due today. */
-export function isMarketHistoryFresh(records: PanelRecord[], marketName: string, now: Date): boolean {
-  // One newly saved row must not make an old or partially updated snapshot fresh.
-  const newestSavedAt = records.reduce((min, record) => Math.min(min, record.savedAt ?? 0), Infinity)
-  const dates = records.map(getRecordISODate).filter((date): date is string => date !== null).sort()
-  const coversWindow = coversHistoricalWindow(dates[0], dates.at(-1))
-  if (records.length <= 50 || !coversWindow || !Number.isFinite(newestSavedAt) || newestSavedAt <= 0 || newestSavedAt > now.getTime() + 60_000 || now.getTime() - newestSavedAt >= CACHE_MAX_AGE_MS) {
-    return false
+export function getMarketHistoryStatus(
+  records: PanelRecord[],
+  market: string,
+  now: Date,
+  verifiedAt: number | null,
+): MarketHistoryStatus {
+  const currentTime = now.getTime()
+  if (records.length < 50 || verifiedAt === null || !Number.isFinite(verifiedAt) || verifiedAt <= 0
+    || verifiedAt > currentTime + 60_000 || currentTime - verifiedAt >= CACHE_MAX_AGE_MS) {
+    return { kind: "refresh" }
   }
+  const byDate = new Map<string, PanelRecord>()
+  for (const row of records) {
+    const date = getRecordISODate(row)
+    if (date) byDate.set(date, row)
+  }
+  const dates = [...byDate.keys()].sort()
+  const newest = dates.at(-1)
+  if (!newest || !coversHistoricalWindow(dates[0], newest)) return { kind: "refresh" }
+  const timing = MARKET_TIMINGS[market]
+  if (!timing) return { kind: "current" }
 
-  const timing = MARKET_TIMINGS[marketName]
-  if (!timing) return true
-  const india = indiaDateAndMinute(now)
-  let marketDate = india.isoDate
-  let marketMinute = india.minute
-  // Keep checking the prior market date until its next Open begins.
-  if (timing.closeMinutes >= 1440 && marketMinute < timing.openMinutes) {
-    marketDate = previousISODate(marketDate)
-    marketMinute += 1440
+  // A Close time past 24:00 is still part of the original market date.
+  const today = indiaISODate(now)
+  const yesterday = indiaISODate(new Date(currentTime - DAY_MS))
+  let pending: MarketHistoryStatus = { kind: "current" }
+  for (const date of [today, yesterday]) {
+    const row = byDate.get(date)
+    if (!row && (date < newest || usuallyClosedThisWeekday(dates, date))) continue
+    const midnight = Date.parse(`${date}T00:00:00+05:30`)
+    for (const side of ["close", "open"] as const) {
+      const panel = side === "close" ? row?.closePanel : row?.openPanel
+      if (/^\d{3}$/.test(panel ?? "")) continue
+      const scheduledAt = midnight + (side === "close" ? timing.closeMinutes : timing.openMinutes) * 60_000
+      const checkAt = scheduledAt - RESULT_CHECK_LEAD_MINUTES * 60_000
+      if (currentTime < checkAt) continue
+      const status = {
+        kind: "waiting",
+        date,
+        side,
+        overdue: currentTime >= scheduledAt + RESULT_GRACE_MINUTES * 60_000,
+        shouldRetry: verifiedAt < checkAt || currentTime - verifiedAt >= RESULT_RETRY_MS,
+      } as const
+      if (status.overdue) return status
+      if (pending.kind === "current") pending = status
+    }
   }
-  if (usuallyClosedThisWeekday(dates, marketDate)) return true
-  const today = records.findLast((record) => getRecordISODate(record) === marketDate)
-  if (marketMinute >= timing.openMinutes + RESULT_GRACE_MINUTES && !/^\d{3}$/.test(today?.openPanel ?? "")) {
-    return false
-  }
-  if (marketMinute >= timing.closeMinutes + RESULT_GRACE_MINUTES && !/^\d{3}$/.test(today?.closePanel ?? "")) {
-    return false
-  }
-  return true
+  return pending
+}
+
+/** A complete recent snapshot can fall back offline until a missing result is overdue. */
+export function isMarketHistoryFresh(
+  records: PanelRecord[],
+  market: string,
+  now: Date,
+  verifiedAt = records.reduce((oldest, row) => Math.min(oldest, row.savedAt), Infinity),
+): boolean {
+  const status = getMarketHistoryStatus(records, market, now, verifiedAt)
+  return status.kind === "current" || (status.kind === "waiting" && !status.overdue)
 }
