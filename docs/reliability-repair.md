@@ -2,6 +2,13 @@
 
 The repair preserves the fitted V1 and V2 coefficients and shortlist sizes. The app remains a dark mobile calculator with the existing Analysis, Results, Profile, copy controls, and Open inputs. Loading, recovery, stale metrics, and network failures must remain explicit. All market dates use Asia/Kolkata regardless of the phone's timezone.
 
+## Device history sync
+
+1. Keep the 28-month window and all twelve fitted sources. Upgrade the existing IndexedDB database in place and store the last successful source verification separately from panel rows. A legacy snapshot without verification metadata gets one full verification.
+2. On Analyze, check every required market in IST, independent of the selected Day or Night tab. Reuse current histories. Check ten minutes before scheduled results, allow one minute between checks for a still-missing result, and recheck a market after six hours for historical corrections. The Refresh button explicitly verifies the full pool.
+3. Continue to use the existing chart endpoint for markets that need verification. That endpoint returns a full chart window. Validate it before opening a write transaction, then reconcile only changed rows, rows removed by the source or retention window, and verification times. Keep the saved history intact on failure and prevent an older response from overwriting a newer verified snapshot.
+4. Show overdue results and their last check time. Keep the prediction functions, time cutoffs, and historical scoring unchanged. Verify prediction parity on frozen inputs and exercise cold loads, warm loads, cross-session updates, late results, and rollback in Chromium. This adds no server route, recurring job, or Supabase dependency.
+
 ## Sequence
 
 1. Freeze the unmodified scrape API output for all twelve markets. Replay both current models before production edits, through October 17, 2026 IST, over inclusive 7, 30, 90, and 180 calendar-day windows. Use only earlier dates for training. Report pre-Open and known-Open Close separately. Keep every evaluated event and forecast fingerprint.
