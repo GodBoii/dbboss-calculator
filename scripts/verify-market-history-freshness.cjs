@@ -16,7 +16,7 @@ require.extensions['.ts'] = function registerTs(module, filename) {
   module._compile(output, filename)
 }
 
-const { isMarketHistoryFresh } = require(path.join(__dirname, '..', 'src', 'lib', 'market-history-freshness.ts'))
+const { getMarketHistoryStatus, isMarketHistoryFresh } = require(path.join(__dirname, '..', 'src', 'lib', 'market-history-freshness.ts'))
 
 function record(date, market, openPanel, closePanel, savedAt) {
   const [year, month, day] = date.split('-')
@@ -50,6 +50,19 @@ assert.equal(isMarketHistoryFresh(todayOpen, 'Sridevi', afterClose), false)
 const todayComplete = [...sridevi, record('2026-09-28', 'Sridevi', '123', '124', savedAt)]
 assert.equal(isMarketHistoryFresh(todayComplete, 'Sridevi', afterClose), true)
 
+const checkOpen = new Date('2026-09-28T11:26:00+05:30')
+const waiting = (rows, market, now, verifiedAt) => getMarketHistoryStatus(rows, market, new Date(now), verifiedAt)
+assert.deepEqual(waiting(sridevi, 'Sridevi', checkOpen, savedAt), {
+  kind: 'waiting', date: '2026-09-28', side: 'open', overdue: false, shouldRetry: true,
+})
+assert.equal(waiting(sridevi, 'Sridevi', checkOpen, checkOpen.getTime()).shouldRetry, false)
+assert.equal(waiting(sridevi, 'Sridevi', '2026-09-28T11:27:00+05:30', checkOpen.getTime()).shouldRetry, true)
+assert.equal(waiting(sridevi, 'Sridevi', '2026-09-28T17:26:00+05:30', checkOpen.getTime()).kind, 'refresh')
+assert.equal(waiting(todayOpen, 'Sridevi', '2026-09-29T00:25:00+05:30', Date.parse('2026-09-28T22:00:00+05:30')).overdue, true)
+const nextOpen = new Date('2026-09-29T11:36:00+05:30')
+const nextDayWithGap = [...todayOpen, record('2026-09-29', 'Sridevi', '123', '', nextOpen.getTime())]
+assert.equal(waiting(nextDayWithGap, 'Sridevi', nextOpen, nextOpen.getTime()).date, '2026-09-28')
+
 const sunday = new Date('2026-09-27T10:30:00Z') // 16:00 IST
 const sundaySavedAt = sunday.getTime() - 60 * 60 * 1000
 const closedHistory = history('Kalyan', sundaySavedAt).filter((item) => {
@@ -70,6 +83,9 @@ const midnight = new Date('2026-09-28T18:50:00Z') // Sep 29, 00:20 IST
 const mainBazar = history('Main Bazar', midnight.getTime() - 60 * 60 * 1000)
 mainBazar.push(record('2026-09-28', 'Main Bazar', '123', '', midnight.getTime() - 60 * 60 * 1000))
 assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', midnight), false)
+assert.deepEqual(waiting(mainBazar, 'Main Bazar', midnight, midnight.getTime() - 3600000), {
+  kind: 'waiting', date: '2026-09-28', side: 'close', overdue: true, shouldRetry: true,
+})
 assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', new Date('2026-09-28T20:00:00Z')), false)
 mainBazar[mainBazar.length - 1].closePanel = '124'
 assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', midnight), true)
