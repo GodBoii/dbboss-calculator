@@ -6,8 +6,8 @@ import {
 /**
  * IndexedDB persistence layer for DBBoss Analysis.
  *
- * v2: Each record stores a COMPLETE draw — Open Panel, Jodi, Close Panel.
- *     Previous v1 data is auto-dropped on upgrade (user re-scrapes once).
+ * Panels include partial Open results. Market verification times live separately
+ * so confirming a snapshot does not require rewriting unchanged rows.
  */
 
 export interface PanelRecord {
@@ -26,8 +26,16 @@ export interface PanelRecord {
 }
 
 const DB_NAME = 'dbboss_v2'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const STORE_NAME = 'panels'
+const VERIFICATION_STORE = 'historyVerification'
+
+export interface MarketHistorySnapshot {
+  records: PanelRecord[]
+  verifiedAt: number | null
+}
+
+export type VerifiedHistorySnapshot = MarketHistorySnapshot & { verifiedAt: number }
 
 /** @deprecated Prefer HISTORICAL_LOOKBACK_MONTHS; retained for API compatibility. */
 export const RECENT_HISTORY_DAYS = 853
@@ -41,14 +49,14 @@ function openDB(): Promise<IDBDatabase> {
   dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
 
-    request.onupgradeneeded = (event) => {
-      const db = (event.target as IDBOpenDBRequest).result
-      if (db.objectStoreNames.contains(STORE_NAME)) {
-        db.deleteObjectStore(STORE_NAME)
+    request.onupgradeneeded = () => {
+      const db = request.result
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
+        store.createIndex('market', 'market', { unique: false })
+        store.createIndex('savedAt', 'savedAt', { unique: false })
       }
-      const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
-      store.createIndex('market', 'market', { unique: false })
-      store.createIndex('savedAt', 'savedAt', { unique: false })
+      db.createObjectStore(VERIFICATION_STORE)
     }
 
     request.onsuccess = () => {
@@ -138,29 +146,107 @@ export function normalizeRecords(input: unknown, market: string, fetchedAt?: num
   return [...byDate.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([,row]) => row)
 }
 
-/** Validate the whole response before opening the atomic replacement transaction. */
-export async function replaceHistorySnapshot(histories: Record<string, PanelRecord[]>): Promise<void> {
-  const normalized = Object.entries(histories).map(([market,rows]) => {
+function readStoredSnapshot(market: string, rows: unknown, checked: unknown): MarketHistorySnapshot {
+  try {
     const records = filterRecordsByRecentHistory(normalizeRecords(rows, market))
-    if (records.length === 0) throw new HistoryValidationError(market, `No ${market} history was returned. Saved data was kept.`)
-    return [market,records] as const
-  })
+    const verifiedAt = typeof checked === 'number' && Number.isFinite(checked) && checked > 0 ? checked : null
+    return { records, verifiedAt }
+  } catch (error) {
+    if (!(error instanceof HistoryValidationError)) throw error
+    return { records: [], verifiedAt: null }
+  }
+}
+
+/** Read every required market from the same IndexedDB snapshot. */
+export async function getMarketHistorySnapshots(markets: string[]): Promise<Record<string, MarketHistorySnapshot>> {
   const db = await openDB()
-  return new Promise((resolve,reject) => {
-    const tx = db.transaction(STORE_NAME,'readwrite')
-    const store = tx.objectStore(STORE_NAME)
-    for (const [market,rows] of normalized) {
-      const request = store.index('market').openCursor(IDBKeyRange.only(market))
-      request.onsuccess = () => {
-        try {
-          const cursor = request.result
-          if (cursor) { cursor.delete(); cursor.continue() }
-          else for (const record of rows) store.put(record)
-        } catch (error) { tx.abort(); reject(error) }
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_NAME, VERIFICATION_STORE], 'readonly')
+    const panels = tx.objectStore(STORE_NAME).index('market')
+    const verification = tx.objectStore(VERIFICATION_STORE)
+    const reads = markets.map(market => ({
+      market,
+      rows: panels.getAll(market),
+      checked: verification.get(market),
+    }))
+    tx.oncomplete = () => {
+      try {
+        resolve(Object.fromEntries(reads.map(({ market, rows, checked }) =>
+          [market, readStoredSnapshot(market, rows.result, checked.result)])))
+      } catch (error) { reject(error) }
+    }
+    tx.onabort = () => reject(tx.error ?? new Error('Could not read saved history.'))
+  })
+}
+
+function samePanelRecord(previous: PanelRecord, incoming: PanelRecord): boolean {
+  return previous.dateRangeStart === incoming.dateRangeStart && previous.dateRangeEnd === incoming.dateRangeEnd
+    && previous.day === incoming.day && previous.openPanel === incoming.openPanel && previous.closePanel === incoming.closePanel
+    && previous.openSutta === incoming.openSutta && previous.closeSutta === incoming.closeSutta && previous.jodi === incoming.jodi
+    && previous.sourceJodi === incoming.sourceJodi
+}
+
+/** Reconcile complete verified responses with the device cache in one transaction. */
+export async function saveHistorySnapshots(
+  histories: Record<string, VerifiedHistorySnapshot>,
+  signal: AbortSignal,
+): Promise<Record<string, VerifiedHistorySnapshot>> {
+  const db = await openDB()
+  signal.throwIfAborted()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORE_NAME, VERIFICATION_STORE], 'readwrite')
+    const panels = tx.objectStore(STORE_NAME)
+    const byMarket = panels.index('market')
+    const verification = tx.objectStore(VERIFICATION_STORE)
+    const saved: Record<string, VerifiedHistorySnapshot> = {}
+    const abort = () => {
+      try { tx.abort() }
+      catch (error) {
+        // A committed transaction can still have its completion event queued.
+        if (!(error instanceof DOMException && error.name === 'InvalidStateError')) throw error
       }
     }
-    tx.oncomplete = () => resolve()
-    tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('History replacement failed. Previous data was kept.'))
+    signal.addEventListener('abort', abort, { once: true })
+    tx.oncomplete = () => {
+      signal.removeEventListener('abort', abort)
+      resolve(saved)
+    }
+    tx.onabort = () => {
+      signal.removeEventListener('abort', abort)
+      reject(signal.aborted ? signal.reason : tx.error ?? new Error('Could not save history. Previous data was kept.'))
+    }
+    for (const [market, incoming] of Object.entries(histories)) {
+      const checked = verification.get(market)
+      const rows = byMarket.getAll(market)
+      rows.onsuccess = () => {
+        try {
+          const stored = readStoredSnapshot(market, rows.result, checked.result)
+          if (stored.records.length && stored.verifiedAt !== null && stored.verifiedAt > incoming.verifiedAt) {
+            saved[market] = { records: stored.records, verifiedAt: stored.verifiedAt }
+            return
+          }
+          const latest = stored.records.at(-1)
+          if (stored.verifiedAt !== null && latest && latest.id >= incoming.records[0].id) {
+            const updated = incoming.records.find(row => row.id === latest.id)
+            if (!updated || (latest.openPanel && !updated.openPanel) || (latest.closePanel && !updated.closePanel)) {
+              throw new HistoryValidationError(market, `${market} no longer returned its latest saved result. Saved history was kept.`)
+            }
+          }
+          const existing = new Map<string, PanelRecord>(rows.result.map(row => [row.id, row]))
+          for (const row of incoming.records) {
+            const previous = existing.get(row.id)
+            if (!previous || !samePanelRecord(previous, row)) panels.put(row)
+            existing.delete(row.id)
+          }
+          for (const id of existing.keys()) panels.delete(id)
+          verification.put(incoming.verifiedAt, market)
+          saved[market] = incoming
+        } catch (error) {
+          tx.abort()
+          reject(error)
+        }
+      }
+    }
   })
 }
 
@@ -181,22 +267,18 @@ export function filterRecordsByRecentHistory(
     .map((item) => item.record)
 }
 
-/** Parse DD/MM/YYYY into a sortable number (YYYYMMDD). */
-function dateToSortKey(dateStr: string): number {
-  const date = parsePanelDate(dateStr)
-  if (!date) return 0
-  return date.getUTCFullYear() * 10000 + (date.getUTCMonth() + 1) * 100 + date.getUTCDate()
-}
-
 /** Store an array of panel records (upserts by id). */
 export async function saveRecords(records: PanelRecord[]): Promise<void> {
   const db = await openDB()
   const markets = [...new Set(records.map(row => row.market))]
   const recentRecords = markets.flatMap(market => filterRecordsByRecentHistory(normalizeRecords(records.filter(row => row.market === market), market)))
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite')
+    const tx = db.transaction([STORE_NAME, VERIFICATION_STORE], 'readwrite')
     const store = tx.objectStore(STORE_NAME)
-    try { for (const record of recentRecords) store.put(record) }
+    try {
+      for (const record of recentRecords) store.put(record)
+      for (const market of markets) tx.objectStore(VERIFICATION_STORE).delete(market)
+    }
     catch (error) { tx.abort(); reject(error) }
     tx.oncomplete = () => resolve()
     tx.onerror = (e) => reject((e.target as IDBTransaction).error)
@@ -206,30 +288,7 @@ export async function saveRecords(records: PanelRecord[]): Promise<void> {
 
 /** Retrieve all records for a given market, sorted chronologically (oldest first). */
 export async function getRecordsByMarket(market: string): Promise<PanelRecord[]> {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly')
-    const store = tx.objectStore(STORE_NAME)
-    const index = store.index('market')
-    const request = index.getAll(IDBKeyRange.only(market))
-    request.onsuccess = () => {
-      const records = request.result as PanelRecord[]
-      // Sort chronologically by date then by day-of-week order
-      const dayOrder: Record<string, number> = {
-        Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3,
-        Friday: 4, Saturday: 5, Sunday: 6,
-      }
-      records.sort((a, b) => {
-        const dateA = dateToSortKey(a.dateRangeStart)
-        const dateB = dateToSortKey(b.dateRangeStart)
-        if (dateA !== dateB) return dateA - dateB
-        return (dayOrder[a.day] ?? 9) - (dayOrder[b.day] ?? 9)
-      })
-      try { resolve(filterRecordsByRecentHistory(normalizeRecords(records, market))) }
-      catch (error) { reject(error) }
-    }
-    request.onerror = (e) => reject((e.target as IDBRequest).error)
-  })
+  return (await getMarketHistorySnapshots([market]))[market].records
 }
 
 /** How many records do we have for this market? */
@@ -242,8 +301,9 @@ export async function getRecordCount(market: string): Promise<number> {
 export async function clearMarket(market: string): Promise<void> {
   const db = await openDB()
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite')
+    const tx = db.transaction([STORE_NAME, VERIFICATION_STORE], 'readwrite')
     const store = tx.objectStore(STORE_NAME)
+    tx.objectStore(VERIFICATION_STORE).delete(market)
     const index = store.index('market')
     const request = index.openCursor(IDBKeyRange.only(market))
     request.onsuccess = (e) => {
