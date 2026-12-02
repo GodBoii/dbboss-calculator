@@ -1,43 +1,43 @@
-# Supreme market integration
+# Supreme Day and Supreme Night
 
-Supreme Day is selectable in Analysis V1 and V2. Its own history is loaded only
-when selected, alongside the twelve original pooled-DP inputs. Loading any original
-market does not fetch or depend on either Supreme feed. Model coefficients,
-combination policies and DP pool membership are unchanged.
+Both markets are selectable in Analysis V1 and V2. Each market loads its own
+history when selected. The shared DP model still takes the twelve original
+markets as inputs. Both Supreme markets use the shared defaults and display
+as Unrated.
 
-Supreme Night is listed in the Night session with predictions unavailable. The
-November 3, 2026 audit found that the preferred chart stops on October 18 and
-disagrees with another chart on 39 overlapping completed dates. The sequence is
-displaced by one day. A recent HTTP fetch timestamp cannot resolve that conflict.
-The loader also enforces this restriction, including for cached history.
+| Market | Open, IST | Close, IST |
+| --- | --- | --- |
+| Supreme Day | 15:35 | 17:35 |
+| Supreme Night | 20:45 | 22:45 |
 
-Both chart paths use the existing trusted source:
+## Supreme Night chart corrections
 
-- `https://dpboss.tax/panel-chart-record/supreme-day.php`
-- `https://dpboss.tax/panel-chart-record/supreme-night.php`
+The December 2, 2026 audit found a current 28-month chart at the preferred
+DPBoss source. The earlier one-day displacement was no longer present from
+September 9 onward, apart from a header that starts on Sunday, November 1,
+for the Monday, November 2 through Sunday, November 8 draw columns. The scraper
+recognizes that exact header and these three original draw values:
 
-The corresponding Boston URLs are recorded in `links.txt` and the scraper map.
-The new schedules are Day 15:35/17:35 and Night 20:45/22:45, Asia/Kolkata. Supreme
-Night has night-market classification; neither market is assigned a measured
-volume tier or a liquidity predecessor. Supreme Day displays volume as Unrated.
-New-market history must satisfy the scheduled-result freshness checks and contain
-a complete draw less than three calendar days old. The same checks apply to a
-saved snapshot used after a network failure. Original-market freshness behavior
-is preserved.
+| Date | Primary chart value | Corroborated result |
+| --- | --- | --- |
+| October 31 | `585-83-490` | `559-93-490` |
+| November 11 | `689-35-140` | `689-31-146` |
+| November 22 | `989-60-334` | `990-80-334` |
 
-## Enabling Supreme Night later
+[Dreams 10](https://dreams10.in/chart/panel/supreme-night),
+[OpenPatti](https://openpatti.com/charts/supreme-night?tab=panel), and the
+[alternate DPBoss archive](https://dpbosss.net.in/supreme-night-panel-chart.php)
+corroborated the corrected dates and draw values. Other source rows go through
+the existing validation. The legacy Python scraper reads raw pages and leaves
+Supreme Night disabled because it does not apply these corrections.
 
-1. Reconcile the September 9 onward date discrepancy with dated result evidence.
-   Do not shift dates or append the conflicting alternate chart by assumption.
-2. Obtain a complete, current 28-month preferred-source history. Any independent
-   supplement must pass the existing exact-overlap acceptance rule.
-3. Replay both models with the final night classification and fixed shortlist
-   counts; distinguish before-Open and after-Open Close forecasts.
-4. Remove its issue in `src/lib/analysis-markets.ts`, enable its research scraper
-   entry, and rerun integration, model parity, freshness and browser checks.
+## Live results
 
-This change adds Analysis markets. Live Results and notifications use a separate
-Supabase market registry and are not extended by this release.
+The Supabase market registry includes both Supreme markets. The monitor requires
+the dated result board and DPBoss homepage to agree on the draw before applying
+the existing two-observation confirmation rule. The date check prevents a
+previous draw still shown on the homepage from being assigned to a new day.
+Existing notification preferences continue to control delivery.
 
 ## Verification
 
@@ -45,12 +45,6 @@ Supabase market registry and are not extended by this release.
 node scripts/verify-supreme-markets.cjs
 node scripts/verify-supreme-markets-browser.cjs
 node scripts/verify-analysis-versions.cjs
-node scripts/verify-reliability.cjs
 node scripts/verify-market-history-freshness.cjs
-npx tsc --noEmit
-npm run lint
-npm run build
+node scripts/verify-result-monitor.cjs
 ```
-
-The browser check accepts `PLAYWRIGHT_MODULE`, `TEST_URL`, and
-`VERIFY_SCREENSHOT_DIR` in the same way as the existing browser verification.
