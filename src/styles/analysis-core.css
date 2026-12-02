@@ -121,6 +121,26 @@
   color: var(--app-accent);
 }
 
+.analysis-availability {
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.analysis-availability li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding-block: 6px;
+}
+
+.analysis-availability li > span {
+  grid-column: 1 / -1;
+}
+
 .analysis-history > p,
 .analysis-market-issue,
 .analysis-status {
