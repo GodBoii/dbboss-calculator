@@ -1,0 +1,4149 @@
+{
+  "window": [
+    "2026-11-25",
+    "2026-12-01"
+  ],
+  "sourceSha256": "e7f29774393496a50783f4e178213569303c69bf9299204499f12ab6cb198215",
+  "baselineCommit": "36da6c9",
+  "draws": 75,
+  "forecastChanges": 0,
+  "totals": {
+    "open10": {
+      "label": "Open panel Top 10",
+      "baseline": {
+        "hits": 4,
+        "draws": 75
+      },
+      "frontend": {
+        "hits": 4,
+        "draws": 75
+      },
+      "python": {
+        "hits": 2,
+        "draws": 75
+      }
+    },
+    "close10": {
+      "label": "Close panel Top 10 before Open",
+      "baseline": {
+        "hits": 4,
+        "draws": 75
+      },
+      "frontend": {
+        "hits": 4,
+        "draws": 75
+      },
+      "python": {
+        "hits": 0,
+        "draws": 75
+      }
+    },
+    "knownClose10": {
+      "label": "Close panel Top 10 after actual Open",
+      "baseline": {
+        "hits": 4,
+        "draws": 75
+      },
+      "frontend": {
+        "hits": 4,
+        "draws": 75
+      },
+      "python": null
+    },
+    "open6": {
+      "label": "Open Sutta Top 6",
+      "baseline": {
+        "hits": 45,
+        "draws": 75
+      },
+      "frontend": {
+        "hits": 45,
+        "draws": 75
+      },
+      "python": {
+        "hits": 35,
+        "draws": 75
+      }
+    },
+    "close6": {
+      "label": "Close Sutta Top 6 before Open",
+      "baseline": {
+        "hits": 43,
+        "draws": 75
+      },
+      "frontend": {
+        "hits": 43,
+        "draws": 75
+      },
+      "python": {
+        "hits": 46,
+        "draws": 75
+      }
+    },
+    "jodi36": {
+      "label": "Jodi Top 36 before Open",
+      "baseline": {
+        "hits": 24,
+        "draws": 75
+      },
+      "frontend": {
+        "hits": 24,
+        "draws": 75
+      },
+      "python": {
+        "hits": 24,
+        "draws": 75
+      }
+    },
+    "openDp20": {
+      "label": "Open DP Top 20, actual DPs only",
+      "baseline": {
+        "hits": 7,
+        "draws": 22
+      },
+      "frontend": {
+        "hits": 7,
+        "draws": 22
+      },
+      "python": null
+    },
+    "close60": {
+      "label": "Fitted Close 60 before Open",
+      "baseline": {
+        "hits": 24,
+        "draws": 48
+      },
+      "frontend": {
+        "hits": 24,
+        "draws": 48
+      },
+      "python": null
+    },
+    "knownClose60": {
+      "label": "Fitted Close 60 after actual Open",
+      "baseline": {
+        "hits": 20,
+        "draws": 48
+      },
+      "frontend": {
+        "hits": 20,
+        "draws": 48
+      },
+      "python": null
+    }
+  },
+  "marketCounts": {
+    "Kalyan": 6,
+    "Kalyan Night": 5,
+    "Madhur Day": 7,
+    "Madhur Night": 4,
+    "Main Bazar": 5,
+    "Milan Day": 6,
+    "Milan Night": 6,
+    "Rajdhani Day": 4,
+    "Rajdhani Night": 5,
+    "Sridevi": 7,
+    "Sridevi Night": 7,
+    "Supreme Day": 7,
+    "Time Bazar": 6
+  },
+  "baseline": {
+    "window": [
+      "2026-11-25",
+      "2026-12-01"
+    ],
+    "sourceSha256": "e7f29774393496a50783f4e178213569303c69bf9299204499f12ab6cb198215",
+    "events": [
+      {
+        "market": "Kalyan",
+        "date": "2026-11-25",
+        "open": "358",
+        "close": "458",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "a35704ab437715882d6791a6dc9f3c6900ceb03f0f54e00cf964ec6c1eac468e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-25",
+        "open": "178",
+        "close": "144",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "ac0195e010680546ccdfdc7230af4116bcd51cf5650c57aa073b1e460841cab9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-25",
+        "open": "156",
+        "close": "289",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "0561aa9f67e24e04253e823fcd80a9e38fa0d9ce3dabccb1df9c2f2c9df1fa20",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-25",
+        "open": "159",
+        "close": "123",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "28b03b1111c21d79bdce7e8aee9b26edfa7eb3f7d2aba5e84450cf4b7487198d",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-25",
+        "open": "120",
+        "close": "134",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "ca00312c6bfa1f28f729b8d960f6e1e2d068476e6c11594caaf53aded65ab960",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-25",
+        "open": "146",
+        "close": "449",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "0b8c142abf9e686004018e5b2360d20295461f78dc2e1b71c9b53ba35515a0ea",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-25",
+        "open": "113",
+        "close": "157",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "0b8b7befa5334db37148e8f4764cbf79d43434f75918f00bda1061a5b985d1d5",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-25",
+        "open": "567",
+        "close": "267",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "5a037d11043a981d54da83dabc098c6756ffbc4af9b3186acd353678020ee912",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-25",
+        "open": "158",
+        "close": "259",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "68022d080fbe2d4f7117dc5d928dbcbdd28b0b23a76bd12d5b4d424f9be786df",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-25",
+        "open": "559",
+        "close": "248",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "2d1ab5a8db4b947b76842cdf25a16116d85c96f0429d8ccc84a8dcfd80d100bd",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-25",
+        "open": "134",
+        "close": "899",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "3c813b686789f6766d0ee5dafb706c02dc57f9124e5daef664e9a444815ce6ae",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-25",
+        "open": "126",
+        "close": "388",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "fc1015b33e399cb370937285a9004dc15881b90f616a6c28e850df87ff510f4f",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-25",
+        "open": "139",
+        "close": "137",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "be9ff3493fd5bd7ad13e8720cfab811cb17fca3ff72669be1e4f20dbce21d751",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-26",
+        "open": "133",
+        "close": "579",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "348eff17473ab460c98aa196107f40ebcdad19f68c10d2b1515ae8c7824ca7d5",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-26",
+        "open": "567",
+        "close": "245",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "3f885b76e50dc643ede965cca8f69a07d9c9f4125a5e1af74e6908c4dc573f56",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-26",
+        "open": "677",
+        "close": "116",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "fbbf7a64e2484674f8bae4bf87bf0bdad34f8fcbb2c804241162ad63c2f153f7",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-26",
+        "open": "149",
+        "close": "458",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "ae58d97930a66155583e6661f4cada3bac7b223f82ece2437cbd374f433ba639",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-26",
+        "open": "558",
+        "close": "228",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "76edc0056b728f82b48d72be1cb269d4022796933cca4a26f938d24b84224bfe",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-26",
+        "open": "449",
+        "close": "229",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "9885fe9e6a0ae14183b409aac1d93e6c86afb789b1dc3b6ed30fbb1225890e1c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-26",
+        "open": "223",
+        "close": "559",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "5c66521fbf0555b9b9b81fdc6de9f94f0c19bb995fdaf8fd0bdea3c2c1d8c499",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-26",
+        "open": "337",
+        "close": "146",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "f968614b4244ffd1a2c22d05b785998678c7f0deab4650e1936c0ce997c6a2bf",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-26",
+        "open": "339",
+        "close": "400",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "b7127fac491371f5bdbf88571625319a1ac144805f14dc50515d64f3ce8e53f9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": true,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-26",
+        "open": "880",
+        "close": "369",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "aab2b17b99df01fd6719540ee91ea80744ec3601c591ea26d64234e61623e4c7",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-26",
+        "open": "158",
+        "close": "140",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "c135b0fea66c53bbfc206f0b234b957164621a256f2b5950985a865212d29c80",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-26",
+        "open": "560",
+        "close": "223",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "1414cd9320a01080de47e30d89b7a3b90831dc9c2ec13860f182039f71f53864",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-26",
+        "open": "677",
+        "close": "145",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "8f417c272fb2b99c2c92263ab2b54e037f73c778be552d4a5cf3828692039a10",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-27",
+        "open": "160",
+        "close": "149",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "36c025688ae1b3947e452e7a94f5e76ad0ccfecccb7259db83131eb9c117a76c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-27",
+        "open": "246",
+        "close": "133",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "a51c079005855a240ae208db7fbe636c5a4f96fbc629a116e5b2fc16ad7723d8",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-27",
+        "open": "669",
+        "close": "235",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "09d28d095fd955791d7f69b5469e578f6cc9c38c58e38b376bf5a53c2546bbd5",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-27",
+        "open": "166",
+        "close": "148",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "95af936f63005bd6bae8f0277262429df9c707663e719040ca8c2b09c4f66b3e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-27",
+        "open": "468",
+        "close": "348",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "7862982914e6b42c2f5192e1009468ffa2e147078c2a7abb9f378f88e95b58db",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-27",
+        "open": "678",
+        "close": "489",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "9dc027a8398c20376b172b2341173b0f89b76b96922074c20038dffd15350e47",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-27",
+        "open": "466",
+        "close": "157",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "2fbc5c1d5eb6e3e13e71e4453edf1c7428dacc50cdb9cfd5346361d63fb937de",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": true,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-27",
+        "open": "248",
+        "close": "334",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "c9a63dfb44a4832dd55e03547c05e0f9cda15b15af79bbfd0dbaa90eb9e14c78",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-27",
+        "open": "479",
+        "close": "268",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "6853ae348af6ae34c9fb0cf341887bd8f785d2ba3a85005642fb51db90dcaae4",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-27",
+        "open": "170",
+        "close": "268",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "1e3cd7e4858835b88b19b8e16405127181d8bb6a9fbb4171d7181c6d6f078fd9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-27",
+        "open": "269",
+        "close": "578",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "f26333d0f0d8f9f5d022e9bd672b4f970f5ea49cbfde25b98df9792419e83abb",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-27",
+        "open": "360",
+        "close": "234",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "14558fa3ca843dec8698b6f5bce7bed9a09cc916f3a4466334b9904049214505",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-27",
+        "open": "258",
+        "close": "229",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "54a08c98746c3d8e5efb6e690a965c1606f6f8e18d30b1dd211cae6e0deb50f3",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-28",
+        "open": "567",
+        "close": "460",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "e0d8ec989e6f3d6132ab5c94b0cdab15f153c8d65a499d18b24d7edbf816a089",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-28",
+        "open": "780",
+        "close": "356",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "484995831d4b3b67961d2f4fdeab38650e8662ec1234dd19344e2300a1b0739f",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-28",
+        "open": "126",
+        "close": "137",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "d42a3cec34a78dcfc6eda23b8cfc73ed3f085041999ca185c6e12fc0a4722c5e",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-28",
+        "open": "478",
+        "close": "160",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "738cac684f724c96de9ded2c5e7910f14c04fdeeb1af64ac72f386e98755fbe8",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-28",
+        "open": "390",
+        "close": "355",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "e7a64a55eeb99cd43e0c15d3d02088ad98f0eb212f722d25cb23ce6d73cb39f6",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-28",
+        "open": "380",
+        "close": "140",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "a10215d6cb9a39d38a4ddc65779df4dc30f2a5482d0292966e98480faa3c04f5",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-28",
+        "open": "255",
+        "close": "890",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "4bf116ccdc4507120b2d21311785b8a0ce1e79331951b01d307a390ef602261b",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-28",
+        "open": "245",
+        "close": "289",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "b2e795e939c3b5e67e177a57e751358f49071cec17d4f386cf7a93379166f1c8",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-28",
+        "open": "680",
+        "close": "135",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "1510969be0114d99d82051c6173f8e729a35d286a7631c5b910e48214068463e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-28",
+        "open": "400",
+        "close": "379",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "949ce7bc12c295be588e1b545b01d5bf902da6fb63ade36bb753ada1a051491c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-29",
+        "open": "357",
+        "close": "239",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "a25043537dfbfe2abf7b0428b83c4b8072c4163260f7089fde82642a5a485c01",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-29",
+        "open": "680",
+        "close": "279",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "b9698f026c9c5a90537b563a7dab2699430b00793c5229cc5e90693b0033f27e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-29",
+        "open": "157",
+        "close": "689",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "4322aaa081fc664fada6fe204738313f0f3881ff9182caa48fb473c3ae642726",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-29",
+        "open": "289",
+        "close": "789",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "8e0f286c5be2560839a51f01cbab84a864d8933d553fa5b5ea929b34e5e4fc09",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-30",
+        "open": "500",
+        "close": "880",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "8b9eaaf8ceea9a8231fec9dc3aa3e164ed90ed7650f12fd9e721ade06e45b8c3",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-30",
+        "open": "789",
+        "close": "140",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "9b2d02669b6e5a9cc6f80160e902c105571f58bddbdca4c676752ceeec790256",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-30",
+        "open": "268",
+        "close": "177",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "dd66135915727f63e479314a80c8232687636f1f9d4d1d6e45c3b0a9637b7e41",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-30",
+        "open": "116",
+        "close": "125",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "ce36c7ee43be059e8da189d75507871b72b1b6ef7146bb4a83fce3271e829ca2",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-30",
+        "open": "246",
+        "close": "278",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "653c767d9733c9aba56fbed705591677f4b8e9e3ce7131f58e6b4454ac0c478d",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-30",
+        "open": "229",
+        "close": "780",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "1cc8d3708391314aef965ccb4146f2fb9a739da7ddb09da9b04c4cf623dee87a",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-30",
+        "open": "458",
+        "close": "468",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "987648dc6050d49b4bbe22a8de642282cfbe1a2f4c25278b8d73de6bf20b9c61",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-30",
+        "open": "459",
+        "close": "789",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "fe7488208c0e127a171dc6d96c057a53e69ff2a54bfa8a6b4303481021ab0be9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-30",
+        "open": "467",
+        "close": "290",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "636a6779e62edd1acf14dd230605d2792b1a3f300dbb8daa5586c40554317966",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-30",
+        "open": "167",
+        "close": "126",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "19bb5771dd26b7556abcc0170c5b55146d94949c614a60c6657e43202702ed5e",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-30",
+        "open": "349",
+        "close": "179",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "d2ff84a06562bb6ad013312bb0f83d0d1d66d6033e314c6e1f512325a34c2fdd",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-12-01",
+        "open": "790",
+        "close": "445",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "d85608a3c1cebde1513ee58cc4b8d0eaa1281a7258d10e1d6c8ee5750df64923",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-12-01",
+        "open": "578",
+        "close": "578",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "dee638423a4507c836a7335c1c7505de7f5af97a44e9aba636c08c5c62f433bc",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-12-01",
+        "open": "466",
+        "close": "137",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "1adfc0a07e48c6177e4e23bd200d9c6580ac8e527be8670b0d3e29f81097880c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-12-01",
+        "open": "188",
+        "close": "458",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "b58a4eaf7d03996623e645d2202f3c952f316995faa4fa239a53edac71d8a719",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-12-01",
+        "open": "356",
+        "close": "169",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "c74a98e56648ceb8a2f69d20b1775af956166b2f2b752f2b67724036536e6373",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-12-01",
+        "open": "457",
+        "close": "129",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "eba9fbc81b1421b7e120f6f4ebbe36fb636c1fa007c81976c95c8f7d77077d23",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-12-01",
+        "open": "450",
+        "close": "260",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "b377e09f88bc1606bcf8dd0374bba00712f3516e11478952537930e87d2d6d4b",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-12-01",
+        "open": "267",
+        "close": "890",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "0aecfc4f53d084ea917abd8c4a2362c1316073762a275b16de62e2eb2849328a",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-12-01",
+        "open": "247",
+        "close": "238",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "8dfbe3f8f1e556491c5b539b714be21da19680c8dd07d3f55ce9f513a75dc3cb",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-12-01",
+        "open": "347",
+        "close": "478",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "d4be291024182eb63b0621d7ac8b7c331d8001be9d6e58858d2eddc1119e8b41",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-12-01",
+        "open": "112",
+        "close": "489",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "1b8ba205eaf9ec7902b2206d04f82cb08924550562fbb71cba418ea9deaa4241",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": true
+        }
+      }
+    ]
+  },
+  "frontend": {
+    "window": [
+      "2026-11-25",
+      "2026-12-01"
+    ],
+    "sourceSha256": "e7f29774393496a50783f4e178213569303c69bf9299204499f12ab6cb198215",
+    "events": [
+      {
+        "market": "Kalyan",
+        "date": "2026-11-25",
+        "open": "358",
+        "close": "458",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "a35704ab437715882d6791a6dc9f3c6900ceb03f0f54e00cf964ec6c1eac468e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-25",
+        "open": "178",
+        "close": "144",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "ac0195e010680546ccdfdc7230af4116bcd51cf5650c57aa073b1e460841cab9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-25",
+        "open": "156",
+        "close": "289",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "0561aa9f67e24e04253e823fcd80a9e38fa0d9ce3dabccb1df9c2f2c9df1fa20",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-25",
+        "open": "159",
+        "close": "123",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "28b03b1111c21d79bdce7e8aee9b26edfa7eb3f7d2aba5e84450cf4b7487198d",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-25",
+        "open": "120",
+        "close": "134",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "ca00312c6bfa1f28f729b8d960f6e1e2d068476e6c11594caaf53aded65ab960",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-25",
+        "open": "146",
+        "close": "449",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "0b8c142abf9e686004018e5b2360d20295461f78dc2e1b71c9b53ba35515a0ea",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-25",
+        "open": "113",
+        "close": "157",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "0b8b7befa5334db37148e8f4764cbf79d43434f75918f00bda1061a5b985d1d5",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-25",
+        "open": "567",
+        "close": "267",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "5a037d11043a981d54da83dabc098c6756ffbc4af9b3186acd353678020ee912",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-25",
+        "open": "158",
+        "close": "259",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "68022d080fbe2d4f7117dc5d928dbcbdd28b0b23a76bd12d5b4d424f9be786df",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-25",
+        "open": "559",
+        "close": "248",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "2d1ab5a8db4b947b76842cdf25a16116d85c96f0429d8ccc84a8dcfd80d100bd",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-25",
+        "open": "134",
+        "close": "899",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "3c813b686789f6766d0ee5dafb706c02dc57f9124e5daef664e9a444815ce6ae",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-25",
+        "open": "126",
+        "close": "388",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "fc1015b33e399cb370937285a9004dc15881b90f616a6c28e850df87ff510f4f",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-25",
+        "open": "139",
+        "close": "137",
+        "beforeTarget": "2026-11-25",
+        "afterTarget": "2026-11-25",
+        "fingerprint": "be9ff3493fd5bd7ad13e8720cfab811cb17fca3ff72669be1e4f20dbce21d751",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-26",
+        "open": "133",
+        "close": "579",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "348eff17473ab460c98aa196107f40ebcdad19f68c10d2b1515ae8c7824ca7d5",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-26",
+        "open": "567",
+        "close": "245",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "3f885b76e50dc643ede965cca8f69a07d9c9f4125a5e1af74e6908c4dc573f56",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-26",
+        "open": "677",
+        "close": "116",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "fbbf7a64e2484674f8bae4bf87bf0bdad34f8fcbb2c804241162ad63c2f153f7",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-26",
+        "open": "149",
+        "close": "458",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "ae58d97930a66155583e6661f4cada3bac7b223f82ece2437cbd374f433ba639",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-26",
+        "open": "558",
+        "close": "228",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "76edc0056b728f82b48d72be1cb269d4022796933cca4a26f938d24b84224bfe",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-26",
+        "open": "449",
+        "close": "229",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "9885fe9e6a0ae14183b409aac1d93e6c86afb789b1dc3b6ed30fbb1225890e1c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-26",
+        "open": "223",
+        "close": "559",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "5c66521fbf0555b9b9b81fdc6de9f94f0c19bb995fdaf8fd0bdea3c2c1d8c499",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-26",
+        "open": "337",
+        "close": "146",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "f968614b4244ffd1a2c22d05b785998678c7f0deab4650e1936c0ce997c6a2bf",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-26",
+        "open": "339",
+        "close": "400",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "b7127fac491371f5bdbf88571625319a1ac144805f14dc50515d64f3ce8e53f9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": true,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-26",
+        "open": "880",
+        "close": "369",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "aab2b17b99df01fd6719540ee91ea80744ec3601c591ea26d64234e61623e4c7",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-26",
+        "open": "158",
+        "close": "140",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "c135b0fea66c53bbfc206f0b234b957164621a256f2b5950985a865212d29c80",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-26",
+        "open": "560",
+        "close": "223",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "1414cd9320a01080de47e30d89b7a3b90831dc9c2ec13860f182039f71f53864",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-26",
+        "open": "677",
+        "close": "145",
+        "beforeTarget": "2026-11-26",
+        "afterTarget": "2026-11-26",
+        "fingerprint": "8f417c272fb2b99c2c92263ab2b54e037f73c778be552d4a5cf3828692039a10",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-27",
+        "open": "160",
+        "close": "149",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "36c025688ae1b3947e452e7a94f5e76ad0ccfecccb7259db83131eb9c117a76c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-27",
+        "open": "246",
+        "close": "133",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "a51c079005855a240ae208db7fbe636c5a4f96fbc629a116e5b2fc16ad7723d8",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-27",
+        "open": "669",
+        "close": "235",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "09d28d095fd955791d7f69b5469e578f6cc9c38c58e38b376bf5a53c2546bbd5",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-27",
+        "open": "166",
+        "close": "148",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "95af936f63005bd6bae8f0277262429df9c707663e719040ca8c2b09c4f66b3e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-27",
+        "open": "468",
+        "close": "348",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "7862982914e6b42c2f5192e1009468ffa2e147078c2a7abb9f378f88e95b58db",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-27",
+        "open": "678",
+        "close": "489",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "9dc027a8398c20376b172b2341173b0f89b76b96922074c20038dffd15350e47",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-27",
+        "open": "466",
+        "close": "157",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "2fbc5c1d5eb6e3e13e71e4453edf1c7428dacc50cdb9cfd5346361d63fb937de",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": true,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-27",
+        "open": "248",
+        "close": "334",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "c9a63dfb44a4832dd55e03547c05e0f9cda15b15af79bbfd0dbaa90eb9e14c78",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-27",
+        "open": "479",
+        "close": "268",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "6853ae348af6ae34c9fb0cf341887bd8f785d2ba3a85005642fb51db90dcaae4",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-27",
+        "open": "170",
+        "close": "268",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "1e3cd7e4858835b88b19b8e16405127181d8bb6a9fbb4171d7181c6d6f078fd9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-27",
+        "open": "269",
+        "close": "578",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "f26333d0f0d8f9f5d022e9bd672b4f970f5ea49cbfde25b98df9792419e83abb",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-27",
+        "open": "360",
+        "close": "234",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "14558fa3ca843dec8698b6f5bce7bed9a09cc916f3a4466334b9904049214505",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-27",
+        "open": "258",
+        "close": "229",
+        "beforeTarget": "2026-11-27",
+        "afterTarget": "2026-11-27",
+        "fingerprint": "54a08c98746c3d8e5efb6e690a965c1606f6f8e18d30b1dd211cae6e0deb50f3",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-28",
+        "open": "567",
+        "close": "460",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "e0d8ec989e6f3d6132ab5c94b0cdab15f153c8d65a499d18b24d7edbf816a089",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-28",
+        "open": "780",
+        "close": "356",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "484995831d4b3b67961d2f4fdeab38650e8662ec1234dd19344e2300a1b0739f",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-28",
+        "open": "126",
+        "close": "137",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "d42a3cec34a78dcfc6eda23b8cfc73ed3f085041999ca185c6e12fc0a4722c5e",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-28",
+        "open": "478",
+        "close": "160",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "738cac684f724c96de9ded2c5e7910f14c04fdeeb1af64ac72f386e98755fbe8",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-28",
+        "open": "390",
+        "close": "355",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "e7a64a55eeb99cd43e0c15d3d02088ad98f0eb212f722d25cb23ce6d73cb39f6",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-28",
+        "open": "380",
+        "close": "140",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "a10215d6cb9a39d38a4ddc65779df4dc30f2a5482d0292966e98480faa3c04f5",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-28",
+        "open": "255",
+        "close": "890",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "4bf116ccdc4507120b2d21311785b8a0ce1e79331951b01d307a390ef602261b",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-28",
+        "open": "245",
+        "close": "289",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "b2e795e939c3b5e67e177a57e751358f49071cec17d4f386cf7a93379166f1c8",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-28",
+        "open": "680",
+        "close": "135",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "1510969be0114d99d82051c6173f8e729a35d286a7631c5b910e48214068463e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-28",
+        "open": "400",
+        "close": "379",
+        "beforeTarget": "2026-11-28",
+        "afterTarget": "2026-11-28",
+        "fingerprint": "949ce7bc12c295be588e1b545b01d5bf902da6fb63ade36bb753ada1a051491c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-29",
+        "open": "357",
+        "close": "239",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "a25043537dfbfe2abf7b0428b83c4b8072c4163260f7089fde82642a5a485c01",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-29",
+        "open": "680",
+        "close": "279",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "b9698f026c9c5a90537b563a7dab2699430b00793c5229cc5e90693b0033f27e",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-29",
+        "open": "157",
+        "close": "689",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "4322aaa081fc664fada6fe204738313f0f3881ff9182caa48fb473c3ae642726",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-29",
+        "open": "289",
+        "close": "789",
+        "beforeTarget": "2026-11-29",
+        "afterTarget": "2026-11-29",
+        "fingerprint": "8e0f286c5be2560839a51f01cbab84a864d8933d553fa5b5ea929b34e5e4fc09",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": null,
+          "knownClose60": null
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-30",
+        "open": "500",
+        "close": "880",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "8b9eaaf8ceea9a8231fec9dc3aa3e164ed90ed7650f12fd9e721ade06e45b8c3",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-30",
+        "open": "789",
+        "close": "140",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "9b2d02669b6e5a9cc6f80160e902c105571f58bddbdca4c676752ceeec790256",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-30",
+        "open": "268",
+        "close": "177",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "dd66135915727f63e479314a80c8232687636f1f9d4d1d6e45c3b0a9637b7e41",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-30",
+        "open": "116",
+        "close": "125",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "ce36c7ee43be059e8da189d75507871b72b1b6ef7146bb4a83fce3271e829ca2",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-30",
+        "open": "246",
+        "close": "278",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "653c767d9733c9aba56fbed705591677f4b8e9e3ce7131f58e6b4454ac0c478d",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-30",
+        "open": "229",
+        "close": "780",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "1cc8d3708391314aef965ccb4146f2fb9a739da7ddb09da9b04c4cf623dee87a",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-30",
+        "open": "458",
+        "close": "468",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "987648dc6050d49b4bbe22a8de642282cfbe1a2f4c25278b8d73de6bf20b9c61",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-30",
+        "open": "459",
+        "close": "789",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "fe7488208c0e127a171dc6d96c057a53e69ff2a54bfa8a6b4303481021ab0be9",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-30",
+        "open": "467",
+        "close": "290",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "636a6779e62edd1acf14dd230605d2792b1a3f300dbb8daa5586c40554317966",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-30",
+        "open": "167",
+        "close": "126",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "19bb5771dd26b7556abcc0170c5b55146d94949c614a60c6657e43202702ed5e",
+        "score": {
+          "open10": false,
+          "close10": true,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-30",
+        "open": "349",
+        "close": "179",
+        "beforeTarget": "2026-11-30",
+        "afterTarget": "2026-11-30",
+        "fingerprint": "d2ff84a06562bb6ad013312bb0f83d0d1d66d6033e314c6e1f512325a34c2fdd",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-12-01",
+        "open": "790",
+        "close": "445",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "d85608a3c1cebde1513ee58cc4b8d0eaa1281a7258d10e1d6c8ee5750df64923",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-12-01",
+        "open": "578",
+        "close": "578",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "dee638423a4507c836a7335c1c7505de7f5af97a44e9aba636c08c5c62f433bc",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": true,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-12-01",
+        "open": "466",
+        "close": "137",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "1adfc0a07e48c6177e4e23bd200d9c6580ac8e527be8670b0d3e29f81097880c",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-12-01",
+        "open": "188",
+        "close": "458",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "b58a4eaf7d03996623e645d2202f3c952f316995faa4fa239a53edac71d8a719",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": false,
+          "close60": true,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-12-01",
+        "open": "356",
+        "close": "169",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "c74a98e56648ceb8a2f69d20b1775af956166b2f2b752f2b67724036536e6373",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-12-01",
+        "open": "457",
+        "close": "129",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "eba9fbc81b1421b7e120f6f4ebbe36fb636c1fa007c81976c95c8f7d77077d23",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": true
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-12-01",
+        "open": "450",
+        "close": "260",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "b377e09f88bc1606bcf8dd0374bba00712f3516e11478952537930e87d2d6d4b",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-12-01",
+        "open": "267",
+        "close": "890",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "0aecfc4f53d084ea917abd8c4a2362c1316073762a275b16de62e2eb2849328a",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-12-01",
+        "open": "247",
+        "close": "238",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "8dfbe3f8f1e556491c5b539b714be21da19680c8dd07d3f55ce9f513a75dc3cb",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": null,
+          "close60": false,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-12-01",
+        "open": "347",
+        "close": "478",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "d4be291024182eb63b0621d7ac8b7c331d8001be9d6e58858d2eddc1119e8b41",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false,
+          "openDp20": null,
+          "close60": true,
+          "knownClose60": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-12-01",
+        "open": "112",
+        "close": "489",
+        "beforeTarget": "2026-12-01",
+        "afterTarget": "2026-12-01",
+        "fingerprint": "1b8ba205eaf9ec7902b2206d04f82cb08924550562fbb71cba418ea9deaa4241",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "knownClose10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true,
+          "openDp20": true,
+          "close60": true,
+          "knownClose60": true
+        }
+      }
+    ]
+  },
+  "python": {
+    "model": "scraper/advanced_predictor.py",
+    "sourceSha256": "e7f29774393496a50783f4e178213569303c69bf9299204499f12ab6cb198215",
+    "events": [
+      {
+        "market": "Kalyan",
+        "date": "2026-11-25",
+        "open": "358",
+        "close": "458",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-25",
+        "open": "178",
+        "close": "144",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-25",
+        "open": "156",
+        "close": "289",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-25",
+        "open": "159",
+        "close": "123",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-25",
+        "open": "120",
+        "close": "134",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-25",
+        "open": "146",
+        "close": "449",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-25",
+        "open": "113",
+        "close": "157",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-25",
+        "open": "567",
+        "close": "267",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-25",
+        "open": "158",
+        "close": "259",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-25",
+        "open": "559",
+        "close": "248",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-25",
+        "open": "134",
+        "close": "899",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-25",
+        "open": "126",
+        "close": "388",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-25",
+        "open": "139",
+        "close": "137",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-26",
+        "open": "133",
+        "close": "579",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-26",
+        "open": "567",
+        "close": "245",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-26",
+        "open": "677",
+        "close": "116",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-26",
+        "open": "149",
+        "close": "458",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-26",
+        "open": "558",
+        "close": "228",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-26",
+        "open": "449",
+        "close": "229",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-26",
+        "open": "223",
+        "close": "559",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-26",
+        "open": "337",
+        "close": "146",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-26",
+        "open": "339",
+        "close": "400",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-26",
+        "open": "880",
+        "close": "369",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-26",
+        "open": "158",
+        "close": "140",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-26",
+        "open": "560",
+        "close": "223",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-26",
+        "open": "677",
+        "close": "145",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-27",
+        "open": "160",
+        "close": "149",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-27",
+        "open": "246",
+        "close": "133",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-27",
+        "open": "669",
+        "close": "235",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-27",
+        "open": "166",
+        "close": "148",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-27",
+        "open": "468",
+        "close": "348",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-27",
+        "open": "678",
+        "close": "489",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-27",
+        "open": "466",
+        "close": "157",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-27",
+        "open": "248",
+        "close": "334",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-27",
+        "open": "479",
+        "close": "268",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-27",
+        "open": "170",
+        "close": "268",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-27",
+        "open": "269",
+        "close": "578",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-27",
+        "open": "360",
+        "close": "234",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-27",
+        "open": "258",
+        "close": "229",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-28",
+        "open": "567",
+        "close": "460",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-28",
+        "open": "780",
+        "close": "356",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Night",
+        "date": "2026-11-28",
+        "open": "126",
+        "close": "137",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-28",
+        "open": "478",
+        "close": "160",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-28",
+        "open": "390",
+        "close": "355",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Rajdhani Day",
+        "date": "2026-11-28",
+        "open": "380",
+        "close": "140",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-28",
+        "open": "255",
+        "close": "890",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-28",
+        "open": "245",
+        "close": "289",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-28",
+        "open": "680",
+        "close": "135",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-28",
+        "open": "400",
+        "close": "379",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-29",
+        "open": "357",
+        "close": "239",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-29",
+        "open": "680",
+        "close": "279",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-29",
+        "open": "157",
+        "close": "689",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-29",
+        "open": "289",
+        "close": "789",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-11-30",
+        "open": "500",
+        "close": "880",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-11-30",
+        "open": "789",
+        "close": "140",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-11-30",
+        "open": "268",
+        "close": "177",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-11-30",
+        "open": "116",
+        "close": "125",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-11-30",
+        "open": "246",
+        "close": "278",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-11-30",
+        "open": "229",
+        "close": "780",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-11-30",
+        "open": "458",
+        "close": "468",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-11-30",
+        "open": "459",
+        "close": "789",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-11-30",
+        "open": "467",
+        "close": "290",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-11-30",
+        "open": "167",
+        "close": "126",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-11-30",
+        "open": "349",
+        "close": "179",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan",
+        "date": "2026-12-01",
+        "open": "790",
+        "close": "445",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Kalyan Night",
+        "date": "2026-12-01",
+        "open": "578",
+        "close": "578",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Madhur Day",
+        "date": "2026-12-01",
+        "open": "466",
+        "close": "137",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Main Bazar",
+        "date": "2026-12-01",
+        "open": "188",
+        "close": "458",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Day",
+        "date": "2026-12-01",
+        "open": "356",
+        "close": "169",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": false,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Milan Night",
+        "date": "2026-12-01",
+        "open": "457",
+        "close": "129",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Rajdhani Night",
+        "date": "2026-12-01",
+        "open": "450",
+        "close": "260",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi",
+        "date": "2026-12-01",
+        "open": "267",
+        "close": "890",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": false,
+          "close6": true,
+          "jodi36": false
+        }
+      },
+      {
+        "market": "Sridevi Night",
+        "date": "2026-12-01",
+        "open": "247",
+        "close": "238",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Supreme Day",
+        "date": "2026-12-01",
+        "open": "347",
+        "close": "478",
+        "score": {
+          "open10": false,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      },
+      {
+        "market": "Time Bazar",
+        "date": "2026-12-01",
+        "open": "112",
+        "close": "489",
+        "score": {
+          "open10": true,
+          "close10": false,
+          "open6": true,
+          "close6": true,
+          "jodi36": true
+        }
+      }
+    ]
+  }
+}
