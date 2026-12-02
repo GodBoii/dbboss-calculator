@@ -18,12 +18,3 @@ export const ANALYSIS_MARKET_URLS: Readonly<Record<string, string>> = Object.fro
     name, `https://dpboss.tax/panel-chart-record/${name.toLowerCase().replaceAll(" ", "-")}.php`,
   ]),
 )
-
-export function getAnalysisMarketIssue(market: string): string | null {
-  // November 3 audit: the preferred chart stops on October 18; a second chart
-  // disagrees on 39 completed dates. Fresh HTTP timestamps cannot clear this.
-  if (market === "Supreme Night") {
-    return "Supreme Night predictions are unavailable while conflicting historical result dates are verified. Other markets remain available."
-  }
-  return null
-}
