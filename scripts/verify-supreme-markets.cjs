@@ -76,8 +76,9 @@ async function main() {
 
   // Browser tests exercise real IndexedDB; only unavailable Node boundaries are replaced here.
   const RealDate = Date
-  const instant = RealDate.parse("2026-11-03T10:00:00+05:30")
-  const originals = {fetch:global.fetch,get:db.getRecordsByMarket,replace:db.replaceHistorySnapshot}
+  const initial = RealDate.parse("2026-11-03T10:00:00+05:30")
+  let instant = initial
+  const originals = {fetch:global.fetch,get:db.getMarketHistorySnapshots,save:db.saveHistorySnapshots}
   let cache = {}, requested = [], writes = [], failMarket = null, stale = false
   const ready = Object.fromEntries(expectedPool.map(name => [name,supreme["Supreme Day"].map(row => ({...row,market:name,id:`${name}|${db.getRecordISODate(row)}`,savedAt:instant}))]))
   ready["Supreme Day"] = supreme["Supreme Day"].map(row => ({...row,savedAt:instant}))
@@ -86,8 +87,10 @@ async function main() {
       constructor(...args) { super(...(args.length ? args : [instant])) }
       static now() { return instant }
     }
-    db.getRecordsByMarket = async name => cache[name] ?? []
-    db.replaceHistorySnapshot = async histories => {writes.push(histories)}
+    db.getMarketHistorySnapshots = async names => Object.fromEntries(names.map(name => [name, {
+      records: cache[name] ?? [], verifiedAt: cache[name] ? initial : null,
+    }]))
+    db.saveHistorySnapshots = async histories => {writes.push(histories);return histories}
     global.fetch = async (url, options) => {
       options.signal.throwIfAborted()
       const name = new URL(url,"https://test.invalid").searchParams.get("market")
@@ -97,7 +100,7 @@ async function main() {
       return Response.json({panels,scrapedAt:new Date().toISOString()})
     }
     const run = (market,force=false) => loadAnalysisHistory(force,new AbortController().signal,market)
-    const reset = async () => {await new Promise(setImmediate);requested=[];writes=[];failMarket=null;cache={};stale=false}
+    const reset = async () => {await new Promise(setImmediate);instant=initial;requested=[];writes=[];failMarket=null;cache={};stale=false}
     const original = await run("Kalyan")
     assert.deepEqual(Object.keys(original.histories).sort(),[...expectedPool].sort())
     assert.deepEqual([...requested].sort(),[...expectedPool].sort())
@@ -108,6 +111,11 @@ async function main() {
     assert.equal(requested.length,13)
     assert(!requested.includes("Supreme Night"))
     assert.equal(Object.keys(writes[0]).length,13)
+    await reset()
+    cache=ready
+    assert.deepEqual((await run("Supreme Day")).histories,ready)
+    assert.deepEqual(requested,[])
+    assert.deepEqual(writes,[])
     await reset()
     await assert.rejects(run("Supreme Night"),/conflicting historical result dates/)
     await assert.rejects(run("Unknown"),/Unknown analysis market/)
@@ -123,8 +131,10 @@ async function main() {
     assert.equal(writes.length,0)
     await reset()
     failMarket="all";cache=ready
+    instant = RealDate.parse("2026-11-03T11:26:00+05:30")
     const saved = await run("Supreme Day")
     assert.match(saved.notice,/complete saved history snapshot/)
+    assert.deepEqual(requested,["Sridevi"])
     assert.equal(writes.length,0)
     await assert.rejects(run("Supreme Day",true),/Could not refresh/)
     await reset()
@@ -145,7 +155,7 @@ async function main() {
     assert.equal(isMarketHistoryFresh(partial,"Supreme Day",afterClose),false)
   } finally {
     global.Date=RealDate;global.fetch=originals.fetch
-    db.getRecordsByMarket=originals.get;db.replaceHistorySnapshot=originals.replace
+    db.getMarketHistorySnapshots=originals.get;db.saveHistorySnapshots=originals.save
   }
   console.log("Supreme integration passed: original pool/model parity, V1/V2 outputs, future exclusion, Sutta zero, selected-only fetch, quarantine, stale/cache/failure/abort boundaries and Sunday deadlines.")
 }
