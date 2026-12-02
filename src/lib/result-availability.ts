@@ -1,4 +1,4 @@
-import { DAY_MARKETS, NIGHT_MARKETS, getAnalysisMarketIssue } from "./analysis-markets"
+import { DAY_MARKETS, NIGHT_MARKETS } from "./analysis-markets"
 import { getRecordISODate, type MarketHistorySnapshot } from "./db"
 import { indiaISODate } from "./india-time"
 import { ALL_PANELS } from "./predictor/panel-utils"
@@ -14,7 +14,7 @@ type Declaration =
   | { kind: "reported"; date: string; open: string; close: string | null; observedAt: number }
 
 type Board = ReadonlyMap<string, Declaration>
-type PhaseStatus = "Confirmed" | "Awaiting chart" | "Pending" | "Unverified" | "Source conflict"
+type PhaseStatus = "Confirmed" | "Awaiting chart" | "Pending" | "Unverified"
 
 export interface MarketResultAvailability {
   market: string
@@ -92,6 +92,17 @@ export function boardReportsChange(board: Board, market: string, snapshot: Marke
   return declaration.open !== row?.openPanel || (declaration.close !== null && declaration.close !== row?.closePanel)
 }
 
+export function boardConfirmsLiveResult(
+  board: Board,
+  market: string,
+  date: string,
+  result: { openPanel: string; closePanel: string | null },
+): boolean {
+  const declaration = board.get(market)
+  return declaration?.kind === "reported" && declaration.date === date
+    && declaration.open === result.openPanel && declaration.close === result.closePanel
+}
+
 export function describeMarketResults(
   board: Board,
   snapshots: Record<string, MarketHistorySnapshot>,
@@ -103,7 +114,6 @@ export function describeMarketResults(
     const marketDate = declaration?.date ?? date
     const row = chartRow(snapshots[market], marketDate)
     function phase(recorded: string | undefined, reported: string | null): PhaseStatus {
-      if (getAnalysisMarketIssue(market)) return "Source conflict"
       if (reported && recorded !== reported) return "Awaiting chart"
       if (recorded) return "Confirmed"
       return declaration ? "Pending" : "Unverified"
