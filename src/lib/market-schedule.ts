@@ -22,6 +22,15 @@ export const MARKET_TIMINGS: Record<string, MarketTiming> = {
   "Main Bazar": { openMinutes: 22 * 60, closeMinutes: 24 * 60 + 10 },
 }
 
+// Provider listing verified on 2026-12-02. Keep fitted feature times above fixed.
+export const RESULT_CHECK_TIMINGS: Readonly<Record<string, MarketTiming>> = {
+  ...MARKET_TIMINGS,
+  "Time Bazar": { openMinutes: 13 * 60 + 5, closeMinutes: 14 * 60 + 5 },
+  "Milan Day": { openMinutes: 15 * 60 + 5, closeMinutes: 17 * 60 + 5 },
+  "Rajdhani Day": { openMinutes: 15 * 60 + 15, closeMinutes: 17 * 60 + 15 },
+  "Kalyan Night": { openMinutes: 21 * 60 + 40, closeMinutes: 23 * 60 + 40 },
+}
+
 export function marketEventMinutes(marketName: string, side: MarketSide) {
   const timing = MARKET_TIMINGS[marketName]
   if (!timing) return null
