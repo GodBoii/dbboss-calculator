@@ -5,12 +5,14 @@ import { parseHomepageResults, sourceHash } from "@/lib/live-results/source-pars
 import { getSupabaseAdmin } from "@/lib/live-results/supabase-server";
 import { activePhase, resultDateForMarket } from "@/lib/live-results/time";
 import type { Market, MarketResult, ParsedSourceResult, ResultPhase } from "@/lib/live-results/types";
+import { boardConfirmsLiveResult, readResultBoard } from "@/lib/result-availability";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const SOURCE_URL = "https://dpbossss.boston/";
+const DATED_BOARD_MARKETS = new Set(["supreme-day", "supreme-night"]);
 
 function authorized(request: NextRequest) {
   const secret = process.env.RESULT_MONITOR_SECRET;
@@ -91,8 +93,9 @@ async function runMonitor(request: NextRequest) {
     if (marketsQuery.error) throw marketsQuery.error;
     const markets = (marketsQuery.data ?? []) as Market[];
     await retryPendingResultEvents(markets);
+    const asOf = new Date();
     const active = markets
-      .map((market) => ({ market, phase: activePhase(market) }))
+      .map((market) => ({ market, phase: activePhase(market, asOf) }))
       .filter((item): item is { market: Market; phase: ResultPhase } => item.phase !== null);
 
     const run = await supabase.from("monitor_runs").insert({
@@ -119,11 +122,17 @@ async function runMonitor(request: NextRequest) {
     const html = await response.text();
     if (html.length > 3_000_000) throw new Error("Result source response exceeded the safe size limit");
     const parsed = parseHomepageResults(html);
+    // The homepage can still show a prior draw without its date.
+    const board = active.some(({ market, phase }) =>
+      DATED_BOARD_MARKETS.has(market.id) && parsed.get(market.homepage_name)?.phase === phase
+    ) ? await readResultBoard(new Date(), request.signal) : null;
     const confirmations = await Promise.all(
       active.map(async ({ market, phase }) => {
         const result = parsed.get(market.homepage_name);
         if (!result || result.phase !== phase) return false;
-        const resultDate = resultDateForMarket(market, phase);
+        const resultDate = resultDateForMarket(market, phase, asOf);
+        if (DATED_BOARD_MARKETS.has(market.id) &&
+          (!board || !boardConfirmsLiveResult(board, market.display_name, resultDate, result))) return false;
         return confirmCandidate(market, phase, result, resultDate);
       }),
     );
