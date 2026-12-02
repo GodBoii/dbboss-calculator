@@ -156,7 +156,7 @@ export default function AnalysisSection() {
   const [loadingState, setLoadingState] = useState<LoadingState>("idle")
   const [marketPickerExpanded, setMarketPickerExpanded] = useState(true)
   const [baseResult, setResult] = useState<PredictionResult | null>(null)
-  const [analysisVersion, setAnalysisVersion] = useState<AnalysisVersion>("v1")
+  const [analysisVersion, setAnalysisVersion] = useState<AnalysisVersion>("v2")
   const [errorMsg, setErrorMsg] = useState("")
   const [activeTab, setActiveTab] = useState<"picks" | "stats" | "intel">("picks")
   const [picksSubTab, setPicksSubTab] = useState<"open" | "close" | "jodi">("open")
@@ -485,7 +485,7 @@ export default function AnalysisSection() {
         </div>
 
         <details className="analysis-disclosure analysis-settings">
-          <summary>Analysis model <span>{analysisVersion === "v1" ? "V1" : "V2 · Experimental"}</span></summary>
+          <summary>Analysis model <span>{analysisVersion === "v2" ? "V2 · Default" : "V1 · Less accurate"}</span></summary>
           <AnalysisVersionSelector version={analysisVersion} onChange={(version) => { setCopyingKey(null); setAnalysisVersion(version) }} disabled={isBusy} />
         </details>
       </div>
