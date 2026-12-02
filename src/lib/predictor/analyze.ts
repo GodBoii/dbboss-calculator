@@ -1,4 +1,5 @@
 import { getRecordISODate, type PanelRecord } from "../db";
+import { analysisMarketDate, nextExpectedMarketDate } from "../market-history-freshness";
 import { indiaISODate, indiaDayOfMonth, indiaDayIndex, indiaNoon } from "../india-time";
 import type { PredictionResult } from "./types";
 import { historicalCutoffISO, PANEL_PREDICTION_COUNT } from "../prediction-contract";
@@ -85,15 +86,21 @@ export function analyzeMarket(
     includeFullPanelRankings?: boolean;
     panelPolicy?: "baseline";
     dpPrediction?: DpPanelPrediction | null;
+    useMarketCalendar?: boolean;
   } = {},
 ): PredictionResult | null {
   if (records.length === 0) return null;
 
   const requestedISO = analysisDate.toISOString();
-  const currentISO = indiaISODate(analysisDate);
+  const asOfDate = indiaISODate(analysisDate);
+  const currentISO = options.useMarketCalendar ? analysisMarketDate(marketName, analysisDate, records) : asOfDate;
+  if (currentISO !== asOfDate) analysisDate = indiaNoon(currentISO);
   const declaredOpen = options.knownOpenPanel !== undefined ? options.knownOpenPanel : findDeclaredOpenPanel(records, analysisDate);
   const completeToday = records.some(row => getRecordISODate(row) === currentISO && /^\d{3}$/.test(row.openPanel) && /^\d{3}$/.test(row.closePanel));
-  if (!declaredOpen && completeToday) {
+  if (options.useMarketCalendar && !declaredOpen && options.knownOpenPanel === undefined) {
+    const next = nextExpectedMarketDate(records, currentISO, completeToday);
+    if (next !== currentISO) analysisDate = indiaNoon(next);
+  } else if (!declaredOpen && completeToday) {
     const next = new Date(`${currentISO}T00:00:00Z`);
     next.setUTCDate(next.getUTCDate() + 1);
     analysisDate = indiaNoon(next.toISOString().slice(0,10));
@@ -176,8 +183,13 @@ export function analyzeMarket(
 
   if (liquiditySourceMarket) {
     const sourceRecords = allMarketsRecords[liquiditySourceMarket] ?? [];
-    if (sourceRecords.length > 0) {
-      const lastRec = sourceRecords[sourceRecords.length - 1];
+    const lastRec = options.useMarketCalendar
+      ? sourceRecords.findLast(record => {
+          const date = getRecordISODate(record);
+          return date !== null && date <= asOfDate;
+        })
+      : sourceRecords.at(-1);
+    if (lastRec) {
       const lastOpen = lastRec.openPanel;
       const lastClose = lastRec.closePanel;
       if (
