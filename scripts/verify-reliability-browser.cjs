@@ -3,7 +3,43 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const source = JSON.parse(fs.readFileSync('backtest_reports/2026-10-18/reliability/source.json'))
+require('../research/dp_panel_v3/ts-loader.cjs')
+const { getRecordISODate } = require('../src/lib/db.ts')
+const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 const baseURL = process.env.TEST_URL || 'http://localhost:3000'
+
+function fixtureRow(market, day, openPanel, closePanel = '') {
+  return { market, dateRangeStart:'12/10/2026', dateRangeEnd:'18/10/2026', day, openPanel, closePanel }
+}
+
+function historyFixture() {
+  return Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(market => {
+    const rows = source.markets[market].filter(row => getRecordISODate(row) < '2026-10-15')
+    const yesterday = source.markets[market].find(row => getRecordISODate(row) === '2026-10-15' && row.openPanel && row.closePanel)
+    return [market, [...rows, yesterday ?? fixtureRow(market, 'Thursday', '123', '124')]]
+  }))
+}
+
+function readSavedSnapshot(page) {
+  return page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('dbboss_v2')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(['panels', 'historyVerification'])
+        const panels = tx.objectStore('panels').getAll()
+        const verification = tx.objectStore('historyVerification')
+        const markets = verification.getAllKeys()
+        const checks = verification.getAll()
+        tx.oncomplete = () => resolve({ panels:panels.result, checks:Object.fromEntries(markets.result.map((market, index) => [market, checks.result[index]])) })
+        tx.onabort = () => reject(tx.error)
+      })
+    } finally { db.close() }
+  })
+}
 
 async function main() {
   const browser = await chromium.launch({headless:true,channel:process.env.TEST_BROWSER_CHANNEL || 'chrome'})
@@ -11,15 +47,37 @@ async function main() {
     for(const viewport of [{width:390,height:844},{width:1440,height:1000}]) {
       const context = await browser.newContext({viewport,timezoneId:'America/Los_Angeles',serviceWorkers:'block'})
       const page = await context.newPage()
-      const errors=[]
+      const errors=[], requested=[]
       page.on('pageerror',e=>errors.push(e.message))
-      await page.clock.install({time:new Date('2026-10-18T05:00:00Z')})
-      let failMarket=null, delay=0
+      await page.addInitScript(() => {
+        window.historyActivity = { writes:0, panelPuts:[], failMarket:null }
+        const transact = IDBDatabase.prototype.transaction
+        IDBDatabase.prototype.transaction = function (...args) {
+          if (this.name === 'dbboss_v2' && args[1] === 'readwrite') window.historyActivity.writes++
+          return Reflect.apply(transact, this, args)
+        }
+        const put = IDBObjectStore.prototype.put
+        IDBObjectStore.prototype.put = function (row, ...rest) {
+          if (this.name === 'panels') {
+            if (row.market === window.historyActivity.failMarket) throw new DOMException('Simulated full storage', 'QuotaExceededError')
+            window.historyActivity.panelPuts.push(row.id)
+          }
+          return Reflect.apply(put, this, [row, ...rest])
+        }
+      })
+      const fixture = historyFixture()
+      let now, failMarket=null, delay=0
+      const setTime = async time => {
+        now = new Date(time)
+        await page.clock.setFixedTime(now)
+      }
+      await setTime('2026-10-16T10:30:00+05:30')
       await page.route('**/api/scrape?**',async route=>{
         if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
         const market=new URL(route.request().url()).searchParams.get('market')
+        requested.push(market)
         if(market===failMarket)return route.fulfill({status:502,json:{error:'Deliberate source outage'}})
-        return route.fulfill({json:{market,panels:source.markets[market],scrapedAt:'2026-10-18T05:00:00Z'}})
+        return route.fulfill({json:{market,panels:fixture[market],scrapedAt:now.toISOString()}})
       })
       await page.goto(baseURL)
       // Inject the real legacy IndexedDB conflict, not a mocked storage API.
@@ -28,38 +86,92 @@ async function main() {
         await new Promise((resolve,reject)=>{const tx=db.transaction('panels','readwrite');const store=tx.objectStore('panels');for(const [id,openPanel] of [['legacy-a','478'],['legacy-b','123']])store.put({id,market:'Madhur Day',dateRangeStart:'24/06/2024',dateRangeEnd:'30/06/2024',day:'Monday',openPanel,closePanel:'569',openSutta:9,closeSutta:0,jodi:'90',savedAt:0});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()
       })
       await page.locator('#tab-analysis').click()
-      await page.locator('#analysis-v2').click()
-      await page.locator('#market-sridevi').click()
-      await page.locator('#btn-analyze').click()
-      await page.getByText('V2 combined',{exact:true}).waitFor({timeout:90000})
-      assert.equal(await page.getByText(/Conflicting Madhur Day/).count(),0)
-      assert(await page.locator('.analysis-version-description').filter({hasText:'Target 2026-10-18'}).count())
+      await page.getByRole('button',{name:'Night',exact:true}).click()
+      await page.locator('#market-main-bazar').click()
+      const analyze = async () => {
+        requested.length=0
+        await page.evaluate(() => { window.historyActivity.writes=0;window.historyActivity.panelPuts=[] })
+        const start = performance.now()
+        await page.locator('#btn-analyze').click()
+        const ready = page.getByRole('heading',{name:'Sutta rankings'})
+        const failure = page.locator('.error-msg')
+        await ready.or(failure).waitFor({timeout:25000})
+        assert.equal(await failure.count(),0,await failure.allTextContents())
+        return Math.round(performance.now() - start)
+      }
+      const activity = () => page.evaluate(() => window.historyActivity)
+      const cold = await analyze()
+      assert.deepEqual([...requested].sort(),[...POOLED_ANALYSIS_MARKETS].sort())
+      assert.equal((await readSavedSnapshot(page)).panels.some(row => row.id.startsWith('legacy-')),false)
+      const rankings = page.getByRole('list',{name:'Open Sutta'}).getByRole('listitem')
+      const coldRanks = await rankings.allTextContents()
+      assert.equal(coldRanks.length,10)
+      const warm = await analyze()
+      assert.deepEqual(requested,[])
+      assert.equal((await activity()).writes,0)
+      assert.deepEqual(await rankings.allTextContents(),coldRanks)
+      await page.reload()
+      await page.locator('#tab-analysis').click()
+      await page.getByRole('button',{name:'Night',exact:true}).click()
+      await page.locator('#market-main-bazar').click()
+      await analyze()
+      assert.deepEqual(requested,[])
+      assert.equal((await activity()).writes,0)
+
+      // Night analysis checks a due day-market result. An unavailable result is
+      // visible, and an immediate repeat does not hit the chart again.
+      await setTime('2026-10-16T11:46:00+05:30')
+      await analyze()
+      assert.deepEqual(requested,['Sridevi'])
+      assert.deepEqual((await activity()).panelPuts,[])
+      await page.getByText(/Sridevi Open for 2026-10-16 is pending.*IST/).waitFor()
+      await analyze()
+      assert.deepEqual(requested,[])
+      assert.equal((await activity()).writes,0)
+      for (const [time, closePanel] of [['11:47',''],['12:36','124']]) {
+        await setTime(`2026-10-16T${time}:00+05:30`)
+        fixture.Sridevi = [...fixture.Sridevi.filter(row => getRecordISODate(row) < '2026-10-16'),
+          fixtureRow('Sridevi','Friday','123',closePanel)]
+        await analyze()
+        assert.deepEqual(requested,['Sridevi'])
+        assert.deepEqual((await activity()).panelPuts,['Sridevi|2026-10-16'])
+        const updated = (await readSavedSnapshot(page)).panels.find(row => row.id === 'Sridevi|2026-10-16')
+        assert.equal(updated.closePanel,closePanel)
+      }
+      assert.equal(await page.getByText(/Sridevi Open for 2026-10-16 is pending/).count(),0)
       await page.getByRole('button',{name:'Copy Sutta / Jodi',exact:true}).click()
       await page.getByRole('button',{name:'Increase count'}).click()
       await page.waitForFunction(()=>document.querySelector('.copy-count-input')?.value==='7')
+      await page.locator('.analysis-open-result summary').click()
       await page.getByPlaceholder('e.g. 368').fill('000')
       await page.waitForFunction(()=>!document.body.textContent.includes('Updating V2'))
+      await page.locator('.analysis-settings summary').click()
       await page.locator('#analysis-v1').click()
+      await page.locator('.analysis-method > summary').click()
       await page.locator('.confidence-badge').first().waitFor()
       assert.equal(await page.getByText('Panel@30',{exact:false}).count(),0)
-      // The old snapshot remains intact when a source fails during Fresh Data.
-      const readCount=()=>page.evaluate(async()=>{const db=await new Promise(resolve=>{const r=indexedDB.open('dbboss_v2');r.onsuccess=()=>resolve(r.result)});const count=await new Promise(resolve=>{const r=db.transaction('panels').objectStore('panels').count();r.onsuccess=()=>resolve(r.result)});db.close();return count})
-      const before=await readCount()
+      const before=await readSavedSnapshot(page)
       failMarket='Madhur Day'
       await page.locator('#btn-refresh').click()
-      await page.getByText('Analysis Failed',{exact:true}).waitFor({timeout:30000})
-      assert.equal(await readCount(),before)
+      await page.locator('.error-title').waitFor()
+      assert.deepEqual(await readSavedSnapshot(page),before)
       failMarket=null
-      // Fail a write after other stores have started replacing their rows.
-      await page.evaluate(()=>{const original=IDBObjectStore.prototype.put;let failed=false;IDBObjectStore.prototype.put=function(row,...rest){if(!failed&&row.market==='Kalyan'){failed=true;throw new DOMException('Simulated full storage','QuotaExceededError')}return original.call(this,row,...rest)}})
+      await page.evaluate(() => {window.historyActivity.failMarket='Kalyan'})
+      fixture.Kalyan = [...fixture.Kalyan.slice(0,-1), {...fixture.Kalyan.at(-1),openPanel:'000'}]
+      fixture['Madhur Day'] = [...fixture['Madhur Day'].slice(0,-1), {...fixture['Madhur Day'].at(-1),openPanel:'000'}]
+      // Expire every market since Refresh is hidden after an error.
+      await setTime('2026-10-16T18:40:00+05:30')
       await page.locator('#btn-analyze').click()
-      await page.getByText('Analysis Failed',{exact:true}).waitFor({timeout:30000})
-      assert.equal(await readCount(),before,'The entire snapshot must roll back after a mid-write failure')
+      await page.locator('.error-msg').filter({hasText:'Simulated full storage'}).waitFor()
+      assert.deepEqual(await readSavedSnapshot(page),before,'Panels and verification times must roll back together')
+      await page.evaluate(() => {window.historyActivity.failMarket=null})
       failMarket=null;delay=250
+      await page.getByRole('button',{name:'Change market',exact:true}).click()
       await page.locator('#btn-analyze').click()
+      await page.getByRole('button',{name:'Day',exact:true}).click()
       await page.locator('#market-kalyan').click()
       await page.locator('#btn-analyze').click()
-      await page.locator('.confidence-badge').first().waitFor({timeout:60000})
+      await page.getByRole('heading',{name:'Sutta rankings'}).waitFor({timeout:25000})
       await page.getByRole('button',{name:'Stats',exact:true}).click()
       await page.locator('.stat-row').filter({has:page.locator('.stat-label',{hasText:/^Market$/})}).getByText('Kalyan',{exact:true}).waitFor()
       assert.equal(await page.locator('.error-title').count(),0)
@@ -67,7 +179,7 @@ async function main() {
       assert.deepEqual(errors,[])
       if(process.env.VERIFY_SCREENSHOT_DIR)await page.screenshot({path:require('node:path').join(process.env.VERIFY_SCREENSHOT_DIR,`dbboss-reliability-${viewport.width}.png`)})
       await context.close()
-      console.log(`Browser reliability passed at ${viewport.width}px, non-India device timezone`)
+      console.log(`Browser reliability passed at ${viewport.width}px. First picks ${cold} ms cold, ${warm} ms warm. Warm Analyze used zero requests and writes.`)
     }
   } finally {await browser.close()}
 }
