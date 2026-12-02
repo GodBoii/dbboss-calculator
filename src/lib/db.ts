@@ -2,6 +2,7 @@ import {
   HISTORICAL_LOOKBACK_MONTHS,
   historicalCutoffISO,
 } from './prediction-contract'
+import { indiaISODate } from './india-time'
 
 /**
  * IndexedDB persistence layer for DBBoss Analysis.
@@ -22,6 +23,8 @@ export interface PanelRecord {
   closePanel: string
   closeSutta: number
   savedAt: number // epoch ms
+  openObservedAt?: number
+  closeObservedAt?: number
   sourceJodi?: string // Retain a contradictory source value for diagnosis.
 }
 
@@ -141,6 +144,14 @@ export function normalizeRecords(input: unknown, market: string, fetchedAt?: num
       dateRangeEnd:typeof row.dateRangeEnd === 'string' ? row.dateRangeEnd : row.dateRangeStart,
       day:row.day,openPanel,closePanel,openSutta,closeSutta,jodi,savedAt}
     if (sourceJodi) record.sourceJodi = sourceJodi
+    if (fetchedAt === undefined) {
+      if (typeof row.openObservedAt === 'number' && Number.isFinite(row.openObservedAt) && row.openObservedAt > 0) {
+        record.openObservedAt = row.openObservedAt
+      }
+      if (typeof row.closeObservedAt === 'number' && Number.isFinite(row.closeObservedAt) && row.closeObservedAt > 0) {
+        record.closeObservedAt = row.closeObservedAt
+      }
+    }
     byDate.set(iso, record)
   }
   return [...byDate.entries()].sort(([a],[b]) => a.localeCompare(b)).map(([,row]) => row)
@@ -183,14 +194,15 @@ function samePanelRecord(previous: PanelRecord, incoming: PanelRecord): boolean 
   return previous.dateRangeStart === incoming.dateRangeStart && previous.dateRangeEnd === incoming.dateRangeEnd
     && previous.day === incoming.day && previous.openPanel === incoming.openPanel && previous.closePanel === incoming.closePanel
     && previous.openSutta === incoming.openSutta && previous.closeSutta === incoming.closeSutta && previous.jodi === incoming.jodi
-    && previous.sourceJodi === incoming.sourceJodi
+    && previous.sourceJodi === incoming.sourceJodi && previous.openObservedAt === incoming.openObservedAt
+    && previous.closeObservedAt === incoming.closeObservedAt
 }
 
 /** Reconcile complete verified responses with the device cache in one transaction. */
 export async function saveHistorySnapshots(
   histories: Record<string, VerifiedHistorySnapshot>,
   signal: AbortSignal,
-): Promise<Record<string, VerifiedHistorySnapshot>> {
+): Promise<{ saved: Record<string, VerifiedHistorySnapshot>; rejected: Record<string, string> }> {
   const db = await openDB()
   signal.throwIfAborted()
   return new Promise((resolve, reject) => {
@@ -199,6 +211,7 @@ export async function saveHistorySnapshots(
     const byMarket = panels.index('market')
     const verification = tx.objectStore(VERIFICATION_STORE)
     const saved: Record<string, VerifiedHistorySnapshot> = {}
+    const rejected: Record<string, string> = {}
     const abort = () => {
       try { tx.abort() }
       catch (error) {
@@ -209,7 +222,7 @@ export async function saveHistorySnapshots(
     signal.addEventListener('abort', abort, { once: true })
     tx.oncomplete = () => {
       signal.removeEventListener('abort', abort)
-      resolve(saved)
+      resolve({ saved, rejected })
     }
     tx.onabort = () => {
       signal.removeEventListener('abort', abort)
@@ -229,13 +242,22 @@ export async function saveHistorySnapshots(
           if (stored.verifiedAt !== null && latest && latest.id >= incoming.records[0].id) {
             const updated = incoming.records.find(row => row.id === latest.id)
             if (!updated || (latest.openPanel && !updated.openPanel) || (latest.closePanel && !updated.closePanel)) {
-              throw new HistoryValidationError(market, `${market} no longer returned its latest saved result. Saved history was kept.`)
+              rejected[market] = `${market} no longer returned its latest saved result. Saved history was kept.`
+              return
             }
           }
           const existing = new Map<string, PanelRecord>(rows.result.map(row => [row.id, row]))
+          const recent = indiaISODate(new Date(incoming.verifiedAt - 86_400_000))
           for (const row of incoming.records) {
             const previous = existing.get(row.id)
-            if (!previous || !samePanelRecord(previous, row)) panels.put(row)
+            const date = getRecordISODate(row)
+            const observation = date && date >= recent ? incoming.verifiedAt : undefined
+            const observed = { ...row }
+            if (row.openPanel) observed.openObservedAt =
+              (previous?.openPanel === row.openPanel ? previous.openObservedAt : undefined) ?? observation
+            if (row.closePanel) observed.closeObservedAt =
+              (previous?.closePanel === row.closePanel ? previous.closeObservedAt : undefined) ?? observation
+            if (!previous || !samePanelRecord(previous, observed)) panels.put(observed)
             existing.delete(row.id)
           }
           for (const id of existing.keys()) panels.delete(id)
