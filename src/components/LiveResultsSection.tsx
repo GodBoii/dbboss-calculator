@@ -179,7 +179,7 @@ export default function LiveResultsSection() {
         <div className="live-notice-icon" aria-hidden="true">{notice === "on" ? "✓" : "↗"}</div>
         <div className="live-notice-copy">
           <strong>{notice === "on" ? "Result alerts are on" : "Get result alerts"}</strong>
-          <span>{notice === "on" ? "This device will receive all 12 market results." : "See the result directly in your Android PWA notification."}</span>
+          <span>{notice === "on" ? "This device receives results for its subscribed markets." : "See the result directly in your Android PWA notification."}</span>
           {notice === "blocked" && <small>Notifications are blocked in browser settings.</small>}
           {notice === "unsupported" && <small>Push is not supported in this browser.</small>}
           {notice === "unconfigured" && <small>Push will be available after deployment setup.</small>}
@@ -197,7 +197,7 @@ export default function LiveResultsSection() {
       </div>
 
       <div className="live-summary">
-        <span><strong>{resultCount}</strong> of {data?.markets.length ?? 12} updated</span>
+        {data && <span><strong>{resultCount}</strong> of {data.markets.length} updated</span>}
         <span className="live-dot" />
         <span>Auto-refreshes every minute</span>
       </div>
