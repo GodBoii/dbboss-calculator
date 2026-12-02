@@ -497,9 +497,9 @@ export default function AnalysisSection() {
       )}
 
       {historyNotice && (
-        <details className="analysis-disclosure analysis-history">
-          <summary><span role="status">Market history notice</span></summary>
-          <p>{historyNotice}</p>
+        <details className="analysis-disclosure analysis-history" open>
+          <summary><span>Market history notice</span></summary>
+          <p role="status">{historyNotice}</p>
         </details>
       )}
 
