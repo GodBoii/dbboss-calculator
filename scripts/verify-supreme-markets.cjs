@@ -4,7 +4,7 @@ const fs = require("node:fs")
 require("../research/dp_panel_v3/ts-loader.cjs")
 
 const db = require("../src/lib/db.ts")
-const { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } = require("../src/lib/analysis-markets.ts")
+const { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 const { loadAnalysisHistory, MARKET_URLS } = require("../src/lib/analysis-history.ts")
 const { isMarketHistoryFresh } = require("../src/lib/market-history-freshness.ts")
 const { marketEventMinutes } = require("../src/lib/market-schedule.ts")
@@ -13,6 +13,8 @@ const { analyzeMarket } = require("../src/lib/predictor.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { predictDpPanels } = require("../src/lib/predictor/dp-panel-model.ts")
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
+const { NextRequest } = require("next/server")
+const { GET: scrape } = require("../src/app/api/scrape/route.ts")
 const core = JSON.parse(fs.readFileSync("backtest_reports/2026-10-18/reliability/source.json", "utf8")).markets
 const fixture = JSON.parse(fs.readFileSync("scripts/fixtures/supreme-markets.json", "utf8"))
 const expectedPool = ["Sridevi", "Time Bazar", "Madhur Day", "Milan Day", "Rajdhani Day", "Kalyan", "Sridevi Night", "Kalyan Night", "Madhur Night", "Milan Night", "Rajdhani Night", "Main Bazar"]
@@ -32,8 +34,6 @@ async function main() {
   assert(DAY_MARKETS.includes("Supreme Day"))
   assert(NIGHT_MARKETS.includes("Supreme Night"))
   assert.equal(Object.keys(MARKET_URLS).length,14)
-  assert.equal(getAnalysisMarketIssue("Supreme Day"),null)
-  assert.match(getAnalysisMarketIssue("Supreme Night"),/conflicting historical result dates/)
   assert(NIGHT_MARKET_NAMES.has("Supreme Night"))
   for (const name of ["Supreme Day","Supreme Night"]) {
     assert(!HIGH_VOLUME_MARKETS.includes(name))
@@ -68,6 +68,14 @@ async function main() {
   assert.deepEqual(analyzeMarket("Supreme Day",[...prior,future],all,target,{knownOpenPanel:null}),v1)
   assert.equal(buildCombinedAnalysis("Supreme Day",prior.slice(-50),all,target).status,"unavailable")
   assert.equal(JSON.stringify(all),inputs)
+  const night = "Supreme Night"
+  const nightHistory = supreme[night].filter(row => db.getRecordISODate(row) < "2026-11-02")
+  const nightInputs = {...core, [night]:nightHistory}
+  assert.equal(analyzeMarket(night,nightHistory,nightInputs,target,{knownOpenPanel:null}).openPanelPicks.length,10)
+  const nightV2 = buildCombinedAnalysis(night,nightHistory,nightInputs,target)
+  assert.equal(nightV2.status,"ready")
+  assert.equal(nightV2.open.panelPicks.length,10)
+  assert.equal(nightV2.close.panelPicks.length,10)
   const oldTarget = new Date("2026-10-18T12:00:00+05:30")
   const extended = {...core,...supreme}
   assert.deepEqual(predictDpPanels("Sridevi",core.Sridevi,extended,oldTarget),predictDpPanels("Sridevi",core.Sridevi,core,oldTarget),"New histories changed the fitted DP pool")
@@ -82,7 +90,29 @@ async function main() {
   let cache = {}, requested = [], writes = [], failMarket = null, stale = false
   const ready = Object.fromEntries(expectedPool.map(name => [name,supreme["Supreme Day"].map(row => ({...row,market:name,id:`${name}|${db.getRecordISODate(row)}`,savedAt:instant}))]))
   ready["Supreme Day"] = supreme["Supreme Day"].map(row => ({...row,savedAt:instant}))
+  ready[night] = supreme[night].map(row => ({...row,savedAt:instant}))
   try {
+    const week = (range, results) => `<tr><td>${range}</td>${results.flatMap(result => result.split("-")).map(value => `<td>${value}</td>`).join("")}</tr>`
+    const blank = "***-**-***"
+    const html = [
+      week("26/10/2026 to 01/11/2026", [...Array(5).fill(blank),"585-83-490","789-45-258"]),
+      week("01/11/2026 to 08/11/2026", ["300-32-390",...Array(5).fill(blank),"290-11-669"]),
+      week("09/11/2026 to 15/11/2026", [blank,blank,"689-35-140"]),
+      week("16/11/2026 to 22/11/2026", [...Array(6).fill(blank),"989-60-334"]),
+    ].join("")
+    const chartResponse = body => Object.defineProperty(new Response(body), "url", {value:MARKET_URLS[night]})
+    global.fetch = async () => chartResponse(html)
+    const request = name => new NextRequest(`https://localhost/api/scrape?${new URLSearchParams({market:name,url:MARKET_URLS[name]})}`)
+    const repaired = await scrape(request(night))
+    assert.equal(repaired.status,200)
+    const {panels} = await repaired.json()
+    assert.deepEqual(panels.map(row => [db.getRecordISODate(row),`${row.openPanel}-${row.jodi}-${row.closePanel}`]), [
+      ["2026-10-31","559-93-490"],["2026-11-01","789-45-258"],["2026-11-02","300-32-390"],
+      ["2026-11-08","290-11-669"],["2026-11-11","689-31-146"],["2026-11-22","990-80-334"],
+    ])
+    assert.equal((await scrape(request("Supreme Day"))).status,502,"Other markets must keep strict panel validation")
+    global.fetch = async () => chartResponse(html.replace("585","595"))
+    assert.equal((await scrape(request(night))).status,502,"Unknown malformed panels must still fail validation")
     global.Date = class extends RealDate {
       constructor(...args) { super(...(args.length ? args : [instant])) }
       static now() { return instant }
@@ -114,14 +144,17 @@ async function main() {
     assert.equal(Object.keys(writes[0]).length,13)
     await reset()
     cache=ready
-    assert.deepEqual((await run("Supreme Day")).histories,ready)
+    assert.deepEqual((await run("Supreme Day")).histories,Object.fromEntries([...expectedPool,"Supreme Day"].map(name => [name,ready[name]])))
     assert.deepEqual(requested,[])
     assert.deepEqual(writes,[])
     await reset()
-    await assert.rejects(run("Supreme Night"),/conflicting historical result dates/)
     await assert.rejects(run("Unknown"),/Unknown analysis market/)
     assert.equal(requested.length,0)
     assert.equal(writes.length,0)
+    assert.deepEqual((await run(night)).histories[night],db.filterRecordsByRecentHistory(ready[night]))
+    assert.deepEqual([...requested].sort(),[...expectedPool,night].sort())
+    assert(!("Supreme Day" in writes[0]))
+    await reset()
     await reset()
     failMarket="Supreme Day"
     await assert.rejects(run("Supreme Day"),/Could not refresh Supreme Day/)
@@ -158,7 +191,7 @@ async function main() {
     global.Date=RealDate;global.fetch=originals.fetch
     db.getMarketHistorySnapshots=originals.get;db.saveHistorySnapshots=originals.save
   }
-  console.log("Supreme integration passed: original pool/model parity, V1/V2 outputs, future exclusion, Sutta zero, selected-only fetch, quarantine, stale/cache/failure/abort boundaries and Sunday deadlines.")
+  console.log("Supreme integration passed: dated chart corrections, both markets in V1/V2, original pool/model parity, selected-only fetch, stale/cache/failure/abort boundaries and Sunday deadlines.")
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1})
