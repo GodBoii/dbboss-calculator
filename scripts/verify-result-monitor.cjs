@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),Module=require('node:module')
 require('../research/dp_panel_v3/ts-loader.cjs')
 const load=Module._load;Module._load=function(name,...args){return name==='server-only'?{}:load.call(this,name,...args)}
 const tables={markets:[{id:'sridevi',display_name:'Sridevi',homepage_name:'SRIDEVI',is_active:true}],monitor_candidates:[],market_results:[],result_events:[],monitor_runs:[]}
-let seq=0,pushes=0,phase='open',raw='123-6'
+let seq=0,pushes=0,phase='open',raw='123-6',resultDate='2026-10-17'
 const client={from(table){let op='read',values,options={},filters=[],returning=false;const query={
   select(){returning=true;return this},eq(key,value){filters.push(row=>row[key]===value);return this},order(){return this},limit(){return this},
   insert(value){op='insert';values=value;return this},upsert(value,opts){op='upsert';values=value;options=opts;return this},update(value){op='update';values=value;return this},
@@ -13,7 +13,7 @@ const client={from(table){let op='read',values,options={},filters=[],returning=f
 };return query}}
 function stub(file,exports){const id=require.resolve(file);require.cache[id]={id,filename:id,loaded:true,exports}}
 stub('../src/lib/live-results/supabase-server.ts',{getSupabaseAdmin:()=>client})
-stub('../src/lib/live-results/time.ts',{activePhase:()=>phase,resultDateForMarket:()=> '2026-10-17'})
+stub('../src/lib/live-results/time.ts',{activePhase:()=>phase,resultDateForMarket:()=>resultDate})
 stub('../src/lib/live-results/push-delivery.ts',{retryPendingResultEvents:async()=>{},deliverResultEvent:async id=>{const event=tables.result_events.find(e=>e.id===id);if(event.push_completed_at)return false;event.push_completed_at='delivered';pushes++;return true}})
 global.fetch=async()=>new Response(`<h2>SRIDEVI</h2><div>${raw}</div>`)
 process.env.RESULT_MONITOR_SECRET='local-test-secret'
@@ -33,6 +33,46 @@ async function main(){
   raw='123-62-129';await run();assert.equal(tables.market_results[0].close_panel,'128')
   await run();assert.equal(tables.market_results[0].status,'corrected');assert.equal(tables.market_results[0].close_panel,'129')
   phase='open';raw='123-6';await run();await run();assert.equal(tables.market_results[0].status,'corrected','Late Open observations cannot downgrade a completed result')
-  console.log('Monitor route passed: authorization, two observations, Open/Close, crash recovery, idempotency, corrections, and downgrade prevention. No external requests or notifications.')
+  const {indiaISODate}=require('../src/lib/india-time.ts')
+  resultDate=indiaISODate()
+  const yesterday=indiaISODate(new Date(Date.now()-86_400_000))
+  tables.markets.push(
+    {id:'supreme-day',display_name:'Supreme Day',homepage_name:'SUPREME DAY',is_active:true},
+    {id:'supreme-night',display_name:'Supreme Night',homepage_name:'SUPREME NIGHT',is_active:true},
+  )
+  let boardDate=yesterday, nightOpen='167'
+  global.fetch=async url=>{
+    if (url !== 'https://sattamatkaapi.live/api/results/board') {
+      return new Response('<h2>SUPREME DAY</h2><div>347-4</div><h2>SUPREME NIGHT</h2><div>189-8</div>')
+    }
+    return Response.json({data:[
+      {slug:'supreme-day',marketDate:boardDate,resultDate:boardDate,source:'dpboss-boston',verified:true,status:'open',openPana:'347',updatedAt:new Date().toISOString()},
+      {slug:'supreme-night',marketDate:resultDate,resultDate,source:'dpboss-boston',verified:true,status:'open',openPana:nightOpen,updatedAt:new Date().toISOString()},
+    ]})
+  }
+  await run();await run()
+  assert.equal(tables.market_results.length,1,'Stale dates and conflicting results must be ignored')
+  boardDate=resultDate;nightOpen='189'
+  await run()
+  assert.equal(tables.market_results.length,1,'Dated results still require two observations')
+  await run()
+  assert.deepEqual(tables.market_results.slice(1).map(row=>[row.market_id,row.result_date,row.open_panel]).sort(),
+    [['supreme-day',resultDate,'347'],['supreme-night',resultDate,'189']])
+  phase='close'
+  let boardClose='129'
+  global.fetch=async url=>{
+    if (url !== 'https://sattamatkaapi.live/api/results/board') return new Response('<h2>SUPREME NIGHT</h2><div>189-85-168</div>')
+    return Response.json({data:[
+      {slug:'supreme-night',marketDate:resultDate,resultDate,source:'dpboss-boston',verified:true,status:'closed',openPana:'189',closePana:boardClose,updatedAt:new Date().toISOString()},
+    ]})
+  }
+  await run();await run()
+  const savedNight=()=>tables.market_results.find(row=>row.market_id==='supreme-night')
+  assert.equal(savedNight().status,'open')
+  boardClose='168'
+  await run();await run()
+  assert.equal(savedNight().status,'closed')
+  assert.equal(savedNight().raw_source_value,'189-85-168')
+  console.log('Monitor route passed: authorization, two observations, dated Supreme Open/Close, crash recovery, idempotency, corrections, and downgrade prevention. No external requests or notifications.')
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
