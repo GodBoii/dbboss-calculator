@@ -28,7 +28,8 @@ import { BetCopyDesk } from "./analysis/BetCopyDesk"
 import { ConfidenceBadge } from "./analysis/AnalysisWidgets"
 import { getVerifiedDpCalls } from "@/lib/verified-dp-call"
 import { formatRandomBetForCopy } from "@/lib/bet-copy-format"
-import { loadAnalysisHistory } from "@/lib/analysis-history"
+import { HistorySyncError, loadAnalysisHistory } from "@/lib/analysis-history"
+import type { MarketResultAvailability } from "@/lib/result-availability"
 import { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "@/lib/analysis-markets"
 import { indiaHour, indiaISODate } from "@/lib/india-time"
 import { canonicalPanel } from "@/lib/predictor/panel-utils"
@@ -179,6 +180,7 @@ export default function AnalysisSection() {
   const backtestReport = analysisVersion === "v2" ? combinedState.backtest : v1Metrics.backtest
   const requestRef = useRef<AbortController | null>(null)
   const [historyNotice, setHistoryNotice] = useState("")
+  const [marketAvailability, setMarketAvailability] = useState<MarketResultAvailability[]>([])
   useEffect(() => () => requestRef.current?.abort(), [])
   const jodiResult = useMemo(() => {
     if (!baseJodiResult || !baseResult) return null
@@ -209,7 +211,9 @@ export default function AnalysisSection() {
   // ── Jodi Model: compute when user enters Open Sutta ──────────────────────
   const runJodiModel = useCallback((sutta: number, panelStr: string | null) => {
     if (!baseResult) return
-    const target = new Date(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO)
+    const requestedTime = Date.parse(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO)
+    const targetTime = Date.parse(baseResult.analysisDateISO)
+    const target = new Date(Math.min(requestedTime, targetTime))
     const iso = indiaISODate(target)
     const prior = cachedRecordsRef.current.filter(row => {
       const date = getRecordISODate(row)
@@ -228,10 +232,12 @@ export default function AnalysisSection() {
 
   const fetchAndAnalyze = useCallback(
     async (forceRefresh = false) => {
+      const asOf = new Date()
       requestRef.current?.abort()
       const controller = new AbortController()
       requestRef.current = controller
       setHistoryNotice("")
+      setMarketAvailability([])
       setLoadingState("fetching")
       setErrorMsg("")
       setResult(null)
@@ -244,17 +250,18 @@ export default function AnalysisSection() {
       setOpenPanelInput("")
 
       try {
-        const snapshot = await loadAnalysisHistory(forceRefresh, controller.signal, selectedMarket)
+        const snapshot = await loadAnalysisHistory(forceRefresh, controller.signal, selectedMarket, asOf)
         if (requestRef.current !== controller) return
         const allMarketsRecords = snapshot.histories
         const records = allMarketsRecords[selectedMarket]
         setHistoryNotice(snapshot.notice)
+        setMarketAvailability(snapshot.availability)
         setLoadingState("analyzing")
         cachedRecordsRef.current = records
         allMarketsRecordsRef.current = allMarketsRecords
         setCachedRecords(records)
         setAllMarketsRecords(allMarketsRecords)
-        const prediction = analyzeMarket(selectedMarket, records, allMarketsRecords)
+        const prediction = analyzeMarket(selectedMarket, records, allMarketsRecords, asOf, { useMarketCalendar: true })
         if (!prediction) throw new Error("Not enough data to generate predictions.")
 
         setResult(prediction)
@@ -262,6 +269,7 @@ export default function AnalysisSection() {
         setLoadingState("done")
       } catch (err) {
         if (controller.signal.aborted || requestRef.current !== controller) return
+        if (err instanceof HistorySyncError) setMarketAvailability(err.availability)
         const msg = err instanceof Error ? err.message : "Unknown error"
         setErrorMsg(msg)
         setLoadingState("error")
@@ -302,6 +310,7 @@ export default function AnalysisSection() {
     haptic()
     setSession(s)
     setHistoryNotice("")
+    setMarketAvailability([])
     setSelectedMarket(s === "day" ? "Kalyan" : "Main Bazar")
     setResult(null)
     setCachedRecords([])
@@ -434,6 +443,7 @@ export default function AnalysisSection() {
                   requestRef.current?.abort()
                   setSelectedMarket(market)
                   setHistoryNotice("")
+                  setMarketAvailability([])
                   setResult(null)
                   setCachedRecords([])
                   setJodiResult(null)
@@ -500,6 +510,19 @@ export default function AnalysisSection() {
         <details className="analysis-disclosure analysis-history" open>
           <summary><span>Market history notice</span></summary>
           <p role="status">{historyNotice}</p>
+        </details>
+      )}
+      {marketAvailability.length > 0 && (
+        <details className="analysis-disclosure analysis-history">
+          <summary>Result availability <span>{marketAvailability.filter(row => row.open === "Confirmed").length} Open · {marketAvailability.filter(row => row.close === "Confirmed").length} Close</span></summary>
+          <ul className="analysis-availability">
+            {marketAvailability.map(row => (
+              <li key={row.market}>
+                <strong>{row.market}</strong> <time dateTime={row.date}>{row.date}</time>
+                <span>Open {row.open} · Close {row.close}</span>
+              </li>
+            ))}
+          </ul>
         </details>
       )}
 
