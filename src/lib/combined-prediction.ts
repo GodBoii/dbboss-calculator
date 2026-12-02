@@ -18,6 +18,7 @@ import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from
 import { mergeRankings } from "./predictor/merge-rankings"
 import { rankFittedClosePanels } from "./combined-close-model"
 import { rankFittedOpenDp } from "./combined-open-dp-model"
+import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-freshness"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
@@ -104,12 +105,15 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeFittedClose?: boolean; includeDigitProbabilities?: boolean } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeFittedClose?: boolean; includeDigitProbabilities?: boolean; useMarketCalendar?: boolean } = {},
 ): CombinedAnalysis {
-  let target = toIstIsoDate(analysisDate)
+  let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
   const today = records.find((row) => getRecordISODate(row) === target)
-  if (!explicitOpen && today && LEGAL.has(today.openPanel) && LEGAL.has(today.closePanel)) {
+  const complete = !!today && LEGAL.has(today.openPanel) && LEGAL.has(today.closePanel)
+  if (!explicitOpen && options.useMarketCalendar) {
+    target = nextExpectedMarketDate(records, target, complete)
+  } else if (!explicitOpen && complete) {
     target = new Date(Date.parse(`${target}T12:00:00Z`) + 86400000).toISOString().slice(0, 10)
   }
   const declaredPanel = explicitOpen ? canonicalPanel(knownOpenPanel)
