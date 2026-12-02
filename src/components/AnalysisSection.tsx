@@ -30,7 +30,7 @@ import { getVerifiedDpCalls } from "@/lib/verified-dp-call"
 import { formatRandomBetForCopy } from "@/lib/bet-copy-format"
 import { HistorySyncError, loadAnalysisHistory } from "@/lib/analysis-history"
 import type { MarketResultAvailability } from "@/lib/result-availability"
-import { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "@/lib/analysis-markets"
+import { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
 import { indiaHour, indiaISODate } from "@/lib/india-time"
 import { canonicalPanel } from "@/lib/predictor/panel-utils"
 import { improveJodiClosePicks } from "@/lib/predictor/jodi-close-picks"
@@ -323,7 +323,6 @@ export default function AnalysisSection() {
   const activeMarkets = session === "day" ? DAY_MARKETS : NIGHT_MARKETS
   const isNight = session === "night"
   const isBusy = loadingState === "fetching" || loadingState === "analyzing"
-  const marketIssue = getAnalysisMarketIssue(selectedMarket)
   const usesSharedDefaults = !POOLED_ANALYSIS_MARKETS.includes(selectedMarket)
   const openSuttaRanking = useMemo(
     () => analysisVersion === "v2" ? combined?.open.suttas ?? [] : result
@@ -458,19 +457,12 @@ export default function AnalysisSection() {
           </div>
         </div>
 
-        {marketIssue && (
-          <div className="analysis-market-issue" id="market-history-issue" role="status">
-            {marketIssue}
-          </div>
-        )}
-
         <div className="action-row">
           <button
             id="btn-analyze"
             className="analyze-btn"
             onClick={() => fetchAndAnalyze(false)}
-            disabled={Boolean(marketIssue) || isBusy}
-            aria-describedby={marketIssue ? "market-history-issue" : undefined}
+            disabled={isBusy}
           >
             {isBusy ? (
               <span className="btn-loading">
