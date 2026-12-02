@@ -19,7 +19,7 @@ V2 uses a weighted combination. It ports the fixed `all10`, `sp30` and `dp20` se
 - Declared Open panels activate the known-Open Close model. A Sutta-only input uses smoothed historical Open-to-Close conditioning with a minimum weight of 0.25; exact-panel features remain unavailable in that case.
 - The verified DP-call boundary remains unchanged. V2 does not emit a verified DP alert.
 
-V2 uses only complete legal rows strictly before its target date, within the existing 28-calendar-month history. It derives Suttas/Jodi from panel digits, rejects conflicting dates, and requires 180 completed draws. A complete current-day result advances the unconditioned target by one calendar day. A declared Open explicitly targets the current date. Missing operating calendars are not guessed.
+V2 uses only complete legal rows strictly before its target date, within the existing 28-calendar-month history. It derives Suttas/Jodi from panel digits, rejects conflicting dates, and requires 180 completed draws. Live Analysis estimates the next operating date from verified weekday history after a completed or normally closed date. An unfinished Main Bazar result keeps its original draw date during the overnight window. A declared Open conditions Close on its active draw date.
 
 ## Monday–Thursday panel rankings
 
@@ -28,6 +28,10 @@ Both versions use cross-market panel frequency for Close Top-10 before Open on M
 With a full Open panel on those days, V1 Jodi Close blends 75% of its dedicated Close panel rank with 25% of the V2 Close panel rank. V2 Close Sutta blends 25% of the combined rank with 75% of the native production Sutta rank. Manual Open entry uses the original India target date and keeps the target day's Close out of the history. The [Jodi Close audit](../backtest_reports/2026-11-29/jodi-close-audit.md) reports both before-Open and after-Open accuracy.
 
 ## Responsiveness and metrics
+
+Each Analyze click reads the public result board directly from the browser. A dated report can trigger an early chart refresh. Only the existing dated chart is allowed to change a model input. The availability list shows each market's Open and Close state. Successful charts are saved when another market fails, and IndexedDB records the first chart observation of recent Open and Close phases separately. The freshness schedule follows provider listings while fitted feature timings stay fixed.
+
+The [November 25–December 1 regression](../backtest_reports/2026-12-02/market-sync-seven-day.md) replays current and previous V2 forecasts against the standalone Python model on identical outcomes. The chart archive lacks intraday publication timestamps, so other markets' same-day results remain outside default V2 features.
 
 V2 runs in a dedicated worker. It sends live predictions before calculating the 30-day panel backtest and 7-day Sutta/Jodi report. V1's panel backtest applies its Jodi Close blend in the Jodi bucket. V2 uses its own callbacks. Historical replays disclose today's Open only for the after-Open Close forecast.
 
