@@ -90,9 +90,10 @@ async function main() {
     db.getMarketHistorySnapshots = async names => Object.fromEntries(names.map(name => [name, {
       records: cache[name] ?? [], verifiedAt: cache[name] ? initial : null,
     }]))
-    db.saveHistorySnapshots = async histories => {writes.push(histories);return histories}
+    db.saveHistorySnapshots = async histories => {writes.push(histories);return {saved:histories,rejected:{}}}
     global.fetch = async (url, options) => {
       options.signal.throwIfAborted()
+      if (url === "https://sattamatkaapi.live/api/results/board") return Response.json({data:[]})
       const name = new URL(url,"https://test.invalid").searchParams.get("market")
       requested.push(name)
       if (name === failMarket || failMarket === "all") return new Response("Source unavailable",{status:502})
@@ -124,16 +125,16 @@ async function main() {
     await reset()
     failMarket="Supreme Day"
     await assert.rejects(run("Supreme Day"),/Could not refresh Supreme Day/)
-    assert.equal(writes.length,0)
+    assert.deepEqual(Object.keys(writes[0]).sort(),[...expectedPool].sort())
     await reset()
     stale=true
     await assert.rejects(run("Supreme Day"),/history is not current.*2026-10-30/)
-    assert.equal(writes.length,0)
+    assert.deepEqual(Object.keys(writes[0]).sort(),[...expectedPool].sort())
     await reset()
     failMarket="all";cache=ready
     instant = RealDate.parse("2026-11-03T11:26:00+05:30")
     const saved = await run("Supreme Day")
-    assert.match(saved.notice,/complete saved history snapshot/)
+    assert.match(saved.notice,/Using saved history for Sridevi/)
     assert.deepEqual(requested,["Sridevi"])
     assert.equal(writes.length,0)
     await assert.rejects(run("Supreme Day",true),/Could not refresh/)
