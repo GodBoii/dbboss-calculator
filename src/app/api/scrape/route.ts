@@ -144,6 +144,29 @@ function extractJodi(text: string): string | null {
   return null
 }
 
+// Cross-checked against three dated archives. Match the full original draw so
+// upstream corrections pass through and unrelated records use normal validation.
+const SUPREME_NIGHT_CORRECTIONS = new Map([
+  ['2026-10-31|585-83-490', ['559', '93', '490']],
+  ['2026-11-11|689-35-140', ['689', '31', '146']],
+  ['2026-11-22|989-60-334', ['990', '80', '334']],
+])
+
+function correctSupremeNightDraw(panel: ParsedPanel): ParsedPanel {
+  const date = panelISODate(panel)
+  const correction = SUPREME_NIGHT_CORRECTIONS.get(`${date}|${panel.openPanel}-${panel.jodi}-${panel.closePanel}`)
+  if (!correction) return panel
+  const [openPanel, jodi, closePanel] = correction
+  return {
+    ...panel,
+    openPanel,
+    jodi,
+    closePanel,
+    openSutta: Number(jodi[0]),
+    closeSutta: Number(jodi[1]),
+  }
+}
+
 /**
  * Parse raw HTML from the chart provider's panel pages.
  *
@@ -194,8 +217,12 @@ function parseHtmlForPanels(html: string, market: string): ParsedPanel[] {
       : dateCell.includes('To')
       ? dateCell.split('To').map((s) => s.trim())
       : [dateCell.trim(), dateCell.trim()]
-    const startDate = dateParts[0]
+    let startDate = dateParts[0]
     const endDate = dateParts[1] || dateParts[0]
+    // This provider week has Monday-through-Sunday columns and a Sunday end.
+    if (market === 'Supreme Night' && startDate === '01/11/2026' && endDate === '08/11/2026') {
+      startDate = '02/11/2026'
+    }
 
     // Remaining cells grouped in triplets: [Open, Jodi, Close]
     const dataCells = cells.slice(1)
@@ -236,7 +263,7 @@ function parseHtmlForPanels(html: string, market: string): ParsedPanel[] {
     }
   }
 
-  return results
+  return market === 'Supreme Night' ? results.map(correctSupremeNightDraw) : results
 }
 
 function panelISODate(panel?: ParsedPanel): string | null {
