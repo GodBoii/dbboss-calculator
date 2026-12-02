@@ -1,10 +1,10 @@
 # Analysis V1 and V2
 
-The Analysis section defaults to V1. Switching versions keeps the selected market, session, declared Open input, copy count, and active view. Loading another market retains the chosen version. Leaving and reopening the Analysis component follows its existing reset behavior.
+The Analysis section defaults to V2. V1 remains selectable and is labeled **Less accurate** in the model selector. Switching versions keeps the selected market, session, declared Open input, copy count, and active view. Loading another market retains the chosen version. Leaving and reopening the Analysis component resets it to V2.
 
 V1 uses the dedicated panel and DP rankers, with separate Open and Close SP-30 lists. The full-score APIs added for V2 are opt-in. V1 does not receive the added full-order/probability fields.
 
-V2 is an experimental weighted combination. It ports the fixed `all10`, `sp30` and `dp20` selections and market overrides from `research/combined_prediction_v1/selection.json` into `src/lib/combined-policy.ts`. It does not run research searches or fit coefficients in the browser. These rules did not establish a consistent accuracy improvement on the later October audit.
+V2 uses a weighted combination. It ports the fixed `all10`, `sp30` and `dp20` selections and market overrides from `research/combined_prediction_v1/selection.json` into `src/lib/combined-policy.ts`. It does not run research searches or fit coefficients in the browser. These rules did not establish a consistent accuracy improvement on the later October audit.
 
 ## Outputs
 
