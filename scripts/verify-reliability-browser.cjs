@@ -66,12 +66,21 @@ async function main() {
         }
       })
       const fixture = historyFixture()
+      const board = new Map()
       let now, failMarket=null, delay=0
       const setTime = async time => {
         now = new Date(time)
         await page.clock.setFixedTime(now)
       }
       await setTime('2026-10-16T10:30:00+05:30')
+      const publish = (market, openPana, closePana = null) => board.set(market, {
+        slug:market.toLowerCase().replaceAll(' ','-'), marketDate:'2026-10-16', resultDate:'2026-10-16',
+        source:'dpboss-boston', verified:true, status:closePana ? 'closed' : 'open',
+        openPana, closePana, updatedAt:now.toISOString(),
+      })
+      await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({
+        headers:{'access-control-allow-origin':'*'},json:{data:[...board.values()]},
+      }))
       await page.route('**/api/scrape?**',async route=>{
         if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
         const market=new URL(route.request().url()).searchParams.get('market')
@@ -128,8 +137,10 @@ async function main() {
       await analyze()
       assert.deepEqual(requested,[])
       assert.equal((await activity()).writes,0)
-      for (const [time, closePanel] of [['11:47',''],['12:36','124']]) {
-        await setTime(`2026-10-16T${time}:00+05:30`)
+      let openObservedAt
+      for (const [time, closePanel] of [['11:46:25',''],['12:24:00','124']]) {
+        await setTime(`2026-10-16T${time}+05:30`)
+        publish('Sridevi','123',closePanel || null)
         fixture.Sridevi = [...fixture.Sridevi.filter(row => getRecordISODate(row) < '2026-10-16'),
           fixtureRow('Sridevi','Friday','123',closePanel)]
         await analyze()
@@ -137,6 +148,16 @@ async function main() {
         assert.deepEqual((await activity()).panelPuts,['Sridevi|2026-10-16'])
         const updated = (await readSavedSnapshot(page)).panels.find(row => row.id === 'Sridevi|2026-10-16')
         assert.equal(updated.closePanel,closePanel)
+        if (!closePanel) openObservedAt = now.getTime()
+        assert.equal(updated.openObservedAt,openObservedAt)
+        assert.equal(updated.closeObservedAt,closePanel ? now.getTime() : undefined)
+      }
+      await page.getByText('Result availability',{exact:false}).click()
+      await page.locator('.analysis-availability li').filter({has:page.getByText('Sridevi',{exact:true})})
+        .getByText('Open Confirmed · Close Confirmed',{exact:true}).waitFor()
+      assert.equal(await page.locator('.analysis-availability li').count(),14)
+      if (process.env.VERIFY_SCREENSHOT_DIR) {
+        await page.locator('.analysis-availability').screenshot({path:require('node:path').join(process.env.VERIFY_SCREENSHOT_DIR,`dbboss-availability-${viewport.width}.png`)})
       }
       assert.equal(await page.getByText(/Sridevi Open for 2026-10-16 is pending/).count(),0)
       await page.getByRole('button',{name:'Copy Sutta / Jodi',exact:true}).click()
@@ -150,11 +171,16 @@ async function main() {
       await page.locator('.analysis-method > summary').click()
       await page.locator('.confidence-badge').first().waitFor()
       assert.equal(await page.getByText('Panel@30',{exact:false}).count(),0)
-      const before=await readSavedSnapshot(page)
+      await setTime('2026-10-16T13:41:00+05:30')
+      publish('Time Bazar','123')
+      fixture['Time Bazar'].push(fixtureRow('Time Bazar','Friday','123'))
+      const priorFailure = (await readSavedSnapshot(page)).checks['Madhur Day']
       failMarket='Madhur Day'
-      await page.locator('#btn-refresh').click()
+      await page.locator('#btn-analyze').click()
       await page.locator('.error-title').waitFor()
-      assert.deepEqual(await readSavedSnapshot(page),before)
+      const before=await readSavedSnapshot(page)
+      assert.equal(before.checks['Madhur Day'],priorFailure)
+      assert.equal(before.panels.find(row => row.id === 'Time Bazar|2026-10-16').openPanel,'123')
       failMarket=null
       await page.evaluate(() => {window.historyActivity.failMarket='Kalyan'})
       fixture.Kalyan = [...fixture.Kalyan.slice(0,-1), {...fixture.Kalyan.at(-1),openPanel:'000'}]
@@ -179,7 +205,7 @@ async function main() {
       assert.deepEqual(errors,[])
       if(process.env.VERIFY_SCREENSHOT_DIR)await page.screenshot({path:require('node:path').join(process.env.VERIFY_SCREENSHOT_DIR,`dbboss-reliability-${viewport.width}.png`)})
       await context.close()
-      console.log(`Browser reliability passed at ${viewport.width}px. First picks ${cold} ms cold, ${warm} ms warm. Warm Analyze used zero requests and writes.`)
+      console.log(`Browser reliability passed at ${viewport.width}px. First picks ${cold} ms cold, ${warm} ms warm. Warm Analyze used zero chart requests and writes.`)
     }
   } finally {await browser.close()}
 }
