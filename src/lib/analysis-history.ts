@@ -5,7 +5,7 @@ import {
 import { getMarketHistoryStatus, isMarketHistoryFresh } from "./market-history-freshness"
 import { coversHistoricalWindow } from "./prediction-contract"
 import { INDIA_TIMEZONE, indiaISODate } from "./india-time"
-import { ANALYSIS_MARKET_URLS, DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "./analysis-markets"
+import { ANALYSIS_MARKET_URLS, DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { boardReportsChange, describeMarketResults, readResultBoard, type MarketResultAvailability } from "./result-availability"
 
 export const MARKET_URLS = ANALYSIS_MARKET_URLS
@@ -91,12 +91,9 @@ async function fetchMarketHistory(market: string, signal: AbortSignal, date: str
 export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSignal, selectedMarket?: string, asOf = new Date()) {
   signal.throwIfAborted()
   if (selectedMarket && !Object.hasOwn(MARKET_URLS, selectedMarket)) throw new Error("Unknown analysis market.")
-  const issue = selectedMarket ? getAnalysisMarketIssue(selectedMarket) : null
-  if (issue) throw new Error(issue)
-
   const markets = [...POOLED_ANALYSIS_MARKETS]
   if (selectedMarket && !markets.includes(selectedMarket)) markets.push(selectedMarket)
-  const readableMarkets = [...DAY_MARKETS, ...NIGHT_MARKETS].filter(market => !getAnalysisMarketIssue(market))
+  const readableMarkets = [...DAY_MARKETS, ...NIGHT_MARKETS]
   const [cached, board] = await Promise.all([getMarketHistorySnapshots(readableMarkets), readResultBoard(asOf, signal)])
   signal.throwIfAborted()
   const date = indiaISODate(asOf)
