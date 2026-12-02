@@ -47,7 +47,7 @@ function AnalysisIcon({ kind, size = 16 }: { kind: AnalysisIconKind; size?: numb
 }
 
 interface AnalysisTabsProps {
-  analysisVersion?: AnalysisVersion
+  analysisVersion: AnalysisVersion
   updatingCombined?: boolean
   result: PredictionResult
   jodiResult: JodiAnalysis | null
@@ -64,7 +64,7 @@ interface AnalysisTabsProps {
   dpPrecision: (correct: number, predicted: number) => string
 }
 export function AnalysisTabs({
-  analysisVersion = "v1",
+  analysisVersion,
   updatingCombined = false,
   result,
   jodiResult,
