@@ -5,9 +5,17 @@ import {
 import { getMarketHistoryStatus, isMarketHistoryFresh } from "./market-history-freshness"
 import { coversHistoricalWindow } from "./prediction-contract"
 import { INDIA_TIMEZONE, indiaISODate } from "./india-time"
-import { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "./analysis-markets"
+import { ANALYSIS_MARKET_URLS, DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS, getAnalysisMarketIssue } from "./analysis-markets"
+import { boardReportsChange, describeMarketResults, readResultBoard, type MarketResultAvailability } from "./result-availability"
 
 export const MARKET_URLS = ANALYSIS_MARKET_URLS
+
+export class HistorySyncError extends Error {
+  constructor(message: string, public readonly availability: MarketResultAvailability[]) {
+    super(message)
+    this.name = "HistorySyncError"
+  }
+}
 
 const DAY_MS = 86_400_000
 const checkedTime = new Intl.DateTimeFormat("en-IN", {
@@ -33,10 +41,11 @@ function additionalMarketHistoryIssue(snapshot: MarketHistorySnapshot, market: s
   return `${market} history is not current. Latest completed result: ${completedISO ?? "unavailable"}. Last checked: ${formatCheckedTime(snapshot.verifiedAt)}. Predictions are unavailable until the source updates.`
 }
 
-function historyNotice(snapshots: Record<string, MarketHistorySnapshot>, now: Date): string {
+function historyNotice(markets: string[], snapshots: Record<string, MarketHistorySnapshot>, now: Date): string {
   const current = indiaISODate(now)
   const notices: string[] = []
-  for (const [market, snapshot] of Object.entries(snapshots)) {
+  for (const market of markets) {
+    const snapshot = snapshots[market]
     const status = getMarketHistoryStatus(snapshot.records, market, now, snapshot.verifiedAt)
     if (status.kind === "waiting" && status.overdue) {
       const side = status.side === "open" ? "Open" : "Close"
@@ -51,7 +60,7 @@ function historyNotice(snapshots: Record<string, MarketHistorySnapshot>, now: Da
   return notices.join(" ")
 }
 
-async function fetchMarketHistory(market: string, signal: AbortSignal): Promise<VerifiedHistorySnapshot> {
+async function fetchMarketHistory(market: string, signal: AbortSignal, date: string): Promise<VerifiedHistorySnapshot> {
   // The unique URL also bypasses fallback entries held by older service workers.
   const query = new URLSearchParams({ url: MARKET_URLS[market], market, fresh: String(Date.now()) })
   const response = await fetch(`/api/scrape?${query}`, { signal, cache: "no-store" })
@@ -64,7 +73,8 @@ async function fetchMarketHistory(market: string, signal: AbortSignal): Promise<
   if (!Number.isFinite(verifiedAt) || Math.abs(Date.now() - verifiedAt) > 5 * 60_000) {
     throw new Error(`${market} returned an old history snapshot. Try again.`)
   }
-  const records = filterRecordsByRecentHistory(normalizeRecords(body.panels, market, verifiedAt))
+  const records = filterRecordsByRecentHistory(normalizeRecords(body.panels, market, verifiedAt)
+    .filter(row => (getRecordISODate(row) ?? "") <= date))
   if (records.length < 50) throw new Error(`${market} returned too little history. Saved history was kept.`)
   const oldest = getRecordISODate(records[0])
   const newest = getRecordISODate(records[records.length - 1])
@@ -78,7 +88,7 @@ async function fetchMarketHistory(market: string, signal: AbortSignal): Promise<
 }
 
 /** Reuse current device history and refresh the due markets in the fitted pool. */
-export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSignal, selectedMarket?: string) {
+export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSignal, selectedMarket?: string, asOf = new Date()) {
   signal.throwIfAborted()
   if (selectedMarket && !Object.hasOwn(MARKET_URLS, selectedMarket)) throw new Error("Unknown analysis market.")
   const issue = selectedMarket ? getAnalysisMarketIssue(selectedMarket) : null
@@ -86,20 +96,25 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
 
   const markets = [...POOLED_ANALYSIS_MARKETS]
   if (selectedMarket && !markets.includes(selectedMarket)) markets.push(selectedMarket)
-  const cached = await getMarketHistorySnapshots(markets)
+  const readableMarkets = [...DAY_MARKETS, ...NIGHT_MARKETS].filter(market => !getAnalysisMarketIssue(market))
+  const [cached, board] = await Promise.all([getMarketHistorySnapshots(readableMarkets), readResultBoard(asOf, signal)])
   signal.throwIfAborted()
-  const now = new Date()
+  const date = indiaISODate(asOf)
+  for (const snapshot of Object.values(cached)) {
+    snapshot.records = snapshot.records.filter(row => (getRecordISODate(row) ?? "") <= date)
+  }
   const due = markets.filter(market => {
     const snapshot = cached[market]
-    const status = getMarketHistoryStatus(snapshot.records, market, now, snapshot.verifiedAt)
+    const status = getMarketHistoryStatus(snapshot.records, market, asOf, snapshot.verifiedAt)
     return forceRefresh || status.kind === "refresh" || (status.kind === "waiting" && status.shouldRetry)
-      || additionalMarketHistoryIssue(snapshot, market, now) !== null
+      || boardReportsChange(board, market, snapshot) || additionalMarketHistoryIssue(snapshot, market, asOf) !== null
   })
   const result = (snapshots: Record<string, MarketHistorySnapshot>, notice: string) => ({
     histories: Object.fromEntries(markets.map(market => [market, snapshots[market].records])),
+    availability: describeMarketResults(board, snapshots, asOf),
     notice,
   })
-  if (!due.length) return result(cached, historyNotice(cached, now))
+  if (!due.length) return result(cached, historyNotice(markets, cached, asOf))
 
   const controller = new AbortController()
   const batch = controller.signal
@@ -108,42 +123,44 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
   const deadline = new Error("History requests timed out. Try again.")
   const timeout = setTimeout(() => controller.abort(deadline), 45_000)
   const refreshed: Record<string, VerifiedHistorySnapshot> = {}
+  const failures: Record<string, string> = {}
+  const toMessage = (error: unknown) => error instanceof Error ? error.message : "Could not load market history."
   let next = 0
   async function consume() {
     while (next < due.length) {
-      batch.throwIfAborted()
       const market = due[next++]
-      refreshed[market] = await fetchMarketHistory(market, batch)
+      try {
+        batch.throwIfAborted()
+        refreshed[market] = await fetchMarketHistory(market, batch, date)
+      } catch (error) {
+        failures[market] = batch.reason === deadline ? deadline.message : toMessage(error)
+      }
     }
   }
   try {
     await Promise.all(Array.from({ length: Math.min(4, due.length) }, consume))
-    batch.throwIfAborted()
-  } catch (error) {
-    controller.abort()
-    signal.throwIfAborted()
-    const checkedAt = new Date()
-    if (!forceRefresh && markets.every(market => {
-      const snapshot = cached[market]
-      return isMarketHistoryFresh(snapshot.records, market, checkedAt, snapshot.verifiedAt ?? undefined)
-        && !additionalMarketHistoryIssue(snapshot, market, checkedAt)
-    })) {
-      return result(cached, "Using the complete saved history snapshot. Network refresh was unavailable.")
-    }
-    const pending = historyNotice(cached, checkedAt)
-    const previousChecks = due.flatMap(market => cached[market].verifiedAt ?? [])
-    const savedStatus = previousChecks.length
-      ? ` Earliest saved check for the markets being refreshed was ${formatCheckedTime(Math.min(...previousChecks))}.`
-      : ""
-    const message = batch.reason === deadline ? deadline.message
-      : error instanceof Error ? error.message : "Could not load market history."
-    throw new Error(pending ? `${message} ${pending}` : message + savedStatus, { cause: error })
   } finally {
     clearTimeout(timeout)
     signal.removeEventListener("abort", abort)
   }
-  const saved = await saveHistorySnapshots(refreshed, signal)
   signal.throwIfAborted()
+  const { saved, rejected } = Object.keys(refreshed).length
+    ? await saveHistorySnapshots(refreshed, signal) : { saved: {}, rejected: {} }
+  signal.throwIfAborted()
+  Object.assign(failures, rejected)
   const snapshots = { ...cached, ...saved }
-  return result(snapshots, historyNotice(snapshots, new Date()))
+  const pending = historyNotice(markets, snapshots, new Date())
+  const failed = markets.filter(market => failures[market])
+  const blocked = failed.find(market => {
+    const snapshot = snapshots[market]
+    return forceRefresh || !isMarketHistoryFresh(snapshot.records, market, asOf, snapshot.verifiedAt ?? undefined)
+      || additionalMarketHistoryIssue(snapshot, market, asOf) !== null
+  })
+  if (blocked) {
+    const lastChecked = formatCheckedTime(snapshots[blocked].verifiedAt)
+    throw new HistorySyncError(`${failures[blocked]} Last checked ${lastChecked}. ${pending}`.trim(),
+      describeMarketResults(board, snapshots, asOf))
+  }
+  const warning = failed.length ? `Using saved history for ${failed.join(", ")}. Source verification was unavailable.` : ""
+  return result(snapshots, [warning, pending].filter(Boolean).join(" "))
 }
