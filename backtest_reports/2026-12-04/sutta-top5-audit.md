@@ -148,6 +148,8 @@ A January–March replay on 313 draws from four selected markets checked whether
 
 An offset learner used 1, 2, 3, 5, or 7 prior completed draws, with partial pooling of the target market and all markets. The Open mixture gained 33 of 2,577 primary hits (+1.28 points). For Close before Open, the rule based on the seventh previous draw gained 74 hits (+2.87 points), including seven in late November. Its paired weekly interval still included zero, and on 313 selected January–March draws the Open mixture lost three and the Close rule lost six. The weekly expert-weight blend added 18 Close-after-Open hits in the primary window and six in the 49-draw extension. It trained its weights exclusively on completed earlier weeks. [Draw-lag results](sutta-top5-draw-lags-results.json)
 
+The expanded January–March verification covered all 986 chart draws across 13 markets. Both the registered Close-before-Open rule and the seventh-draw rule hit 514 times versus 488 for V2. Each gained 2.64 percentage points on the same denominator, with weekly intervals that included zero. The 313-draw subset had missed that pooled gain. The registered Open and after-Open Close rules each lost 21 hits, and the Open lag mixture lost eight. This earlier retrospective block gives Close before Open a stronger case for the prospective test and weakens the case for deploying the two other challengers. [All-market January–March results](sutta-top5-earlier-all-markets.json)
+
 ## Reproduction
 
 ```powershell
@@ -177,6 +179,8 @@ python scripts/test-study-sutta-top5-market-robustness.py
 python scripts/study-sutta-top5-draw-lags.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/study-sutta-top5-draw-lags.py $chart "$env:TEMP/sutta-top5-earlier-markets.jsonl" --earlier-check
 python scripts/test-study-sutta-top5-draw-lags.py
+node scripts/replay-sutta-top5.cjs $chart 2026-01-01 2026-03-31 > "$env:TEMP/sutta-top5-earlier-all.jsonl"
+python scripts/verify-sutta-top5-earlier.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl"
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
