@@ -1,0 +1,109 @@
+const assert = require("node:assert/strict")
+const { createHash } = require("node:crypto")
+const { readFileSync, writeFileSync } = require("node:fs")
+const { execFileSync } = require("node:child_process")
+const { liveInput } = require("./sutta-top5-live-input.cjs")
+const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
+
+const protocol = 1
+const channels = ["open", "close_pre", "close_known"]
+const legal = new Set(ALL_PANELS)
+const digest = value => createHash("sha256").update(JSON.stringify(value)).digest("hex")
+
+function mix(primary, secondary) {
+  const votes = new Map(ALL_PANELS.map(panel => [panel, 0]))
+  for (const order of [primary, secondary]) {
+    order.forEach((panel, rank) => votes.set(panel, votes.get(panel) + 40 - rank))
+  }
+  return [...ALL_PANELS].sort((a, b) => votes.get(b) - votes.get(a)).slice(0, 40)
+}
+
+function forecastLists(channel, source) {
+  const { production40, legacy60, fitted60, full40, before40 } = source
+  return {
+    production40, legacy60, ...(fitted60 ? { fitted60 } : {}),
+    ...(channel === "open" ? { unrestricted40: full40, blend40: mix(production40, full40) } : {}),
+    ...(channel === "close_known" ? { blend40: mix(before40, fitted60?.slice(0, 40) ?? full40) } : {}),
+  }
+}
+
+function score(registries, charts) {
+  const outcomes = new Map(Object.entries(charts).flatMap(([market, rows]) =>
+    rows.map(([day, opened, closed]) => [`${market}/${day}`, { opened, closed }])))
+  const seen = new Set()
+  const results = Object.fromEntries(channels.map(channel => [channel, { pending: 0, excluded: [], rows: [] }]))
+  for (const registry of registries) {
+    assert.equal(registry.protocol, protocol)
+    const captured = Date.parse(registry.capturedAt)
+    const recorded = Date.parse(registry.recordedAt)
+    for (const row of registry.forecasts) {
+      const { market, date, channel, lists, openPanel } = row
+      const key = `${market}/${date}/${channel}`
+      assert(channels.includes(channel) && !seen.has(key), key)
+      assert(captured <= recorded && recorded < Date.parse(row.cutoff), `Late forecast: ${key}`)
+      seen.add(key)
+      assert(lists.production40 && lists.legacy60, `Missing comparator: ${key}`)
+      for (const [name, panels] of Object.entries(lists)) {
+        const size = name.endsWith("60") ? 60 : 40
+        assert(panels.length === size && new Set(panels).size === size && panels.every(panel => legal.has(panel)), `${key}/${name}`)
+      }
+      const outcome = outcomes.get(`${market}/${date}`)
+      const actual = channel === "open" ? outcome?.opened : outcome?.closed
+      const result = results[channel]
+      if (!actual) { result.pending++; continue }
+      assert(legal.has(actual), key)
+      if (channel === "close_known" && openPanel !== outcome.opened) {
+        result.excluded.push({ market, date, reason: "Declared Open differs from final chart" })
+        continue
+      }
+      result.rows.push({ market, date, actual, hits: Object.fromEntries(Object.entries(lists).map(([name, panels]) =>
+        [name, Number(panels.includes(actual))])) })
+    }
+  }
+  for (const result of Object.values(results)) {
+    result.comparisons = {}
+    for (const [candidate, baseline] of [["production40", "legacy60"], ["production40", "fitted60"],
+      ["unrestricted40", "production40"], ["blend40", "production40"]]) {
+      const paired = result.rows.filter(row => row.hits[candidate] !== undefined && row.hits[baseline] !== undefined)
+      result.comparisons[`${candidate} vs ${baseline}`] = {
+        draws: paired.length,
+        candidateHits: paired.reduce((total, row) => total + row.hits[candidate], 0),
+        baselineHits: paired.reduce((total, row) => total + row.hits[baseline], 0),
+        wins: paired.filter(row => row.hits[candidate] > row.hits[baseline]).length,
+        losses: paired.filter(row => row.hits[candidate] < row.hits[baseline]).length,
+      }
+    }
+  }
+  return results
+}
+
+async function main() {
+  const [command, ...args] = process.argv.slice(2)
+  if (command === "register") {
+    const [phase, date, output] = args
+    assert(["pre", "known"].includes(phase) && /^\d{4}-\d{2}-\d{2}$/.test(date) && output)
+    const input = await liveInput(phase, date, true)
+    const forecastRows = input.forecasts.flatMap(row => Object.entries(row.panelLists).map(([channel, lists]) => ({
+      market: row.market, date: row.date, cutoff: row.cutoff, channel, openPanel: row.openPanel, evidence: row.evidence,
+      lists: forecastLists(channel, lists),
+    })))
+    const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
+    const recordedAt = new Date().toISOString()
+    const forecasts = forecastRows.filter(row => recordedAt < row.cutoff)
+    assert(forecasts.length, `No eligible forecasts on ${date}: ${JSON.stringify(input.skipped)}`)
+    const registration = { protocol, revision, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
+      inputHashes: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) =>
+        [market, digest(rows.filter(([day]) => day < date))])) }
+    score([registration], {})
+    writeFileSync(output, `${JSON.stringify(registration, null, 2)}\n`, { flag: "wx" })
+    console.log(`Registered ${forecasts.length} forecasts in ${output}`)
+  } else {
+    assert(command === "score" && args.length, "Use register (pre|known) DATE FILE or score FILE [FILE ...]")
+    const registries = args.map(file => JSON.parse(readFileSync(file, "utf8")))
+    const input = await liveInput("outcomes")
+    console.log(JSON.stringify({ capturedAt: input.capturedAt, channels: score(registries, input.charts) }, null, 2))
+  }
+}
+
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
+module.exports = { forecastLists, score }
