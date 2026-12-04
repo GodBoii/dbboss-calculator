@@ -164,6 +164,13 @@ The four-model blend was frozen for nine December 5 Open draws before the first 
 
 The strongest after-Open experiment applied a small pooled adjustment for the observed Open digit to the one- and seven-draw Close blend. It hit 1,936 of 3,612 draws (53.60%), versus 1,891 (52.35%) for V2 after receiving the full Open panel. The gain was 1.25 points, with a paired weekly interval of −0.84 to +3.30 points. It gained 12 hits over the unchanged offset blend and lost 27 versus V2 in January–March. Combining the offset rank directly with V2's full-panel rank gained 31 overall and lost 20 in that earlier window. The replay gives no consistent basis for replacing the full-panel V2 ranking. [After-Open update results](sutta-top5-close-update-results.json)
 
+The after-Open update has its own one-day collector. It uses the Sutta from the full Open panel agreed by the chart and board, compares against V2 with that same full panel, and uses the original registration and publication cutoffs. If the stored outcome later reports a different Open panel, the scorer excludes that draw. The prospective recipe reproduced the 1,936 historical hits.
+
+```powershell
+node scripts/watch-sutta-top5.cjs 2026-12-05 "$report" --close-update-only
+python scripts/test-forward-sutta-close-update.py
+```
+
 ## Late 2025 check of the finalists
 
 The same three recipes were scored against current V2 on all 973 available October–December 2025 draws across 13 markets. The verifier confirmed full chart coverage, exact outcome digits, and no duplicate draw keys. The Open blend hit 508 versus 507 for V2. Close before Open hit 487 versus 496, and Close after Open hit 486 versus 497. All three weekly intervals included zero. The strongest 2026 Close gain reversed in this earlier quarter. This is a retrospective check against the current implementation. Earlier V2 model development used historical data, so these results do not establish a prospective error rate. [Late 2025 finalist results](sutta-top5-finalists-2025.json)
