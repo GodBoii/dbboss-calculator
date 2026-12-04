@@ -57,3 +57,28 @@ npm run build
 ```
 
 Start the app on port 3108 and run `node scripts/verify-panel-top40-browser.cjs` with Playwright and Chrome available. The browser test uses frozen charts, copies Open, Close and Jodi Close by keyboard, checks the 40 legal unique panels and checks all three Stats entries at mobile and desktop widths. Set `PLAYWRIGHT_MODULE` if Playwright is installed outside this repository.
+
+## December 5 follow-up
+
+The [first live registry](../backtest_reports/2026-12-04/panel-top40-forward-2026-12-05-pre.json) was committed and pushed shortly after midnight IST on December 5, before the earliest Open cutoff. It freezes Open and before-Open Close for nine markets, including Supreme Night, together with their exact previous Top 60 lists. The dated result board was stale at capture. The early pre-Open registration records its evidence source and requires a chart without a target-day row. This fallback is available only before 06:00 IST. After-Open registration still requires the chart and board to agree on the Open panel and the Close result to remain pending. All 18 registered forecasts were pending at the first scoring run.
+
+The [December 5 chart capture](../backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz) supports a separate replay of 35 completed December 2–4 draws across 12 markets. The chart versions disagree on a historical Madhur Night row. This replay uses the December 5 capture as a single source instead of merging those histories. Each target still uses earlier dates only. These outcomes were already published when the experiment ran.
+
+| Forecast | Top 40 | Old mixed Top 60 | Top 40 wins / losses | Old fitted Top 60 comparison |
+| --- | ---: | ---: | ---: | --- |
+| Open | 9/35 | 9/35 | 0 / 0 | Unavailable |
+| Close before Open | 10/35 | 10/35 | 4 / 4 | 9/22 vs 10/22 |
+| Close after full Open | 15/35 | 16/35 | 0 / 1 | 11/22 vs 13/22 |
+
+Using the existing 40-panel list as the control, I compared a rank blend and three rolling allocation rules. Each allocation uses only earlier dates and compares unrestricted rankings with different SP and DP budgets. No candidate improved selection while holding development accuracy on either requested channel. The fixed multi-expert rank blend added three Open hits and one post-Open hit on the 35 new chart outcomes, but lost two and one respectively on the 673 selection draws. The simpler frozen post-Open blend lost 32 selection hits and two on December 2–4. Production keeps the current lists while the live registry tests the alternatives. [Candidate counts by period](../backtest_reports/2026-12-04/panel-top40-followup-results.json)
+
+```powershell
+node scripts/forward-panel-top40.cjs register pre YYYY-MM-DD registry-pre.json
+node scripts/forward-panel-top40.cjs register known YYYY-MM-DD registry-known.json
+node scripts/forward-panel-top40.cjs score registry-pre.json registry-known.json
+node --test scripts/test-forward-panel-top40.cjs scripts/test-sutta-top5-live-input.cjs
+node scripts/replay-panel-top40.cjs 2026-12-02 2026-12-04 0 1 backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz > fresh.jsonl
+node scripts/study-panel-top40-forward.cjs replay.jsonl fresh.jsonl
+```
+
+For staggered Close windows, pass previously saved registries after the new output path to record only newly eligible forecasts. Push each batch before its earliest cutoff. The scorer accepts all batches together and rejects duplicate market-date-channel rows.
