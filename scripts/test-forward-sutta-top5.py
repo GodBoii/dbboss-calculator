@@ -45,6 +45,17 @@ class SuttaForwardTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             FORWARD["score"]([self.registry], {})
 
+    def test_close_blend_registry_scores_only_its_frozen_channel(self) -> None:
+        self.registry["protocol"] = FORWARD["protocol"](True)
+        row = self.registry["forecasts"][0]
+        with self.assertRaisesRegex(ValueError, "Unexpected channel"):
+            FORWARD["score"]([self.registry], {})
+        row["channel"] = "close_pre"
+        row["openPanel"] = None
+        report = FORWARD["score"]([self.registry], {"Example": [["2026-12-04", "147", "348"]]})
+        self.assertEqual(list(report["channels"]), ["close_pre"])
+        self.assertEqual(report["channels"]["close_pre"]["wins"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
