@@ -112,3 +112,11 @@ python research/v2_weekday_1000/test_top40_learned_cutoff.py
 python research/v2_weekday_1000/verify_top40_learned_parity.py backtest_reports/2026-12-04/panel-top40-learned-cutoff-results.json fresh.jsonl
 node scripts/forward-panel-top40.cjs score backtest_reports/2026-12-04/panel-top40-learned-forward-2026-12-05-pre.json
 ```
+
+The one-day watcher checks the December 5 Close windows and creates a batch only while the board and chart agree on a verified Open with Close pending. Each successful batch freezes the production 40, legacy 60, and learned 40. It waits for overnight chart propagation, then scores both pre-Open registries separately. The score lists unregistered markets, pending outcomes, Open corrections, and any live batches whose remote publication could not be confirmed in the running process.
+
+```powershell
+$panelReport = 'backtest_reports/2026-12-04'
+node scripts/watch-panel-top40.cjs 2026-12-05 $panelReport "$panelReport/panel-top40-forward-2026-12-05-pre.json" "$panelReport/panel-top40-learned-forward-2026-12-05-pre.json" --publish
+node --test scripts/test-watch-panel-top40.cjs
+```
