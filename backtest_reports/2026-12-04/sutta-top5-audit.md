@@ -70,6 +70,14 @@ node --test scripts/test-sutta-top5-live-input.cjs
 python scripts/test-forward-sutta-top5.py
 ```
 
+For the December 5 cohort, the one-day collector waits for the official after-Open windows, uses the same board and chart checks, and commits each batch before its earliest cutoff. It records a receipt when the remote push finishes in time. The final score runs 40 minutes after the latest registration cutoff, with the names of the registries that were scored.
+
+```powershell
+$report = "backtest_reports/2026-12-04"
+node scripts/watch-sutta-top5.cjs 2026-12-05 $report "$report/sutta-top5-forward-2026-12-05-pre.json"
+node --test scripts/test-watch-sutta-top5.cjs
+```
+
 ## Context model and older history
 
 A conditional-logit model assigned weights to each digit's recency, weekday frequency, repeats, modulo-ten offsets and agreement between the V2 and native ranks. Each fit used outcomes from completed calendar weeks before the forecast week. With a 240-draw warmup, 2,288 primary draws were eligible. The selection rule retained V2 for Open and Close after Open. The selected Close-before-Open model went from 1,136 to 1,171 hits, a gain of 1.53 percentage points with a weekly interval of −2.38 to +5.49. It lost three hits in November and four in the 49-draw extension.
