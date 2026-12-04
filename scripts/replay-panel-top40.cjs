@@ -9,8 +9,9 @@ const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { ALL_PANELS, calculateSutta } = require("../src/lib/predictor/panel-utils.ts")
+const { forecastLists } = require("./forward-panel-top40.cjs")
 
-const [start = "2026-07-01", end = "2026-12-01", shardArg = "0", shardsArg = "1"] = process.argv.slice(2)
+const [start = "2026-07-01", end = "2026-12-01", shardArg = "0", shardsArg = "1", liveSnapshot] = process.argv.slice(2)
 const [shard, shards] = [shardArg, shardsArg].map(Number)
 assert(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 0 && shard < shards)
 assert(/^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end)
@@ -18,11 +19,11 @@ const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 const legal = new Set(ALL_PANELS)
 const panelIndex = new Map(ALL_PANELS.map((panel, index) => [panel, index]))
 const kind = panel => new Set(panel).size
-const sources = [
+const sources = liveSnapshot ? [liveSnapshot] : [
   "backtest_reports/2026-11-29/weekday-panel-source.csv.gz",
   "backtest_reports/2026-12-02/market-sync-source.json.gz",
 ]
-const sourceBytes = sources.map(source => gunzipSync(readFileSync(source)))
+const sourceBytes = sources.map(source => source.endsWith(".gz") ? gunzipSync(readFileSync(source)) : readFileSync(source))
 const history = new Map()
 
 function add(market, date, openPanel, closePanel) {
@@ -46,18 +47,29 @@ function add(market, date, openPanel, closePanel) {
     openPanel, closePanel, openSutta, closeSutta, jodi: `${openSutta}${closeSutta}`, savedAt: 0 })
 }
 
-const [header, ...lines] = sourceBytes[0].toString("utf8").trim().split(/\r?\n/)
-assert.equal(header, "date,market,open,close")
-for (const line of lines) {
-  const [date, market, open, close] = line.split(",")
-  add(market, date, open, close)
-}
-const recent = JSON.parse(sourceBytes[1])
-for (const [market, records] of Object.entries(recent.markets)) {
-  for (const row of normalizeRecords(records, market, Date.parse(recent.fetchedAt))) {
-    const date = getRecordISODate(row)
-    if (date && date >= recent.start && date <= recent.end && legal.has(row.openPanel) && legal.has(row.closePanel)) {
-      add(market, date, row.openPanel, row.closePanel)
+if (liveSnapshot) {
+  const snapshot = JSON.parse(sourceBytes[0])
+  const captureDate = new Date(Date.parse(snapshot.capturedAt) + 330 * 60_000).toISOString().slice(0, 10)
+  assert(end < captureDate, "Score only completed chart days before live capture")
+  for (const [market, rows] of Object.entries(snapshot.charts)) {
+    for (const [date, open, close] of rows) {
+      if (date <= end && open && close) add(market, date, open, close)
+    }
+  }
+} else {
+  const [header, ...lines] = sourceBytes[0].toString("utf8").trim().split(/\r?\n/)
+  assert.equal(header, "date,market,open,close")
+  for (const line of lines) {
+    const [date, market, open, close] = line.split(",")
+    add(market, date, open, close)
+  }
+  const recent = JSON.parse(sourceBytes[1])
+  for (const [market, records] of Object.entries(recent.markets)) {
+    for (const row of normalizeRecords(records, market, Date.parse(recent.fetchedAt))) {
+      const date = getRecordISODate(row)
+      if (date && date >= recent.start && date <= recent.end && legal.has(row.openPanel) && legal.has(row.closePanel)) {
+        add(market, date, row.openPanel, row.closePanel)
+      }
     }
   }
 }
@@ -65,7 +77,7 @@ for (const [market, records] of Object.entries(recent.markets)) {
 const charts = Object.fromEntries([...history].sort(([a], [b]) => a.localeCompare(b)).map(([market, rows]) =>
   [market, [...rows.values()].sort((a, b) => a.dateRangeEnd.localeCompare(b.dateRangeEnd))]))
 
-function encode(result, side, actual, pool) {
+function encode(result, side, actual, pool, before) {
   const forecast = result[side]
   const picks = list => list.map(pick => pick.panel)
   const heads = [picks(forecast.panelPicks), picks(forecast.spPicks), picks(forecast.dpPicks)]
@@ -96,6 +108,9 @@ function encode(result, side, actual, pool) {
   const expected = side === "close" && result.knownOpenSutta === null
     ? (lists.fitted40 ?? lists.full40) : lists.sp30
   assert.deepEqual(result.prediction.panelShortlist40[side], expected)
+  const channel = side === "open" ? "open" : before ? "close_known" : "close_pre"
+  Object.assign(lists, forecastLists(channel, { production40: expected, legacy60: merged, fitted60: fitted,
+    full40: lists.full40, before40: before?.prediction.panelShortlist40.close }))
 
   // Exact-panel frequencies with a pooled prior and a separate local count.
   const panelField = side === "open" ? "openPanel" : "closePanel"
@@ -158,6 +173,6 @@ for (const [index, [market, rows]] of Object.entries(charts).entries()) {
     assert.equal(pre.knownOpenSutta, null)
     assert.equal(known.knownOpenSutta, calculateSutta(row.openPanel))
     console.log(JSON.stringify({ date, market, actual: [panelIndex.get(row.openPanel), panelIndex.get(row.closePanel)],
-      open: encode(pre, "open", row, pool), close: encode(pre, "close", row, pool), known: encode(known, "close", row, pool) }))
+      open: encode(pre, "open", row, pool), close: encode(pre, "close", row, pool), known: encode(known, "close", row, pool, pre) }))
   }
 }
