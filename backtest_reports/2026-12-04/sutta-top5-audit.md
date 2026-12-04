@@ -203,6 +203,10 @@ Across 5,604 draws from July 2025 through December 1, 2026, the Open finalist ga
 
 In the full 5,604-draw replay, a rule used the Close blend only when the blend's estimated advantage over V2's pick set exceeded its own prior 90-day median. The threshold used earlier forecast scores and never used outcomes. V2 supplied the five picks for all other draws. This rule used the blend on 2,746 draws and gained 133 hits overall (+2.37 points), with a paired weekly interval of +0.86 to +3.89 points. The fixed blend gained 146 hits. The margin rule improved late 2025 from nine lost hits to five gained hits but lost two in late November 2026. The comparison is exploratory and uses periods examined during model selection. [Paired margin results](sutta-top5-margin-results.json)
 
+## Close blend without the target in the shared pool
+
+Removing each target market from its shared offset histogram changed the five-digit sets on 1,384 of 5,604 draws. The rule still used the target's local history to rotate both offsets and estimate its seventh-draw correction. It gained 130 hits versus V2 (+2.32 percentage points), compared with 146 for the full pool. The paired interval for the change versus the full pool was −0.86 to +0.29 points. In the second half of 2025 the held-out pool gained nine hits over V2, with an interval that included zero. The 2026 lift survives the removal of the target from the shared component, and the exercise leaves the existing live registries intact. [Held-out pool replay](sutta-top5-held-out-market.json)
+
 ## Reproduction
 
 Score the December 5 pre-Open registries from one chart capture to avoid comparing cohorts against different source states. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
