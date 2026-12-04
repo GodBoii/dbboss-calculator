@@ -32,8 +32,15 @@ function forecastLists(channel, source) {
 }
 
 function score(registries, charts) {
-  const outcomes = new Map(Object.entries(charts).flatMap(([market, rows]) =>
-    rows.map(([day, opened, closed]) => [`${market}/${day}`, { opened, closed }])))
+  const outcomes = new Map()
+  for (const [market, rows] of Object.entries(charts)) {
+    for (const [day, opened, closed] of rows) {
+      const key = `${market}/${day}`
+      const existing = outcomes.get(key)
+      if (existing) assert.deepEqual({ opened, closed }, existing, `Conflicting outcomes: ${key}`)
+      else outcomes.set(key, { opened, closed })
+    }
+  }
   const seen = new Set()
   const results = Object.fromEntries(channels.map(channel => [channel, { pending: 0, excluded: [], rows: [] }]))
   for (const registry of registries) {
@@ -55,7 +62,7 @@ function score(registries, charts) {
       const outcome = outcomes.get(`${market}/${date}`)
       const actual = channel === "open" ? outcome?.opened : outcome?.closed
       const result = results[channel]
-      if (!actual) { result.pending++; continue }
+      if (!actual || (channel === "close_known" && !outcome.opened)) { result.pending++; continue }
       assert(legal.has(actual), key)
       if (channel === "close_known" && openPanel !== outcome.opened) {
         result.excluded.push({ market, date, reason: "Declared Open differs from final chart" })
