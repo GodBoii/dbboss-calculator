@@ -150,6 +150,8 @@ An offset learner used 1, 2, 3, 5, or 7 prior completed draws, with partial pool
 
 The expanded January–March verification covered all 986 chart draws across 13 markets. Both the registered Close-before-Open rule and the seventh-draw rule hit 514 times versus 488 for V2. Each gained 2.64 percentage points on the same denominator, with weekly intervals that included zero. The 313-draw subset had missed that pooled gain. The registered Open and after-Open Close rules each lost 21 hits, and the Open lag mixture lost eight. This earlier retrospective block gives Close before Open a stronger case for the prospective test and weakens the case for deploying the two other challengers. [All-market January–March results](sutta-top5-earlier-all-markets.json)
 
+An equal blend of the two Close offset estimates before ranking hit 1,924 of 3,612 draws (53.27%), versus 1,789 (49.53%) for V2. This is a gain of 3.74 percentage points, with a paired weekly interval of +1.44 to +6.10 points. The net gains were +37 in January–March, +58 in development, +31 in validation, +8 in late November, and +1 in the extension. In January–March alone, each component hit 238 draws the other missed, with equal overall hit totals. The blend was explored after inspecting the component results on these same dates. It is a candidate for prospective Close-before-Open verification. [Paired Close combination results](sutta-top5-close-combination.json)
+
 ## Reproduction
 
 ```powershell
@@ -181,6 +183,8 @@ python scripts/study-sutta-top5-draw-lags.py $chart "$env:TEMP/sutta-top5-earlie
 python scripts/test-study-sutta-top5-draw-lags.py
 node scripts/replay-sutta-top5.cjs $chart 2026-01-01 2026-03-31 > "$env:TEMP/sutta-top5-earlier-all.jsonl"
 python scripts/verify-sutta-top5-earlier.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl"
+python scripts/study-sutta-top5-close-combination.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-close-combination.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
