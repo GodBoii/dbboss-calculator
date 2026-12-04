@@ -92,6 +92,18 @@ A 50% blend with V2 added 23 of 2,577 Close-before-Open hits, including ten in l
 
 The registered recipes disagree with V2 on whether a draw hits in about 18% of Open, 50% of Close-before-Open and 36% of Close-after-Open forecasts in the primary replay. At those rates, an independent-draw normal approximation for 80% power at a true three-point gain, with a two-sided 5% family error across three comparisons, gives about 2,100, 5,800 and 4,100 paired draws respectively. These counts give the scale of the forward comparison. Market and time dependence affect precision, so the paired weekly analysis still matters.
 
+## Same-day publication evidence
+
+The documented board date override returned the same December 3 Sridevi result for requests dated December 1, November 15, September 1, and July 1. The provider's history endpoint returned HTTP 401 without a key. Inside the app, the public live route serves active-date results. The internal monitor retains separate phase confirmation events, which would provide a better historical source if an authorized export is available. [Provider API documentation](https://sattamatkaapi.live/docs)
+
+The phase collector records when a verified result was actually observed. A completed row establishes that its Open and Close were both available by the capture time. The replay uses a sample only if it was captured strictly before the forecast cutoff, excludes the target market, and uses the last value visible at that time if a source issues a correction. The first [overnight sample](sutta-top5-phase-2026-12-05T0008-ist.json) confirms the December 4 Main Bazar Open at 00:08 IST on December 5. That sample arrived after the 00:00 IST forecast cutoff and was excluded from the earlier context.
+
+```powershell
+node scripts/sutta-top5-phase-observations.cjs capture phase-snapshot.json
+node scripts/sutta-top5-phase-observations.cjs context 'Main Bazar' 2026-12-04 '2026-12-05T00:00:00+05:30' phase-snapshot.json
+node --test scripts/test-sutta-top5-phase-observations.cjs
+```
+
 ## Testing changes to the fifth pick
 
 Each specialist nominated one digit outside V2's Top 5 to replace its fifth pick. This kept the first four digits fixed and let the online policies learn from exactly two outcomes per proposed swap: a hit gained when the challenger occurred and a hit lost when the original fifth pick occurred. The pooled policy grouped prior evidence by how much V2 and the native ranking agreed. The local policy added evidence from the current market, with 10% of the pooled evidence. Both updated after all predictions for the date.
