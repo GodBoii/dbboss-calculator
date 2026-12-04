@@ -94,7 +94,7 @@ def select_candidate(models: dict) -> str:
                default="v2")
 
 
-def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
+def evaluate(rows: list[dict], charts: dict[str, np.ndarray], refinement: bool = False) -> dict:
     groups = defaultdict(list)
     pooled = np.concatenate(list(charts.values()))
     transitions = np.concatenate([
@@ -149,6 +149,21 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
                     50 * base[order] + rank_counts[channel, "global"] + rank_counts[channel, market]
                 )
                 forecasts["rank_calibration"] = calibrated
+                if refinement:
+                    specialists = ["weekday", "native", "pooled_previous_delta"]
+                    if i == 2:
+                        forecasts["delta_with_known_open"] = (
+                            0.75 * models["pooled_previous_delta"] + 0.25 * models["pooled_delta"]
+                        )
+                        specialists.append("delta_with_known_open")
+                    for specialist in specialists:
+                        order = np.lexsort((-base, -forecasts[specialist]))
+                        rank_scores = np.empty(10)
+                        rank_scores[order] = np.linspace(0.145, 0.055, 10)
+                        for weight in (0.25, 0.5, 0.75):
+                            forecasts[f"rank_blend_{specialist}_{weight}"] = (
+                                (1 - weight) * base + weight * rank_scores
+                            )
                 base_hit = hit(base, actual)
                 for name, scores in forecasts.items():
                     correct = hit(scores, actual, base)
@@ -197,6 +212,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chart", type=Path)
     parser.add_argument("replay", type=Path, nargs="+")
+    parser.add_argument("--refinement", action="store_true",
+                        help="Add exploratory rank blends on reused dates")
     args = parser.parse_args()
     rows = []
     for path in args.replay:
@@ -205,7 +222,7 @@ def main() -> None:
     keys = {(row["market"], row["date"]) for row in rows}
     if not rows or len(keys) != len(rows):
         raise ValueError("Expected a nonempty replay with one forecast per market and date")
-    scores = evaluate(rows, read_charts(args.chart))
+    scores = evaluate(rows, read_charts(args.chart), args.refinement)
     choices = {channel: select_candidate(models) for channel, models in scores.items()}
     print(json.dumps({"selection": choices, "scores": scores}, indent=2))
 
