@@ -1,8 +1,9 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react"
 import type { JodiAnalysis, PredictionResult } from "@/lib/predictor"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
+import type { CombinedSuttaAccuracy } from "@/lib/combined-accuracy"
 import type { BacktestReport } from "@/lib/backtest"
-import { PANEL_PREDICTION_COUNT } from "@/lib/prediction-contract"
+import { COMBINED_PANEL_SHORTLIST_COUNT, PANEL_PREDICTION_COUNT } from "@/lib/prediction-contract"
 import {
   CopyButton,
   DpDigitFocusSection,
@@ -52,6 +53,7 @@ interface AnalysisTabsProps {
   result: PredictionResult
   jodiResult: JodiAnalysis | null
   backtestReport: BacktestReport | null
+  panelAccuracy?: CombinedSuttaAccuracy["panelShortlist40"]
   activeTab: ActiveTab
   setActiveTab: Dispatch<SetStateAction<ActiveTab>>
   picksSubTab: PicksSubTab
@@ -69,6 +71,7 @@ export function AnalysisTabs({
   result,
   jodiResult,
   backtestReport,
+  panelAccuracy,
   activeTab,
   setActiveTab,
   picksSubTab,
@@ -97,20 +100,10 @@ export function AnalysisTabs({
     )
   }
   const copyShortlist = (side: "open" | "close") => {
-    const panels = result.combinedPanelShortlist?.[side]
-    if (analysisVersion !== "v2" || panels?.length !== 60) return null
+    const panels = result.panelShortlist40?.[side]
+    if (analysisVersion !== "v2" || panels?.length !== COMBINED_PANEL_SHORTLIST_COUNT) return null
     const key = `shortlist-${effectivePicksSubTab}`
-    return <CopyButton label="Copy 60 unique panels" isCopied={copyingKey === key}
-      onClick={() => handleCopy(key, panels.join("-"))} />
-  }
-  const copyFittedClose = () => {
-    const panels = result.fittedCloseShortlist
-    if (analysisVersion !== "v2" || panels?.length !== 60) return null
-    const key = `fitted-close-${effectivePicksSubTab}`
-    const label = panels.every(panel => new Set(panel).size === 3)
-      ? "Copy fitted Close 60 SP"
-      : "Copy model-ranked Close 60"
-    return <CopyButton label={label} isCopied={copyingKey === key}
+    return <CopyButton label={`Copy ${activePickLabel} Top ${COMBINED_PANEL_SHORTLIST_COUNT}`} isCopied={copyingKey === key}
       onClick={() => handleCopy(key, panels.join("-"))} />
   }
   const effectivePicksSubTab = picksSubTab === "jodi" && !jodiResult ? "close" : picksSubTab
@@ -258,7 +251,6 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={result.closePanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("close")}
-                        {copyFittedClose()}
                         {spSection("close")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "Close DP Top 20" : "Close DP Focus"}
@@ -388,7 +380,6 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={jodiResult.adjustedClosePanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("close")}
-                        {copyFittedClose()}
                         {analysisVersion === "v2" && spSection("close")}
                         <DpDigitFocusSection
                           title="Jodi Close DP Numbers"
@@ -468,6 +459,22 @@ export function AnalysisTabs({
                       </span>
                     </div>
     
+                    {panelAccuracy && (
+                      <>
+                        <div className="stat-divider" />
+                        <h4 className="stat-section-title">7-day Top {COMBINED_PANEL_SHORTLIST_COUNT} panel backtest</h4>
+                        {([
+                          ["Open", panelAccuracy.open],
+                          ["Close before Open", panelAccuracy.close],
+                          ["Close after full Open", panelAccuracy.adjustedClose],
+                        ] as const).map(([label, metric]) => (
+                          <div className="stat-row" key={label}>
+                            <span className="stat-label">{label}</span>
+                            <span className="stat-value">{metric.label}</span>
+                          </div>
+                        ))}
+                      </>
+                    )}
                     {backtestReport && (
                       <>
                         <div className="stat-divider" />
