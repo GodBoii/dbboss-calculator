@@ -162,6 +162,10 @@ An equal-rank blend of V2, native recency, weekday frequency, and multi-draw off
 
 The strongest after-Open experiment applied a small pooled adjustment for the observed Open digit to the one- and seven-draw Close blend. It hit 1,936 of 3,612 draws (53.60%), versus 1,891 (52.35%) for V2 after receiving the full Open panel. The gain was 1.25 points, with a paired weekly interval of −0.84 to +3.30 points. It gained 12 hits over the unchanged offset blend and lost 27 versus V2 in January–March. Combining the offset rank directly with V2's full-panel rank gained 31 overall and lost 20 in that earlier window. The replay gives no consistent basis for replacing the full-panel V2 ranking. [After-Open update results](sutta-top5-close-update-results.json)
 
+## Late 2025 check of the finalists
+
+The same three recipes were scored against current V2 on all 973 available October–December 2025 draws across 13 markets. The verifier confirmed full chart coverage, exact outcome digits, and no duplicate draw keys. The Open blend hit 508 versus 507 for V2. Close before Open hit 487 versus 496, and Close after Open hit 486 versus 497. All three weekly intervals included zero. The strongest 2026 Close gain reversed in this earlier quarter. This is a retrospective check against the current implementation. Earlier V2 model development used historical data, so these results do not establish a prospective error rate. [Late 2025 finalist results](sutta-top5-finalists-2025.json)
+
 ## Reproduction
 
 ```powershell
@@ -199,6 +203,8 @@ python scripts/study-sutta-top5-open-combination.py $chart "$env:TEMP/sutta-top5
 python scripts/test-study-sutta-top5-open-combination.py
 python scripts/study-sutta-top5-close-update.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-close-update.py
+node scripts/replay-sutta-top5.cjs $chart 2025-10-01 2025-12-31 > "$env:TEMP/sutta-top5-q425.jsonl"
+python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-q425.jsonl"
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
