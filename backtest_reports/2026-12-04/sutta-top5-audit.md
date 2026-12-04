@@ -128,6 +128,14 @@ The legal panel list has exactly 12 SP panels, nine DP panels, and one triple fo
 
 At the five-digit budget, the adaptive mixture lost 27 Open and 51 Close-after-Open hits and gained nine Close-before-Open hits on 2,577 draws. Its pre-Open Close gain reversed by nine hits in September–October. Applying only the adaptive adjustment to V2 gained four Open hits in development and zero in both later blocks. The same adjustment produced zero net Close-before-Open hits and lost two Close-after-Open hits. The screen retained V2 for all three endpoints. [Panel mixture results](sutta-top5-panel-mixture-results.json)
 
+## Where the frozen candidates gained hits
+
+Sridevi Night contributed all 18 net Open hits in the primary replay. The other 12 markets together broke even. The pre-Open Close candidate gained in ten markets and lost in three. Its largest net gains were Rajdhani Day at +16, Kalyan Night at +14 and Time Bazar at +13. The after-Open candidate gained 13 hits each in Sridevi Night and Supreme Day, and lost 11 in Madhur Day.
+
+Two weekly selectors used the candidate only when earlier wins were sufficiently ahead of earlier losses in that market. One used local results alone. The other also used 5% of pooled evidence. The latter gained 16 Open, 15 pre-Open Close and 12 after-Open Close hits over V2. These lifts were smaller than the frozen candidates' pooled gains. A timing test changes a week's labels and verifies that forecasts for that week stay identical. [Market-level results](sutta-top5-market-robustness-results.json)
+
+A January–March replay on 313 draws from four selected markets checked whether the later gains also appeared earlier. Sridevi Night's Open candidate lost two hits in 88 draws. Close before Open gained eight in Rajdhani Day, three in Time Bazar, three in Sridevi Night, and lost six in Kalyan. The concentration in a few markets makes a broad production change difficult to justify. These market checks are retrospective.
+
 ## Reproduction
 
 ```powershell
@@ -150,6 +158,10 @@ python scripts/study-sutta-top5-panel-mixture.py $chart "$env:TEMP/sutta-top5-ma
 python scripts/test-study-sutta-top5-panel-mixture.py
 node scripts/replay-sutta-top5.cjs $chart 2026-10-01 2026-11-26 --open-digit > "$env:TEMP/sutta-top5-open-digit.jsonl"
 python scripts/score-sutta-top5-open-digit.py "$env:TEMP/sutta-top5-open-digit.jsonl"
+python scripts/study-sutta-top5-market-robustness.py $chart "$env:TEMP/sutta-top5-main.jsonl"
+node scripts/replay-sutta-top5.cjs $chart 2026-01-01 2026-03-31 "Sridevi Night" Kalyan "Rajdhani Day" "Time Bazar" > "$env:TEMP/sutta-top5-earlier-markets.jsonl"
+python scripts/study-sutta-top5-market-robustness.py $chart "$env:TEMP/sutta-top5-earlier-markets.jsonl" --early-check
+python scripts/test-study-sutta-top5-market-robustness.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
