@@ -131,3 +131,14 @@ I tested 24 fixed-budget rules per forecast using earlier panel outcomes to cali
 python research/v2_weekday_1000/top40_coverage.py coverage.json replay.jsonl fresh.jsonl
 python research/v2_weekday_1000/test_top40_coverage.py
 ```
+
+### Sutta mix at the same panel budget
+
+The production Top 40 already averaged 9.91 distinct Sutta digits for Open and 9.48 after Open, out of 10. On the 252-draw audit, it omitted the actual Sutta digit once for Open and ten times after Open. Other exact-panel misses had the actual Sutta represented somewhere in the list. This suggests that adding digit coverage alone has limited room to help, especially for Open.
+
+Across 36 rules per forecast, I tested penalties for repeatedly choosing the same Sutta and optional boosts based on earlier local and pooled Sutta frequencies. The experiments protected between 10 and 36 production panels and picked exactly 40 distinct panels in every case. No Open or post-Open Close rule passed both development and selection. [Sutta mix results](../backtest_reports/2026-12-04/panel-top40-sutta-mix-results.json)
+
+```powershell
+python research/v2_weekday_1000/top40_sutta_mix.py sutta-mix.json replay.jsonl fresh.jsonl
+python research/v2_weekday_1000/test_top40_sutta_mix.py
+```
