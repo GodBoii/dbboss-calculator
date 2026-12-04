@@ -20,6 +20,11 @@ const payload = gunzipSync(readFileSync(source)).toString("utf8")
 function sourceRows() {
   if (source.endsWith(".json.gz")) {
     const snapshot = JSON.parse(payload)
+    if (snapshot.charts) {
+      return Object.entries(snapshot.charts).flatMap(([market, rows]) => rows
+        .filter(([, open, close]) => open && close)
+        .map(([iso, open, close]) => [iso, market, open, close]))
+    }
     return Object.entries(snapshot.markets).flatMap(([market, rows]) =>
       normalizeRecords(rows, market, Date.parse(snapshot.fetchedAt))
         .filter(row => row.openPanel && row.closePanel)
