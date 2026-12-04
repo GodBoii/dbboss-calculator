@@ -11,6 +11,7 @@ const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { ALL_PANELS, calculateSutta } = require("../src/lib/predictor/panel-utils.ts")
 const { forecastLists } = require("./forward-panel-top40.cjs")
 const { allocate, panelExperts } = require("./panel-top40-experts.cjs")
+const { weekdayWithinSutta } = require("./panel-top40-within-sutta.cjs")
 
 const [start = "2026-07-01", end = "2026-12-01", shardArg = "0", shardsArg = "1", liveSnapshot] = process.argv.slice(2)
 const [shard, shards] = [shardArg, shardsArg].map(Number)
@@ -100,6 +101,7 @@ function encode(result, side, actual, pool, before) {
   const channel = side === "open" ? "open" : before ? "close_known" : "close_pre"
   Object.assign(lists, forecastLists(channel, { production40: expected, legacy60: merged, fitted60: fitted,
     full40: lists.full40, before40: before?.prediction.panelShortlist40.close, experts: lists,
+    weekdaySutta40: side === "open" ? weekdayWithinSutta(result, actual.market, charts, lists) : undefined,
     openPanel: before ? actual.openPanel : null }))
 
   const panelField = side === "open" ? "openPanel" : "closePanel"
