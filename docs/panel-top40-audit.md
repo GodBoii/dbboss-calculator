@@ -104,7 +104,11 @@ A regularized conditional ranker fit on July–August draws where the actual pan
 
 The selected post-Open rule was the strongest of these candidates across the selection and audit blocks, but the last 35 draws provide no confirmation. The research file preserves the fitted coefficients for every variant. The December 5 live batch was already frozen before this study. Its forecasts and the production copies were left as recorded. [Trained cutoff results](../backtest_reports/2026-12-04/panel-top40-learned-cutoff-results.json)
 
+At 00:16 IST on December 5, a [separate prospective registry](../backtest_reports/2026-12-04/panel-top40-learned-forward-2026-12-05-pre.json) added the frozen Open challenger for the same nine markets. It swapped one panel in four Open lists. All recorded production Top 40 lists matched the first registry. The newer Main Bazar chart changed nine of the 18 legacy Top 60 lists, so score this registry separately from the original budget comparison. Use later after-Open registrations to compare the frozen Close challenger against the production Top 40. The forward scorer checks the coefficient file's digest and pairs each challenger only with the controls from its own registration. The JavaScript collector matched every Python panel and its order on 70 December replays, and the extracted expert rankings matched all 105 original forecast lists.
+
 ```powershell
 python research/v2_weekday_1000/top40_learned_cutoff.py learned-cutoff.json replay.jsonl fresh.jsonl
 python research/v2_weekday_1000/test_top40_learned_cutoff.py
+python research/v2_weekday_1000/verify_top40_learned_parity.py backtest_reports/2026-12-04/panel-top40-learned-cutoff-results.json fresh.jsonl
+node scripts/forward-panel-top40.cjs score backtest_reports/2026-12-04/panel-top40-learned-forward-2026-12-05-pre.json
 ```
