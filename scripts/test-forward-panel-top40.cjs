@@ -1,0 +1,54 @@
+const assert = require("node:assert/strict")
+const { test } = require("node:test")
+const { forecastLists, score } = require("./forward-panel-top40.cjs")
+const { entryWindow } = require("./sutta-top5-live-input.cjs")
+const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
+
+const date = "2026-12-05"
+const market = "Sridevi"
+const panelLists = {
+  production40: ALL_PANELS.slice(0, 40), legacy60: ALL_PANELS.slice(0, 60),
+  fitted60: ALL_PANELS.slice(40, 100), full40: ALL_PANELS.slice(40, 80), before40: ALL_PANELS.slice(80, 120),
+}
+function registry(channel, openPanel = null) {
+  return { protocol: 1, capturedAt: "2026-12-05T04:00:00Z", recordedAt: "2026-12-05T04:01:00Z",
+    forecasts: [{ market, date, channel, openPanel, cutoff: "2026-12-05T05:55:00Z", lists: forecastLists(channel, panelLists) }] }
+}
+
+test("pairs exact panel hits and keeps unavailable outcomes pending", () => {
+  const document = registry("open")
+  assert.equal(score([document], {}).open.pending, 1)
+  const result = score([document], { [market]: [[date, ALL_PANELS[45], ""]] }).open
+  assert.deepEqual(result.comparisons["production40 vs legacy60"], {
+    draws: 1, candidateHits: 0, baselineHits: 1, wins: 0, losses: 1,
+  })
+  assert.equal(result.rows[0].hits.unrestricted40, 1)
+})
+
+test("requires full Open agreement on known Close and validates both budgets", () => {
+  const document = registry("close_known", "120")
+  const result = score([document], { [market]: [[date, "123", ALL_PANELS[45]]] }).close_known
+  assert.equal(result.excluded.length, 1)
+  assert.deepEqual(result.rows, [])
+  const lists = document.forecasts[0].lists
+  assert.equal(new Set(lists.blend40).size, 40)
+  lists.legacy60 = lists.legacy60.slice(1)
+  assert.throws(() => score([document], {}), /legacy60/)
+})
+
+test("rejects duplicate cohorts and timestamps past the registered cutoff", () => {
+  const document = registry("open")
+  assert.throws(() => score([document, document], {}), /Sridevi/)
+  document.recordedAt = document.forecasts[0].cutoff
+  assert.throws(() => score([document], {}), /Late forecast/)
+})
+
+test("allows an early pre-Open chart but requires board agreement after Open", () => {
+  const empty = new Map()
+  const early = new Date("2026-12-05T00:05:00+05:30")
+  const later = new Date("2026-12-05T09:00:00+05:30")
+  assert(entryWindow(market, date, "pre", early, null, empty, true))
+  assert.equal(entryWindow(market, date, "pre", early, null, empty), null)
+  assert.equal(entryWindow(market, date, "pre", later, null, empty, true), null)
+  assert.equal(entryWindow(market, date, "known", later, { openPanel: "120" }, empty, true), null)
+})
