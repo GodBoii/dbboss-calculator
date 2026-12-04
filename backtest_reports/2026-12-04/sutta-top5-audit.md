@@ -195,6 +195,10 @@ The app-pool and research-pool versions were both registered before Open on Dece
 
 Exactly seven calendar days earlier was available for 4,424 of the 4,585 forecast events. Where it was missing, the test used the seventh completed draw as a fallback. For Close before Open, the calendar mixture added 99 hits, a 2.16-point gain versus V2. Combining calendar and completed-draw estimates added 119 hits. The original completed-draw blend added 126. Combining both improved Open by 43 hits, within one hit of the existing four-model Open finalist on the same draws. The paired interval still included zero. For Close after Open, neither calendar mixture passed the same earlier-window check. [Calendar offset results](sutta-top5-calendar-offsets.json)
 
+## Sensitivity across six calendar quarters
+
+Across 5,604 draws from July 2025 through December 1, 2026, the Open finalist gained 78 hits (+1.39 percentage points), the Close-before-Open finalist gained 146 (+2.61), and the Close-after-Open finalist gained 44 (+0.79). The pre-Open Close estimate ranged from +2.18 to +3.35 points when omitting one quarter at a time. Its weekly interval adjusted for the three endpoints was +0.22 to +5.05 points. The adjusted weekly intervals for Open and after-Open Close included zero. The adjustment covers three endpoint comparisons. Earlier searches used the same dates, so the intervals describe sensitivity within this replay and do not establish live performance. [Quarter sensitivity results](sutta-top5-finalist-uncertainty.json)
+
 ## Reproduction
 
 ```powershell
@@ -251,6 +255,8 @@ node scripts/forward-sutta-close-app-pool.cjs score "$report/sutta-top5-close-ap
 node --test scripts/test-forward-sutta-close-app-pool.cjs
 python scripts/study-sutta-top5-calendar-offsets.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-calendar-offsets.py
+python scripts/study-sutta-top5-uncertainty.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-uncertainty.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
