@@ -158,6 +158,10 @@ The [first frozen blend cohort](sutta-top5-close-blend-forward-2026-12-05.json) 
 
 An equal-rank blend of V2, native recency, weekday frequency, and multi-draw offsets gained 44 hits on the 3,612-draw replay. It reached 1,901 hits (52.63%) versus 1,857 (51.41%) for V2. The paired weekly interval was −0.27 to +2.70 points. Five fewer hits in January–March and 41 more in April–August show where the apparent overall lift came from. The simpler V2 and native recency blend gained 30 hits overall (+0.83 points), with a weekly interval of +0.06 to +1.63, and lost hits in September–October and the December extension. These are exploratory comparisons on reused dates. [Paired Open combination results](sutta-top5-open-combination.json)
 
+## Updating the offset blend after Open
+
+The strongest after-Open experiment applied a small pooled adjustment for the observed Open digit to the one- and seven-draw Close blend. It hit 1,936 of 3,612 draws (53.60%), versus 1,891 (52.35%) for V2 after receiving the full Open panel. The gain was 1.25 points, with a paired weekly interval of −0.84 to +3.30 points. It gained 12 hits over the unchanged offset blend and lost 27 versus V2 in January–March. Combining the offset rank directly with V2's full-panel rank gained 31 overall and lost 20 in that earlier window. The replay gives no consistent basis for replacing the full-panel V2 ranking. [After-Open update results](sutta-top5-close-update-results.json)
+
 ## Reproduction
 
 ```powershell
@@ -193,6 +197,8 @@ python scripts/study-sutta-top5-close-combination.py $chart "$env:TEMP/sutta-top
 python scripts/test-study-sutta-top5-close-combination.py
 python scripts/study-sutta-top5-open-combination.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-open-combination.py
+python scripts/study-sutta-top5-close-update.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-close-update.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
