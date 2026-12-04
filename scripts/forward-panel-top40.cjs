@@ -80,8 +80,12 @@ function score(registries, charts) {
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   if (command === "register") {
-    const [phase, date, output] = args
+    const [phase, date, output, ...previous] = args
     assert(["pre", "known"].includes(phase) && /^\d{4}-\d{2}-\d{2}$/.test(date) && output)
+    const previousRegistries = previous.map(file => JSON.parse(readFileSync(file, "utf8")))
+    score(previousRegistries, {})
+    const alreadyRegistered = new Set(previousRegistries.flatMap(document => document.forecasts.map(row =>
+      `${row.market}/${row.date}/${row.channel}`)))
     const input = await liveInput(phase, date, true)
     const forecastRows = input.forecasts.flatMap(row => Object.entries(row.panelLists).map(([channel, lists]) => ({
       market: row.market, date: row.date, cutoff: row.cutoff, channel, openPanel: row.openPanel, evidence: row.evidence,
@@ -89,14 +93,19 @@ async function main() {
     })))
     const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
     const recordedAt = new Date().toISOString()
-    const forecasts = forecastRows.filter(row => recordedAt < row.cutoff)
-    assert(forecasts.length, `No eligible forecasts on ${date}: ${JSON.stringify(input.skipped)}`)
+    const forecasts = forecastRows.filter(row => recordedAt < row.cutoff
+      && !alreadyRegistered.has(`${row.market}/${row.date}/${row.channel}`))
+    assert(forecasts.length, `No new eligible forecasts on ${date}: ${JSON.stringify(input.skipped)}`)
     const registration = { protocol, revision, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
       inputHashes: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) =>
         [market, digest(rows.filter(([day]) => day < date))])) }
     score([registration], {})
     writeFileSync(output, `${JSON.stringify(registration, null, 2)}\n`, { flag: "wx" })
     console.log(`Registered ${forecasts.length} forecasts in ${output}`)
+  } else if (command === "snapshot") {
+    assert.equal(args.length, 1)
+    const input = await liveInput("outcomes")
+    writeFileSync(args[0], `${JSON.stringify(input)}\n`, { flag: "wx" })
   } else {
     assert(command === "score" && args.length, "Use register (pre|known) DATE FILE or score FILE [FILE ...]")
     const registries = args.map(file => JSON.parse(readFileSync(file, "utf8")))
