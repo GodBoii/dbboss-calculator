@@ -1,0 +1,2546 @@
+{
+  "open": {
+    "baseline_distinct_suttas_mean": 9.907766990291263,
+    "actual_sutta_missing": {
+      "development": 8,
+      "selection": 3,
+      "audit": 1,
+      "extension": 1
+    },
+    "selected": null,
+    "variants": [
+      {
+        "window": 0,
+        "keep": 10,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 0,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 174,
+            "wins": 2,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 1,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 10,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 5,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 53,
+            "wins": 1,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 10,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 172,
+            "wins": 6,
+            "losses": 13
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 8,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 24,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 0,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 174,
+            "wins": 2,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 1,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 24,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 5,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 53,
+            "wins": 1,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 24,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 172,
+            "wins": 6,
+            "losses": 13
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 8,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 32,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 0,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 174,
+            "wins": 2,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 1,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 32,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 5,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 53,
+            "wins": 1,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 32,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 6,
+            "losses": 12
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 8,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 36,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 0,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 174,
+            "wins": 2,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 1,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 36,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 1,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 5,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 53,
+            "wins": 1,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 36,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 4,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 5,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 52,
+            "wins": 1,
+            "losses": 6
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 10,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 171,
+            "wins": 2,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 10,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 213,
+            "wins": 1,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 3,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 10,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 4,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 170,
+            "wins": 3,
+            "losses": 12
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 24,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 171,
+            "wins": 2,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 24,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 213,
+            "wins": 1,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 3,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 24,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 4,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 170,
+            "wins": 3,
+            "losses": 12
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 32,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 171,
+            "wins": 2,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 32,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 1,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 3,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 32,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 4,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 169,
+            "wins": 3,
+            "losses": 13
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 36,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 170,
+            "wins": 1,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 36,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 1,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 172,
+            "wins": 2,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 36,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 4,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 168,
+            "wins": 2,
+            "losses": 13
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 10,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 1,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 2,
+            "losses": 8
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 52,
+            "wins": 0,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 10,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 1,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 172,
+            "wins": 3,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 10,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 170,
+            "wins": 4,
+            "losses": 13
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 24,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 1,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 2,
+            "losses": 8
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 52,
+            "wins": 0,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 24,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 214,
+            "wins": 1,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 172,
+            "wins": 3,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 24,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 170,
+            "wins": 4,
+            "losses": 13
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 32,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 1,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 2,
+            "losses": 8
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 52,
+            "wins": 0,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 32,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 172,
+            "wins": 3,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 32,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 171,
+            "wins": 4,
+            "losses": 12
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 36,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 1,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 173,
+            "wins": 2,
+            "losses": 8
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 52,
+            "wins": 0,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 36,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 1,
+            "losses": 3
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 171,
+            "wins": 2,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 36,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 217,
+            "hits": 215,
+            "wins": 4,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 179,
+            "hits": 171,
+            "wins": 3,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 57,
+            "hits": 53,
+            "wins": 1,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      }
+    ]
+  },
+  "known": {
+    "baseline_distinct_suttas_mean": 9.479368932038835,
+    "actual_sutta_missing": {
+      "development": 34,
+      "selection": 32,
+      "audit": 10,
+      "extension": 2
+    },
+    "selected": null,
+    "variants": [
+      {
+        "window": 0,
+        "keep": 10,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 4,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 3,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 3,
+            "losses": 0
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 10,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 7,
+            "losses": 12
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 7,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 10,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 10,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 201,
+            "wins": 12,
+            "losses": 17
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 70,
+            "wins": 5,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 24,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 4,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 3,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 3,
+            "losses": 0
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 24,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 7,
+            "losses": 12
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 7,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 24,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 10,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 201,
+            "wins": 12,
+            "losses": 17
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 70,
+            "wins": 5,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 32,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 4,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 3,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 3,
+            "losses": 0
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 32,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 6,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 7,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 32,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 9,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 12,
+            "losses": 14
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 70,
+            "wins": 5,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 36,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 4,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 3,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 3,
+            "losses": 0
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 36,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 5,
+            "losses": 10
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 7,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 0,
+        "keep": 36,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 7,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 7,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 2,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 10,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 4,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 7,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 10,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 6,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 205,
+            "wins": 10,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 10,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 196,
+            "wins": 10,
+            "losses": 16
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 201,
+            "wins": 11,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 24,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 4,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 7,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 24,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 6,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 205,
+            "wins": 10,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 24,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 10,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 201,
+            "wins": 11,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 32,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 3,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 7,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 32,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 5,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 9,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 32,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 9,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 11,
+            "losses": 14
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 66,
+            "wins": 2,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 36,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 2,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 205,
+            "wins": 6,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 36,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 196,
+            "wins": 5,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 6,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 45,
+        "keep": 36,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 6,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 7,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 10,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 4,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 207,
+            "wins": 7,
+            "losses": 6
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 10,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 6,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 10,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 10,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 196,
+            "wins": 10,
+            "losses": 16
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 14,
+            "losses": 18
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 24,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 4,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 207,
+            "wins": 7,
+            "losses": 6
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 24,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 6,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 10,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 24,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 10,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 14,
+            "losses": 18
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 32,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 3,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 207,
+            "wins": 7,
+            "losses": 6
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 32,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 5,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 208,
+            "wins": 10,
+            "losses": 8
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 69,
+            "wins": 4,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 32,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 9,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 14,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 68,
+            "wins": 3,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 36,
+        "penalty": 0.025,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 2,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 205,
+            "wins": 6,
+            "losses": 7
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 36,
+        "penalty": 0.05,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 196,
+            "wins": 4,
+            "losses": 10
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 8,
+            "losses": 8
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 67,
+            "wins": 3,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "window": 120,
+        "keep": 36,
+        "penalty": 0.1,
+        "periods": {
+          "development": {
+            "n": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 6,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 9,
+            "losses": 11
+          },
+          "audit": {
+            "n": 252,
+            "baseline": 66,
+            "hits": 68,
+            "wins": 3,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      }
+    ]
+  }
+}
