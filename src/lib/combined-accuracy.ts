@@ -12,6 +12,7 @@ export interface CombinedSuttaAccuracy {
   adjustedClose: { hits: number; accuracy: number; label: string }
   jodi: { hits: number; accuracy: number; label: string }
   adjustedJodi: { hits: number; accuracy: number; label: string }
+  panelShortlist40: Record<"open" | "close" | "adjustedClose", { hits: number; accuracy: number; label: string }>
 }
 
 export function buildCombinedSuttaAccuracy(
@@ -27,6 +28,7 @@ export function buildCombinedSuttaAccuracy(
   const startDate = new Date(Date.parse(`${endDate}T12:00:00Z`) - 6 * 86400000).toISOString().slice(0, 10)
   const totals = { open: 0, close: 0, adjustedClose: 0, jodi: 0, adjustedJodi: 0 }
   const correct = { ...totals }
+  const panelHits = { open: 0, close: 0, adjustedClose: 0 }
   const keys = ["open", "close", "adjustedClose", "jodi", "adjustedJodi"] as const
   for (const { record, date } of dated) {
     if (date < startDate) continue
@@ -38,15 +40,26 @@ export function buildCombinedSuttaAccuracy(
     const pre = buildCombinedAnalysis(market, prior, priorMarkets, target)
     const known = knownCache.get(date) ?? buildCombinedAnalysis(market, prior, priorMarkets, target, record.openSutta, record.openPanel)
     if (pre.status !== "ready" || known.status !== "ready") continue
+    if (pre.prediction.panelShortlist40?.open.includes(record.openPanel)) panelHits.open++
+    if (pre.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.close++
+    if (known.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.adjustedClose++
     const op = pre.open.suttas.slice(0, count), cl = pre.close.suttas.slice(0, count), adj = known.close.suttas.slice(0, count)
     const actualOpen = calculateSutta(record.openPanel), actualClose = calculateSutta(record.closePanel)
     const actualJodi = `${actualOpen}${actualClose}`
     const observations = { open: op.some((p) => p.sutta === actualOpen), close: cl.some((p) => p.sutta === actualClose), adjustedClose: adj.some((p) => p.sutta === actualClose), jodi: buildJodis(op, cl).includes(actualJodi), adjustedJodi: buildJodis(op, adj).includes(actualJodi) }
     for (const key of keys) { totals[key]++; if (observations[key]) correct[key]++ }
   }
-  const metric = (key: keyof typeof totals) => {
-    const accuracy = totals[key] ? 100 * correct[key] / totals[key] : 0
-    return { hits: correct[key], accuracy, label: `${accuracy.toFixed(1)}% (${correct[key]}/${totals[key]})` }
+  const metric = (hits: number, draws: number) => {
+    const accuracy = draws ? 100 * hits / draws : 0
+    return { hits, accuracy, label: `${accuracy.toFixed(1)}% (${hits}/${draws})` }
   }
-  return totals.open ? { drawsTested: totals.open, startDate, endDate, open: metric("open"), close: metric("close"), adjustedClose: metric("adjustedClose"), jodi: metric("jodi"), adjustedJodi: metric("adjustedJodi") } : null
+  const suttaMetric = (key: keyof typeof totals) => metric(correct[key], totals[key])
+  return totals.open ? {
+    drawsTested: totals.open, startDate, endDate, open: suttaMetric("open"), close: suttaMetric("close"),
+    adjustedClose: suttaMetric("adjustedClose"), jodi: suttaMetric("jodi"), adjustedJodi: suttaMetric("adjustedJodi"),
+    panelShortlist40: {
+      open: metric(panelHits.open, totals.open), close: metric(panelHits.close, totals.close),
+      adjustedClose: metric(panelHits.adjustedClose, totals.adjustedClose),
+    },
+  } : null
 }
