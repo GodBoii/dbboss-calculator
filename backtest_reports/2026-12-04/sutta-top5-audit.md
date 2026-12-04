@@ -54,6 +54,20 @@ A purely uniform draw gives every five-digit set a 50% hit probability. The chro
 3. For a candidate eligible for production, freeze its code and parameters and record both candidates and production predictions before future closes. Record pre-Open predictions before Open and full-Open Close predictions after the verified Open and before Close. Score consecutive completed draws with coverage visible by market, including Supreme Night as its chart history permits.
 4. Verify legal history, future-row exclusion, same-day market-order independence, Sutta zero, the ten-digit permutation, identical prefixes for all copy counts, and consistency between live rankings and backtest scores. Run the existing V1/V2 verification, TypeScript, lint and build checks before any rollout.
 
+## Forward verification
+
+The [first registered batch](sutta-top5-forward-2026-12-05-pre.json) was recorded on December 4 at 23:49 IST. It contains 18 forecasts covering Open and Close before Open in nine markets, including Supreme Night. The first scoring run found all 18 outcomes pending. The forward test freezes the weekday blend for Open, the pooled previous-draw offset for Close before Open, and the 75% offset-rank blend for Close after verified Open. The registration code reproduced all three candidate hit counts on the original 2,577 draws.
+
+The live collector uses the app's dated charts and result board. Each registration records both five-digit lists, the registration time, the draw date, the deadline, the candidate algorithm hash, and digests of the historical inputs. A pre-Open registration requires a dated board entry and no reported target result. The after-Open registration requires the chart and board to agree on the full Open panel and show a pending Close. The cutoff precedes the earlier configured event time by ten minutes. The scorer shows missing outcomes as pending and excludes an after-Open comparison when the registered panel and the final chart disagree. Commit and push each registry before its earliest cutoff so the remote provides evidence that the forecast existed before the draw.
+
+```powershell
+python scripts/forward-sutta-top5.py register pre YYYY-MM-DD registry-pre.json
+python scripts/forward-sutta-top5.py register known YYYY-MM-DD registry-known.json
+python scripts/forward-sutta-top5.py score registry-pre.json registry-known.json
+node --test scripts/test-sutta-top5-live-input.cjs
+python scripts/test-forward-sutta-top5.py
+```
+
 ## Reproduction
 
 ```powershell
