@@ -179,6 +179,8 @@ The same three recipes were scored against current V2 on all 973 available Octob
 
 The preceding July–September quarter added 1,019 matched draws. The same Open blend gained 33 hits (+3.24 points), the pre-Open Close blend gained 20 (+1.96), and the after-Open update gained 10 (+0.98). Across both 2025 quarters the gains were 34, 11, and −1 hits over 1,992 draws. All three half-year weekly intervals include zero. Both Close candidates gained hits in Q3 and lost hits in Q4. [Expanded 2025 results](sutta-top5-finalists-2025-expansion.json)
 
+The January–June check added 2,024 draws across the same 13 markets. The Open finalist lost six hits, the pre-Open Close blend gained 32, and the after-Open update lost 34. Across all 4,016 draws in 2025, the differences were +28 Open, +43 pre-Open Close and −35 after-Open Close. The full-year weekly intervals all included zero. This older comparison reinforces the pre-Open Close lead, while the after-Open result changes direction across years. [Full-year 2025 results](sutta-top5-finalists-full-2025.json)
+
 ## Selecting finalists using prior-week results
 
 Four rules switched between V2 and each finalist using paired wins and losses from earlier completed weeks. The best pooled gains among these rules were 36 Open hits, 86 Close-before-Open hits, and 52 Close-after-Open hits across 4,585 draws. The Open rule with a 16-week window had a weekly interval of +0.09 to +1.55 points, with one lost hit in the extension. The best Close-before-Open route recovered only 86 of the fixed blend's 126 extra hits on this longer replay. The best after-Open route improved on the fixed finalist's 34 extra hits, but lost eight in late 2025 and had a weekly interval of −0.13 to +2.44 points. These best routes were picked after comparing results on the same dates. [Paired selection results](sutta-top5-finalist-routing.json)
@@ -265,6 +267,9 @@ python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-
 node scripts/replay-sutta-top5.cjs $chart 2025-07-01 2025-09-30 > "$env:TEMP/sutta-top5-q325.jsonl"
 python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-q325.jsonl" --start 2025-07-01 --end 2025-09-30
 python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" --start 2025-07-01 --end 2025-12-31
+node scripts/replay-sutta-top5.cjs $chart 2025-01-01 2025-06-30 > "$env:TEMP/sutta-top5-h125.jsonl"
+python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-h125.jsonl" "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" --start 2025-01-01 --end 2025-12-31
+python scripts/test-verify-sutta-top5-finalists-2025.py
 node scripts/replay-sutta-top5.cjs "$report/panel-top40-dec05-chart.json.gz" 2026-12-02 2026-12-04 > "$env:TEMP/sutta-top5-december-finalists.jsonl"
 python scripts/verify-sutta-top5-december-finalists.py "$report/panel-top40-dec05-chart.json.gz" "$env:TEMP/sutta-top5-december-finalists.jsonl"
 python scripts/study-sutta-top5-finalist-routing.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
