@@ -9,9 +9,11 @@ const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 
-const [source, start, end, ...markets] = process.argv.slice(2)
+const [source, start, end, ...args] = process.argv.slice(2)
+const includeOpenDigit = args.includes("--open-digit")
+const markets = args.filter(arg => arg !== "--open-digit")
 assert(source && start && end && start <= end,
-  "Usage: node scripts/replay-sutta-top5.cjs SOURCE.(csv|json).gz START END [MARKET ...]")
+  "Usage: node scripts/replay-sutta-top5.cjs SOURCE.(csv|json).gz START END [--open-digit] [MARKET ...]")
 const legal = new Set(ALL_PANELS)
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const payload = gunzipSync(readFileSync(source)).toString("utf8")
@@ -78,11 +80,22 @@ for (const [market, chart] of charts) {
       assert.equal(forecast.targetDate, iso)
     }
     assert.deepEqual(before.open.suttas, after.open.suttas)
+    let closeWithOpenDigit
+    if (includeOpenDigit) {
+      const digit = buildCombinedAnalysis(market, own, pool, date, actual.openSutta)
+      assert.equal(digit.status, "ready", digit.reason)
+      assert.equal(digit.targetDate, iso)
+      assert.equal(digit.knownOpenSutta, actual.openSutta)
+      assert.equal(digit.prediction.declaredOpenPanel, null)
+      assert.deepEqual(digit.open.suttas, before.open.suttas)
+      closeWithOpenDigit = scores(digit.close.suttas)
+    }
     console.log(JSON.stringify({
       market, date: iso, actual: [actual.openSutta, actual.closeSutta],
       v2: [scores(before.open.suttas), scores(before.close.suttas), scores(after.close.suttas)],
       native: [scores(buildOpenSuttaRanking([], {}, own, market, date)),
         scores(buildCloseSuttaRanking([], {}, own, market, null, {}, date))],
+      closeWithOpenDigit,
     }))
   }
 }
