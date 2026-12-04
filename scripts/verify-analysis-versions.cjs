@@ -174,19 +174,41 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   }
 }
 const accuracy = buildCombinedSuttaAccuracy("Kalyan", prior, all, 5)
+const suttaOnlyAccuracy = buildCombinedSuttaAccuracy("Kalyan", prior, all, 5, new Map(), "sutta")
 assert(accuracy && accuracy.drawsTested > 0)
+assert.equal(suttaOnlyAccuracy.drawsTested, accuracy.drawsTested)
+assert.deepEqual(suttaOnlyAccuracy.panelShortlist40, accuracy.panelShortlist40)
+assert.deepEqual(suttaOnlyAccuracy.open, accuracy.open)
+assert.deepEqual(suttaOnlyAccuracy.close, accuracy.close)
 const shortlistHits = { open: 0, close: 0, adjustedClose: 0 }
+let digitCloseHits = 0
+let digitJodiHits = 0
+let differentRankings = 0
 for (const row of events.filter(row => row.market === "Kalyan" && row.date >= accuracy.startDate && row.date <= accuracy.endDate)) {
   const pool = histories(row.date)
   const target = new Date(`${row.date}T12:00:00+05:30`)
   const pre = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target)
   const known = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target, null, row.open)
+  const digit = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target, calculateSutta(row.open))
   assert.equal(pre.status, "ready")
   assert.equal(known.status, "ready")
+  assert.equal(digit.status, "ready")
+  const actualOpen = calculateSutta(row.open)
+  const actualClose = calculateSutta(row.close)
+  assert.equal(digit.knownOpenSutta, actualOpen)
+  assert.equal(digit.prediction.declaredOpenPanel, null)
+  differentRankings += Number(digit.close.suttas.slice(0, 5).map(pick => pick.sutta).join() !==
+    known.close.suttas.slice(0, 5).map(pick => pick.sutta).join())
+  const closeHit = digit.close.suttas.slice(0, 5).some(pick => pick.sutta === actualClose)
+  digitCloseHits += Number(closeHit)
+  digitJodiHits += Number(closeHit && pre.open.suttas.slice(0, 5).some(pick => pick.sutta === actualOpen))
   shortlistHits.open += Number(pre.prediction.panelShortlist40.open.includes(row.open))
   shortlistHits.close += Number(pre.prediction.panelShortlist40.close.includes(row.close))
   shortlistHits.adjustedClose += Number(known.prediction.panelShortlist40.close.includes(row.close))
 }
+assert(differentRankings > 0)
+assert.equal(suttaOnlyAccuracy.adjustedClose.hits, digitCloseHits)
+assert.equal(suttaOnlyAccuracy.adjustedJodi.hits, digitJodiHits)
 for (const [channel, total] of Object.entries(shortlistHits)) assert.equal(accuracy.panelShortlist40[channel].hits, total)
 const monday = new Date("2026-10-05T12:00:00+05:30")
 const pool = histories("2026-10-05")
