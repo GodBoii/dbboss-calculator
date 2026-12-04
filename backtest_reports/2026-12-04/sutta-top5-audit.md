@@ -207,6 +207,10 @@ In the full 5,604-draw replay, a rule used the Close blend only when the blend's
 
 Removing each target market from its shared offset histogram changed the five-digit sets on 1,384 of 5,604 draws. The rule still used the target's local history to rotate both offsets and estimate its seventh-draw correction. It gained 130 hits versus V2 (+2.32 percentage points), compared with 146 for the full pool. The paired interval for the change versus the full pool was −0.86 to +0.29 points. In the second half of 2025 the held-out pool gained nine hits over V2, with an interval that included zero. The 2026 lift survives the removal of the target from the shared component, and the exercise leaves the existing live registries intact. [Held-out pool replay](sutta-top5-held-out-market.json)
 
+## Controlling for digit frequencies
+
+The offset control subtracted the expected offset histogram under independent reference and outcome digits with the same observed marginal frequencies. Ranked on its own, the resulting signal gained 88 Close-before-Open hits on 5,604 draws (+1.57 points, weekly interval −0.20 to +3.44). A local frequency rule alone gained eight hits. The residual alone lost 13 Open hits and 36 Close-after-Open hits. Adding residuals to the V2 rank scores gained only three, three, and six hits on the corresponding routes. The tested controls do not replace the frozen live challengers. [Offset control results](sutta-top5-offset-controls.json)
+
 ## Reproduction
 
 Score the December 5 pre-Open registries from one chart capture to avoid comparing cohorts against different source states. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
@@ -273,6 +277,9 @@ python scripts/study-sutta-top5-uncertainty.py $chart "$env:TEMP/sutta-top5-q325
 python scripts/test-study-sutta-top5-uncertainty.py
 python scripts/study-sutta-top5-margin.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-margin.py
+python scripts/study-sutta-top5-held-out-market.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/study-sutta-top5-offset-controls.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-offset-controls.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
