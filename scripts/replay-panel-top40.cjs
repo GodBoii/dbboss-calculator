@@ -10,6 +10,7 @@ const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { ALL_PANELS, calculateSutta } = require("../src/lib/predictor/panel-utils.ts")
 const { forecastLists } = require("./forward-panel-top40.cjs")
+const { allocate, panelExperts } = require("./panel-top40-experts.cjs")
 
 const [start = "2026-07-01", end = "2026-12-01", shardArg = "0", shardsArg = "1", liveSnapshot] = process.argv.slice(2)
 const [shard, shards] = [shardArg, shardsArg].map(Number)
@@ -79,9 +80,7 @@ const charts = Object.fromEntries([...history].sort(([a], [b]) => a.localeCompar
 
 function encode(result, side, actual, pool, before) {
   const forecast = result[side]
-  const picks = list => list.map(pick => pick.panel)
-  const heads = [picks(forecast.panelPicks), picks(forecast.spPicks), picks(forecast.dpPicks)]
-  const full = picks(forecast.rankedPanels)
+  const full = forecast.rankedPanels.map(pick => pick.panel)
   const merged = result.prediction.combinedPanelShortlist[side]
   const fitted = side === "close" ? result.prediction.fittedCloseShortlist : undefined
   for (const [list, limit] of [[merged, 60], [full, 220], ...(fitted ? [[fitted, 60]] : [])]) {
@@ -89,18 +88,8 @@ function encode(result, side, actual, pool, before) {
     assert.equal(new Set(list).size, limit)
     assert(list.every(panel => legal.has(panel)))
   }
-  const makeList = (sp, dp) => {
-    const selected = new Set(heads[0])
-    for (const [type, limit, preferred] of [[3, sp, heads[1]], [2, dp, heads[2]]]) {
-      const eligible = [...new Set([...preferred, ...full])].filter(panel => kind(panel) === type && !selected.has(panel))
-      for (const panel of eligible.slice(0, limit)) selected.add(panel)
-    }
-    return [...selected]
-  }
-  assert.deepEqual(makeList(30, 20), merged)
-  const control = makeList(20, 10)
-  const lists = { merged60: merged, proportional40: control, prefix40: merged.slice(0, 40), full40: full.slice(0, 40) }
-  for (const sp of [15, 22, 24, 26, 28, 30]) lists[`sp${sp}`] = makeList(sp, 30 - sp)
+  assert.deepEqual(allocate(forecast, 30, 20), merged)
+  const lists = { merged60: merged, prefix40: merged.slice(0, 40), ...panelExperts(result, side, actual.market, pool) }
   if (fitted) {
     lists.fitted60 = fitted
     lists.fitted40 = fitted.slice(0, 40)
@@ -110,36 +99,10 @@ function encode(result, side, actual, pool, before) {
   assert.deepEqual(result.prediction.panelShortlist40[side], expected)
   const channel = side === "open" ? "open" : before ? "close_known" : "close_pre"
   Object.assign(lists, forecastLists(channel, { production40: expected, legacy60: merged, fitted60: fitted,
-    full40: lists.full40, before40: before?.prediction.panelShortlist40.close }))
+    full40: lists.full40, before40: before?.prediction.panelShortlist40.close, experts: lists,
+    openPanel: before ? actual.openPanel : null }))
 
-  // Exact-panel frequencies with a pooled prior and a separate local count.
   const panelField = side === "open" ? "openPanel" : "closePanel"
-  const frequency = rows => {
-    const counts = Array(ALL_PANELS.length).fill(0)
-    for (const row of rows) counts[panelIndex.get(row[panelField])]++
-    return counts
-  }
-  const own = pool[actual.market]
-  const peer = POOLED_ANALYSIS_MARKETS.filter(market => market !== actual.market).flatMap(market => pool[market])
-  const long = frequency(own)
-  const recentCounts = frequency(own.slice(-180))
-  const weekday = frequency(own.filter(row => row.day === actual.day))
-  const pooled = frequency(peer)
-  const rankFromScore = score => [...ALL_PANELS].sort((left, right) =>
-    score(panelIndex.get(right)) - score(panelIndex.get(left)) || panelIndex.get(left) - panelIndex.get(right))
-  const rankMap = list => new Map(list.map((panel, index) => [panel, index]))
-  const specialist = [...new Set([...heads[0], ...full])]
-  const specialistRanks = rankMap(specialist)
-  for (const [name, score] of Object.entries({
-    pooled: index => pooled[index],
-    local: index => long[index] + weekday[index] + 0.12 * pooled[index],
-    recent: index => 2 * recentCounts[index] + 0.12 * pooled[index],
-  })) {
-    const order = rankFromScore(score)
-    const orderRanks = rankMap(order)
-    lists[name] = order.slice(0, 40)
-    lists[`${name}Blend`] = rankFromScore(index => -orderRanks.get(ALL_PANELS[index]) - specialistRanks.get(ALL_PANELS[index])).slice(0, 40)
-  }
   const actualPanel = actual[panelField]
   const hits = Object.fromEntries(Object.entries(lists).map(([name, list]) => {
     assert.equal(list.length, name.endsWith("60") ? 60 : 40)
