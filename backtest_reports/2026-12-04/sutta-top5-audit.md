@@ -92,6 +92,12 @@ A 50% blend with V2 added 23 of 2,577 Close-before-Open hits, including ten in l
 
 The registered recipes disagree with V2 on whether a draw hits in about 18% of Open, 50% of Close-before-Open and 36% of Close-after-Open forecasts in the primary replay. At those rates, an independent-draw normal approximation for 80% power at a true three-point gain, with a two-sided 5% family error across three comparisons, gives about 2,100, 5,800 and 4,100 paired draws respectively. These counts give the scale of the forward comparison. Market and time dependence affect precision, so the paired weekly analysis still matters.
 
+## Testing changes to the fifth pick
+
+Each specialist nominated one digit outside V2's Top 5 to replace its fifth pick. This kept the first four digits fixed and let the online policies learn from exactly two outcomes per proposed swap: a hit gained when the challenger occurred and a hit lost when the original fifth pick occurred. The pooled policy grouped prior evidence by how much V2 and the native ranking agreed. The local policy added evidence from the current market, with 10% of the pooled evidence. Both updated after all predictions for the date.
+
+The selected local Open policy gained six hits on 2,577 draws and lost two in the 49-draw extension. Swapping in the native expert's preferred digit gained 39 pre-Open Close hits, or 1.51 points, with a weekly interval of 0.00 to +3.13 points. It tied V2 in late November and lost two hits in the extension. Neither online policy changed any after-Open Close forecast, and none of the unconditional swaps improved that endpoint on the primary replay. [Fifth-pick results](sutta-top5-boundary-results.json)
+
 ## Reproduction
 
 ```powershell
@@ -106,6 +112,8 @@ python scripts/study-sutta-top5-transfer.py $chart backtest_reports/2026-12-04/s
 python scripts/test-study-sutta-top5-context.py
 python scripts/study-sutta-top5-cross-market.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-cross-market.py
+python scripts/study-sutta-top5-boundary.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-boundary.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
