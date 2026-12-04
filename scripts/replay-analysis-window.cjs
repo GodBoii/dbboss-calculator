@@ -23,7 +23,7 @@ const histories = Object.fromEntries(Object.entries(snapshot.markets).map(([mark
   market, normalizeRecords(rows, market, Date.parse(snapshot.fetchedAt)).map(row => [getRecordISODate(row), row]),
 ]))
 const events = []
-const options = { includeFittedClose: true, useMarketCalendar: mode === "live-calendar" }
+const options = { includeFittedClose: true, includeLegacyPanelShortlists: true, useMarketCalendar: mode === "live-calendar" }
 
 for (const [market, rows] of Object.entries(histories)) {
   for (const [date, target] of rows) {
