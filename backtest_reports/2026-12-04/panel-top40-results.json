@@ -1,0 +1,2768 @@
+{
+  "manifest": {
+    "sources": [
+      [
+        "backtest_reports/2026-11-29/weekday-panel-source.csv.gz",
+        "7fc81ab554d12af8cf28830dbe57ef6435c0ce049f9737f1894f6ec5af2ff36c"
+      ],
+      [
+        "backtest_reports/2026-12-02/market-sync-source.json.gz",
+        "e7f29774393496a50783f4e178213569303c69bf9299204499f12ab6cb198215"
+      ]
+    ],
+    "start": "2026-07-01",
+    "end": "2026-12-01",
+    "shards": 5
+  },
+  "periods": {
+    "development": {
+      "n": 688,
+      "markets": [
+        "Kalyan",
+        "Kalyan Night",
+        "Madhur Day",
+        "Madhur Night",
+        "Main Bazar",
+        "Milan Day",
+        "Milan Night",
+        "Rajdhani Day",
+        "Rajdhani Night",
+        "Sridevi",
+        "Sridevi Night",
+        "Supreme Day",
+        "Time Bazar"
+      ],
+      "start": "2026-07-01",
+      "end": "2026-08-31"
+    },
+    "selection": {
+      "n": 673,
+      "markets": [
+        "Kalyan",
+        "Kalyan Night",
+        "Madhur Day",
+        "Madhur Night",
+        "Main Bazar",
+        "Milan Day",
+        "Milan Night",
+        "Rajdhani Day",
+        "Rajdhani Night",
+        "Sridevi",
+        "Sridevi Night",
+        "Supreme Day",
+        "Time Bazar"
+      ],
+      "start": "2026-09-01",
+      "end": "2026-10-31"
+    },
+    "audit": {
+      "n": 177,
+      "markets": [
+        "Kalyan",
+        "Kalyan Night",
+        "Madhur Day",
+        "Main Bazar",
+        "Milan Day",
+        "Milan Night",
+        "Rajdhani Day",
+        "Rajdhani Night",
+        "Sridevi",
+        "Sridevi Night",
+        "Supreme Day",
+        "Time Bazar"
+      ],
+      "start": "2026-11-01",
+      "end": "2026-11-24"
+    },
+    "recent": {
+      "n": 75,
+      "markets": [
+        "Kalyan",
+        "Kalyan Night",
+        "Madhur Day",
+        "Madhur Night",
+        "Main Bazar",
+        "Milan Day",
+        "Milan Night",
+        "Rajdhani Day",
+        "Rajdhani Night",
+        "Sridevi",
+        "Sridevi Night",
+        "Supreme Day",
+        "Time Bazar"
+      ],
+      "start": "2026-11-25",
+      "end": "2026-12-01"
+    }
+  },
+  "candidates": {
+    "open": {
+      "selected": "sp30",
+      "comparisons": {
+        "full40": {
+          "development": {
+            "n": 688,
+            "hits": 213,
+            "base": 208,
+            "wins": 38,
+            "losses": 33
+          },
+          "selection": {
+            "n": 673,
+            "hits": 176,
+            "base": 152,
+            "wins": 49,
+            "losses": 25
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 37,
+            "wins": 11,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 7,
+            "losses": 4
+          }
+        },
+        "hedge0": {
+          "development": {
+            "n": 688,
+            "hits": 225,
+            "base": 208,
+            "wins": 44,
+            "losses": 27
+          },
+          "selection": {
+            "n": 673,
+            "hits": 172,
+            "base": 152,
+            "wins": 41,
+            "losses": 21
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 37,
+            "wins": 11,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 14,
+            "base": 15,
+            "wins": 3,
+            "losses": 4
+          }
+        },
+        "hedge0.03": {
+          "development": {
+            "n": 688,
+            "hits": 216,
+            "base": 208,
+            "wins": 35,
+            "losses": 27
+          },
+          "selection": {
+            "n": 673,
+            "hits": 172,
+            "base": 152,
+            "wins": 41,
+            "losses": 21
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 37,
+            "wins": 11,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 14,
+            "base": 15,
+            "wins": 3,
+            "losses": 4
+          }
+        },
+        "hedge0.1": {
+          "development": {
+            "n": 688,
+            "hits": 216,
+            "base": 208,
+            "wins": 30,
+            "losses": 22
+          },
+          "selection": {
+            "n": 673,
+            "hits": 172,
+            "base": 152,
+            "wins": 45,
+            "losses": 25
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 37,
+            "wins": 11,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 7,
+            "losses": 4
+          }
+        },
+        "local": {
+          "development": {
+            "n": 688,
+            "hits": 185,
+            "base": 208,
+            "wins": 108,
+            "losses": 131
+          },
+          "selection": {
+            "n": 673,
+            "hits": 181,
+            "base": 152,
+            "wins": 125,
+            "losses": 96
+          },
+          "audit": {
+            "n": 177,
+            "hits": 40,
+            "base": 37,
+            "wins": 26,
+            "losses": 23
+          },
+          "recent": {
+            "n": 75,
+            "hits": 14,
+            "base": 15,
+            "wins": 12,
+            "losses": 13
+          }
+        },
+        "localBlend": {
+          "development": {
+            "n": 688,
+            "hits": 198,
+            "base": 208,
+            "wins": 67,
+            "losses": 77
+          },
+          "selection": {
+            "n": 673,
+            "hits": 171,
+            "base": 152,
+            "wins": 73,
+            "losses": 54
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 37,
+            "wins": 20,
+            "losses": 12
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 8,
+            "losses": 8
+          }
+        },
+        "marginal40": {
+          "development": {
+            "n": 688,
+            "hits": 184,
+            "base": 208,
+            "wins": 97,
+            "losses": 121
+          },
+          "selection": {
+            "n": 673,
+            "hits": 180,
+            "base": 152,
+            "wins": 103,
+            "losses": 75
+          },
+          "audit": {
+            "n": 177,
+            "hits": 46,
+            "base": 37,
+            "wins": 32,
+            "losses": 23
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 11,
+            "losses": 11
+          }
+        },
+        "merged60": {
+          "development": {
+            "n": 688,
+            "hits": 268,
+            "base": 208,
+            "wins": 60,
+            "losses": 0
+          },
+          "selection": {
+            "n": 673,
+            "hits": 223,
+            "base": 152,
+            "wins": 71,
+            "losses": 0
+          },
+          "audit": {
+            "n": 177,
+            "hits": 57,
+            "base": 37,
+            "wins": 20,
+            "losses": 0
+          },
+          "recent": {
+            "n": 75,
+            "hits": 25,
+            "base": 15,
+            "wins": 10,
+            "losses": 0
+          }
+        },
+        "pooled": {
+          "development": {
+            "n": 688,
+            "hits": 188,
+            "base": 208,
+            "wins": 114,
+            "losses": 134
+          },
+          "selection": {
+            "n": 673,
+            "hits": 168,
+            "base": 152,
+            "wins": 125,
+            "losses": 109
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 37,
+            "wins": 26,
+            "losses": 27
+          },
+          "recent": {
+            "n": 75,
+            "hits": 11,
+            "base": 15,
+            "wins": 9,
+            "losses": 13
+          }
+        },
+        "pooledBlend": {
+          "development": {
+            "n": 688,
+            "hits": 196,
+            "base": 208,
+            "wins": 67,
+            "losses": 79
+          },
+          "selection": {
+            "n": 673,
+            "hits": 157,
+            "base": 152,
+            "wins": 73,
+            "losses": 68
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 37,
+            "wins": 21,
+            "losses": 17
+          },
+          "recent": {
+            "n": 75,
+            "hits": 11,
+            "base": 15,
+            "wins": 6,
+            "losses": 10
+          }
+        },
+        "prefix40": {
+          "development": {
+            "n": 688,
+            "hits": 217,
+            "base": 208,
+            "wins": 36,
+            "losses": 27
+          },
+          "selection": {
+            "n": 673,
+            "hits": 179,
+            "base": 152,
+            "wins": 46,
+            "losses": 19
+          },
+          "audit": {
+            "n": 177,
+            "hits": 39,
+            "base": 37,
+            "wins": 9,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 7,
+            "losses": 4
+          }
+        },
+        "proportional40": {
+          "development": {
+            "n": 688,
+            "hits": 208,
+            "base": 208,
+            "wins": 0,
+            "losses": 0
+          },
+          "selection": {
+            "n": 673,
+            "hits": 152,
+            "base": 152,
+            "wins": 0,
+            "losses": 0
+          },
+          "audit": {
+            "n": 177,
+            "hits": 37,
+            "base": 37,
+            "wins": 0,
+            "losses": 0
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "recent": {
+          "development": {
+            "n": 688,
+            "hits": 167,
+            "base": 208,
+            "wins": 104,
+            "losses": 145
+          },
+          "selection": {
+            "n": 673,
+            "hits": 155,
+            "base": 152,
+            "wins": 100,
+            "losses": 97
+          },
+          "audit": {
+            "n": 177,
+            "hits": 34,
+            "base": 37,
+            "wins": 22,
+            "losses": 25
+          },
+          "recent": {
+            "n": 75,
+            "hits": 11,
+            "base": 15,
+            "wins": 10,
+            "losses": 14
+          }
+        },
+        "recentBlend": {
+          "development": {
+            "n": 688,
+            "hits": 196,
+            "base": 208,
+            "wins": 67,
+            "losses": 79
+          },
+          "selection": {
+            "n": 673,
+            "hits": 165,
+            "base": 152,
+            "wins": 71,
+            "losses": 58
+          },
+          "audit": {
+            "n": 177,
+            "hits": 39,
+            "base": 37,
+            "wins": 16,
+            "losses": 14
+          },
+          "recent": {
+            "n": 75,
+            "hits": 11,
+            "base": 15,
+            "wins": 5,
+            "losses": 9
+          }
+        },
+        "sp15": {
+          "development": {
+            "n": 688,
+            "hits": 188,
+            "base": 208,
+            "wins": 10,
+            "losses": 30
+          },
+          "selection": {
+            "n": 673,
+            "hits": 147,
+            "base": 152,
+            "wins": 10,
+            "losses": 15
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 37,
+            "wins": 4,
+            "losses": 5
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 2,
+            "losses": 2
+          }
+        },
+        "sp22": {
+          "development": {
+            "n": 688,
+            "hits": 214,
+            "base": 208,
+            "wins": 12,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "hits": 159,
+            "base": 152,
+            "wins": 8,
+            "losses": 1
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 37,
+            "wins": 1,
+            "losses": 2
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "sp24": {
+          "development": {
+            "n": 688,
+            "hits": 210,
+            "base": 208,
+            "wins": 14,
+            "losses": 12
+          },
+          "selection": {
+            "n": 673,
+            "hits": 161,
+            "base": 152,
+            "wins": 14,
+            "losses": 5
+          },
+          "audit": {
+            "n": 177,
+            "hits": 37,
+            "base": 37,
+            "wins": 2,
+            "losses": 2
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 2,
+            "losses": 2
+          }
+        },
+        "sp26": {
+          "development": {
+            "n": 688,
+            "hits": 213,
+            "base": 208,
+            "wins": 22,
+            "losses": 17
+          },
+          "selection": {
+            "n": 673,
+            "hits": 163,
+            "base": 152,
+            "wins": 21,
+            "losses": 10
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 37,
+            "wins": 3,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 16,
+            "base": 15,
+            "wins": 3,
+            "losses": 2
+          }
+        },
+        "sp28": {
+          "development": {
+            "n": 688,
+            "hits": 213,
+            "base": 208,
+            "wins": 28,
+            "losses": 23
+          },
+          "selection": {
+            "n": 673,
+            "hits": 176,
+            "base": 152,
+            "wins": 36,
+            "losses": 12
+          },
+          "audit": {
+            "n": 177,
+            "hits": 38,
+            "base": 37,
+            "wins": 7,
+            "losses": 6
+          },
+          "recent": {
+            "n": 75,
+            "hits": 17,
+            "base": 15,
+            "wins": 5,
+            "losses": 3
+          }
+        },
+        "sp30": {
+          "development": {
+            "n": 688,
+            "hits": 217,
+            "base": 208,
+            "wins": 36,
+            "losses": 27
+          },
+          "selection": {
+            "n": 673,
+            "hits": 179,
+            "base": 152,
+            "wins": 46,
+            "losses": 19
+          },
+          "audit": {
+            "n": 177,
+            "hits": 39,
+            "base": 37,
+            "wins": 9,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 7,
+            "losses": 4
+          }
+        }
+      },
+      "selectedAudit95PctPoints": [
+        -0.5076142131979695,
+        4.411764705882353
+      ],
+      "shipped": {
+        "name": "sp30",
+        "all": {
+          "n": 1613,
+          "hits": 453,
+          "base": 412,
+          "wins": 98,
+          "losses": 57
+        },
+        "audit": {
+          "n": 252,
+          "hits": 57,
+          "base": 52,
+          "wins": 16,
+          "losses": 11
+        },
+        "audit95PctPoints": [
+          -0.5076142131979695,
+          4.411764705882353
+        ],
+        "auditAgainst60": {
+          "n": 252,
+          "hits": 57,
+          "base": 82,
+          "wins": 0,
+          "losses": 25
+        }
+      },
+      "shippedAuditByMarket": {
+        "Kalyan": {
+          "n": 18,
+          "hits": 9,
+          "base": 7,
+          "wins": 3,
+          "losses": 1
+        },
+        "Kalyan Night": {
+          "n": 16,
+          "hits": 4,
+          "base": 3,
+          "wins": 1,
+          "losses": 0
+        },
+        "Madhur Day": {
+          "n": 21,
+          "hits": 6,
+          "base": 6,
+          "wins": 4,
+          "losses": 4
+        },
+        "Madhur Night": {
+          "n": 4,
+          "hits": 0,
+          "base": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "Main Bazar": {
+          "n": 16,
+          "hits": 1,
+          "base": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "Milan Day": {
+          "n": 18,
+          "hits": 3,
+          "base": 3,
+          "wins": 1,
+          "losses": 1
+        },
+        "Milan Night": {
+          "n": 18,
+          "hits": 3,
+          "base": 3,
+          "wins": 1,
+          "losses": 1
+        },
+        "Rajdhani Day": {
+          "n": 14,
+          "hits": 3,
+          "base": 3,
+          "wins": 0,
+          "losses": 0
+        },
+        "Rajdhani Night": {
+          "n": 16,
+          "hits": 3,
+          "base": 4,
+          "wins": 0,
+          "losses": 1
+        },
+        "Sridevi": {
+          "n": 31,
+          "hits": 9,
+          "base": 7,
+          "wins": 2,
+          "losses": 0
+        },
+        "Sridevi Night": {
+          "n": 31,
+          "hits": 4,
+          "base": 5,
+          "wins": 1,
+          "losses": 2
+        },
+        "Supreme Day": {
+          "n": 31,
+          "hits": 5,
+          "base": 6,
+          "wins": 0,
+          "losses": 1
+        },
+        "Time Bazar": {
+          "n": 18,
+          "hits": 7,
+          "base": 4,
+          "wins": 3,
+          "losses": 0
+        }
+      }
+    },
+    "close": {
+      "selected": "sp30",
+      "comparisons": {
+        "fitted40": {
+          "development": {
+            "n": 455,
+            "hits": 106,
+            "base": 84,
+            "wins": 80,
+            "losses": 58
+          },
+          "selection": {
+            "n": 440,
+            "hits": 109,
+            "base": 99,
+            "wins": 80,
+            "losses": 70
+          },
+          "audit": {
+            "n": 130,
+            "hits": 36,
+            "base": 26,
+            "wins": 26,
+            "losses": 16
+          },
+          "recent": {
+            "n": 48,
+            "hits": 16,
+            "base": 7,
+            "wins": 14,
+            "losses": 5
+          }
+        },
+        "fitted60": {
+          "development": {
+            "n": 455,
+            "hits": 158,
+            "base": 84,
+            "wins": 125,
+            "losses": 51
+          },
+          "selection": {
+            "n": 440,
+            "hits": 171,
+            "base": 99,
+            "wins": 118,
+            "losses": 46
+          },
+          "audit": {
+            "n": 130,
+            "hits": 52,
+            "base": 26,
+            "wins": 37,
+            "losses": 11
+          },
+          "recent": {
+            "n": 48,
+            "hits": 24,
+            "base": 7,
+            "wins": 20,
+            "losses": 3
+          }
+        },
+        "fittedOrControl40": {
+          "development": {
+            "n": 688,
+            "hits": 161,
+            "base": 139,
+            "wins": 80,
+            "losses": 58
+          },
+          "selection": {
+            "n": 673,
+            "hits": 162,
+            "base": 152,
+            "wins": 80,
+            "losses": 70
+          },
+          "audit": {
+            "n": 177,
+            "hits": 46,
+            "base": 36,
+            "wins": 26,
+            "losses": 16
+          },
+          "recent": {
+            "n": 75,
+            "hits": 24,
+            "base": 15,
+            "wins": 14,
+            "losses": 5
+          }
+        },
+        "fittedOrFull40": {
+          "development": {
+            "n": 688,
+            "hits": 170,
+            "base": 139,
+            "wins": 91,
+            "losses": 60
+          },
+          "selection": {
+            "n": 673,
+            "hits": 176,
+            "base": 152,
+            "wins": 100,
+            "losses": 76
+          },
+          "audit": {
+            "n": 177,
+            "hits": 48,
+            "base": 36,
+            "wins": 29,
+            "losses": 17
+          },
+          "recent": {
+            "n": 75,
+            "hits": 25,
+            "base": 15,
+            "wins": 16,
+            "losses": 6
+          }
+        },
+        "fittedOrLocal40": {
+          "development": {
+            "n": 688,
+            "hits": 174,
+            "base": 139,
+            "wins": 111,
+            "losses": 76
+          },
+          "selection": {
+            "n": 673,
+            "hits": 172,
+            "base": 152,
+            "wins": 114,
+            "losses": 94
+          },
+          "audit": {
+            "n": 177,
+            "hits": 49,
+            "base": 36,
+            "wins": 33,
+            "losses": 20
+          },
+          "recent": {
+            "n": 75,
+            "hits": 21,
+            "base": 15,
+            "wins": 17,
+            "losses": 11
+          }
+        },
+        "full40": {
+          "development": {
+            "n": 688,
+            "hits": 166,
+            "base": 139,
+            "wins": 59,
+            "losses": 32
+          },
+          "selection": {
+            "n": 673,
+            "hits": 173,
+            "base": 152,
+            "wins": 62,
+            "losses": 41
+          },
+          "audit": {
+            "n": 177,
+            "hits": 43,
+            "base": 36,
+            "wins": 16,
+            "losses": 9
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 8,
+            "losses": 5
+          }
+        },
+        "hedge0": {
+          "development": {
+            "n": 688,
+            "hits": 162,
+            "base": 139,
+            "wins": 38,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "hits": 175,
+            "base": 152,
+            "wins": 43,
+            "losses": 20
+          },
+          "audit": {
+            "n": 177,
+            "hits": 43,
+            "base": 36,
+            "wins": 11,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 21,
+            "base": 15,
+            "wins": 9,
+            "losses": 3
+          }
+        },
+        "hedge0.03": {
+          "development": {
+            "n": 688,
+            "hits": 167,
+            "base": 139,
+            "wins": 46,
+            "losses": 18
+          },
+          "selection": {
+            "n": 673,
+            "hits": 173,
+            "base": 152,
+            "wins": 47,
+            "losses": 26
+          },
+          "audit": {
+            "n": 177,
+            "hits": 44,
+            "base": 36,
+            "wins": 12,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 15,
+            "wins": 9,
+            "losses": 4
+          }
+        },
+        "hedge0.1": {
+          "development": {
+            "n": 688,
+            "hits": 169,
+            "base": 139,
+            "wins": 51,
+            "losses": 21
+          },
+          "selection": {
+            "n": 673,
+            "hits": 180,
+            "base": 152,
+            "wins": 52,
+            "losses": 24
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 36,
+            "wins": 14,
+            "losses": 5
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 15,
+            "wins": 9,
+            "losses": 5
+          }
+        },
+        "local": {
+          "development": {
+            "n": 688,
+            "hits": 159,
+            "base": 139,
+            "wins": 84,
+            "losses": 64
+          },
+          "selection": {
+            "n": 673,
+            "hits": 161,
+            "base": 152,
+            "wins": 82,
+            "losses": 73
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 36,
+            "wins": 27,
+            "losses": 18
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 12,
+            "losses": 9
+          }
+        },
+        "localBlend": {
+          "development": {
+            "n": 688,
+            "hits": 160,
+            "base": 139,
+            "wins": 52,
+            "losses": 31
+          },
+          "selection": {
+            "n": 673,
+            "hits": 169,
+            "base": 152,
+            "wins": 61,
+            "losses": 44
+          },
+          "audit": {
+            "n": 177,
+            "hits": 49,
+            "base": 36,
+            "wins": 21,
+            "losses": 8
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 15,
+            "wins": 9,
+            "losses": 4
+          }
+        },
+        "merged60": {
+          "development": {
+            "n": 688,
+            "hits": 212,
+            "base": 139,
+            "wins": 73,
+            "losses": 0
+          },
+          "selection": {
+            "n": 673,
+            "hits": 223,
+            "base": 152,
+            "wins": 71,
+            "losses": 0
+          },
+          "audit": {
+            "n": 177,
+            "hits": 58,
+            "base": 36,
+            "wins": 22,
+            "losses": 0
+          },
+          "recent": {
+            "n": 75,
+            "hits": 25,
+            "base": 15,
+            "wins": 10,
+            "losses": 0
+          }
+        },
+        "pooled": {
+          "development": {
+            "n": 688,
+            "hits": 161,
+            "base": 139,
+            "wins": 105,
+            "losses": 83
+          },
+          "selection": {
+            "n": 673,
+            "hits": 170,
+            "base": 152,
+            "wins": 109,
+            "losses": 91
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 36,
+            "wins": 27,
+            "losses": 18
+          },
+          "recent": {
+            "n": 75,
+            "hits": 9,
+            "base": 15,
+            "wins": 6,
+            "losses": 12
+          }
+        },
+        "pooledBlend": {
+          "development": {
+            "n": 688,
+            "hits": 161,
+            "base": 139,
+            "wins": 59,
+            "losses": 37
+          },
+          "selection": {
+            "n": 673,
+            "hits": 161,
+            "base": 152,
+            "wins": 61,
+            "losses": 52
+          },
+          "audit": {
+            "n": 177,
+            "hits": 46,
+            "base": 36,
+            "wins": 19,
+            "losses": 9
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 15,
+            "wins": 8,
+            "losses": 4
+          }
+        },
+        "prefix40": {
+          "development": {
+            "n": 688,
+            "hits": 172,
+            "base": 139,
+            "wins": 48,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "hits": 184,
+            "base": 152,
+            "wins": 53,
+            "losses": 21
+          },
+          "audit": {
+            "n": 177,
+            "hits": 47,
+            "base": 36,
+            "wins": 15,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 15,
+            "wins": 7,
+            "losses": 3
+          }
+        },
+        "proportional40": {
+          "development": {
+            "n": 688,
+            "hits": 139,
+            "base": 139,
+            "wins": 0,
+            "losses": 0
+          },
+          "selection": {
+            "n": 673,
+            "hits": 152,
+            "base": 152,
+            "wins": 0,
+            "losses": 0
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 36,
+            "wins": 0,
+            "losses": 0
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "recent": {
+          "development": {
+            "n": 688,
+            "hits": 175,
+            "base": 139,
+            "wins": 99,
+            "losses": 63
+          },
+          "selection": {
+            "n": 673,
+            "hits": 174,
+            "base": 152,
+            "wins": 106,
+            "losses": 84
+          },
+          "audit": {
+            "n": 177,
+            "hits": 51,
+            "base": 36,
+            "wins": 32,
+            "losses": 17
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 15,
+            "wins": 14,
+            "losses": 9
+          }
+        },
+        "recentBlend": {
+          "development": {
+            "n": 688,
+            "hits": 166,
+            "base": 139,
+            "wins": 61,
+            "losses": 34
+          },
+          "selection": {
+            "n": 673,
+            "hits": 170,
+            "base": 152,
+            "wins": 62,
+            "losses": 44
+          },
+          "audit": {
+            "n": 177,
+            "hits": 51,
+            "base": 36,
+            "wins": 23,
+            "losses": 8
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 15,
+            "wins": 10,
+            "losses": 5
+          }
+        },
+        "sp15": {
+          "development": {
+            "n": 688,
+            "hits": 134,
+            "base": 139,
+            "wins": 13,
+            "losses": 18
+          },
+          "selection": {
+            "n": 673,
+            "hits": 139,
+            "base": 152,
+            "wins": 12,
+            "losses": 25
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 36,
+            "wins": 3,
+            "losses": 3
+          },
+          "recent": {
+            "n": 75,
+            "hits": 15,
+            "base": 15,
+            "wins": 1,
+            "losses": 1
+          }
+        },
+        "sp22": {
+          "development": {
+            "n": 688,
+            "hits": 150,
+            "base": 139,
+            "wins": 15,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "hits": 159,
+            "base": 152,
+            "wins": 13,
+            "losses": 6
+          },
+          "audit": {
+            "n": 177,
+            "hits": 35,
+            "base": 36,
+            "wins": 1,
+            "losses": 2
+          },
+          "recent": {
+            "n": 75,
+            "hits": 16,
+            "base": 15,
+            "wins": 2,
+            "losses": 1
+          }
+        },
+        "sp24": {
+          "development": {
+            "n": 688,
+            "hits": 153,
+            "base": 139,
+            "wins": 20,
+            "losses": 6
+          },
+          "selection": {
+            "n": 673,
+            "hits": 167,
+            "base": 152,
+            "wins": 25,
+            "losses": 10
+          },
+          "audit": {
+            "n": 177,
+            "hits": 36,
+            "base": 36,
+            "wins": 2,
+            "losses": 2
+          },
+          "recent": {
+            "n": 75,
+            "hits": 17,
+            "base": 15,
+            "wins": 4,
+            "losses": 2
+          }
+        },
+        "sp26": {
+          "development": {
+            "n": 688,
+            "hits": 159,
+            "base": 139,
+            "wins": 30,
+            "losses": 10
+          },
+          "selection": {
+            "n": 673,
+            "hits": 177,
+            "base": 152,
+            "wins": 38,
+            "losses": 13
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 36,
+            "wins": 8,
+            "losses": 3
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 15,
+            "wins": 5,
+            "losses": 2
+          }
+        },
+        "sp28": {
+          "development": {
+            "n": 688,
+            "hits": 164,
+            "base": 139,
+            "wins": 36,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "hits": 179,
+            "base": 152,
+            "wins": 45,
+            "losses": 18
+          },
+          "audit": {
+            "n": 177,
+            "hits": 43,
+            "base": 36,
+            "wins": 10,
+            "losses": 3
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 15,
+            "wins": 6,
+            "losses": 2
+          }
+        },
+        "sp30": {
+          "development": {
+            "n": 688,
+            "hits": 172,
+            "base": 139,
+            "wins": 48,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "hits": 184,
+            "base": 152,
+            "wins": 53,
+            "losses": 21
+          },
+          "audit": {
+            "n": 177,
+            "hits": 47,
+            "base": 36,
+            "wins": 15,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 15,
+            "wins": 7,
+            "losses": 3
+          }
+        }
+      },
+      "selectedAudit95PctPoints": [
+        3.4722222222222223,
+        6.784660766961652
+      ],
+      "shipped": {
+        "name": "fittedOrFull40",
+        "all": {
+          "n": 1613,
+          "hits": 419,
+          "base": 342,
+          "wins": 236,
+          "losses": 159
+        },
+        "audit": {
+          "n": 252,
+          "hits": 73,
+          "base": 51,
+          "wins": 45,
+          "losses": 23
+        },
+        "audit95PctPoints": [
+          1.2345679012345678,
+          13.761467889908257
+        ],
+        "auditAgainst60": {
+          "n": 252,
+          "hits": 73,
+          "base": 83,
+          "wins": 33,
+          "losses": 43
+        },
+        "auditAgainstFitted40": {
+          "n": 178,
+          "hits": 52,
+          "base": 52,
+          "wins": 0,
+          "losses": 0
+        },
+        "auditAgainstFitted60": {
+          "n": 178,
+          "hits": 52,
+          "base": 76,
+          "wins": 0,
+          "losses": 24
+        }
+      },
+      "shippedAuditByMarket": {
+        "Kalyan": {
+          "n": 18,
+          "hits": 5,
+          "base": 4,
+          "wins": 3,
+          "losses": 2
+        },
+        "Kalyan Night": {
+          "n": 16,
+          "hits": 5,
+          "base": 3,
+          "wins": 5,
+          "losses": 3
+        },
+        "Madhur Day": {
+          "n": 21,
+          "hits": 7,
+          "base": 4,
+          "wins": 4,
+          "losses": 1
+        },
+        "Madhur Night": {
+          "n": 4,
+          "hits": 1,
+          "base": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "Main Bazar": {
+          "n": 16,
+          "hits": 5,
+          "base": 3,
+          "wins": 4,
+          "losses": 2
+        },
+        "Milan Day": {
+          "n": 18,
+          "hits": 6,
+          "base": 4,
+          "wins": 4,
+          "losses": 2
+        },
+        "Milan Night": {
+          "n": 18,
+          "hits": 5,
+          "base": 4,
+          "wins": 2,
+          "losses": 1
+        },
+        "Rajdhani Day": {
+          "n": 14,
+          "hits": 5,
+          "base": 2,
+          "wins": 3,
+          "losses": 0
+        },
+        "Rajdhani Night": {
+          "n": 16,
+          "hits": 5,
+          "base": 4,
+          "wins": 3,
+          "losses": 2
+        },
+        "Sridevi": {
+          "n": 31,
+          "hits": 10,
+          "base": 5,
+          "wins": 8,
+          "losses": 3
+        },
+        "Sridevi Night": {
+          "n": 31,
+          "hits": 7,
+          "base": 6,
+          "wins": 3,
+          "losses": 2
+        },
+        "Supreme Day": {
+          "n": 31,
+          "hits": 6,
+          "base": 6,
+          "wins": 2,
+          "losses": 2
+        },
+        "Time Bazar": {
+          "n": 18,
+          "hits": 6,
+          "base": 5,
+          "wins": 4,
+          "losses": 3
+        }
+      }
+    },
+    "known": {
+      "selected": "sp30",
+      "comparisons": {
+        "blendBefore0.25": {
+          "development": {
+            "n": 688,
+            "hits": 187,
+            "base": 172,
+            "wins": 63,
+            "losses": 48
+          },
+          "selection": {
+            "n": 673,
+            "hits": 184,
+            "base": 175,
+            "wins": 62,
+            "losses": 53
+          },
+          "audit": {
+            "n": 177,
+            "hits": 48,
+            "base": 45,
+            "wins": 15,
+            "losses": 12
+          },
+          "recent": {
+            "n": 75,
+            "hits": 21,
+            "base": 19,
+            "wins": 6,
+            "losses": 4
+          }
+        },
+        "blendBefore0.5": {
+          "development": {
+            "n": 688,
+            "hits": 182,
+            "base": 172,
+            "wins": 73,
+            "losses": 63
+          },
+          "selection": {
+            "n": 673,
+            "hits": 174,
+            "base": 175,
+            "wins": 66,
+            "losses": 67
+          },
+          "audit": {
+            "n": 177,
+            "hits": 48,
+            "base": 45,
+            "wins": 18,
+            "losses": 15
+          },
+          "recent": {
+            "n": 75,
+            "hits": 23,
+            "base": 19,
+            "wins": 10,
+            "losses": 6
+          }
+        },
+        "blendBefore0.75": {
+          "development": {
+            "n": 688,
+            "hits": 176,
+            "base": 172,
+            "wins": 90,
+            "losses": 86
+          },
+          "selection": {
+            "n": 673,
+            "hits": 166,
+            "base": 175,
+            "wins": 85,
+            "losses": 94
+          },
+          "audit": {
+            "n": 177,
+            "hits": 49,
+            "base": 45,
+            "wins": 22,
+            "losses": 18
+          },
+          "recent": {
+            "n": 75,
+            "hits": 24,
+            "base": 19,
+            "wins": 13,
+            "losses": 8
+          }
+        },
+        "blendKnownFull0.25": {
+          "development": {
+            "n": 688,
+            "hits": 190,
+            "base": 172,
+            "wins": 69,
+            "losses": 51
+          },
+          "selection": {
+            "n": 673,
+            "hits": 193,
+            "base": 175,
+            "wins": 72,
+            "losses": 54
+          },
+          "audit": {
+            "n": 177,
+            "hits": 46,
+            "base": 45,
+            "wins": 17,
+            "losses": 16
+          },
+          "recent": {
+            "n": 75,
+            "hits": 21,
+            "base": 19,
+            "wins": 8,
+            "losses": 6
+          }
+        },
+        "blendKnownFull0.5": {
+          "development": {
+            "n": 688,
+            "hits": 183,
+            "base": 172,
+            "wins": 64,
+            "losses": 53
+          },
+          "selection": {
+            "n": 673,
+            "hits": 181,
+            "base": 175,
+            "wins": 60,
+            "losses": 54
+          },
+          "audit": {
+            "n": 177,
+            "hits": 49,
+            "base": 45,
+            "wins": 17,
+            "losses": 13
+          },
+          "recent": {
+            "n": 75,
+            "hits": 22,
+            "base": 19,
+            "wins": 9,
+            "losses": 6
+          }
+        },
+        "blendKnownFull0.75": {
+          "development": {
+            "n": 688,
+            "hits": 172,
+            "base": 172,
+            "wins": 83,
+            "losses": 83
+          },
+          "selection": {
+            "n": 673,
+            "hits": 173,
+            "base": 175,
+            "wins": 83,
+            "losses": 85
+          },
+          "audit": {
+            "n": 177,
+            "hits": 49,
+            "base": 45,
+            "wins": 21,
+            "losses": 17
+          },
+          "recent": {
+            "n": 75,
+            "hits": 23,
+            "base": 19,
+            "wins": 12,
+            "losses": 8
+          }
+        },
+        "fitted40": {
+          "development": {
+            "n": 455,
+            "hits": 124,
+            "base": 114,
+            "wins": 31,
+            "losses": 21
+          },
+          "selection": {
+            "n": 440,
+            "hits": 125,
+            "base": 113,
+            "wins": 31,
+            "losses": 19
+          },
+          "audit": {
+            "n": 130,
+            "hits": 34,
+            "base": 34,
+            "wins": 5,
+            "losses": 5
+          },
+          "recent": {
+            "n": 48,
+            "hits": 14,
+            "base": 15,
+            "wins": 3,
+            "losses": 4
+          }
+        },
+        "fitted60": {
+          "development": {
+            "n": 455,
+            "hits": 172,
+            "base": 114,
+            "wins": 77,
+            "losses": 19
+          },
+          "selection": {
+            "n": 440,
+            "hits": 179,
+            "base": 113,
+            "wins": 80,
+            "losses": 14
+          },
+          "audit": {
+            "n": 130,
+            "hits": 51,
+            "base": 34,
+            "wins": 22,
+            "losses": 5
+          },
+          "recent": {
+            "n": 48,
+            "hits": 20,
+            "base": 15,
+            "wins": 9,
+            "losses": 4
+          }
+        },
+        "fittedOrControl40": {
+          "development": {
+            "n": 688,
+            "hits": 182,
+            "base": 172,
+            "wins": 31,
+            "losses": 21
+          },
+          "selection": {
+            "n": 673,
+            "hits": 187,
+            "base": 175,
+            "wins": 31,
+            "losses": 19
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 5,
+            "losses": 5
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 19,
+            "wins": 3,
+            "losses": 4
+          }
+        },
+        "fittedOrFull40": {
+          "development": {
+            "n": 688,
+            "hits": 195,
+            "base": 172,
+            "wins": 63,
+            "losses": 40
+          },
+          "selection": {
+            "n": 673,
+            "hits": 193,
+            "base": 175,
+            "wins": 63,
+            "losses": 45
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 10,
+            "losses": 10
+          },
+          "recent": {
+            "n": 75,
+            "hits": 21,
+            "base": 19,
+            "wins": 6,
+            "losses": 4
+          }
+        },
+        "fittedOrLocal40": {
+          "development": {
+            "n": 688,
+            "hits": 192,
+            "base": 172,
+            "wins": 80,
+            "losses": 60
+          },
+          "selection": {
+            "n": 673,
+            "hits": 188,
+            "base": 175,
+            "wins": 74,
+            "losses": 61
+          },
+          "audit": {
+            "n": 177,
+            "hits": 47,
+            "base": 45,
+            "wins": 12,
+            "losses": 10
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 7,
+            "losses": 7
+          }
+        },
+        "full40": {
+          "development": {
+            "n": 688,
+            "hits": 191,
+            "base": 172,
+            "wins": 77,
+            "losses": 58
+          },
+          "selection": {
+            "n": 673,
+            "hits": 199,
+            "base": 175,
+            "wins": 83,
+            "losses": 59
+          },
+          "audit": {
+            "n": 177,
+            "hits": 44,
+            "base": 45,
+            "wins": 16,
+            "losses": 17
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 8,
+            "losses": 8
+          }
+        },
+        "hedge0": {
+          "development": {
+            "n": 688,
+            "hits": 182,
+            "base": 172,
+            "wins": 35,
+            "losses": 25
+          },
+          "selection": {
+            "n": 673,
+            "hits": 195,
+            "base": 175,
+            "wins": 44,
+            "losses": 24
+          },
+          "audit": {
+            "n": 177,
+            "hits": 49,
+            "base": 45,
+            "wins": 10,
+            "losses": 6
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 19,
+            "wins": 3,
+            "losses": 4
+          }
+        },
+        "hedge0.03": {
+          "development": {
+            "n": 688,
+            "hits": 192,
+            "base": 172,
+            "wins": 45,
+            "losses": 25
+          },
+          "selection": {
+            "n": 673,
+            "hits": 206,
+            "base": 175,
+            "wins": 56,
+            "losses": 25
+          },
+          "audit": {
+            "n": 177,
+            "hits": 46,
+            "base": 45,
+            "wins": 7,
+            "losses": 6
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 4,
+            "losses": 4
+          }
+        },
+        "hedge0.1": {
+          "development": {
+            "n": 688,
+            "hits": 192,
+            "base": 172,
+            "wins": 46,
+            "losses": 26
+          },
+          "selection": {
+            "n": 673,
+            "hits": 201,
+            "base": 175,
+            "wins": 56,
+            "losses": 30
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 7,
+            "losses": 7
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 5,
+            "losses": 5
+          }
+        },
+        "keepBefore40": {
+          "development": {
+            "n": 688,
+            "hits": 170,
+            "base": 172,
+            "wins": 112,
+            "losses": 114
+          },
+          "selection": {
+            "n": 673,
+            "hits": 176,
+            "base": 175,
+            "wins": 109,
+            "losses": 108
+          },
+          "audit": {
+            "n": 177,
+            "hits": 48,
+            "base": 45,
+            "wins": 28,
+            "losses": 25
+          },
+          "recent": {
+            "n": 75,
+            "hits": 25,
+            "base": 19,
+            "wins": 16,
+            "losses": 10
+          }
+        },
+        "local": {
+          "development": {
+            "n": 688,
+            "hits": 159,
+            "base": 172,
+            "wins": 108,
+            "losses": 121
+          },
+          "selection": {
+            "n": 673,
+            "hits": 161,
+            "base": 175,
+            "wins": 112,
+            "losses": 126
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 29,
+            "losses": 29
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 19,
+            "wins": 12,
+            "losses": 13
+          }
+        },
+        "localBlend": {
+          "development": {
+            "n": 688,
+            "hits": 174,
+            "base": 172,
+            "wins": 71,
+            "losses": 69
+          },
+          "selection": {
+            "n": 673,
+            "hits": 176,
+            "base": 175,
+            "wins": 68,
+            "losses": 67
+          },
+          "audit": {
+            "n": 177,
+            "hits": 48,
+            "base": 45,
+            "wins": 16,
+            "losses": 13
+          },
+          "recent": {
+            "n": 75,
+            "hits": 18,
+            "base": 19,
+            "wins": 6,
+            "losses": 7
+          }
+        },
+        "merged60": {
+          "development": {
+            "n": 688,
+            "hits": 247,
+            "base": 172,
+            "wins": 75,
+            "losses": 0
+          },
+          "selection": {
+            "n": 673,
+            "hits": 248,
+            "base": 175,
+            "wins": 73,
+            "losses": 0
+          },
+          "audit": {
+            "n": 177,
+            "hits": 56,
+            "base": 45,
+            "wins": 11,
+            "losses": 0
+          },
+          "recent": {
+            "n": 75,
+            "hits": 24,
+            "base": 19,
+            "wins": 5,
+            "losses": 0
+          }
+        },
+        "pooled": {
+          "development": {
+            "n": 688,
+            "hits": 161,
+            "base": 172,
+            "wins": 118,
+            "losses": 129
+          },
+          "selection": {
+            "n": 673,
+            "hits": 170,
+            "base": 175,
+            "wins": 111,
+            "losses": 116
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 34,
+            "losses": 34
+          },
+          "recent": {
+            "n": 75,
+            "hits": 9,
+            "base": 19,
+            "wins": 6,
+            "losses": 16
+          }
+        },
+        "pooledBlend": {
+          "development": {
+            "n": 688,
+            "hits": 177,
+            "base": 172,
+            "wins": 76,
+            "losses": 71
+          },
+          "selection": {
+            "n": 673,
+            "hits": 192,
+            "base": 175,
+            "wins": 76,
+            "losses": 59
+          },
+          "audit": {
+            "n": 177,
+            "hits": 51,
+            "base": 45,
+            "wins": 18,
+            "losses": 12
+          },
+          "recent": {
+            "n": 75,
+            "hits": 13,
+            "base": 19,
+            "wins": 4,
+            "losses": 10
+          }
+        },
+        "prefix40": {
+          "development": {
+            "n": 688,
+            "hits": 202,
+            "base": 172,
+            "wins": 51,
+            "losses": 21
+          },
+          "selection": {
+            "n": 673,
+            "hits": 206,
+            "base": 175,
+            "wins": 54,
+            "losses": 23
+          },
+          "audit": {
+            "n": 177,
+            "hits": 47,
+            "base": 45,
+            "wins": 7,
+            "losses": 5
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 4,
+            "losses": 4
+          }
+        },
+        "proportional40": {
+          "development": {
+            "n": 688,
+            "hits": 172,
+            "base": 172,
+            "wins": 0,
+            "losses": 0
+          },
+          "selection": {
+            "n": 673,
+            "hits": 175,
+            "base": 175,
+            "wins": 0,
+            "losses": 0
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 0,
+            "losses": 0
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "recent": {
+          "development": {
+            "n": 688,
+            "hits": 175,
+            "base": 172,
+            "wins": 136,
+            "losses": 133
+          },
+          "selection": {
+            "n": 673,
+            "hits": 174,
+            "base": 175,
+            "wins": 131,
+            "losses": 132
+          },
+          "audit": {
+            "n": 177,
+            "hits": 51,
+            "base": 45,
+            "wins": 38,
+            "losses": 32
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 19,
+            "wins": 15,
+            "losses": 14
+          }
+        },
+        "recentBlend": {
+          "development": {
+            "n": 688,
+            "hits": 189,
+            "base": 172,
+            "wins": 87,
+            "losses": 70
+          },
+          "selection": {
+            "n": 673,
+            "hits": 185,
+            "base": 175,
+            "wins": 90,
+            "losses": 80
+          },
+          "audit": {
+            "n": 177,
+            "hits": 52,
+            "base": 45,
+            "wins": 24,
+            "losses": 17
+          },
+          "recent": {
+            "n": 75,
+            "hits": 16,
+            "base": 19,
+            "wins": 6,
+            "losses": 9
+          }
+        },
+        "sp15": {
+          "development": {
+            "n": 688,
+            "hits": 160,
+            "base": 172,
+            "wins": 12,
+            "losses": 24
+          },
+          "selection": {
+            "n": 673,
+            "hits": 158,
+            "base": 175,
+            "wins": 11,
+            "losses": 28
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 45,
+            "wins": 2,
+            "losses": 6
+          },
+          "recent": {
+            "n": 75,
+            "hits": 16,
+            "base": 19,
+            "wins": 0,
+            "losses": 3
+          }
+        },
+        "sp22": {
+          "development": {
+            "n": 688,
+            "hits": 174,
+            "base": 172,
+            "wins": 7,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "hits": 185,
+            "base": 175,
+            "wins": 13,
+            "losses": 3
+          },
+          "audit": {
+            "n": 177,
+            "hits": 42,
+            "base": 45,
+            "wins": 0,
+            "losses": 3
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "sp24": {
+          "development": {
+            "n": 688,
+            "hits": 187,
+            "base": 172,
+            "wins": 22,
+            "losses": 7
+          },
+          "selection": {
+            "n": 673,
+            "hits": 195,
+            "base": 175,
+            "wins": 26,
+            "losses": 6
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 45,
+            "wins": 0,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 19,
+            "wins": 1,
+            "losses": 0
+          }
+        },
+        "sp26": {
+          "development": {
+            "n": 688,
+            "hits": 191,
+            "base": 172,
+            "wins": 31,
+            "losses": 12
+          },
+          "selection": {
+            "n": 673,
+            "hits": 198,
+            "base": 175,
+            "wins": 37,
+            "losses": 14
+          },
+          "audit": {
+            "n": 177,
+            "hits": 41,
+            "base": 45,
+            "wins": 0,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 19,
+            "wins": 2,
+            "losses": 1
+          }
+        },
+        "sp28": {
+          "development": {
+            "n": 688,
+            "hits": 201,
+            "base": 172,
+            "wins": 45,
+            "losses": 16
+          },
+          "selection": {
+            "n": 673,
+            "hits": 202,
+            "base": 175,
+            "wins": 46,
+            "losses": 19
+          },
+          "audit": {
+            "n": 177,
+            "hits": 45,
+            "base": 45,
+            "wins": 4,
+            "losses": 4
+          },
+          "recent": {
+            "n": 75,
+            "hits": 20,
+            "base": 19,
+            "wins": 4,
+            "losses": 3
+          }
+        },
+        "sp30": {
+          "development": {
+            "n": 688,
+            "hits": 202,
+            "base": 172,
+            "wins": 51,
+            "losses": 21
+          },
+          "selection": {
+            "n": 673,
+            "hits": 206,
+            "base": 175,
+            "wins": 54,
+            "losses": 23
+          },
+          "audit": {
+            "n": 177,
+            "hits": 47,
+            "base": 45,
+            "wins": 7,
+            "losses": 5
+          },
+          "recent": {
+            "n": 75,
+            "hits": 19,
+            "base": 19,
+            "wins": 4,
+            "losses": 4
+          }
+        }
+      },
+      "selectedAudit95PctPoints": [
+        -2.7906976744186047,
+        3.4602076124567476
+      ],
+      "shipped": {
+        "name": "sp30",
+        "all": {
+          "n": 1613,
+          "hits": 474,
+          "base": 411,
+          "wins": 116,
+          "losses": 53
+        },
+        "audit": {
+          "n": 252,
+          "hits": 66,
+          "base": 64,
+          "wins": 11,
+          "losses": 9
+        },
+        "audit95PctPoints": [
+          -2.7906976744186047,
+          3.4602076124567476
+        ],
+        "auditAgainst60": {
+          "n": 252,
+          "hits": 66,
+          "base": 80,
+          "wins": 0,
+          "losses": 14
+        },
+        "auditAgainstFitted40": {
+          "n": 178,
+          "hits": 48,
+          "base": 48,
+          "wins": 2,
+          "losses": 2
+        },
+        "auditAgainstFitted60": {
+          "n": 178,
+          "hits": 48,
+          "base": 71,
+          "wins": 0,
+          "losses": 23
+        }
+      },
+      "shippedAuditByMarket": {
+        "Kalyan": {
+          "n": 18,
+          "hits": 6,
+          "base": 7,
+          "wins": 0,
+          "losses": 1
+        },
+        "Kalyan Night": {
+          "n": 16,
+          "hits": 3,
+          "base": 2,
+          "wins": 1,
+          "losses": 0
+        },
+        "Madhur Day": {
+          "n": 21,
+          "hits": 10,
+          "base": 10,
+          "wins": 2,
+          "losses": 2
+        },
+        "Madhur Night": {
+          "n": 4,
+          "hits": 1,
+          "base": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "Main Bazar": {
+          "n": 16,
+          "hits": 4,
+          "base": 4,
+          "wins": 0,
+          "losses": 0
+        },
+        "Milan Day": {
+          "n": 18,
+          "hits": 5,
+          "base": 5,
+          "wins": 1,
+          "losses": 1
+        },
+        "Milan Night": {
+          "n": 18,
+          "hits": 5,
+          "base": 5,
+          "wins": 0,
+          "losses": 0
+        },
+        "Rajdhani Day": {
+          "n": 14,
+          "hits": 2,
+          "base": 2,
+          "wins": 0,
+          "losses": 0
+        },
+        "Rajdhani Night": {
+          "n": 16,
+          "hits": 3,
+          "base": 4,
+          "wins": 0,
+          "losses": 1
+        },
+        "Sridevi": {
+          "n": 31,
+          "hits": 6,
+          "base": 4,
+          "wins": 2,
+          "losses": 0
+        },
+        "Sridevi Night": {
+          "n": 31,
+          "hits": 6,
+          "base": 5,
+          "wins": 2,
+          "losses": 1
+        },
+        "Supreme Day": {
+          "n": 31,
+          "hits": 7,
+          "base": 9,
+          "wins": 1,
+          "losses": 3
+        },
+        "Time Bazar": {
+          "n": 18,
+          "hits": 8,
+          "base": 6,
+          "wins": 2,
+          "losses": 0
+        }
+      }
+    }
+  }
+}
