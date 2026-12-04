@@ -24,14 +24,19 @@ async function git(...args) {
 }
 
 async function publish(file, label, cutoff = Infinity) {
-  const path = relative(root, file)
+  const path = relative(root, file).replaceAll("\\", "/")
   assert(path && !path.startsWith("..") && !path.includes(":"), "Registry must be inside the repository")
   assert.equal(await git("branch", "--show-current"), "main")
   assert(Date.now() < cutoff, "The publication cutoff elapsed.")
-  await git("add", "--", path)
-  await git("commit", "--only", "-m", label, "--", path)
+  const currentBlob = await git("hash-object", "--path", path, path)
+  const committedBlob = await git("rev-parse", "--verify", `HEAD:${path}`).catch(() => null)
+  if (currentBlob !== committedBlob) {
+    await git("add", "--", path)
+    await git("commit", "--only", "-m", label, "--", path)
+  }
   // Resolve the actual file commit, even if another task commits concurrently.
   const revision = await git("log", "-1", "--format=%H", "--", path)
+  assert(Date.now() < cutoff, "The publication cutoff elapsed.")
   try {
     await git("push", "origin", `${revision}:refs/heads/main`)
   } catch (error) {
@@ -43,6 +48,19 @@ async function publish(file, label, cutoff = Infinity) {
   }
   assert(Date.now() < cutoff, `Publication for ${revision} crossed the cutoff.`)
   return revision
+}
+
+async function publishWithRetry(file, label, cutoff, attempt = publish, now = Date.now, wait = delay) {
+  for (let tries = 1; tries <= 3; tries++) {
+    assert(now() < cutoff, "The publication cutoff elapsed.")
+    try {
+      return await attempt(file, label, cutoff)
+    } catch (error) {
+      const backoff = tries * 2_000
+      if (tries === 3 || now() + backoff >= cutoff) throw error
+      await wait(backoff)
+    }
+  }
 }
 
 function readRegistration(file) {
@@ -66,6 +84,14 @@ async function watch(date, directory, preFile, closeUpdate = false) {
   const recorded = new Set()
   const gitDirectory = await git("rev-parse", "--absolute-git-dir")
   const receiptFile = file => join(gitDirectory, basename(file) + ".published")
+  async function publishRegistry(file, document) {
+    const revision = await publishWithRetry(file, `Freeze ${date} after-Open Sutta forecasts ${basename(file)}`,
+      eligibleCutoff(document))
+    writeFileSync(receiptFile(file), JSON.stringify({ revision, publishedAt: new Date().toISOString() }),
+      { encoding: "utf8", flag: "wx" })
+    verified.push(file)
+    log("Published verified after-Open forecasts", { revision, markets: document.forecasts.map(row => row.market) })
+  }
   if (!closeUpdate) {
     assert(readRegistration(preFile).forecasts.every(row => row.date === date), "Wrong pre-Open cohort date")
   }
@@ -79,7 +105,11 @@ async function watch(date, directory, preFile, closeUpdate = false) {
       if (Date.parse(receipt.publishedAt) < eligibleCutoff(document)) verified.push(path)
     } catch (error) {
       if (error.code !== "ENOENT") throw error
-      log("Found registry without a publication receipt", { file })
+      try {
+        await publishRegistry(path, document)
+      } catch (failure) {
+        log("Registry lacks an on-time publication receipt", { file, reason: failure.message.slice(0, 300) })
+      }
     }
   }
   const first = Math.min(...Object.values(windows).map(window => window.start))
@@ -103,11 +133,7 @@ async function watch(date, directory, preFile, closeUpdate = false) {
         await invoke("python", [collector, "register", ...phase, date, file, ...skip], { cwd: root, timeout: 90_000 })
         const document = readRegistration(file)
         for (const row of document.forecasts) recorded.add(row.market)
-        const revision = await publish(file, `Freeze ${date} known-Open Sutta forecasts ${stamp}`, eligibleCutoff(document))
-        writeFileSync(receiptFile(file), JSON.stringify({ revision, publishedAt: new Date().toISOString() }),
-          { encoding: "utf8", flag: "wx" })
-        verified.push(file)
-        log("Published verified after-Open forecasts", { revision, markets: document.forecasts.map(row => row.market) })
+        await publishRegistry(file, document)
       } catch (error) {
         log("After-Open registration attempt did not finish", { reason: error.message.slice(0, 300) })
       }
@@ -137,7 +163,7 @@ async function watch(date, directory, preFile, closeUpdate = false) {
       date, scoredAt: new Date().toISOString(), registries: verified.map(file => relative(root, file).replaceAll("\\", "/")),
       ...score,
     }, null, 2) + "\n", { encoding: "utf8", flag: "wx" })
-    const revision = await publish(output, `Score the ${date} prospective Sutta cohort`)
+    const revision = await publishWithRetry(output, `Score the ${date} prospective Sutta cohort`, Infinity)
     log("Published the paired Sutta results", { revision, output })
     return
   }
@@ -152,4 +178,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { eligibleCutoff }
+module.exports = { eligibleCutoff, publishWithRetry }
