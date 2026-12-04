@@ -26,6 +26,8 @@ export interface PredictionResult {
   closePicks: PanelPick[];
   closePanelPicks: PanelPick[];
   spPanelPicks?: { open: PanelPick[]; close: PanelPick[] };
+  panelShortlist40?: { open: string[]; close: string[] };
+  /** Opt-in 60-panel reference sets for historical replays. */
   combinedPanelShortlist?: { open: string[]; close: string[] };
   fittedCloseShortlist?: string[];
   /** Opt-in full orders for combined analysis. Absent from the V1 result. */
