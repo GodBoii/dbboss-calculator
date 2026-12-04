@@ -69,7 +69,11 @@ self.onmessage = (event: MessageEvent<CombinedRequest>) => {
       },
       adjustJodi: (analysis, prediction) => ({ ...analysis, adjustedClosePicks: prediction.closePicks, adjustedClosePanelPicks: prediction.closePanelPicks, adjustedCloseDpPicks: prediction.closeDpPicks, adjustedCloseDpDigitFocus: prediction.closeDpDigitFocus, kindPrediction: prediction.closeKindPrediction }),
     })
-    const accuracy = buildCombinedSuttaAccuracy(request.market, request.records, request.allMarkets, request.copyCount, knownCache)
+    const adjustedOpenInput = live.knownOpenSutta !== null && live.prediction.declaredOpenPanel === null
+      ? "sutta" : "panel"
+    const accuracy = buildCombinedSuttaAccuracy(
+      request.market, request.records, request.allMarkets, request.copyCount, knownCache, adjustedOpenInput,
+    )
     self.postMessage({ kind: "metrics", backtest, accuracy } satisfies CombinedResponse)
   } catch (error) {
     self.postMessage({ kind: "error", message: error instanceof Error ? error.message : "V2 analysis could not finish." } satisfies CombinedResponse)
