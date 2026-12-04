@@ -76,5 +76,5 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: PredictionRe
   const current = compatible ? state : null
   const pending = request !== null && current?.request !== request
   return { digits: digitState?.picks ?? null, digitError: digitState?.error ?? null, analysis: current?.analysis ?? null, backtest: current?.backtest ?? null,
-    accuracy: current?.metricsCount === copyCount ? current.accuracy : null, error: pending ? null : current?.error ?? null, pending }
+    accuracy: !pending && current?.metricsCount === copyCount ? current.accuracy : null, error: pending ? null : current?.error ?? null, pending }
 }
