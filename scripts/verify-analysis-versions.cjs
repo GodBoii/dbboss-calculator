@@ -8,6 +8,7 @@ const { analyzeMarket, computeJodiAnalysis, buildContextFromResult, ALL_PANELS, 
 const { buildOpenSuttaRanking, buildCloseSuttaRanking, buildJodis } = require("../src/lib/sutta-model/production.ts")
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { buildCombinedSuttaAccuracy } = require("../src/lib/combined-accuracy.ts")
 const { improveJodiClosePicks } = require("../src/lib/predictor/jodi-close-picks.ts")
 const { runMarketBacktest } = require("../src/lib/backtest.ts")
 
@@ -97,9 +98,11 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   const v2 = buildCombinedAnalysis(market, own, history, target)
   assert.equal(v2.status, "ready")
   assert.equal(v1.combinedPanelShortlist, undefined)
+  assert.equal(v1.panelShortlist40, undefined)
+  assert.equal(v2.prediction.combinedPanelShortlist, undefined)
   const variants = [
-    buildCombinedAnalysis(market, own, history, target, null, null, { includeFittedClose: true }),
-    buildCombinedAnalysis(market, own, history, target, null, "550", { includeFittedClose: true }),
+    buildCombinedAnalysis(market, own, history, target, null, null, { includeLegacyPanelShortlists: true }),
+    buildCombinedAnalysis(market, own, history, target, null, "550", { includeLegacyPanelShortlists: true }),
   ]
   for (const combined of variants) {
     assert.equal(combined.status, "ready")
@@ -113,7 +116,15 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
       assert.equal(fitted, undefined)
     }
     for (const side of ["open", "close"]) {
+      const top40 = combined.prediction.panelShortlist40[side]
+      assert.equal(top40.length, 40)
+      assert.equal(new Set(top40).size, 40)
+      assert(top40.every(panel => legal.has(panel)))
       const shortlist = combined.prediction.combinedPanelShortlist[side]
+      const expected40 = side === "close" && combined.knownOpenSutta === null
+        ? (fitted ?? combined.close.rankedPanels.map(pick => pick.panel)).slice(0, 40)
+        : shortlist.slice(0, 40)
+      assert.deepEqual(top40, expected40)
       assert.equal(shortlist.length, 60)
       assert.equal(new Set(shortlist).size, 60)
       assert(shortlist.every(panel => legal.has(panel)))
@@ -129,6 +140,8 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
       assert([...panelPicks, ...spPicks, ...dpPicks].every(pick => shortlist.includes(pick.panel)))
     }
   }
+  assert.deepEqual(v2.prediction.panelShortlist40, variants[0].prediction.panelShortlist40)
+  assert.deepEqual(variants[0].prediction.panelShortlist40.open, variants[1].prediction.panelShortlist40.open)
   for (const prediction of [v1, v2.prediction]) {
     assert.equal(prediction.closePanelModel, iso === "2026-10-05" ? "pooled-pre-open" : "legacy-pre-open")
     for (const side of ["open", "close"]) {
@@ -139,6 +152,7 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
   }
   const oldV1 = analyzeMarket(market, own, history, target, baselinePolicy)
   const oldV2 = buildCombinedAnalysis(market, own, history, target, null, null, baselinePolicy)
+  assert.equal(oldV2.prediction.panelShortlist40, undefined)
   assert.equal(v2.prediction.fittedCloseShortlist, undefined)
   assert.deepEqual(variants[0].close, v2.close)
   if (iso === "2026-10-05") {
@@ -148,9 +162,10 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
     assert.notDeepEqual(v2.open.dpPicks.map(pick => pick.panel), previousOpenDp.open.dpPicks.map(pick => pick.panel))
     assert.deepEqual(v2.open.dpPicks, v2.prediction.openDpPicks)
     assert.deepEqual(variants[1].open.dpPicks, v2.open.dpPicks)
-    const digitOnly = buildCombinedAnalysis(market, own, history, target, 0, null, { includeFittedClose: true })
+    const digitOnly = buildCombinedAnalysis(market, own, history, target, 0, null, { includeLegacyPanelShortlists: true })
     assert.equal(digitOnly.status, "ready")
     assert.equal(digitOnly.prediction.fittedCloseShortlist, undefined)
+    assert.equal(new Set(digitOnly.prediction.panelShortlist40.close).size, 40)
   }
   for (const [current, old] of [[v1, oldV1], [v2.prediction, oldV2.prediction]]) {
     assert.deepEqual(current.openPicks, old.openPicks)
@@ -158,6 +173,21 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
     if (iso !== "2026-10-05") assert.deepEqual(current.closePanelPicks, old.closePanelPicks)
   }
 }
+const accuracy = buildCombinedSuttaAccuracy("Kalyan", prior, all, 5)
+assert(accuracy && accuracy.drawsTested > 0)
+const shortlistHits = { open: 0, close: 0, adjustedClose: 0 }
+for (const row of events.filter(row => row.market === "Kalyan" && row.date >= accuracy.startDate && row.date <= accuracy.endDate)) {
+  const pool = histories(row.date)
+  const target = new Date(`${row.date}T12:00:00+05:30`)
+  const pre = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target)
+  const known = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target, null, row.open)
+  assert.equal(pre.status, "ready")
+  assert.equal(known.status, "ready")
+  shortlistHits.open += Number(pre.prediction.panelShortlist40.open.includes(row.open))
+  shortlistHits.close += Number(pre.prediction.panelShortlist40.close.includes(row.close))
+  shortlistHits.adjustedClose += Number(known.prediction.panelShortlist40.close.includes(row.close))
+}
+for (const [channel, total] of Object.entries(shortlistHits)) assert.equal(accuracy.panelShortlist40[channel].hits, total)
 const monday = new Date("2026-10-05T12:00:00+05:30")
 const pool = histories("2026-10-05")
 const kalyan = pool.Kalyan
