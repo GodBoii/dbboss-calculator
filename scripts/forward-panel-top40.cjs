@@ -4,6 +4,7 @@ const { readFileSync, writeFileSync } = require("node:fs")
 const { execFileSync } = require("node:child_process")
 const { liveInput } = require("./sutta-top5-live-input.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
+const { learnedCutoff, learnedCutoffDigest } = require("./panel-top40-learned.cjs")
 
 const protocol = 1
 const channels = ["open", "close_pre", "close_known"]
@@ -20,10 +21,12 @@ function mix(primary, secondary) {
 
 function forecastLists(channel, source) {
   const { production40, legacy60, fitted60, full40, before40 } = source
+  const challenger = learnedCutoff(channel, source)
   return {
     production40, legacy60, ...(fitted60 ? { fitted60 } : {}),
     ...(channel === "open" ? { unrestricted40: full40, blend40: mix(production40, full40) } : {}),
     ...(channel === "close_known" ? { blend40: mix(before40, fitted60?.slice(0, 40) ?? full40) } : {}),
+    ...(challenger ? { learnedCutoff40: challenger } : {}),
   }
 }
 
@@ -43,6 +46,7 @@ function score(registries, charts) {
       assert(captured <= recorded && recorded < Date.parse(row.cutoff), `Late forecast: ${key}`)
       seen.add(key)
       assert(lists.production40 && lists.legacy60, `Missing comparator: ${key}`)
+      if (lists.learnedCutoff40) assert.equal(registry.learnedCutoffDigest, learnedCutoffDigest, `Changed learned model: ${key}`)
       for (const [name, panels] of Object.entries(lists)) {
         const size = name.endsWith("60") ? 60 : 40
         assert(panels.length === size && new Set(panels).size === size && panels.every(panel => legal.has(panel)), `${key}/${name}`)
@@ -63,7 +67,7 @@ function score(registries, charts) {
   for (const result of Object.values(results)) {
     result.comparisons = {}
     for (const [candidate, baseline] of [["production40", "legacy60"], ["production40", "fitted60"],
-      ["unrestricted40", "production40"], ["blend40", "production40"]]) {
+      ["unrestricted40", "production40"], ["blend40", "production40"], ["learnedCutoff40", "production40"]]) {
       const paired = result.rows.filter(row => row.hits[candidate] !== undefined && row.hits[baseline] !== undefined)
       result.comparisons[`${candidate} vs ${baseline}`] = {
         draws: paired.length,
@@ -96,7 +100,7 @@ async function main() {
     const forecasts = forecastRows.filter(row => recordedAt < row.cutoff
       && !alreadyRegistered.has(`${row.market}/${row.date}/${row.channel}`))
     assert(forecasts.length, `No new eligible forecasts on ${date}: ${JSON.stringify(input.skipped)}`)
-    const registration = { protocol, revision, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
+    const registration = { protocol, revision, learnedCutoffDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
       inputHashes: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) =>
         [market, digest(rows.filter(([day]) => day < date))])) }
     score([registration], {})
