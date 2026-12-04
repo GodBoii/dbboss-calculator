@@ -1,0 +1,57 @@
+{
+  "start": "2025-10-01",
+  "end": "2025-12-31",
+  "markets": [
+    "Kalyan",
+    "Kalyan Night",
+    "Madhur Day",
+    "Madhur Night",
+    "Main Bazar",
+    "Milan Day",
+    "Milan Night",
+    "Rajdhani Day",
+    "Rajdhani Night",
+    "Sridevi",
+    "Sridevi Night",
+    "Supreme Day",
+    "Time Bazar"
+  ],
+  "scores": {
+    "open": {
+      "candidate": "all_equal",
+      "n": 973,
+      "v2_hits": 507,
+      "hits": 508,
+      "wins": 122,
+      "losses": 121,
+      "paired_week_interval_pp": [
+        -2.38,
+        2.53
+      ]
+    },
+    "close_pre": {
+      "candidate": "equal_one_and_seven_draw_offsets",
+      "n": 973,
+      "v2_hits": 496,
+      "hits": 487,
+      "wins": 229,
+      "losses": 238,
+      "paired_week_interval_pp": [
+        -6.11,
+        4.4
+      ]
+    },
+    "close_known": {
+      "candidate": "small_pooled_open_update",
+      "n": 973,
+      "v2_hits": 497,
+      "hits": 486,
+      "wins": 207,
+      "losses": 218,
+      "paired_week_interval_pp": [
+        -5.98,
+        3.57
+      ]
+    }
+  }
+}
