@@ -1,0 +1,170 @@
+{
+  "open": {
+    "method": "all_equal",
+    "n": 5604,
+    "baseline_hits": 2881,
+    "candidate_hits": 2959,
+    "net_gain": 78,
+    "gain_pp": 1.39,
+    "weekly_95_pp": [
+      0.21,
+      2.6
+    ],
+    "monthly_95_pp": [
+      0.3,
+      2.57
+    ],
+    "weekly_family_95_pp": [
+      -0.07,
+      2.87
+    ],
+    "monthly_family_95_pp": [
+      0.06,
+      2.85
+    ],
+    "quarters": {
+      "2025-Q3": {
+        "n": 1019,
+        "gain": 33,
+        "gain_pp_without_quarter": 0.98
+      },
+      "2025-Q4": {
+        "n": 973,
+        "gain": 1,
+        "gain_pp_without_quarter": 1.66
+      },
+      "2026-Q1": {
+        "n": 986,
+        "gain": -5,
+        "gain_pp_without_quarter": 1.8
+      },
+      "2026-Q2": {
+        "n": 1022,
+        "gain": 19,
+        "gain_pp_without_quarter": 1.29
+      },
+      "2026-Q3": {
+        "n": 1027,
+        "gain": 18,
+        "gain_pp_without_quarter": 1.31
+      },
+      "2026-Q4": {
+        "n": 577,
+        "gain": 12,
+        "gain_pp_without_quarter": 1.31
+      }
+    }
+  },
+  "close_pre": {
+    "method": "equal_one_and_seven_draw_offsets",
+    "n": 5604,
+    "baseline_hits": 2770,
+    "candidate_hits": 2916,
+    "net_gain": 146,
+    "gain_pp": 2.61,
+    "weekly_95_pp": [
+      0.61,
+      4.61
+    ],
+    "monthly_95_pp": [
+      0.76,
+      4.43
+    ],
+    "weekly_family_95_pp": [
+      0.22,
+      5.05
+    ],
+    "monthly_family_95_pp": [
+      0.37,
+      4.78
+    ],
+    "quarters": {
+      "2025-Q3": {
+        "n": 1019,
+        "gain": 20,
+        "gain_pp_without_quarter": 2.75
+      },
+      "2025-Q4": {
+        "n": 973,
+        "gain": -9,
+        "gain_pp_without_quarter": 3.35
+      },
+      "2026-Q1": {
+        "n": 986,
+        "gain": 37,
+        "gain_pp_without_quarter": 2.36
+      },
+      "2026-Q2": {
+        "n": 1022,
+        "gain": 46,
+        "gain_pp_without_quarter": 2.18
+      },
+      "2026-Q3": {
+        "n": 1027,
+        "gain": 26,
+        "gain_pp_without_quarter": 2.62
+      },
+      "2026-Q4": {
+        "n": 577,
+        "gain": 26,
+        "gain_pp_without_quarter": 2.39
+      }
+    }
+  },
+  "close_known": {
+    "method": "small_pooled_open_update",
+    "n": 5604,
+    "baseline_hits": 2894,
+    "candidate_hits": 2938,
+    "net_gain": 44,
+    "gain_pp": 0.79,
+    "weekly_95_pp": [
+      -0.9,
+      2.43
+    ],
+    "monthly_95_pp": [
+      -1.11,
+      2.49
+    ],
+    "weekly_family_95_pp": [
+      -1.25,
+      2.76
+    ],
+    "monthly_family_95_pp": [
+      -1.53,
+      2.82
+    ],
+    "quarters": {
+      "2025-Q3": {
+        "n": 1019,
+        "gain": 10,
+        "gain_pp_without_quarter": 0.74
+      },
+      "2025-Q4": {
+        "n": 973,
+        "gain": -11,
+        "gain_pp_without_quarter": 1.19
+      },
+      "2026-Q1": {
+        "n": 986,
+        "gain": -27,
+        "gain_pp_without_quarter": 1.54
+      },
+      "2026-Q2": {
+        "n": 1022,
+        "gain": 18,
+        "gain_pp_without_quarter": 0.57
+      },
+      "2026-Q3": {
+        "n": 1027,
+        "gain": 39,
+        "gain_pp_without_quarter": 0.11
+      },
+      "2026-Q4": {
+        "n": 577,
+        "gain": 15,
+        "gain_pp_without_quarter": 0.58
+      }
+    }
+  }
+}
