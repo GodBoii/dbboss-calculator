@@ -11,10 +11,9 @@ V2 uses a weighted combination. It ports the fixed `all10`, `sp30` and `dp20` se
 - Top 10 Open and Close panels use the endpoint's combined ranking in V2, with the weekday pre-Open Close route below.
 - Expandable SP sections contain exactly 30 panels with three distinct digits.
 - DP lists contain exactly 20 panels with two distinct digits.
-- The V2 Open, Close and Jodi Close tabs can copy 60 unique panels. The copy includes every panel in the Top 10, SP-30 and DP-20 and fills overlaps with the next ranked panel of the same type.
-- V2 also offers a model-ranked Close 60 on Monday through Thursday. The separate copy uses a fitted Close ranking at the same 60-panel budget. When all picks are SP, the copy label says **Copy fitted Close 60 SP**. Entering a full Open panel switches to a blend that includes the known-Open V2 ranking. [Fitted Close study](../research/v2_weekday_1000/JOINT_REPORT.md)
+- The V2 Open, Close and Jodi Close tabs copy 40 unique panels. Open and Close after a declared Open use the corresponding Top 10 and the next 30 SP picks, filling overlaps from the full SP order. Before Open, Close uses the fitted Close model on supported Monday–Thursday draws and the unrestricted V2 ranking elsewhere. [Top 40 audit and test plan](panel-top40-audit.md)
 - V2 normally derives Sutta rankings and present/absent pairs from the combined panel distribution. After a full Open panel on Monday through Thursday, the Close Sutta ranking blends the combined order with the production Close Sutta order.
-- V2 applies the fitted Open DP ranking Monday through Thursday on supported markets with sufficient chart history. It reorders the 20 Open DP picks and feeds those picks into the existing 60-panel copy list. On the October–November replay, the original deduplicated list rose from 102 to 108 hits out of 368 at the same per-draw pick counts. [Open DP replay](../research/v2_weekday_1000/PANEL_BRANCH_REPORT.md)
+- V2 applies the fitted Open DP ranking to the separate 20-pick Open DP list Monday through Thursday on supported markets with sufficient chart history. [Open DP replay](../research/v2_weekday_1000/PANEL_BRANCH_REPORT.md)
 - The existing count control still selects 1-10 Open and Close Suttas, and Jodi remains their count-squared Cartesian grid.
 - Declared Open panels activate the known-Open Close model. A Sutta-only input uses smoothed historical Open-to-Close conditioning with a minimum weight of 0.25; exact-panel features remain unavailable in that case.
 - The verified DP-call boundary remains unchanged. V2 does not emit a verified DP alert.
@@ -33,7 +32,7 @@ Each Analyze click reads the public result board directly from the browser. A da
 
 The [November 25–December 1 regression](../backtest_reports/2026-12-02/market-sync-seven-day.md) replays current and previous V2 forecasts against the standalone Python model on identical outcomes. The chart archive lacks intraday publication timestamps, so other markets' same-day results remain outside default V2 features.
 
-V2 runs in a dedicated worker. It sends live predictions before calculating the 30-day panel backtest and 7-day Sutta/Jodi report. V1's panel backtest applies its Jodi Close blend in the Jodi bucket. V2 uses its own callbacks. Historical replays disclose today's Open only for the after-Open Close forecast.
+V2 runs in a dedicated worker. It sends live predictions before calculating the 30-day panel backtest and the 7-day Sutta/Jodi report. Stats also shows the seven-day exact hit rate for the copied Top 40 panels at each forecast time. V1's panel backtest applies its Jodi Close blend in the Jodi bucket. V2 uses its own callbacks. Historical replays disclose today's Open only for the after-Open Close forecast.
 
 Changing market/version cancels the old worker. Editing Open inputs preserves the input element and shows an updating state; prediction copy controls are disabled while their result is stale. Changes to the count preserve the live ranking and hide accuracy computed for another count until its replacement is ready. Responses from cancelled workers are ignored.
 
