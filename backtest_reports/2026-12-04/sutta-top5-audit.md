@@ -199,6 +199,10 @@ Exactly seven calendar days earlier was available for 4,424 of the 4,585 forecas
 
 Across 5,604 draws from July 2025 through December 1, 2026, the Open finalist gained 78 hits (+1.39 percentage points), the Close-before-Open finalist gained 146 (+2.61), and the Close-after-Open finalist gained 44 (+0.79). The pre-Open Close estimate ranged from +2.18 to +3.35 points when omitting one quarter at a time. Its weekly interval adjusted for the three endpoints was +0.22 to +5.05 points. The adjusted weekly intervals for Open and after-Open Close included zero. The adjustment covers three endpoint comparisons. Earlier searches used the same dates, so the intervals describe sensitivity within this replay and do not establish live performance. [Quarter sensitivity results](sutta-top5-finalist-uncertainty.json)
 
+## Selecting the Close blend by forecast margin
+
+In the full 5,604-draw replay, a rule used the Close blend only when the blend's estimated advantage over V2's pick set exceeded its own prior 90-day median. The threshold used earlier forecast scores and never used outcomes. V2 supplied the five picks for all other draws. This rule used the blend on 2,746 draws and gained 133 hits overall (+2.37 points), with a paired weekly interval of +0.86 to +3.89 points. The fixed blend gained 146 hits. The margin rule improved late 2025 from nine lost hits to five gained hits but lost two in late November 2026. The comparison is exploratory and uses periods examined during model selection. [Paired margin results](sutta-top5-margin-results.json)
+
 ## Reproduction
 
 Score the December 5 pre-Open registries from one chart capture to avoid comparing cohorts against different source states. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
@@ -263,6 +267,8 @@ python scripts/study-sutta-top5-calendar-offsets.py $chart "$env:TEMP/sutta-top5
 python scripts/test-study-sutta-top5-calendar-offsets.py
 python scripts/study-sutta-top5-uncertainty.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-uncertainty.py
+python scripts/study-sutta-top5-margin.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-margin.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
