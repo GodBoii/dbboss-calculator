@@ -201,6 +201,12 @@ Across 5,604 draws from July 2025 through December 1, 2026, the Open finalist ga
 
 ## Reproduction
 
+Score the December 5 pre-Open registries from one chart capture to avoid comparing cohorts against different source states. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
+
+```powershell
+python scripts/score-sutta-top5-preopen-cohorts.py backtest_reports/2026-12-04 --save-snapshot "$env:TEMP/sutta-dec05-outcomes.json"
+```
+
 ```powershell
 $chart = "backtest_reports/2026-11-29/weekday-panel-source.csv.gz"
 $extension = "backtest_reports/2026-12-02/market-sync-source.json.gz"
