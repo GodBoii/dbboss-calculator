@@ -2,6 +2,7 @@ export const HISTORICAL_LOOKBACK_MONTHS = 28
 export const SUTTA_PREDICTION_COUNT = 6
 export const JODI_GRID_COUNT = SUTTA_PREDICTION_COUNT ** 2
 export const PANEL_PREDICTION_COUNT = 10
+export const COMBINED_PANEL_SHORTLIST_COUNT = 40
 
 /**
  * Return an inclusive calendar-month cutoff. Calendar months are intentional:
