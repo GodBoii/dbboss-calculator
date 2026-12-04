@@ -27,7 +27,13 @@ def verify(chart: Path, rows: list[dict]) -> dict:
     actual = {(row["market"], row["date"]): row["actual"] for row in rows}
     if actual != outcomes or len(actual) != len(rows):
         raise ValueError(f"Expected all {len(outcomes)} chart events with matching outcomes and no duplicates.")
-    charts = STUDY["read_charts"](chart)
+    result = {name: {"candidate": method, **UPDATE["EARLIER"]["summarize"](rows, before, candidate, labels)}
+              for name, method, before, candidate, labels in finalist_picks(rows, STUDY["read_charts"](chart))}
+    return {"start": START, "end": END, "markets": sorted({market for market, _ in outcomes}),
+            "scores": result}
+
+
+def finalist_picks(rows: list[dict], charts: dict):
     baseline = [np.stack([STUDY["ranked_scores"](row["v2"][channel]) for row in rows])
                 for channel in range(3)]
     native = np.stack([STUDY["ranked_scores"](row["native"][0]) for row in rows])
@@ -44,16 +50,12 @@ def verify(chart: Path, rows: list[dict]) -> dict:
         ("close_pre", "equal_one_and_seven_draw_offsets", offsets),
         ("close_known", "small_pooled_open_update", np.log(offsets) + 0.10 * UPDATE["open_lift"](charts, rows)),
     ]
-    result = {}
     for channel, (name, method, estimates) in enumerate(scores):
         before = np.array([STUDY["top_five"](base) for base in baseline[channel]])
         candidate = np.array([STUDY["top_five"](rank, base)
                               for rank, base in zip(estimates, baseline[channel])])
         labels = np.array([row["actual"][0 if channel == 0 else 1] for row in rows])
-        result[name] = {"candidate": method,
-                        **UPDATE["EARLIER"]["summarize"](rows, before, candidate, labels)}
-    return {"start": START, "end": END, "markets": sorted({market for market, _ in outcomes}),
-            "scores": result}
+        yield name, method, before, candidate, labels
 
 
 def main() -> None:
