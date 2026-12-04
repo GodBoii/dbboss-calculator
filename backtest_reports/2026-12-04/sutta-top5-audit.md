@@ -116,6 +116,12 @@ V2 gained 51 hits on 2,577 paired draws when it received the full Open panel, ri
 
 The specialist estimated Close frequencies from the two years before each target. It tested whether a known Open's panel kind, digit overlap, or exact panel adds information within the same Open Sutta. The Sutta-only specialist lost 28 hits versus V2 after Open. Adding shared digits recovered 12 of those hits. Kind and exact-panel conditioning lost 43 and 56 hits versus V2 when used alone. Retaining three quarters of the V2 rank brought the best blend within two hits of V2. A blend with the before-Open V2 rank gained three primary hits and lost twelve in development. No recipe cleared both development and validation. [Full Open panel results](sutta-top5-open-panel-results.json)
 
+## Panel type and Sutta accuracy
+
+The legal panel list has exactly 12 SP panels, nine DP panels, and one triple for each Sutta digit. A shift in the mix can therefore help only when the observed digit distribution within a kind differs from uniform. The study estimated those distributions from prior local, pooled, and weekday counts. An adaptive version changed the mixture using the last 30 draws, the previous kind, and the known Open kind when available.
+
+At the five-digit budget, the adaptive mixture lost 27 Open and 51 Close-after-Open hits and gained nine Close-before-Open hits on 2,577 draws. Its pre-Open Close gain reversed by nine hits in September–October. Applying only the adaptive adjustment to V2 gained four Open hits in development and zero in both later blocks. The same adjustment produced zero net Close-before-Open hits and lost two Close-after-Open hits. The screen retained V2 for all three endpoints. [Panel mixture results](sutta-top5-panel-mixture-results.json)
+
 ## Reproduction
 
 ```powershell
@@ -134,6 +140,8 @@ python scripts/study-sutta-top5-boundary.py $chart "$env:TEMP/sutta-top5-main.js
 python scripts/test-study-sutta-top5-boundary.py
 python scripts/study-sutta-top5-open-panel.py --charts $chart --replays "$env:TEMP/sutta-top5-main.jsonl"
 python scripts/test-study-sutta-top5-open-panel.py
+python scripts/study-sutta-top5-panel-mixture.py $chart "$env:TEMP/sutta-top5-main.jsonl"
+python scripts/test-study-sutta-top5-panel-mixture.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
