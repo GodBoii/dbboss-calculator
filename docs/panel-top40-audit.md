@@ -151,3 +151,12 @@ I tested 32 rules per forecast that keep each slot's Sutta digit, with an option
 python research/v2_weekday_1000/top40_within_sutta.py within-sutta.json backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz replay.jsonl fresh.jsonl
 python research/v2_weekday_1000/test_top40_within_sutta.py
 ```
+
+### Post-Open weekday split
+
+On Monday–Thursday, the fitted post-Open Top 40 lost seven paired hits in selection and tied both later blocks on fitted-eligible draws. Keeping the pre-Open ranking after Open gained four hits in the Monday–Thursday audit, then lost three on the extension. On Friday–Sunday, replacing two extra SP slots with DP produced gains of 0, 2, 0 and 1 across the four blocks (233, 233, 74 and 11 draws). The weekend result represents three extra hits across 551 draws and is too small to establish a reliable improvement. These comparisons keep the existing production Top 40 as the control within each segment. [Paired weekday split](../backtest_reports/2026-12-04/panel-top40-weekday-split-results.json)
+
+```powershell
+node scripts/study-panel-top40-weekday.cjs replay.jsonl fresh.jsonl
+node --test scripts/test-panel-top40-weekday.cjs
+```
