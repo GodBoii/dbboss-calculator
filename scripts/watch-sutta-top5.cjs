@@ -11,6 +11,7 @@ const { readResultBoard } = require("../src/lib/result-availability.ts")
 const invoke = promisify(execFile)
 const root = resolve(__dirname, "..")
 const scorer = join(__dirname, "forward-sutta-top5.py")
+const updateScorer = join(__dirname, "forward-sutta-close-update.py")
 const minute = 60_000
 
 function log(message, details = {}) {
@@ -31,7 +32,15 @@ async function publish(file, label, cutoff = Infinity) {
   await git("commit", "--only", "-m", label, "--", path)
   // Resolve the actual file commit, even if another task commits concurrently.
   const revision = await git("log", "-1", "--format=%H", "--", path)
-  await git("push", "origin", `${revision}:refs/heads/main`)
+  try {
+    await git("push", "origin", `${revision}:refs/heads/main`)
+  } catch (error) {
+    // Another cohort can publish a newer commit containing this registry.
+    const remote = (await git("ls-remote", "--heads", "origin", "main")).split(/\s+/)[0]
+    if (!remote) throw error
+    try { await git("merge-base", "--is-ancestor", revision, remote) }
+    catch { throw error }
+  }
   assert(Date.now() < cutoff, `Publication for ${revision} crossed the cutoff.`)
   return revision
 }
@@ -47,15 +56,19 @@ function eligibleCutoff(registration) {
   return cutoff
 }
 
-async function watch(date, directory, preFile) {
+async function watch(date, directory, preFile, closeUpdate = false) {
   assert(/^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(`${date}T00:00Z`).toISOString().slice(0, 10) === date)
-  const prefix = `sutta-top5-forward-${date}-known-`
+  const cohort = closeUpdate ? "sutta-top5-close-update-forward" : "sutta-top5-forward"
+  const prefix = `${cohort}-${date}-known-`
+  const collector = closeUpdate ? updateScorer : scorer
   const windows = closeWindows(date)
-  const verified = [preFile]
+  const verified = closeUpdate ? [] : [preFile]
   const recorded = new Set()
   const gitDirectory = await git("rev-parse", "--absolute-git-dir")
   const receiptFile = file => join(gitDirectory, basename(file) + ".published")
-  assert(readRegistration(preFile).forecasts.every(row => row.date === date), "Wrong pre-Open cohort date")
+  if (!closeUpdate) {
+    assert(readRegistration(preFile).forecasts.every(row => row.date === date), "Wrong pre-Open cohort date")
+  }
   for (const file of readdirSync(directory).filter(name => name.startsWith(prefix) && name.endsWith(".json"))) {
     const path = join(directory, file)
     const document = readRegistration(path)
@@ -71,7 +84,7 @@ async function watch(date, directory, preFile) {
   }
   const first = Math.min(...Object.values(windows).map(window => window.start))
   const last = Math.max(...Object.values(windows).map(window => window.end))
-  log("Watching one Sutta draw date", { date, pid: process.pid, firstWindow: new Date(first).toISOString() })
+  log("Watching one Sutta draw date", { date, cohort, pid: process.pid, firstWindow: new Date(first).toISOString() })
   while (Date.now() < last) {
     const now = Date.now()
     const active = activeMarketNames(windows, recorded, now)
@@ -86,7 +99,8 @@ async function watch(date, directory, preFile) {
       const file = join(directory, `${prefix}${stamp}.json`)
       try {
         const skip = [...recorded].flatMap(market => ["--exclude-market", market])
-        await invoke("python", [scorer, "register", "known", date, file, ...skip], { cwd: root, timeout: 90_000 })
+        const phase = closeUpdate ? [] : ["known"]
+        await invoke("python", [collector, "register", ...phase, date, file, ...skip], { cwd: root, timeout: 90_000 })
         const document = readRegistration(file)
         for (const row of document.forecasts) recorded.add(row.market)
         const revision = await publish(file, `Freeze ${date} known-Open Sutta forecasts ${stamp}`, eligibleCutoff(document))
@@ -103,11 +117,15 @@ async function watch(date, directory, preFile) {
 
   const settleAt = last + 40 * minute
   while (Date.now() < settleAt) await delay(Math.min(minute, settleAt - Date.now()))
-  const output = join(directory, `sutta-top5-forward-${date}-score.json`)
+  const output = join(directory, `${cohort}-${date}-score.json`)
+  if (!verified.length) {
+    log("No after-Open forecasts met the publication cutoff", { date, cohort })
+    return
+  }
   for (let attempt = 1; attempt <= 5; attempt++) {
     let result
     try {
-      result = await invoke("python", [scorer, "score", ...verified], { cwd: root, timeout: 90_000 })
+      result = await invoke("python", [collector, "score", ...verified], { cwd: root, timeout: 90_000 })
     } catch (error) {
       if (attempt === 5) throw error
       log("Retrying outcome capture", { attempt })
@@ -127,7 +145,8 @@ async function watch(date, directory, preFile) {
 
 if (require.main === module) {
   const [date, directory, preFile] = process.argv.slice(2)
-  watch(date, resolve(directory), resolve(preFile)).catch(error => {
+  const closeUpdate = preFile === "--close-update-only"
+  watch(date, resolve(directory), closeUpdate ? null : resolve(preFile), closeUpdate).catch(error => {
     console.error(error.message)
     process.exitCode = 1
   })
