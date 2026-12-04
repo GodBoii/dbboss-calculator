@@ -154,6 +154,10 @@ An equal blend of the two Close offset estimates before ranking hit 1,924 of 3,6
 
 The [first frozen blend cohort](sutta-top5-close-blend-forward-2026-12-05.json) contains nine December 5 Close forecasts. It was registered shortly after midnight using the current charts while the public board rolled over to the new date. Every market had a recent complete draw and no target-day chart result. The scorer found all nine outcomes pending. The blend has its own protocol so these results cannot be combined with the original candidates as if they came from the same model.
 
+## Combining Open specialists
+
+An equal-rank blend of V2, native recency, weekday frequency, and multi-draw offsets gained 44 hits on the 3,612-draw replay. It reached 1,901 hits (52.63%) versus 1,857 (51.41%) for V2. The paired weekly interval was −0.27 to +2.70 points. Five fewer hits in January–March and 41 more in April–August show where the apparent overall lift came from. The simpler V2 and native recency blend gained 30 hits overall (+0.83 points), with a weekly interval of +0.06 to +1.63, and lost hits in September–October and the December extension. These are exploratory comparisons on reused dates. [Paired Open combination results](sutta-top5-open-combination.json)
+
 ## Reproduction
 
 ```powershell
@@ -187,6 +191,8 @@ node scripts/replay-sutta-top5.cjs $chart 2026-01-01 2026-03-31 > "$env:TEMP/sut
 python scripts/verify-sutta-top5-earlier.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl"
 python scripts/study-sutta-top5-close-combination.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-close-combination.py
+python scripts/study-sutta-top5-open-combination.py $chart "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-open-combination.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
