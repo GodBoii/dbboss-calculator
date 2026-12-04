@@ -377,10 +377,11 @@ export default function AnalysisSection() {
   )
   const displayedDigitMode = analysisVersion === "v1" && digitPanelMode === "single" ? "present" : digitPanelMode
   const suttaAccuracyReport = analysisVersion === "v2" ? combinedState.accuracy : v1Metrics.accuracy
-  const displayedCloseAccuracy = openSuttaInput === null
+  const hasKnownOpen = analysisVersion === "v2" ? combined?.knownOpenSutta != null : openSuttaInput !== null
+  const displayedCloseAccuracy = !hasKnownOpen
     ? suttaAccuracyReport?.close
     : suttaAccuracyReport?.adjustedClose
-  const displayedJodiAccuracy = openSuttaInput === null
+  const displayedJodiAccuracy = !hasKnownOpen
     ? suttaAccuracyReport?.jodi
     : suttaAccuracyReport?.adjustedJodi
 
@@ -618,7 +619,7 @@ export default function AnalysisSection() {
               {suttaSignalView === "open"
                 ? renderSuttaSignalList("Open Sutta", openSuttaRanking)
                 : renderSuttaSignalList(
-                    openSuttaInput === null ? "Close Sutta" : "Adjusted Close Sutta",
+                    hasKnownOpen ? "Adjusted Close Sutta" : "Close Sutta",
                     closeSuttaRanking,
                   )}
 
@@ -814,7 +815,7 @@ export default function AnalysisSection() {
                 </div>
                 <div className="status-divider" />
                 <div className="status-item">
-                  <span className="status-label">{openSuttaInput === null ? "Close" : "Adjusted Close"} accuracy · Top {copyCount}</span>
+                  <span className="status-label">{hasKnownOpen ? "Adjusted Close" : "Close"} accuracy · Top {copyCount}</span>
                   <span className="status-value">{displayedCloseAccuracy?.label}</span>
                 </div>
                 <div className="status-divider" />
