@@ -13,7 +13,7 @@ const { boardConfirmsLiveResult, readResultBoard } = require("../src/lib/result-
 const DAY_MS = 86_400_000
 const LEAD_MINUTES = 10
 
-function entryWindow(market, date, phase, now, row, board) {
+function entryWindow(market, date, phase, now, row, board, allowEarlyChart = false) {
   const target = Date.parse(`${date}T00:00:00+05:30`)
   const today = indiaISODate(now)
   const tomorrow = indiaISODate(new Date(now.getTime() + DAY_MS))
@@ -24,9 +24,10 @@ function entryWindow(market, date, phase, now, row, board) {
   const cutoff = target + (Math.min(timing[side], fitted[side]) - LEAD_MINUTES) * 60_000
   if (now.getTime() >= cutoff) return null
   if (phase === "pre") {
-    if ((date !== today && date !== tomorrow) || row || !board.has(market)) return null
+    const earlyChart = allowEarlyChart && now.getTime() < target + 6 * 60 * 60_000
+    if ((date !== today && date !== tomorrow) || row || (!board.has(market) && !earlyChart)) return null
     const declaration = board.get(market)
-    if (declaration.date === date && declaration.kind === "reported") return null
+    if (declaration?.date === date && declaration.kind === "reported") return null
   } else {
     if ((date !== today && date !== previous) || !row?.openPanel || row.closePanel
       || !boardConfirmsLiveResult(board, market, date, { openPanel: row.openPanel, closePanel: null })) return null
@@ -45,20 +46,20 @@ async function loadCharts() {
   return Object.fromEntries(entries)
 }
 
-async function liveInput(mode, target) {
+async function liveInput(mode, target, panelStudy = false) {
   const histories = await loadCharts()
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
     market, records.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
   ]))
   if (mode === "outcomes") return { charts, capturedAt: new Date().toISOString() }
   const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
-  if (!board.size) throw new Error("A dated result board is required for forecast registration.")
+  if (!board.size && !(panelStudy && mode === "pre")) throw new Error("A dated result board is required for forecast registration.")
   const forecasts = []
   const skipped = {}
   const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
   for (const [market, records] of Object.entries(histories)) {
     const row = records.find(item => getRecordISODate(item) === target)
-    const cutoff = entryWindow(market, target, mode, new Date(), row, board)
+    const cutoff = entryWindow(market, target, mode, new Date(), row, board, panelStudy)
     const latestComplete = charts[market].findLast(([date, open, close]) => date < target && open && close)?.[0]
     const oldestRecent = indiaISODate(new Date(Date.parse(`${target}T00:00:00+05:30`) - 3 * DAY_MS))
     const declaration = board.get(market)
@@ -72,7 +73,8 @@ async function liveInput(mode, target) {
     }
     const openPanel = mode === "known" ? row.openPanel : null
     const date = new Date(`${target}T12:00:00+05:30`)
-    const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel)
+    const options = { includeLegacyPanelShortlists: panelStudy }
+    const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel, options)
     if (result.status !== "ready" || result.targetDate !== target) {
       skipped[market] = "Production ranking unavailable for target date"
       continue
@@ -81,13 +83,31 @@ async function liveInput(mode, target) {
     const rankings = mode === "pre"
       ? { open: digits("open"), close_pre: digits("close") }
       : { close_known: digits("close") }
-    forecasts.push({ market, date: target, cutoff, openPanel, rankings })
+    const before = panelStudy && mode === "known"
+      ? buildCombinedAnalysis(market, records.filter(item => getRecordISODate(item) < target), pool, date, null, null, options)
+      : null
+    if (before && before.status !== "ready") {
+      skipped[market] = "Before-Open comparison ranking unavailable"
+      continue
+    }
+    const panelLists = panelStudy ? Object.fromEntries(Object.keys(rankings).map(channel => {
+      const side = channel === "open" ? "open" : "close"
+      return [channel, {
+        production40: result.prediction.panelShortlist40[side],
+        legacy60: result.prediction.combinedPanelShortlist[side],
+        fitted60: side === "close" ? result.prediction.fittedCloseShortlist ?? null : null,
+        full40: result[side].rankedPanels.slice(0, 40).map(pick => pick.panel),
+        before40: before?.prediction.panelShortlist40.close ?? null,
+      }]
+    })) : undefined
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists,
+      evidence: board.has(market) ? "dated-board-and-chart" : "early-pre-open-chart" })
   }
   const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const capturedAt = new Date().toISOString()
   const stillEligible = forecasts.filter(row => {
     const chartRow = histories[row.market].find(item => getRecordISODate(item) === target)
-    if (entryWindow(row.market, target, mode, new Date(capturedAt), chartRow, latestBoard)) return true
+    if (entryWindow(row.market, target, mode, new Date(capturedAt), chartRow, latestBoard, panelStudy)) return true
     skipped[row.market] = "Phase window could no longer be verified at registration"
     return false
   })
@@ -107,4 +127,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { entryWindow }
+module.exports = { entryWindow, liveInput }
