@@ -62,6 +62,8 @@ The live collector uses the app's dated charts and result board. Each registrati
 
 A separate December 2–4 historical replay scored 35 completed app-chart draws after the original December 1 cutoff, including three Supreme Night draws. The frozen forward rules scored 20 versus 21 for Open, 21 versus 19 for Close before Open and 20 versus 19 for Close after Open. It used the December 5 chart capture at 00:01 IST and excluded uncompleted rows. These draws predate the live registration.
 
+The later finalists were also evaluated separately on the tracked 00:05 IST chart capture. Across all 35 completed draws, each finalist hit 16 times. V2 hit 21 for Open and 19 for each Close route. The evaluator used the prospective recipe code, verified every market-date and outcome, and preserved the snapshot hash. Both captures describe the same three target dates. They cannot be added as independent observations. [December finalist results](sutta-top5-finalists-december.json)
+
 ```powershell
 python scripts/forward-sutta-top5.py register pre YYYY-MM-DD registry-pre.json
 python scripts/forward-sutta-top5.py register known YYYY-MM-DD registry-known.json
@@ -232,6 +234,8 @@ python scripts/study-sutta-top5-close-update.py $chart "$env:TEMP/sutta-top5-ear
 python scripts/test-study-sutta-top5-close-update.py
 node scripts/replay-sutta-top5.cjs $chart 2025-10-01 2025-12-31 > "$env:TEMP/sutta-top5-q425.jsonl"
 python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-q425.jsonl"
+node scripts/replay-sutta-top5.cjs "$report/panel-top40-dec05-chart.json.gz" 2026-12-02 2026-12-04 > "$env:TEMP/sutta-top5-december-finalists.jsonl"
+python scripts/verify-sutta-top5-december-finalists.py "$report/panel-top40-dec05-chart.json.gz" "$env:TEMP/sutta-top5-december-finalists.jsonl"
 python scripts/study-sutta-top5-finalist-routing.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-finalist-routing.py
 node -e "require('./research/dp_panel_v3/ts-loader.cjs'); console.log(JSON.stringify(require('./src/lib/analysis-markets.ts').POOLED_ANALYSIS_MARKETS))" > "$env:TEMP/sutta-top5-app-pool.json"
