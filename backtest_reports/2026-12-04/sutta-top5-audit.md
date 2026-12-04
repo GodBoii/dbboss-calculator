@@ -176,6 +176,10 @@ The researched Close blend pools 13 markets, including Supreme Day. The app load
 
 The TypeScript prototype matched the full ordering of the five Python picks on all 4,585 forecasts with the app's 12-market pool. Applying the app's 28-month history cutoff left all ten ranks identical on every tested draw. The prototype lives in the research directory while the app continues to use V2.
 
+## Calendar days versus completed draws
+
+Exactly seven calendar days earlier was available for 4,424 of the 4,585 forecast events. Where it was missing, the test used the seventh completed draw as a fallback. For Close before Open, the calendar mixture added 99 hits, a 2.16-point gain versus V2. Combining calendar and completed-draw estimates added 119 hits. The original completed-draw blend added 126. Combining both improved Open by 43 hits, within one hit of the existing four-model Open finalist on the same draws. The paired interval still included zero. For Close after Open, neither calendar mixture passed the same earlier-window check. [Calendar offset results](sutta-top5-calendar-offsets.json)
+
 ## Reproduction
 
 ```powershell
@@ -221,6 +225,8 @@ node -e "require('./research/dp_panel_v3/ts-loader.cjs'); console.log(JSON.strin
 python scripts/study-sutta-top5-pool-parity.py $chart "$env:TEMP/sutta-top5-app-pool.json" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-pool-parity.py
 python scripts/verify-sutta-close-offsets-ts.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/study-sutta-top5-calendar-offsets.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-calendar-offsets.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
