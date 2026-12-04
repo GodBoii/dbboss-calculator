@@ -34,6 +34,8 @@ The [November 25–December 1 regression](../backtest_reports/2026-12-02/market-
 
 V2 runs in a dedicated worker. It sends live predictions before calculating the 30-day panel backtest and the 7-day Sutta/Jodi report. Stats also shows the seven-day exact hit rate for the copied Top 40 panels at each forecast time. V1's panel backtest applies its Jodi Close blend in the Jodi bucket. V2 uses its own callbacks. Historical replays disclose today's Open only for the after-Open Close forecast.
 
+When the V2 forecast uses a digit-only Open input, the adjusted Close Sutta and Jodi report replays with only the actual Open digit. Full-panel Sutta and Jodi forecasts use the actual Open panel. The Top 40 panel backtest still evaluates its full-panel after-Open route.
+
 Changing market/version cancels the old worker. Editing Open inputs preserves the input element and shows an updating state; prediction copy controls are disabled while their result is stale. Changes to the count preserve the live ranking and hide accuracy computed for another count until its replacement is ready. Responses from cancelled workers are ignored.
 
 V1 calibration figures are hidden in V2. V2 derived digit pairs do not inherit V1's reliability or safe-call labels. Insufficient history and worker errors are shown explicitly rather than silently displaying V1 predictions as V2.
