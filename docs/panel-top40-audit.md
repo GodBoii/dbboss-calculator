@@ -160,3 +160,11 @@ On Monday–Thursday, the fitted post-Open Top 40 lost seven paired hits in sele
 node scripts/study-panel-top40-weekday.cjs replay.jsonl fresh.jsonl
 node --test scripts/test-panel-top40-weekday.cjs
 ```
+
+### Uncertainty on the two prospective challengers
+
+Across the 287 replay draws from November 1 through December 4, the weekday Open challenger gained two hits and the learned post-Open Close challenger gained one. Resampling the six calendar weeks gave descriptive 95% paired ranges of 0.00 to +2.03 percentage points for Open and −1.19 to +2.00 for post-Open Close. Omitting any single week left Open between +0.38 and +0.94 points and post-Open Close between 0.00 and +0.87. These later replay blocks still contain reused data. They give a measure of the size and stability of the observed gains while the live cohort is pending. [Paired uncertainty results](../backtest_reports/2026-12-04/panel-top40-paired-uncertainty.json)
+
+```powershell
+python research/v2_weekday_1000/top40_paired_uncertainty.py paired.json backtest_reports/2026-12-04 replay.jsonl fresh.jsonl
+```
