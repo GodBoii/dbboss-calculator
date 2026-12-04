@@ -152,6 +152,8 @@ The expanded January–March verification covered all 986 chart draws across 13 
 
 An equal blend of the two Close offset estimates before ranking hit 1,924 of 3,612 draws (53.27%), versus 1,789 (49.53%) for V2. This is a gain of 3.74 percentage points, with a paired weekly interval of +1.44 to +6.10 points. The net gains were +37 in January–March, +58 in development, +31 in validation, +8 in late November, and +1 in the extension. In January–March alone, each component hit 238 draws the other missed, with equal overall hit totals. The blend was explored after inspecting the component results on these same dates. It is a candidate for prospective Close-before-Open verification. [Paired Close combination results](sutta-top5-close-combination.json)
 
+The [first frozen blend cohort](sutta-top5-close-blend-forward-2026-12-05.json) contains nine December 5 Close forecasts. It was registered shortly after midnight using the current charts while the public board rolled over to the new date. Every market had a recent complete draw and no target-day chart result. The scorer found all nine outcomes pending. The blend has its own protocol so these results cannot be combined with the original candidates as if they came from the same model.
+
 ## Reproduction
 
 ```powershell
