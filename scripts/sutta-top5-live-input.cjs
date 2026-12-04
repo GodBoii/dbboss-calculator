@@ -9,6 +9,7 @@ const { indiaISODate } = require("../src/lib/india-time.ts")
 const { nextExpectedMarketDate } = require("../src/lib/market-history-freshness.ts")
 const { MARKET_TIMINGS, RESULT_CHECK_TIMINGS } = require("../src/lib/market-schedule.ts")
 const { boardConfirmsLiveResult, readResultBoard } = require("../src/lib/result-availability.ts")
+const { panelExperts } = require("./panel-top40-experts.cjs")
 
 const DAY_MS = 86_400_000
 const LEAD_MINUTES = 10
@@ -93,6 +94,8 @@ async function liveInput(mode, target, panelStudy = false) {
     const panelLists = panelStudy ? Object.fromEntries(Object.keys(rankings).map(channel => {
       const side = channel === "open" ? "open" : "close"
       return [channel, {
+        experts: panelExperts(result, side, market, { ...pool, [market]: records }),
+        openPanel,
         production40: result.prediction.panelShortlist40[side],
         legacy60: result.prediction.combinedPanelShortlist[side],
         fitted60: side === "close" ? result.prediction.fittedCloseShortlist ?? null : null,
