@@ -116,6 +116,12 @@ V2 gained 51 hits on 2,577 paired draws when it received the full Open panel, ri
 
 The specialist estimated Close frequencies from the two years before each target. It tested whether a known Open's panel kind, digit overlap, or exact panel adds information within the same Open Sutta. The Sutta-only specialist lost 28 hits versus V2 after Open. Adding shared digits recovered 12 of those hits. Kind and exact-panel conditioning lost 43 and 56 hits versus V2 when used alone. Retaining three quarters of the V2 rank brought the best blend within two hits of V2. A blend with the before-Open V2 rank gained three primary hits and lost twelve in development. No recipe cleared both development and validation. [Full Open panel results](sutta-top5-open-panel-results.json)
 
+## Close when only the Open digit is known
+
+On 528 paired draws from October 1 to November 26, the digit-only route hit 267 times (50.57%). Before Open hit 258 (48.86%) and the full-panel route hit 269 (50.95%). In late November, digit-only hit 107 versus 100 before Open and 96 with the full panel. Two blends of the before-Open and digit-only ranks scored 261 and 263 overall. [Digit-only results](sutta-top5-open-digit-results.json)
+
+V2 previously scored historical adjusted Close and Jodi accuracy with the full Open panel even when the visible forecast used only its digit. The worker now matches historical Sutta input to the live input. While a different input is being evaluated, the app hides the previous Sutta accuracy. This change corrects the reported metric. The rankings and the full-panel Top 40 backtest keep their existing model rules.
+
 ## Panel type and Sutta accuracy
 
 The legal panel list has exactly 12 SP panels, nine DP panels, and one triple for each Sutta digit. A shift in the mix can therefore help only when the observed digit distribution within a kind differs from uniform. The study estimated those distributions from prior local, pooled, and weekday counts. An adaptive version changed the mixture using the last 30 draws, the previous kind, and the known Open kind when available.
@@ -142,6 +148,8 @@ python scripts/study-sutta-top5-open-panel.py --charts $chart --replays "$env:TE
 python scripts/test-study-sutta-top5-open-panel.py
 python scripts/study-sutta-top5-panel-mixture.py $chart "$env:TEMP/sutta-top5-main.jsonl"
 python scripts/test-study-sutta-top5-panel-mixture.py
+node scripts/replay-sutta-top5.cjs $chart 2026-10-01 2026-11-26 --open-digit > "$env:TEMP/sutta-top5-open-digit.jsonl"
+python scripts/score-sutta-top5-open-digit.py "$env:TEMP/sutta-top5-open-digit.jsonl"
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
