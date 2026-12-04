@@ -10,6 +10,7 @@ const { nextExpectedMarketDate } = require("../src/lib/market-history-freshness.
 const { MARKET_TIMINGS, RESULT_CHECK_TIMINGS } = require("../src/lib/market-schedule.ts")
 const { boardConfirmsLiveResult, readResultBoard } = require("../src/lib/result-availability.ts")
 const { panelExperts } = require("./panel-top40-experts.cjs")
+const { weekdayWithinSutta } = require("./panel-top40-within-sutta.cjs")
 
 const DAY_MS = 86_400_000
 const LEAD_MINUTES = 10
@@ -93,8 +94,10 @@ async function liveInput(mode, target, panelStudy = false) {
     }
     const panelLists = panelStudy ? Object.fromEntries(Object.keys(rankings).map(channel => {
       const side = channel === "open" ? "open" : "close"
+      const experts = panelExperts(result, side, market, { ...pool, [market]: records })
       return [channel, {
-        experts: panelExperts(result, side, market, { ...pool, [market]: records }),
+        experts,
+        weekdaySutta40: side === "open" ? weekdayWithinSutta(result, market, histories, experts) : undefined,
         openPanel,
         production40: result.prediction.panelShortlist40[side],
         legacy60: result.prediction.combinedPanelShortlist[side],
