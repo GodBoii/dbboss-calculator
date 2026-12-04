@@ -211,6 +211,10 @@ Removing each target market from its shared offset histogram changed the five-di
 
 The offset control subtracted the expected offset histogram under independent reference and outcome digits with the same observed marginal frequencies. Ranked on its own, the resulting signal gained 88 Close-before-Open hits on 5,604 draws (+1.57 points, weekly interval −0.20 to +3.44). A local frequency rule alone gained eight hits. The residual alone lost 13 Open hits and 36 Close-after-Open hits. Adding residuals to the V2 rank scores gained only three, three, and six hits on the corresponding routes. The tested controls do not replace the frozen live challengers. [Offset control results](sutta-top5-offset-controls.json)
 
+## Day and night source pools
+
+Using only the matching app session to estimate Open offsets added 80 hits versus V2 over 5,604 draws, two more than the same four-model blend with joint pooling. Averaging shared and session-based offsets for pre-Open Close added 149 hits versus V2, three more than joint pooling. For Close after Open, the shared-pool update gained 44 hits and the session-only version gained 12. The tested partitions offer little improvement over the recipes already registered for live scoring. The shared configuration reproduced all three existing hit totals. [Session pooling results](sutta-top5-session-pool.json)
+
 ## Reproduction
 
 Score the December 5 pre-Open registries from one chart capture to avoid comparing cohorts against different source states. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
@@ -280,6 +284,8 @@ python scripts/test-study-sutta-top5-margin.py
 python scripts/study-sutta-top5-held-out-market.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/study-sutta-top5-offset-controls.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-offset-controls.py
+python scripts/study-sutta-top5-session-pool.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-session-pool.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
