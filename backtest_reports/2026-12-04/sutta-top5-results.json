@@ -1,0 +1,5782 @@
+{
+  "modelCommit": "9728a2a6941f404c460c8b0b0cd2027b1a7cf826",
+  "sources": {
+    "weekday-panel-source.csv.gz": "868050ab8b4f0e0a095a600200b8929252c5bf1b6b9d9e3c2a7035e86b46141a",
+    "market-sync-source.json.gz": "3b78c8466dd0a4adadb8a65fc0dae202faa02220e870e68ef1b6b39e8923184a"
+  },
+  "primarySelection": {
+    "open": "blend_weekday",
+    "close_pre": "pooled_previous_delta",
+    "close_known": "pooled_previous_delta"
+  },
+  "refinementSelection": {
+    "open": "blend_weekday",
+    "close_pre": "pooled_previous_delta",
+    "close_known": "rank_blend_pooled_previous_delta_0.75"
+  },
+  "scores": {
+    "open": {
+      "v2": {
+        "primary": {
+          "n": 2577,
+          "hits": 1314,
+          "v2_hits": 1314,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 863,
+          "v2_hits": 863,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 349,
+          "v2_hits": 349,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "local_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1281,
+          "v2_hits": 1314,
+          "wins": 583,
+          "losses": 616,
+          "paired_week_interval_pp": [
+            -3.47,
+            1.07
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 824,
+          "v2_hits": 863,
+          "wins": 399,
+          "losses": 438,
+          "paired_week_interval_pp": [
+            -4.46,
+            -0.06
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 354,
+          "v2_hits": 349,
+          "wins": 138,
+          "losses": 133,
+          "paired_week_interval_pp": [
+            -5.49,
+            6.96
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 103,
+          "v2_hits": 102,
+          "wins": 46,
+          "losses": 45,
+          "paired_week_interval_pp": [
+            -6.88,
+            6.29
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 9,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "pooled_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1265,
+          "v2_hits": 1314,
+          "wins": 614,
+          "losses": 663,
+          "paired_week_interval_pp": [
+            -4.49,
+            0.98
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 844,
+          "v2_hits": 863,
+          "wins": 412,
+          "losses": 431,
+          "paired_week_interval_pp": [
+            -3.82,
+            2.13
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 325,
+          "v2_hits": 349,
+          "wins": 152,
+          "losses": 176,
+          "paired_week_interval_pp": [
+            -9.32,
+            3.31
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 102,
+          "wins": 50,
+          "losses": 56,
+          "paired_week_interval_pp": [
+            -18.18,
+            7.25
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 24,
+          "wins": 10,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            -4.55,
+            -3.7
+          ]
+        }
+      },
+      "weekday": {
+        "primary": {
+          "n": 2577,
+          "hits": 1294,
+          "v2_hits": 1314,
+          "wins": 738,
+          "losses": 758,
+          "paired_week_interval_pp": [
+            -3.25,
+            1.66
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 847,
+          "v2_hits": 863,
+          "wins": 497,
+          "losses": 513,
+          "paired_week_interval_pp": [
+            -4.41,
+            2.51
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 342,
+          "v2_hits": 349,
+          "wins": 186,
+          "losses": 193,
+          "paired_week_interval_pp": [
+            -3.87,
+            1.53
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 105,
+          "v2_hits": 102,
+          "wins": 55,
+          "losses": 52,
+          "paired_week_interval_pp": [
+            -4.84,
+            6.35
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 24,
+          "wins": 12,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            0.0,
+            4.55
+          ]
+        }
+      },
+      "hot30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1298,
+          "v2_hits": 1314,
+          "wins": 400,
+          "losses": 416,
+          "paired_week_interval_pp": [
+            -2.54,
+            1.29
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 866,
+          "v2_hits": 863,
+          "wins": 272,
+          "losses": 269,
+          "paired_week_interval_pp": [
+            -2.19,
+            2.43
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 325,
+          "v2_hits": 349,
+          "wins": 97,
+          "losses": 121,
+          "paired_week_interval_pp": [
+            -7.41,
+            0.75
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 102,
+          "wins": 31,
+          "losses": 26,
+          "paired_week_interval_pp": [
+            -1.41,
+            13.08
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 18,
+          "v2_hits": 24,
+          "wins": 8,
+          "losses": 14,
+          "paired_week_interval_pp": [
+            -13.64,
+            -11.11
+          ]
+        }
+      },
+      "cold30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1267,
+          "v2_hits": 1314,
+          "wins": 705,
+          "losses": 752,
+          "paired_week_interval_pp": [
+            -4.7,
+            0.93
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 839,
+          "v2_hits": 863,
+          "wins": 469,
+          "losses": 493,
+          "paired_week_interval_pp": [
+            -4.53,
+            1.77
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 335,
+          "v2_hits": 349,
+          "wins": 181,
+          "losses": 195,
+          "paired_week_interval_pp": [
+            -8.55,
+            3.65
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 93,
+          "v2_hits": 102,
+          "wins": 55,
+          "losses": 64,
+          "paired_week_interval_pp": [
+            -15.49,
+            8.57
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 28,
+          "v2_hits": 24,
+          "wins": 16,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            7.41,
+            9.09
+          ]
+        }
+      },
+      "transition": {
+        "primary": {
+          "n": 2577,
+          "hits": 1307,
+          "v2_hits": 1314,
+          "wins": 560,
+          "losses": 567,
+          "paired_week_interval_pp": [
+            -2.26,
+            1.77
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 845,
+          "v2_hits": 863,
+          "wins": 369,
+          "losses": 387,
+          "paired_week_interval_pp": [
+            -3.68,
+            1.66
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 354,
+          "v2_hits": 349,
+          "wins": 145,
+          "losses": 140,
+          "paired_week_interval_pp": [
+            -2.49,
+            3.95
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 108,
+          "v2_hits": 102,
+          "wins": 46,
+          "losses": 40,
+          "paired_week_interval_pp": [
+            -1.02,
+            11.11
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 24,
+          "wins": 11,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            -4.55,
+            14.81
+          ]
+        }
+      },
+      "repeat": {
+        "primary": {
+          "n": 2577,
+          "hits": 1310,
+          "v2_hits": 1314,
+          "wins": 2,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -0.37,
+            0.04
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 858,
+          "v2_hits": 863,
+          "wins": 1,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -0.57,
+            0.0
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 350,
+          "v2_hits": 349,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.45
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -9.09,
+            -3.7
+          ]
+        }
+      },
+      "pooled_previous_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1311,
+          "v2_hits": 1314,
+          "wins": 546,
+          "losses": 549,
+          "paired_week_interval_pp": [
+            -2.52,
+            2.24
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 887,
+          "v2_hits": 863,
+          "wins": 380,
+          "losses": 356,
+          "paired_week_interval_pp": [
+            -1.84,
+            4.5
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 332,
+          "v2_hits": 349,
+          "wins": 133,
+          "losses": 150,
+          "paired_week_interval_pp": [
+            -5.54,
+            0.73
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 92,
+          "v2_hits": 102,
+          "wins": 33,
+          "losses": 43,
+          "paired_week_interval_pp": [
+            -9.32,
+            -0.81
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 24,
+          "wins": 14,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            3.7,
+            9.09
+          ]
+        }
+      },
+      "native": {
+        "primary": {
+          "n": 2577,
+          "hits": 1315,
+          "v2_hits": 1314,
+          "wins": 221,
+          "losses": 220,
+          "paired_week_interval_pp": [
+            -1.26,
+            1.38
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 875,
+          "v2_hits": 863,
+          "wins": 154,
+          "losses": 142,
+          "paired_week_interval_pp": [
+            -0.8,
+            2.33
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 334,
+          "v2_hits": 349,
+          "wins": 51,
+          "losses": 66,
+          "paired_week_interval_pp": [
+            -4.45,
+            0.15
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 106,
+          "v2_hits": 102,
+          "wins": 16,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            -1.56,
+            8.41
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 24,
+          "wins": 1,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -11.11,
+            0.0
+          ]
+        }
+      },
+      "blend_local_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1299,
+          "v2_hits": 1314,
+          "wins": 98,
+          "losses": 113,
+          "paired_week_interval_pp": [
+            -1.42,
+            0.2
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 848,
+          "v2_hits": 863,
+          "wins": 63,
+          "losses": 78,
+          "paired_week_interval_pp": [
+            -1.98,
+            0.11
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 349,
+          "v2_hits": 349,
+          "wins": 27,
+          "losses": 27,
+          "paired_week_interval_pp": [
+            -1.19,
+            1.32
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 8,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            -3.12,
+            4.67
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 24,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "blend_pooled_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1307,
+          "v2_hits": 1314,
+          "wins": 11,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -0.69,
+            0.12
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 862,
+          "v2_hits": 863,
+          "wins": 9,
+          "losses": 10,
+          "paired_week_interval_pp": [
+            -0.54,
+            0.41
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 343,
+          "v2_hits": 349,
+          "wins": 2,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            -1.88,
+            -0.15
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_weekday": {
+        "primary": {
+          "n": 2577,
+          "hits": 1332,
+          "v2_hits": 1314,
+          "wins": 243,
+          "losses": 225,
+          "paired_week_interval_pp": [
+            -0.57,
+            2.01
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 872,
+          "v2_hits": 863,
+          "wins": 167,
+          "losses": 158,
+          "paired_week_interval_pp": [
+            -1.08,
+            2.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 356,
+          "v2_hits": 349,
+          "wins": 59,
+          "losses": 52,
+          "paired_week_interval_pp": [
+            -1.77,
+            3.79
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 104,
+          "v2_hits": 102,
+          "wins": 17,
+          "losses": 15,
+          "paired_week_interval_pp": [
+            -2.87,
+            4.47
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 4,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -3.7,
+            4.55
+          ]
+        }
+      },
+      "blend_hot30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1315,
+          "v2_hits": 1314,
+          "wins": 162,
+          "losses": 161,
+          "paired_week_interval_pp": [
+            -1.34,
+            1.4
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 867,
+          "v2_hits": 863,
+          "wins": 104,
+          "losses": 100,
+          "paired_week_interval_pp": [
+            -1.32,
+            1.83
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 348,
+          "v2_hits": 349,
+          "wins": 45,
+          "losses": 46,
+          "paired_week_interval_pp": [
+            -3.35,
+            3.01
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 102,
+          "wins": 13,
+          "losses": 15,
+          "paired_week_interval_pp": [
+            -6.43,
+            4.67
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 24,
+          "wins": 2,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -4.55,
+            -3.7
+          ]
+        }
+      },
+      "blend_cold30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1303,
+          "v2_hits": 1314,
+          "wins": 513,
+          "losses": 524,
+          "paired_week_interval_pp": [
+            -2.99,
+            2.09
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 849,
+          "v2_hits": 863,
+          "wins": 340,
+          "losses": 354,
+          "paired_week_interval_pp": [
+            -3.89,
+            2.29
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 361,
+          "v2_hits": 349,
+          "wins": 134,
+          "losses": 122,
+          "paired_week_interval_pp": [
+            -2.79,
+            5.9
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 93,
+          "v2_hits": 102,
+          "wins": 39,
+          "losses": 48,
+          "paired_week_interval_pp": [
+            -13.85,
+            6.29
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 29,
+          "v2_hits": 24,
+          "wins": 12,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            9.09,
+            11.11
+          ]
+        }
+      },
+      "blend_transition": {
+        "primary": {
+          "n": 2577,
+          "hits": 1337,
+          "v2_hits": 1314,
+          "wins": 217,
+          "losses": 194,
+          "paired_week_interval_pp": [
+            -0.65,
+            2.45
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 881,
+          "v2_hits": 863,
+          "wins": 144,
+          "losses": 126,
+          "paired_week_interval_pp": [
+            -1.0,
+            3.05
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 349,
+          "v2_hits": 349,
+          "wins": 50,
+          "losses": 50,
+          "paired_week_interval_pp": [
+            -2.55,
+            2.58
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 102,
+          "wins": 23,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -2.52,
+            5.69
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 24,
+          "wins": 3,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -4.55,
+            0.0
+          ]
+        }
+      },
+      "blend_repeat": {
+        "primary": {
+          "n": 2577,
+          "hits": 1312,
+          "v2_hits": 1314,
+          "wins": 2,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.27,
+            0.11
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 860,
+          "v2_hits": 863,
+          "wins": 1,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.42,
+            0.06
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 350,
+          "v2_hits": 349,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.45
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            -4.55,
+            0.0
+          ]
+        }
+      },
+      "blend_pooled_previous_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1312,
+          "v2_hits": 1314,
+          "wins": 5,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            -0.31,
+            0.16
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 859,
+          "v2_hits": 863,
+          "wins": 0,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.47,
+            -0.06
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 348,
+          "v2_hits": 349,
+          "wins": 2,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -0.6,
+            0.31
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 105,
+          "v2_hits": 102,
+          "wins": 3,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.81,
+            2.11
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_native": {
+        "primary": {
+          "n": 2577,
+          "hits": 1341,
+          "v2_hits": 1314,
+          "wins": 105,
+          "losses": 78,
+          "paired_week_interval_pp": [
+            0.11,
+            2.0
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 888,
+          "v2_hits": 863,
+          "wins": 67,
+          "losses": 42,
+          "paired_week_interval_pp": [
+            0.28,
+            2.68
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 349,
+          "wins": 29,
+          "losses": 32,
+          "paired_week_interval_pp": [
+            -1.52,
+            0.57
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 102,
+          "wins": 9,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.62,
+            6.54
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 24,
+          "wins": 1,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -7.41,
+            0.0
+          ]
+        }
+      },
+      "hedge_pooled": {
+        "primary": {
+          "n": 2577,
+          "hits": 1309,
+          "v2_hits": 1314,
+          "wins": 10,
+          "losses": 15,
+          "paired_week_interval_pp": [
+            -0.52,
+            0.12
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 859,
+          "v2_hits": 863,
+          "wins": 6,
+          "losses": 10,
+          "paired_week_interval_pp": [
+            -0.64,
+            0.17
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 348,
+          "v2_hits": 349,
+          "wins": 3,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.92,
+            0.59
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 1,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hedge_local": {
+        "primary": {
+          "n": 2577,
+          "hits": 1313,
+          "v2_hits": 1314,
+          "wins": 18,
+          "losses": 19,
+          "paired_week_interval_pp": [
+            -0.47,
+            0.42
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 861,
+          "v2_hits": 863,
+          "wins": 11,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -0.63,
+            0.45
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 348,
+          "v2_hits": 349,
+          "wins": 4,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -1.03,
+            0.75
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 104,
+          "v2_hits": 102,
+          "wins": 3,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            0.0,
+            2.29
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rank_calibration": {
+        "primary": {
+          "n": 2577,
+          "hits": 1313,
+          "v2_hits": 1314,
+          "wins": 303,
+          "losses": 304,
+          "paired_week_interval_pp": [
+            -2.21,
+            2.2
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 872,
+          "v2_hits": 863,
+          "wins": 197,
+          "losses": 188,
+          "paired_week_interval_pp": [
+            -2.08,
+            3.28
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 333,
+          "v2_hits": 349,
+          "wins": 74,
+          "losses": 90,
+          "paired_week_interval_pp": [
+            -5.69,
+            0.88
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 108,
+          "v2_hits": 102,
+          "wins": 32,
+          "losses": 26,
+          "paired_week_interval_pp": [
+            -8.87,
+            12.6
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 24,
+          "wins": 5,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            -9.09,
+            -3.7
+          ]
+        }
+      },
+      "rank_blend_weekday_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1331,
+          "v2_hits": 1314,
+          "wins": 124,
+          "losses": 107,
+          "paired_week_interval_pp": [
+            -0.47,
+            1.73
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 868,
+          "v2_hits": 863,
+          "wins": 81,
+          "losses": 76,
+          "paired_week_interval_pp": [
+            -0.95,
+            1.5
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 354,
+          "v2_hits": 349,
+          "wins": 31,
+          "losses": 26,
+          "paired_week_interval_pp": [
+            -1.76,
+            3.17
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 102,
+          "wins": 12,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -1.89,
+            8.39
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            -4.55,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_weekday_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1348,
+          "v2_hits": 1314,
+          "wins": 375,
+          "losses": 341,
+          "paired_week_interval_pp": [
+            -0.67,
+            3.27
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 894,
+          "v2_hits": 863,
+          "wins": 260,
+          "losses": 229,
+          "paired_week_interval_pp": [
+            -0.67,
+            4.25
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 349,
+          "v2_hits": 349,
+          "wins": 89,
+          "losses": 89,
+          "paired_week_interval_pp": [
+            -4.14,
+            3.61
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 105,
+          "v2_hits": 102,
+          "wins": 26,
+          "losses": 23,
+          "paired_week_interval_pp": [
+            -4.69,
+            8.39
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 24,
+          "wins": 5,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            -7.41,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_weekday_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1322,
+          "v2_hits": 1314,
+          "wins": 658,
+          "losses": 650,
+          "paired_week_interval_pp": [
+            -2.3,
+            2.88
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 861,
+          "v2_hits": 863,
+          "wins": 443,
+          "losses": 445,
+          "paired_week_interval_pp": [
+            -3.74,
+            3.3
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 356,
+          "v2_hits": 349,
+          "wins": 167,
+          "losses": 160,
+          "paired_week_interval_pp": [
+            -2.62,
+            4.53
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 105,
+          "v2_hits": 102,
+          "wins": 48,
+          "losses": 45,
+          "paired_week_interval_pp": [
+            -4.31,
+            8.33
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 24,
+          "wins": 10,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            0.0,
+            13.64
+          ]
+        }
+      },
+      "rank_blend_native_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1312,
+          "v2_hits": 1314,
+          "wins": 21,
+          "losses": 23,
+          "paired_week_interval_pp": [
+            -0.79,
+            0.59
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 862,
+          "v2_hits": 863,
+          "wins": 13,
+          "losses": 14,
+          "paired_week_interval_pp": [
+            -0.88,
+            0.71
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 348,
+          "v2_hits": 349,
+          "wins": 5,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -1.32,
+            1.01
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 3,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -3.12,
+            3.52
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 24,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_native_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1341,
+          "v2_hits": 1314,
+          "wins": 105,
+          "losses": 78,
+          "paired_week_interval_pp": [
+            0.11,
+            2.0
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 888,
+          "v2_hits": 863,
+          "wins": 67,
+          "losses": 42,
+          "paired_week_interval_pp": [
+            0.28,
+            2.68
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 349,
+          "wins": 29,
+          "losses": 32,
+          "paired_week_interval_pp": [
+            -1.52,
+            0.57
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 102,
+          "wins": 9,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.62,
+            6.54
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 24,
+          "wins": 1,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -7.41,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_native_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1318,
+          "v2_hits": 1314,
+          "wins": 192,
+          "losses": 188,
+          "paired_week_interval_pp": [
+            -1.09,
+            1.42
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 878,
+          "v2_hits": 863,
+          "wins": 132,
+          "losses": 117,
+          "paired_week_interval_pp": [
+            -0.58,
+            2.4
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 333,
+          "v2_hits": 349,
+          "wins": 44,
+          "losses": 60,
+          "paired_week_interval_pp": [
+            -4.37,
+            -0.44
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 102,
+          "wins": 16,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            -0.81,
+            8.41
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 24,
+          "wins": 1,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -11.11,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1308,
+          "v2_hits": 1314,
+          "wins": 77,
+          "losses": 83,
+          "paired_week_interval_pp": [
+            -1.35,
+            0.82
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 864,
+          "v2_hits": 863,
+          "wins": 50,
+          "losses": 49,
+          "paired_week_interval_pp": [
+            -1.28,
+            1.41
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 342,
+          "v2_hits": 349,
+          "wins": 22,
+          "losses": 29,
+          "paired_week_interval_pp": [
+            -3.53,
+            0.92
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 102,
+          "wins": 5,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -2.42,
+            1.07
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 24,
+          "wins": 1,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -9.09,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1326,
+          "v2_hits": 1314,
+          "wins": 265,
+          "losses": 253,
+          "paired_week_interval_pp": [
+            -1.61,
+            2.38
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 882,
+          "v2_hits": 863,
+          "wins": 174,
+          "losses": 155,
+          "paired_week_interval_pp": [
+            -1.55,
+            3.58
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 344,
+          "v2_hits": 349,
+          "wins": 69,
+          "losses": 74,
+          "paired_week_interval_pp": [
+            -4.52,
+            2.62
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 102,
+          "wins": 22,
+          "losses": 24,
+          "paired_week_interval_pp": [
+            -7.3,
+            3.25
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 20,
+          "v2_hits": 24,
+          "wins": 3,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            -9.09,
+            -7.41
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1312,
+          "v2_hits": 1314,
+          "wins": 476,
+          "losses": 478,
+          "paired_week_interval_pp": [
+            -2.26,
+            2.01
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 884,
+          "v2_hits": 863,
+          "wins": 333,
+          "losses": 312,
+          "paired_week_interval_pp": [
+            -1.66,
+            3.97
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 333,
+          "v2_hits": 349,
+          "wins": 112,
+          "losses": 128,
+          "paired_week_interval_pp": [
+            -5.35,
+            0.91
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 95,
+          "v2_hits": 102,
+          "wins": 31,
+          "losses": 38,
+          "paired_week_interval_pp": [
+            -7.75,
+            0.71
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 24,
+          "wins": 12,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      }
+    },
+    "close_pre": {
+      "v2": {
+        "primary": {
+          "n": 2577,
+          "hits": 1276,
+          "v2_hits": 1276,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 840,
+          "v2_hits": 840,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 336,
+          "v2_hits": 336,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 100,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "local_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1265,
+          "v2_hits": 1276,
+          "wins": 358,
+          "losses": 369,
+          "paired_week_interval_pp": [
+            -2.73,
+            1.87
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 849,
+          "v2_hits": 840,
+          "wins": 254,
+          "losses": 245,
+          "paired_week_interval_pp": [
+            -2.56,
+            3.55
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 318,
+          "v2_hits": 336,
+          "wins": 77,
+          "losses": 95,
+          "paired_week_interval_pp": [
+            -6.18,
+            0.91
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 100,
+          "wins": 27,
+          "losses": 29,
+          "paired_week_interval_pp": [
+            -5.75,
+            9.35
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 8,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            -13.64,
+            11.11
+          ]
+        }
+      },
+      "pooled_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1321,
+          "v2_hits": 1276,
+          "wins": 626,
+          "losses": 581,
+          "paired_week_interval_pp": [
+            -0.62,
+            4.09
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 898,
+          "v2_hits": 840,
+          "wins": 430,
+          "losses": 372,
+          "paired_week_interval_pp": [
+            0.77,
+            6.11
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 327,
+          "v2_hits": 336,
+          "wins": 159,
+          "losses": 168,
+          "paired_week_interval_pp": [
+            -6.1,
+            3.93
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 100,
+          "wins": 37,
+          "losses": 41,
+          "paired_week_interval_pp": [
+            -3.75,
+            -0.63
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 25,
+          "wins": 9,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            -13.64,
+            0.0
+          ]
+        }
+      },
+      "weekday": {
+        "primary": {
+          "n": 2577,
+          "hits": 1262,
+          "v2_hits": 1276,
+          "wins": 495,
+          "losses": 509,
+          "paired_week_interval_pp": [
+            -3.43,
+            2.39
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 822,
+          "v2_hits": 840,
+          "wins": 328,
+          "losses": 346,
+          "paired_week_interval_pp": [
+            -4.36,
+            2.33
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 344,
+          "v2_hits": 336,
+          "wins": 130,
+          "losses": 122,
+          "paired_week_interval_pp": [
+            -5.36,
+            7.44
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 100,
+          "wins": 37,
+          "losses": 41,
+          "paired_week_interval_pp": [
+            -8.47,
+            6.74
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 25,
+          "wins": 10,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            -22.73,
+            14.81
+          ]
+        }
+      },
+      "hot30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1275,
+          "v2_hits": 1276,
+          "wins": 570,
+          "losses": 571,
+          "paired_week_interval_pp": [
+            -2.46,
+            2.42
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 853,
+          "v2_hits": 840,
+          "wins": 386,
+          "losses": 373,
+          "paired_week_interval_pp": [
+            -2.36,
+            4.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 329,
+          "v2_hits": 336,
+          "wins": 147,
+          "losses": 154,
+          "paired_week_interval_pp": [
+            -5.23,
+            3.21
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 93,
+          "v2_hits": 100,
+          "wins": 37,
+          "losses": 44,
+          "paired_week_interval_pp": [
+            -6.1,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 30,
+          "v2_hits": 25,
+          "wins": 14,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            0.0,
+            18.52
+          ]
+        }
+      },
+      "cold30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1288,
+          "v2_hits": 1276,
+          "wins": 553,
+          "losses": 541,
+          "paired_week_interval_pp": [
+            -2.6,
+            3.48
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 848,
+          "v2_hits": 840,
+          "wins": 363,
+          "losses": 355,
+          "paired_week_interval_pp": [
+            -2.67,
+            3.33
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 335,
+          "v2_hits": 336,
+          "wins": 143,
+          "losses": 144,
+          "paired_week_interval_pp": [
+            -6.95,
+            6.29
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 105,
+          "v2_hits": 100,
+          "wins": 47,
+          "losses": 42,
+          "paired_week_interval_pp": [
+            -17.5,
+            22.16
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 25,
+          "wins": 8,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            -7.41,
+            -4.55
+          ]
+        }
+      },
+      "transition": {
+        "primary": {
+          "n": 2577,
+          "hits": 1276,
+          "v2_hits": 1276,
+          "wins": 536,
+          "losses": 536,
+          "paired_week_interval_pp": [
+            -2.52,
+            2.68
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 851,
+          "v2_hits": 840,
+          "wins": 359,
+          "losses": 348,
+          "paired_week_interval_pp": [
+            -2.2,
+            3.77
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 316,
+          "v2_hits": 336,
+          "wins": 125,
+          "losses": 145,
+          "paired_week_interval_pp": [
+            -7.25,
+            1.46
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 100,
+          "wins": 52,
+          "losses": 43,
+          "paired_week_interval_pp": [
+            -12.59,
+            19.72
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 25,
+          "wins": 11,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -13.64,
+            3.7
+          ]
+        }
+      },
+      "repeat": {
+        "primary": {
+          "n": 2577,
+          "hits": 1296,
+          "v2_hits": 1276,
+          "wins": 214,
+          "losses": 194,
+          "paired_week_interval_pp": [
+            -0.84,
+            2.31
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 863,
+          "v2_hits": 840,
+          "wins": 142,
+          "losses": 119,
+          "paired_week_interval_pp": [
+            -0.28,
+            2.98
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 326,
+          "v2_hits": 336,
+          "wins": 49,
+          "losses": 59,
+          "paired_week_interval_pp": [
+            -5.35,
+            2.43
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 100,
+          "wins": 23,
+          "losses": 16,
+          "paired_week_interval_pp": [
+            -1.85,
+            7.26
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 25,
+          "wins": 4,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -7.41,
+            0.0
+          ]
+        }
+      },
+      "pooled_previous_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1340,
+          "v2_hits": 1276,
+          "wins": 672,
+          "losses": 608,
+          "paired_week_interval_pp": [
+            -0.08,
+            5.04
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 888,
+          "v2_hits": 840,
+          "wins": 450,
+          "losses": 402,
+          "paired_week_interval_pp": [
+            0.3,
+            5.19
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 358,
+          "v2_hits": 336,
+          "wins": 168,
+          "losses": 146,
+          "paired_week_interval_pp": [
+            -3.4,
+            10.44
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 94,
+          "v2_hits": 100,
+          "wins": 54,
+          "losses": 60,
+          "paired_week_interval_pp": [
+            -17.74,
+            3.14
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 13,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -4.55,
+            3.7
+          ]
+        }
+      },
+      "native": {
+        "primary": {
+          "n": 2577,
+          "hits": 1321,
+          "v2_hits": 1276,
+          "wins": 653,
+          "losses": 608,
+          "paired_week_interval_pp": [
+            -1.23,
+            4.7
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 882,
+          "v2_hits": 840,
+          "wins": 436,
+          "losses": 394,
+          "paired_week_interval_pp": [
+            -0.24,
+            5.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 339,
+          "v2_hits": 336,
+          "wins": 167,
+          "losses": 164,
+          "paired_week_interval_pp": [
+            -7.66,
+            8.62
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 100,
+          "wins": 50,
+          "losses": 50,
+          "paired_week_interval_pp": [
+            -11.88,
+            14.95
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 20,
+          "v2_hits": 25,
+          "wins": 10,
+          "losses": 15,
+          "paired_week_interval_pp": [
+            -27.27,
+            3.7
+          ]
+        }
+      },
+      "blend_local_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1285,
+          "v2_hits": 1276,
+          "wins": 53,
+          "losses": 44,
+          "paired_week_interval_pp": [
+            -0.35,
+            1.05
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 848,
+          "v2_hits": 840,
+          "wins": 39,
+          "losses": 31,
+          "paired_week_interval_pp": [
+            -0.43,
+            1.39
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 337,
+          "v2_hits": 336,
+          "wins": 10,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            -0.9,
+            1.18
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 100,
+          "wins": 4,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -3.43,
+            3.11
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 26,
+          "v2_hits": 25,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            4.55
+          ]
+        }
+      },
+      "blend_pooled_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1286,
+          "v2_hits": 1276,
+          "wins": 40,
+          "losses": 30,
+          "paired_week_interval_pp": [
+            -0.34,
+            1.14
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 848,
+          "v2_hits": 840,
+          "wins": 21,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -0.25,
+            1.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 338,
+          "v2_hits": 336,
+          "wins": 14,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            -1.55,
+            2.36
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 100,
+          "wins": 5,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -2.29,
+            2.8
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_weekday": {
+        "primary": {
+          "n": 2577,
+          "hits": 1278,
+          "v2_hits": 1276,
+          "wins": 156,
+          "losses": 154,
+          "paired_week_interval_pp": [
+            -1.16,
+            1.36
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 840,
+          "v2_hits": 840,
+          "wins": 104,
+          "losses": 104,
+          "paired_week_interval_pp": [
+            -1.56,
+            1.71
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 339,
+          "v2_hits": 336,
+          "wins": 39,
+          "losses": 36,
+          "paired_week_interval_pp": [
+            -1.65,
+            2.37
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 99,
+          "v2_hits": 100,
+          "wins": 13,
+          "losses": 14,
+          "paired_week_interval_pp": [
+            -6.5,
+            4.9
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 25,
+          "wins": 4,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            0.0,
+            7.41
+          ]
+        }
+      },
+      "blend_hot30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1267,
+          "v2_hits": 1276,
+          "wins": 208,
+          "losses": 217,
+          "paired_week_interval_pp": [
+            -1.84,
+            1.14
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 847,
+          "v2_hits": 840,
+          "wins": 142,
+          "losses": 135,
+          "paired_week_interval_pp": [
+            -1.02,
+            1.94
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 323,
+          "v2_hits": 336,
+          "wins": 51,
+          "losses": 64,
+          "paired_week_interval_pp": [
+            -5.65,
+            1.84
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 97,
+          "v2_hits": 100,
+          "wins": 15,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -5.14,
+            5.62
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 26,
+          "v2_hits": 25,
+          "wins": 2,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            0.0,
+            4.55
+          ]
+        }
+      },
+      "blend_cold30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1291,
+          "v2_hits": 1276,
+          "wins": 381,
+          "losses": 366,
+          "paired_week_interval_pp": [
+            -1.47,
+            2.63
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 843,
+          "v2_hits": 840,
+          "wins": 251,
+          "losses": 248,
+          "paired_week_interval_pp": [
+            -1.89,
+            2.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 336,
+          "wins": 95,
+          "losses": 85,
+          "paired_week_interval_pp": [
+            -2.67,
+            5.49
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 100,
+          "wins": 35,
+          "losses": 33,
+          "paired_week_interval_pp": [
+            -13.75,
+            15.98
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 25,
+          "wins": 5,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -4.55,
+            0.0
+          ]
+        }
+      },
+      "blend_transition": {
+        "primary": {
+          "n": 2577,
+          "hits": 1275,
+          "v2_hits": 1276,
+          "wins": 187,
+          "losses": 188,
+          "paired_week_interval_pp": [
+            -1.75,
+            1.64
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 830,
+          "v2_hits": 840,
+          "wins": 119,
+          "losses": 129,
+          "paired_week_interval_pp": [
+            -2.63,
+            1.29
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 336,
+          "v2_hits": 336,
+          "wins": 46,
+          "losses": 46,
+          "paired_week_interval_pp": [
+            -3.07,
+            3.09
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 100,
+          "wins": 22,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -4.67,
+            12.68
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 3,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -4.55,
+            3.7
+          ]
+        }
+      },
+      "blend_repeat": {
+        "primary": {
+          "n": 2577,
+          "hits": 1274,
+          "v2_hits": 1276,
+          "wins": 52,
+          "losses": 54,
+          "paired_week_interval_pp": [
+            -0.85,
+            0.74
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 840,
+          "v2_hits": 840,
+          "wins": 34,
+          "losses": 34,
+          "paired_week_interval_pp": [
+            -0.97,
+            1.07
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 332,
+          "v2_hits": 336,
+          "wins": 11,
+          "losses": 15,
+          "paired_week_interval_pp": [
+            -1.73,
+            0.6
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 100,
+          "wins": 7,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -3.74,
+            5.06
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_pooled_previous_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1282,
+          "v2_hits": 1276,
+          "wins": 11,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -0.04,
+            0.53
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 842,
+          "v2_hits": 840,
+          "wins": 5,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -0.17,
+            0.4
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 337,
+          "v2_hits": 336,
+          "wins": 3,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -0.3,
+            0.61
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 103,
+          "v2_hits": 100,
+          "wins": 3,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            3.11
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_native": {
+        "primary": {
+          "n": 2577,
+          "hits": 1311,
+          "v2_hits": 1276,
+          "wins": 293,
+          "losses": 258,
+          "paired_week_interval_pp": [
+            -0.35,
+            3.01
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 860,
+          "v2_hits": 840,
+          "wins": 191,
+          "losses": 171,
+          "paired_week_interval_pp": [
+            -0.37,
+            2.77
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 342,
+          "v2_hits": 336,
+          "wins": 75,
+          "losses": 69,
+          "paired_week_interval_pp": [
+            -3.65,
+            5.12
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 100,
+          "wins": 27,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -4.07,
+            11.89
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 25,
+          "wins": 2,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -13.64,
+            0.0
+          ]
+        }
+      },
+      "hedge_pooled": {
+        "primary": {
+          "n": 2577,
+          "hits": 1279,
+          "v2_hits": 1276,
+          "wins": 26,
+          "losses": 23,
+          "paired_week_interval_pp": [
+            -0.31,
+            0.56
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 838,
+          "v2_hits": 840,
+          "wins": 16,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -0.71,
+            0.5
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 340,
+          "v2_hits": 336,
+          "wins": 8,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            0.15,
+            1.04
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 100,
+          "wins": 2,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            0.0,
+            1.87
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 26,
+          "v2_hits": 25,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "hedge_local": {
+        "primary": {
+          "n": 2577,
+          "hits": 1266,
+          "v2_hits": 1276,
+          "wins": 23,
+          "losses": 33,
+          "paired_week_interval_pp": [
+            -0.87,
+            0.12
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 832,
+          "v2_hits": 840,
+          "wins": 15,
+          "losses": 23,
+          "paired_week_interval_pp": [
+            -1.07,
+            0.13
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 331,
+          "v2_hits": 336,
+          "wins": 4,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            -1.46,
+            0.0
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 103,
+          "v2_hits": 100,
+          "wins": 4,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            0.0,
+            3.74
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 26,
+          "v2_hits": 25,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "rank_calibration": {
+        "primary": {
+          "n": 2577,
+          "hits": 1268,
+          "v2_hits": 1276,
+          "wins": 317,
+          "losses": 325,
+          "paired_week_interval_pp": [
+            -1.93,
+            1.27
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 830,
+          "v2_hits": 840,
+          "wins": 205,
+          "losses": 215,
+          "paired_week_interval_pp": [
+            -2.58,
+            1.49
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 339,
+          "v2_hits": 336,
+          "wins": 89,
+          "losses": 86,
+          "paired_week_interval_pp": [
+            -2.85,
+            3.41
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 99,
+          "v2_hits": 100,
+          "wins": 23,
+          "losses": 24,
+          "paired_week_interval_pp": [
+            -6.38,
+            2.82
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 4,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -4.55,
+            3.7
+          ]
+        }
+      },
+      "rank_blend_weekday_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1280,
+          "v2_hits": 1276,
+          "wins": 82,
+          "losses": 78,
+          "paired_week_interval_pp": [
+            -0.7,
+            1.08
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 844,
+          "v2_hits": 840,
+          "wins": 60,
+          "losses": 56,
+          "paired_week_interval_pp": [
+            -0.88,
+            1.44
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 335,
+          "v2_hits": 336,
+          "wins": 14,
+          "losses": 15,
+          "paired_week_interval_pp": [
+            -1.37,
+            1.24
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 100,
+          "wins": 8,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            -2.8,
+            4.67
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 28,
+          "v2_hits": 25,
+          "wins": 3,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            4.55,
+            7.41
+          ]
+        }
+      },
+      "rank_blend_weekday_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1255,
+          "v2_hits": 1276,
+          "wins": 231,
+          "losses": 252,
+          "paired_week_interval_pp": [
+            -2.86,
+            1.26
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 830,
+          "v2_hits": 840,
+          "wins": 162,
+          "losses": 172,
+          "paired_week_interval_pp": [
+            -3.28,
+            2.2
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 332,
+          "v2_hits": 336,
+          "wins": 50,
+          "losses": 54,
+          "paired_week_interval_pp": [
+            -3.81,
+            2.51
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 93,
+          "v2_hits": 100,
+          "wins": 19,
+          "losses": 26,
+          "paired_week_interval_pp": [
+            -9.35,
+            3.09
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 4,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -9.09,
+            7.41
+          ]
+        }
+      },
+      "rank_blend_weekday_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1259,
+          "v2_hits": 1276,
+          "wins": 424,
+          "losses": 441,
+          "paired_week_interval_pp": [
+            -3.58,
+            2.23
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 828,
+          "v2_hits": 840,
+          "wins": 282,
+          "losses": 294,
+          "paired_week_interval_pp": [
+            -4.18,
+            2.8
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 336,
+          "v2_hits": 336,
+          "wins": 110,
+          "losses": 110,
+          "paired_week_interval_pp": [
+            -6.3,
+            6.08
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 95,
+          "v2_hits": 100,
+          "wins": 32,
+          "losses": 37,
+          "paired_week_interval_pp": [
+            -8.47,
+            6.74
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 25,
+          "wins": 8,
+          "losses": 10,
+          "paired_week_interval_pp": [
+            -22.73,
+            11.11
+          ]
+        }
+      },
+      "rank_blend_native_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1276,
+          "v2_hits": 1276,
+          "wins": 80,
+          "losses": 80,
+          "paired_week_interval_pp": [
+            -0.83,
+            0.86
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 839,
+          "v2_hits": 840,
+          "wins": 54,
+          "losses": 55,
+          "paired_week_interval_pp": [
+            -1.1,
+            0.96
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 330,
+          "v2_hits": 336,
+          "wins": 16,
+          "losses": 22,
+          "paired_week_interval_pp": [
+            -2.16,
+            0.15
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 100,
+          "wins": 10,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            0.93,
+            7.48
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 25,
+          "wins": 1,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            -4.55,
+            3.7
+          ]
+        }
+      },
+      "rank_blend_native_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1311,
+          "v2_hits": 1276,
+          "wins": 293,
+          "losses": 258,
+          "paired_week_interval_pp": [
+            -0.35,
+            3.01
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 860,
+          "v2_hits": 840,
+          "wins": 191,
+          "losses": 171,
+          "paired_week_interval_pp": [
+            -0.37,
+            2.77
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 342,
+          "v2_hits": 336,
+          "wins": 75,
+          "losses": 69,
+          "paired_week_interval_pp": [
+            -3.65,
+            5.12
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 100,
+          "wins": 27,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -4.07,
+            11.89
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 25,
+          "wins": 2,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -13.64,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_native_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1317,
+          "v2_hits": 1276,
+          "wins": 555,
+          "losses": 514,
+          "paired_week_interval_pp": [
+            -1.15,
+            4.41
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 871,
+          "v2_hits": 840,
+          "wins": 368,
+          "losses": 337,
+          "paired_week_interval_pp": [
+            -0.91,
+            4.56
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 342,
+          "v2_hits": 336,
+          "wins": 143,
+          "losses": 137,
+          "paired_week_interval_pp": [
+            -6.63,
+            8.58
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 104,
+          "v2_hits": 100,
+          "wins": 44,
+          "losses": 40,
+          "paired_week_interval_pp": [
+            -7.14,
+            14.61
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 25,
+          "wins": 9,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            -22.73,
+            11.11
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1283,
+          "v2_hits": 1276,
+          "wins": 92,
+          "losses": 85,
+          "paired_week_interval_pp": [
+            -0.62,
+            1.2
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 845,
+          "v2_hits": 840,
+          "wins": 65,
+          "losses": 60,
+          "paired_week_interval_pp": [
+            -0.91,
+            1.51
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 337,
+          "v2_hits": 336,
+          "wins": 22,
+          "losses": 21,
+          "paired_week_interval_pp": [
+            -1.65,
+            1.78
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 100,
+          "wins": 5,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -1.14,
+            2.11
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 26,
+          "v2_hits": 25,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1302,
+          "v2_hits": 1276,
+          "wins": 300,
+          "losses": 274,
+          "paired_week_interval_pp": [
+            -0.67,
+            2.68
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 865,
+          "v2_hits": 840,
+          "wins": 204,
+          "losses": 179,
+          "paired_week_interval_pp": [
+            -0.29,
+            3.04
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 336,
+          "v2_hits": 336,
+          "wins": 68,
+          "losses": 68,
+          "paired_week_interval_pp": [
+            -4.37,
+            4.86
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 100,
+          "wins": 28,
+          "losses": 27,
+          "paired_week_interval_pp": [
+            -5.65,
+            4.9
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 28,
+          "v2_hits": 25,
+          "wins": 6,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            3.7,
+            9.09
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1314,
+          "v2_hits": 1276,
+          "wins": 556,
+          "losses": 518,
+          "paired_week_interval_pp": [
+            -0.98,
+            4.08
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 871,
+          "v2_hits": 840,
+          "wins": 371,
+          "losses": 340,
+          "paired_week_interval_pp": [
+            -0.64,
+            4.2
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 343,
+          "v2_hits": 336,
+          "wins": 136,
+          "losses": 129,
+          "paired_week_interval_pp": [
+            -5.51,
+            8.81
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 100,
+          "wins": 49,
+          "losses": 49,
+          "paired_week_interval_pp": [
+            -11.29,
+            5.03
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 25,
+          "wins": 13,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            0.0,
+            7.41
+          ]
+        }
+      }
+    },
+    "close_known": {
+      "v2": {
+        "primary": {
+          "n": 2577,
+          "hits": 1327,
+          "v2_hits": 1327,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 884,
+          "v2_hits": 884,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 96,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "local_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1265,
+          "v2_hits": 1327,
+          "wins": 660,
+          "losses": 722,
+          "paired_week_interval_pp": [
+            -5.89,
+            1.04
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 854,
+          "v2_hits": 884,
+          "wins": 446,
+          "losses": 476,
+          "paired_week_interval_pp": [
+            -5.68,
+            2.02
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 311,
+          "v2_hits": 347,
+          "wins": 159,
+          "losses": 195,
+          "paired_week_interval_pp": [
+            -13.26,
+            2.75
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 96,
+          "wins": 55,
+          "losses": 51,
+          "paired_week_interval_pp": [
+            -4.93,
+            13.08
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 19,
+          "wins": 15,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            11.11,
+            13.64
+          ]
+        }
+      },
+      "pooled_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1324,
+          "v2_hits": 1327,
+          "wins": 681,
+          "losses": 684,
+          "paired_week_interval_pp": [
+            -2.38,
+            2.1
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 898,
+          "v2_hits": 884,
+          "wins": 466,
+          "losses": 452,
+          "paired_week_interval_pp": [
+            -1.92,
+            3.42
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 330,
+          "v2_hits": 347,
+          "wins": 161,
+          "losses": 178,
+          "paired_week_interval_pp": [
+            -6.29,
+            1.64
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 96,
+          "wins": 54,
+          "losses": 54,
+          "paired_week_interval_pp": [
+            -12.92,
+            10.28
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 19,
+          "wins": 12,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            0.0,
+            13.64
+          ]
+        }
+      },
+      "weekday": {
+        "primary": {
+          "n": 2577,
+          "hits": 1254,
+          "v2_hits": 1327,
+          "wins": 616,
+          "losses": 689,
+          "paired_week_interval_pp": [
+            -5.72,
+            0.0
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 807,
+          "v2_hits": 884,
+          "wins": 395,
+          "losses": 472,
+          "paired_week_interval_pp": [
+            -7.91,
+            -1.11
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 169,
+          "losses": 169,
+          "paired_week_interval_pp": [
+            -6.44,
+            6.13
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 96,
+          "wins": 52,
+          "losses": 48,
+          "paired_week_interval_pp": [
+            -0.56,
+            5.56
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 19,
+          "wins": 16,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            4.55,
+            11.11
+          ]
+        }
+      },
+      "hot30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1279,
+          "v2_hits": 1327,
+          "wins": 899,
+          "losses": 947,
+          "paired_week_interval_pp": [
+            -5.12,
+            1.47
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 860,
+          "v2_hits": 884,
+          "wins": 594,
+          "losses": 618,
+          "paired_week_interval_pp": [
+            -5.26,
+            2.73
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 330,
+          "v2_hits": 347,
+          "wins": 238,
+          "losses": 255,
+          "paired_week_interval_pp": [
+            -9.29,
+            4.02
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 89,
+          "v2_hits": 96,
+          "wins": 67,
+          "losses": 74,
+          "paired_week_interval_pp": [
+            -16.59,
+            11.19
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 29,
+          "v2_hits": 19,
+          "wins": 18,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            18.18,
+            22.22
+          ]
+        }
+      },
+      "cold30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1316,
+          "v2_hits": 1327,
+          "wins": 181,
+          "losses": 192,
+          "paired_week_interval_pp": [
+            -1.58,
+            0.72
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 869,
+          "v2_hits": 884,
+          "wins": 119,
+          "losses": 134,
+          "paired_week_interval_pp": [
+            -2.39,
+            0.64
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 345,
+          "v2_hits": 347,
+          "wins": 47,
+          "losses": 49,
+          "paired_week_interval_pp": [
+            -1.98,
+            1.01
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 102,
+          "v2_hits": 96,
+          "wins": 15,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            0.0,
+            6.86
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 18,
+          "v2_hits": 19,
+          "wins": 5,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -11.11,
+            9.09
+          ]
+        }
+      },
+      "transition": {
+        "primary": {
+          "n": 2577,
+          "hits": 1299,
+          "v2_hits": 1327,
+          "wins": 605,
+          "losses": 633,
+          "paired_week_interval_pp": [
+            -3.69,
+            1.48
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 871,
+          "v2_hits": 884,
+          "wins": 407,
+          "losses": 420,
+          "paired_week_interval_pp": [
+            -3.88,
+            2.29
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 322,
+          "v2_hits": 347,
+          "wins": 148,
+          "losses": 173,
+          "paired_week_interval_pp": [
+            -8.81,
+            1.05
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 106,
+          "v2_hits": 96,
+          "wins": 50,
+          "losses": 40,
+          "paired_week_interval_pp": [
+            -4.33,
+            14.86
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 11,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            -3.7,
+            13.64
+          ]
+        }
+      },
+      "repeat": {
+        "primary": {
+          "n": 2577,
+          "hits": 1326,
+          "v2_hits": 1327,
+          "wins": 13,
+          "losses": 14,
+          "paired_week_interval_pp": [
+            -0.44,
+            0.32
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 887,
+          "v2_hits": 884,
+          "wins": 7,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.17,
+            0.51
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 343,
+          "v2_hits": 347,
+          "wins": 5,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            -1.64,
+            0.3
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 96,
+          "wins": 1,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            -1.01,
+            3.33
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 6,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            0.0,
+            9.09
+          ]
+        }
+      },
+      "pooled_previous_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1341,
+          "v2_hits": 1327,
+          "wins": 556,
+          "losses": 542,
+          "paired_week_interval_pp": [
+            -1.62,
+            2.58
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 889,
+          "v2_hits": 884,
+          "wins": 374,
+          "losses": 369,
+          "paired_week_interval_pp": [
+            -2.33,
+            2.96
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 358,
+          "v2_hits": 347,
+          "wins": 140,
+          "losses": 129,
+          "paired_week_interval_pp": [
+            -1.19,
+            4.38
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 94,
+          "v2_hits": 96,
+          "wins": 42,
+          "losses": 44,
+          "paired_week_interval_pp": [
+            -16.13,
+            7.18
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 19,
+          "wins": 14,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            3.7,
+            22.73
+          ]
+        }
+      },
+      "known_open": {
+        "primary": {
+          "n": 2577,
+          "hits": 1294,
+          "v2_hits": 1327,
+          "wins": 555,
+          "losses": 588,
+          "paired_week_interval_pp": [
+            -4.6,
+            1.82
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 866,
+          "v2_hits": 884,
+          "wins": 357,
+          "losses": 375,
+          "paired_week_interval_pp": [
+            -5.51,
+            3.14
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 330,
+          "v2_hits": 347,
+          "wins": 150,
+          "losses": 167,
+          "paired_week_interval_pp": [
+            -8.4,
+            3.36
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 96,
+          "wins": 48,
+          "losses": 46,
+          "paired_week_interval_pp": [
+            -3.46,
+            9.43
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 9,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            -7.41,
+            9.09
+          ]
+        }
+      },
+      "pooled_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1291,
+          "v2_hits": 1327,
+          "wins": 591,
+          "losses": 627,
+          "paired_week_interval_pp": [
+            -3.72,
+            0.83
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 864,
+          "v2_hits": 884,
+          "wins": 393,
+          "losses": 413,
+          "paired_week_interval_pp": [
+            -3.93,
+            1.45
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 324,
+          "v2_hits": 347,
+          "wins": 148,
+          "losses": 171,
+          "paired_week_interval_pp": [
+            -8.35,
+            0.9
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 103,
+          "v2_hits": 96,
+          "wins": 50,
+          "losses": 43,
+          "paired_week_interval_pp": [
+            -1.42,
+            9.86
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 19,
+          "wins": 13,
+          "losses": 8,
+          "paired_week_interval_pp": [
+            3.7,
+            18.18
+          ]
+        }
+      },
+      "native": {
+        "primary": {
+          "n": 2577,
+          "hits": 1321,
+          "v2_hits": 1327,
+          "wins": 83,
+          "losses": 89,
+          "paired_week_interval_pp": [
+            -1.11,
+            0.61
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 882,
+          "v2_hits": 884,
+          "wins": 56,
+          "losses": 58,
+          "paired_week_interval_pp": [
+            -1.18,
+            0.97
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 339,
+          "v2_hits": 347,
+          "wins": 21,
+          "losses": 29,
+          "paired_week_interval_pp": [
+            -2.77,
+            0.0
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 96,
+          "wins": 6,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -1.03,
+            7.59
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 20,
+          "v2_hits": 19,
+          "wins": 5,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "blend_local_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1329,
+          "v2_hits": 1327,
+          "wins": 107,
+          "losses": 105,
+          "paired_week_interval_pp": [
+            -1.07,
+            1.35
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 869,
+          "v2_hits": 884,
+          "wins": 62,
+          "losses": 77,
+          "paired_week_interval_pp": [
+            -1.96,
+            0.29
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 353,
+          "v2_hits": 347,
+          "wins": 31,
+          "losses": 25,
+          "paired_week_interval_pp": [
+            -1.3,
+            3.67
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 96,
+          "wins": 14,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            1.55,
+            10.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 3,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            3.7,
+            4.55
+          ]
+        }
+      },
+      "blend_pooled_frequency": {
+        "primary": {
+          "n": 2577,
+          "hits": 1338,
+          "v2_hits": 1327,
+          "wins": 46,
+          "losses": 35,
+          "paired_week_interval_pp": [
+            -0.23,
+            1.08
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 882,
+          "v2_hits": 884,
+          "wins": 23,
+          "losses": 25,
+          "paired_week_interval_pp": [
+            -0.79,
+            0.58
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 358,
+          "v2_hits": 347,
+          "wins": 18,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            0.29,
+            2.94
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 96,
+          "wins": 5,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -1.4,
+            3.44
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_weekday": {
+        "primary": {
+          "n": 2577,
+          "hits": 1320,
+          "v2_hits": 1327,
+          "wins": 204,
+          "losses": 211,
+          "paired_week_interval_pp": [
+            -1.96,
+            1.37
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 866,
+          "v2_hits": 884,
+          "wins": 133,
+          "losses": 151,
+          "paired_week_interval_pp": [
+            -3.23,
+            1.16
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 353,
+          "v2_hits": 347,
+          "wins": 54,
+          "losses": 48,
+          "paired_week_interval_pp": [
+            -1.51,
+            3.24
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 96,
+          "wins": 17,
+          "losses": 12,
+          "paired_week_interval_pp": [
+            0.57,
+            5.59
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 20,
+          "v2_hits": 19,
+          "wins": 6,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "blend_hot30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1329,
+          "v2_hits": 1327,
+          "wins": 268,
+          "losses": 266,
+          "paired_week_interval_pp": [
+            -1.31,
+            1.5
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 880,
+          "v2_hits": 884,
+          "wins": 181,
+          "losses": 185,
+          "paired_week_interval_pp": [
+            -2.01,
+            1.59
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 345,
+          "v2_hits": 347,
+          "wins": 65,
+          "losses": 67,
+          "paired_week_interval_pp": [
+            -2.37,
+            1.93
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 104,
+          "v2_hits": 96,
+          "wins": 22,
+          "losses": 14,
+          "paired_week_interval_pp": [
+            -0.93,
+            7.43
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 23,
+          "v2_hits": 19,
+          "wins": 6,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            0.0,
+            18.18
+          ]
+        }
+      },
+      "blend_cold30": {
+        "primary": {
+          "n": 2577,
+          "hits": 1314,
+          "v2_hits": 1327,
+          "wins": 94,
+          "losses": 107,
+          "paired_week_interval_pp": [
+            -1.39,
+            0.37
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 873,
+          "v2_hits": 884,
+          "wins": 65,
+          "losses": 76,
+          "paired_week_interval_pp": [
+            -1.81,
+            0.58
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 343,
+          "v2_hits": 347,
+          "wins": 23,
+          "losses": 27,
+          "paired_week_interval_pp": [
+            -2.02,
+            0.44
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 96,
+          "wins": 6,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -1.41,
+            3.52
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 19,
+          "wins": 7,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            0.0,
+            13.64
+          ]
+        }
+      },
+      "blend_transition": {
+        "primary": {
+          "n": 2577,
+          "hits": 1306,
+          "v2_hits": 1327,
+          "wins": 205,
+          "losses": 226,
+          "paired_week_interval_pp": [
+            -2.51,
+            0.89
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 850,
+          "v2_hits": 884,
+          "wins": 124,
+          "losses": 158,
+          "paired_week_interval_pp": [
+            -3.99,
+            -0.23
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 58,
+          "losses": 58,
+          "paired_week_interval_pp": [
+            -2.36,
+            2.5
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 96,
+          "wins": 23,
+          "losses": 10,
+          "paired_week_interval_pp": [
+            0.62,
+            11.92
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 19,
+          "wins": 5,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            0.0,
+            13.64
+          ]
+        }
+      },
+      "blend_repeat": {
+        "primary": {
+          "n": 2577,
+          "hits": 1325,
+          "v2_hits": 1327,
+          "wins": 4,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -0.31,
+            0.16
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 885,
+          "v2_hits": 884,
+          "wins": 3,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -0.18,
+            0.31
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 345,
+          "v2_hits": 347,
+          "wins": 1,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -0.87,
+            0.29
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 95,
+          "v2_hits": 96,
+          "wins": 0,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            -1.15,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 1,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_pooled_previous_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1329,
+          "v2_hits": 1327,
+          "wins": 2,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.2
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 884,
+          "v2_hits": 884,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 96,
+          "wins": 2,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            1.54
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "blend_known_open": {
+        "primary": {
+          "n": 2577,
+          "hits": 1300,
+          "v2_hits": 1327,
+          "wins": 196,
+          "losses": 223,
+          "paired_week_interval_pp": [
+            -2.7,
+            0.66
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 856,
+          "v2_hits": 884,
+          "wins": 128,
+          "losses": 156,
+          "paired_week_interval_pp": [
+            -3.76,
+            0.7
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 54,
+          "losses": 54,
+          "paired_week_interval_pp": [
+            -2.44,
+            2.37
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 97,
+          "v2_hits": 96,
+          "wins": 14,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -2.25,
+            1.54
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 25,
+          "v2_hits": 19,
+          "wins": 7,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            11.11,
+            13.64
+          ]
+        }
+      },
+      "blend_pooled_delta": {
+        "primary": {
+          "n": 2577,
+          "hits": 1308,
+          "v2_hits": 1327,
+          "wins": 37,
+          "losses": 56,
+          "paired_week_interval_pp": [
+            -1.31,
+            -0.19
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 865,
+          "v2_hits": 884,
+          "wins": 25,
+          "losses": 44,
+          "paired_week_interval_pp": [
+            -1.85,
+            -0.39
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 345,
+          "v2_hits": 347,
+          "wins": 7,
+          "losses": 9,
+          "paired_week_interval_pp": [
+            -1.08,
+            0.72
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 96,
+          "wins": 5,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            -0.72,
+            4.63
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 2,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            3.7,
+            4.55
+          ]
+        }
+      },
+      "blend_native": {
+        "primary": {
+          "n": 2577,
+          "hits": 1319,
+          "v2_hits": 1327,
+          "wins": 28,
+          "losses": 36,
+          "paired_week_interval_pp": [
+            -0.96,
+            0.31
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 876,
+          "v2_hits": 884,
+          "wins": 15,
+          "losses": 23,
+          "paired_week_interval_pp": [
+            -1.2,
+            0.24
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 347,
+          "wins": 10,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            -1.63,
+            1.06
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 97,
+          "v2_hits": 96,
+          "wins": 3,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -1.13,
+            5.66
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hedge_pooled": {
+        "primary": {
+          "n": 2577,
+          "hits": 1327,
+          "v2_hits": 1327,
+          "wins": 5,
+          "losses": 5,
+          "paired_week_interval_pp": [
+            -0.22,
+            0.21
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 883,
+          "v2_hits": 884,
+          "wins": 3,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.33,
+            0.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 1,
+          "losses": 1,
+          "paired_week_interval_pp": [
+            -0.43,
+            0.45
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 97,
+          "v2_hits": 96,
+          "wins": 1,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            1.4
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "hedge_local": {
+        "primary": {
+          "n": 2577,
+          "hits": 1325,
+          "v2_hits": 1327,
+          "wins": 4,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            -0.3,
+            0.12
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 883,
+          "v2_hits": 884,
+          "wins": 3,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.33,
+            0.18
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 347,
+          "wins": 1,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -0.62,
+            0.3
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 96,
+          "v2_hits": 96,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rank_calibration": {
+        "primary": {
+          "n": 2577,
+          "hits": 1330,
+          "v2_hits": 1327,
+          "wins": 263,
+          "losses": 260,
+          "paired_week_interval_pp": [
+            -1.55,
+            1.77
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 877,
+          "v2_hits": 884,
+          "wins": 154,
+          "losses": 161,
+          "paired_week_interval_pp": [
+            -2.33,
+            1.4
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 347,
+          "wins": 78,
+          "losses": 79,
+          "paired_week_interval_pp": [
+            -4.04,
+            3.7
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 107,
+          "v2_hits": 96,
+          "wins": 31,
+          "losses": 20,
+          "paired_week_interval_pp": [
+            2.35,
+            10.28
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 6,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            0.0,
+            9.09
+          ]
+        }
+      },
+      "delta_with_known_open": {
+        "primary": {
+          "n": 2577,
+          "hits": 1323,
+          "v2_hits": 1327,
+          "wins": 539,
+          "losses": 543,
+          "paired_week_interval_pp": [
+            -2.84,
+            2.32
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 884,
+          "v2_hits": 884,
+          "wins": 365,
+          "losses": 365,
+          "paired_week_interval_pp": [
+            -3.38,
+            3.23
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 339,
+          "v2_hits": 347,
+          "wins": 134,
+          "losses": 142,
+          "paired_week_interval_pp": [
+            -5.44,
+            2.73
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 96,
+          "wins": 40,
+          "losses": 36,
+          "paired_week_interval_pp": [
+            -11.29,
+            11.27
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 19,
+          "wins": 15,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            11.11,
+            22.73
+          ]
+        }
+      },
+      "rank_blend_weekday_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1315,
+          "v2_hits": 1327,
+          "wins": 99,
+          "losses": 111,
+          "paired_week_interval_pp": [
+            -1.63,
+            0.71
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 859,
+          "v2_hits": 884,
+          "wins": 59,
+          "losses": 84,
+          "paired_week_interval_pp": [
+            -2.75,
+            -0.17
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 359,
+          "v2_hits": 347,
+          "wins": 32,
+          "losses": 20,
+          "paired_week_interval_pp": [
+            -0.15,
+            3.65
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 97,
+          "v2_hits": 96,
+          "wins": 8,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            -3.25,
+            4.35
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 19,
+          "wins": 5,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            9.09,
+            11.11
+          ]
+        }
+      },
+      "rank_blend_weekday_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1279,
+          "v2_hits": 1327,
+          "wins": 300,
+          "losses": 348,
+          "paired_week_interval_pp": [
+            -3.57,
+            -0.04
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 832,
+          "v2_hits": 884,
+          "wins": 189,
+          "losses": 241,
+          "paired_week_interval_pp": [
+            -5.12,
+            -0.84
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 341,
+          "v2_hits": 347,
+          "wins": 81,
+          "losses": 87,
+          "paired_week_interval_pp": [
+            -3.31,
+            1.77
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 106,
+          "v2_hits": 96,
+          "wins": 30,
+          "losses": 20,
+          "paired_week_interval_pp": [
+            0.77,
+            11.89
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 19,
+          "wins": 9,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            7.41,
+            13.64
+          ]
+        }
+      },
+      "rank_blend_weekday_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1285,
+          "v2_hits": 1327,
+          "wins": 539,
+          "losses": 581,
+          "paired_week_interval_pp": [
+            -3.95,
+            0.7
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 837,
+          "v2_hits": 884,
+          "wins": 348,
+          "losses": 395,
+          "paired_week_interval_pp": [
+            -5.67,
+            0.23
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 349,
+          "v2_hits": 347,
+          "wins": 149,
+          "losses": 147,
+          "paired_week_interval_pp": [
+            -4.02,
+            4.02
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 99,
+          "v2_hits": 96,
+          "wins": 42,
+          "losses": 39,
+          "paired_week_interval_pp": [
+            -2.36,
+            7.87
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 13,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            3.7,
+            4.55
+          ]
+        }
+      },
+      "rank_blend_native_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1321,
+          "v2_hits": 1327,
+          "wins": 7,
+          "losses": 13,
+          "paired_week_interval_pp": [
+            -0.59,
+            0.12
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 881,
+          "v2_hits": 884,
+          "wins": 4,
+          "losses": 7,
+          "paired_week_interval_pp": [
+            -0.59,
+            0.23
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 347,
+          "wins": 3,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            -0.94,
+            0.59
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 94,
+          "v2_hits": 96,
+          "wins": 0,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -1.54,
+            0.0
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_native_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1319,
+          "v2_hits": 1327,
+          "wins": 28,
+          "losses": 36,
+          "paired_week_interval_pp": [
+            -0.96,
+            0.31
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 876,
+          "v2_hits": 884,
+          "wins": 15,
+          "losses": 23,
+          "paired_week_interval_pp": [
+            -1.2,
+            0.24
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 346,
+          "v2_hits": 347,
+          "wins": 10,
+          "losses": 11,
+          "paired_week_interval_pp": [
+            -1.63,
+            1.06
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 97,
+          "v2_hits": 96,
+          "wins": 3,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -1.13,
+            5.66
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 19,
+          "v2_hits": 19,
+          "wins": 0,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rank_blend_native_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1320,
+          "v2_hits": 1327,
+          "wins": 75,
+          "losses": 82,
+          "paired_week_interval_pp": [
+            -1.05,
+            0.46
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 885,
+          "v2_hits": 884,
+          "wins": 54,
+          "losses": 53,
+          "paired_week_interval_pp": [
+            -0.81,
+            0.96
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 336,
+          "v2_hits": 347,
+          "wins": 16,
+          "losses": 27,
+          "paired_week_interval_pp": [
+            -3.14,
+            -0.3
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 99,
+          "v2_hits": 96,
+          "wins": 5,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            -1.03,
+            6.67
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 20,
+          "v2_hits": 19,
+          "wins": 5,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            0.0,
+            3.7
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1325,
+          "v2_hits": 1327,
+          "wins": 76,
+          "losses": 78,
+          "paired_week_interval_pp": [
+            -1.03,
+            0.95
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 877,
+          "v2_hits": 884,
+          "wins": 47,
+          "losses": 54,
+          "paired_week_interval_pp": [
+            -1.53,
+            0.71
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 347,
+          "v2_hits": 347,
+          "wins": 22,
+          "losses": 22,
+          "paired_week_interval_pp": [
+            -2.13,
+            2.25
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 96,
+          "wins": 7,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            0.94,
+            5.66
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 22,
+          "v2_hits": 19,
+          "wins": 3,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            4.55,
+            7.41
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1342,
+          "v2_hits": 1327,
+          "wins": 267,
+          "losses": 252,
+          "paired_week_interval_pp": [
+            -1.12,
+            2.36
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 879,
+          "v2_hits": 884,
+          "wins": 166,
+          "losses": 171,
+          "paired_week_interval_pp": [
+            -2.1,
+            1.7
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 354,
+          "v2_hits": 347,
+          "wins": 72,
+          "losses": 65,
+          "paired_week_interval_pp": [
+            -2.68,
+            4.62
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 109,
+          "v2_hits": 96,
+          "wins": 29,
+          "losses": 16,
+          "paired_week_interval_pp": [
+            -0.81,
+            10.77
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 19,
+          "wins": 7,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            3.7,
+            18.18
+          ]
+        }
+      },
+      "rank_blend_pooled_previous_delta_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1350,
+          "v2_hits": 1327,
+          "wins": 470,
+          "losses": 447,
+          "paired_week_interval_pp": [
+            -1.33,
+            2.97
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 888,
+          "v2_hits": 884,
+          "wins": 305,
+          "losses": 301,
+          "paired_week_interval_pp": [
+            -2.44,
+            2.84
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 364,
+          "v2_hits": 347,
+          "wins": 128,
+          "losses": 111,
+          "paired_week_interval_pp": [
+            -1.22,
+            5.82
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 98,
+          "v2_hits": 96,
+          "wins": 37,
+          "losses": 35,
+          "paired_week_interval_pp": [
+            -11.29,
+            8.49
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 19,
+          "wins": 11,
+          "losses": 6,
+          "paired_week_interval_pp": [
+            3.7,
+            18.18
+          ]
+        }
+      },
+      "rank_blend_delta_with_known_open_0.25": {
+        "primary": {
+          "n": 2577,
+          "hits": 1322,
+          "v2_hits": 1327,
+          "wins": 75,
+          "losses": 80,
+          "paired_week_interval_pp": [
+            -1.13,
+            0.73
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 872,
+          "v2_hits": 884,
+          "wins": 47,
+          "losses": 59,
+          "paired_week_interval_pp": [
+            -1.91,
+            0.48
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 350,
+          "v2_hits": 347,
+          "wins": 21,
+          "losses": 18,
+          "paired_week_interval_pp": [
+            -0.73,
+            1.85
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 100,
+          "v2_hits": 96,
+          "wins": 7,
+          "losses": 3,
+          "paired_week_interval_pp": [
+            0.57,
+            4.63
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 21,
+          "v2_hits": 19,
+          "wins": 2,
+          "losses": 0,
+          "paired_week_interval_pp": [
+            3.7,
+            4.55
+          ]
+        }
+      },
+      "rank_blend_delta_with_known_open_0.5": {
+        "primary": {
+          "n": 2577,
+          "hits": 1322,
+          "v2_hits": 1327,
+          "wins": 252,
+          "losses": 257,
+          "paired_week_interval_pp": [
+            -2.12,
+            1.68
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 873,
+          "v2_hits": 884,
+          "wins": 159,
+          "losses": 170,
+          "paired_week_interval_pp": [
+            -3.07,
+            1.78
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 348,
+          "v2_hits": 347,
+          "wins": 68,
+          "losses": 67,
+          "paired_week_interval_pp": [
+            -3.48,
+            3.37
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 101,
+          "v2_hits": 96,
+          "wins": 25,
+          "losses": 20,
+          "paired_week_interval_pp": [
+            -3.23,
+            8.45
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 24,
+          "v2_hits": 19,
+          "wins": 7,
+          "losses": 2,
+          "paired_week_interval_pp": [
+            3.7,
+            18.18
+          ]
+        }
+      },
+      "rank_blend_delta_with_known_open_0.75": {
+        "primary": {
+          "n": 2577,
+          "hits": 1328,
+          "v2_hits": 1327,
+          "wins": 450,
+          "losses": 449,
+          "paired_week_interval_pp": [
+            -2.49,
+            2.49
+          ]
+        },
+        "development": {
+          "n": 1710,
+          "hits": 883,
+          "v2_hits": 884,
+          "wins": 300,
+          "losses": 301,
+          "paired_week_interval_pp": [
+            -3.08,
+            2.96
+          ]
+        },
+        "validation": {
+          "n": 673,
+          "hits": 340,
+          "v2_hits": 347,
+          "wins": 112,
+          "losses": 119,
+          "paired_week_interval_pp": [
+            -5.71,
+            3.09
+          ]
+        },
+        "late": {
+          "n": 194,
+          "hits": 105,
+          "v2_hits": 96,
+          "wins": 38,
+          "losses": 29,
+          "paired_week_interval_pp": [
+            -8.06,
+            13.33
+          ]
+        },
+        "extension": {
+          "n": 49,
+          "hits": 27,
+          "v2_hits": 19,
+          "wins": 12,
+          "losses": 4,
+          "paired_week_interval_pp": [
+            11.11,
+            22.73
+          ]
+        }
+      }
+    }
+  }
+}
