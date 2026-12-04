@@ -120,3 +120,14 @@ $panelReport = 'backtest_reports/2026-12-04'
 node scripts/watch-panel-top40.cjs 2026-12-05 $panelReport "$panelReport/panel-top40-forward-2026-12-05-pre.json" "$panelReport/panel-top40-learned-forward-2026-12-05-pre.json" --publish
 node --test scripts/test-watch-panel-top40.cjs
 ```
+
+### Coverage left outside the current 40
+
+On the 252-draw audit, the union of the existing Open rankers contained the actual panel 135 times, compared with 57 for production Top 40. The after-Open union contained it 168 times, compared with 66 for production. The unions averaged 97 and 110 panels. These are coverage bounds for the larger sets. They do not imply a way to identify the winning panel inside a 40-pick list.
+
+I tested 24 fixed-budget rules per forecast using earlier panel outcomes to calibrate expert votes by production rank band and panel type. Rules used completed earlier dates only. No Open rule passed both development and selection. The selected post-Open rule gained three hits in selection, lost one on the later 252-draw audit, and lost two on the 35-draw extension. The combined rankers provide some useful candidates outside the current list, but vote calibration alone did not reliably identify which candidates to keep. [Coverage and paired calibration results](../backtest_reports/2026-12-04/panel-top40-coverage-results.json)
+
+```powershell
+python research/v2_weekday_1000/top40_coverage.py coverage.json replay.jsonl fresh.jsonl
+python research/v2_weekday_1000/test_top40_coverage.py
+```
