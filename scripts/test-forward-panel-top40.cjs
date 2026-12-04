@@ -2,6 +2,7 @@ const assert = require("node:assert/strict")
 const { test } = require("node:test")
 const { forecastLists, score } = require("./forward-panel-top40.cjs")
 const { entryWindow } = require("./sutta-top5-live-input.cjs")
+const { learnedCutoffDigest } = require("./panel-top40-learned.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 
 const date = "2026-12-05"
@@ -41,6 +42,17 @@ test("rejects duplicate cohorts and timestamps past the registered cutoff", () =
   assert.throws(() => score([document, document], {}), /Sridevi/)
   document.recordedAt = document.forecasts[0].cutoff
   assert.throws(() => score([document], {}), /Late forecast/)
+})
+
+test("scores a learned challenger only with its frozen calibration digest", () => {
+  const document = registry("open")
+  document.forecasts[0].lists.learnedCutoff40 = ALL_PANELS.slice(20, 60)
+  assert.throws(() => score([document], {}), /Changed learned model/)
+  document.learnedCutoffDigest = learnedCutoffDigest
+  const result = score([document], { [market]: [[date, ALL_PANELS[45], ""]] }).open
+  assert.deepEqual(result.comparisons["learnedCutoff40 vs production40"], {
+    draws: 1, candidateHits: 1, baselineHits: 0, wins: 1, losses: 0,
+  })
 })
 
 test("allows an early pre-Open chart but requires board agreement after Open", () => {
