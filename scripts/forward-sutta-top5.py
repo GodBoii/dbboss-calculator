@@ -76,11 +76,12 @@ def registered_forecasts(source: dict) -> list[dict]:
     return registered
 
 
-def register(phase: str, target: str, output: Path) -> None:
+def register(phase: str, target: str, output: Path, excluded_markets: frozenset[str] = frozenset()) -> None:
     source = live_input(phase, target)
     forecasts = registered_forecasts(source)
     recorded_at = datetime.now(timezone.utc)
-    eligible = [row for row in forecasts if recorded_at < datetime.fromisoformat(row["cutoff"])]
+    eligible = [row for row in forecasts if row["market"] not in excluded_markets
+                and recorded_at < datetime.fromisoformat(row["cutoff"])]
     if not eligible:
         raise ValueError(f"No eligible forecast for {target}. {source['skipped']}")
     document = {"protocol": protocol(), "capturedAt": source["capturedAt"],
@@ -160,11 +161,12 @@ def main() -> None:
     record.add_argument("phase", choices=["pre", "known"])
     record.add_argument("date", type=date.fromisoformat)
     record.add_argument("output", type=Path)
+    record.add_argument("--exclude-market", action="append", default=[])
     verify = subcommands.add_parser("score")
     verify.add_argument("registries", type=Path, nargs="+")
     args = parser.parse_args()
     if args.command == "register":
-        register(args.phase, args.date.isoformat(), args.output)
+        register(args.phase, args.date.isoformat(), args.output, frozenset(args.exclude_market))
     else:
         documents = [json.loads(file.read_text(encoding="utf-8")) for file in args.registries]
         print(json.dumps(score(documents, live_input("outcomes")["charts"]), indent=2))
