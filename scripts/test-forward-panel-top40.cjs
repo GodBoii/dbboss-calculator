@@ -28,6 +28,7 @@ test("pairs exact panel hits and keeps unavailable outcomes pending", () => {
 
 test("requires full Open agreement on known Close and validates both budgets", () => {
   const document = registry("close_known", "120")
+  assert.equal(score([document], { [market]: [[date, "", ALL_PANELS[45]]] }).close_known.pending, 1)
   const result = score([document], { [market]: [[date, "123", ALL_PANELS[45]]] }).close_known
   assert.equal(result.excluded.length, 1)
   assert.deepEqual(result.rows, [])
@@ -35,6 +36,14 @@ test("requires full Open agreement on known Close and validates both budgets", (
   assert.equal(new Set(lists.blend40).size, 40)
   lists.legacy60 = lists.legacy60.slice(1)
   assert.throws(() => score([document], {}), /legacy60/)
+})
+
+test("rejects conflicting finalized chart entries and counts identical copies once", () => {
+  const document = registry("open")
+  const draw = [date, ALL_PANELS[45], ""]
+  const duplicate = score([document], { [market]: [draw, [...draw]] })
+  assert.equal(duplicate.open.rows.length, 1)
+  assert.throws(() => score([document], { [market]: [draw, [date, "000", ""]] }), /Conflicting outcomes/)
 })
 
 test("rejects duplicate cohorts and timestamps past the registered cutoff", () => {
