@@ -72,7 +72,7 @@ node --test scripts/test-sutta-top5-live-input.cjs
 python scripts/test-forward-sutta-top5.py
 ```
 
-For the December 5 cohort, the one-day collector waits for the official after-Open windows, uses the same board and chart checks, and commits each batch before its earliest cutoff. It records a receipt when the remote push finishes in time. The final score runs 40 minutes after the latest registration cutoff, with the names of the registries that were scored.
+For the December 5 cohort, the one-day collector waits for the official after-Open windows, uses the same board and chart checks, and commits each batch before its earliest cutoff. It retries the same frozen file after a transient Git failure while time remains and records a receipt when the remote push finishes in time. The final score runs 40 minutes after the latest registration cutoff, with the names of the registries that were scored.
 
 ```powershell
 $report = "backtest_reports/2026-12-04"
