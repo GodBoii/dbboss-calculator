@@ -1,0 +1,110 @@
+/* Collect the same chart inputs and V2 rankings used by Analysis. */
+const { NextRequest } = require("next/server")
+require("../research/dp_panel_v3/ts-loader.cjs")
+const { GET: scrape } = require("../src/app/api/scrape/route.ts")
+const { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
+const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
+const { indiaISODate } = require("../src/lib/india-time.ts")
+const { nextExpectedMarketDate } = require("../src/lib/market-history-freshness.ts")
+const { MARKET_TIMINGS, RESULT_CHECK_TIMINGS } = require("../src/lib/market-schedule.ts")
+const { boardConfirmsLiveResult, readResultBoard } = require("../src/lib/result-availability.ts")
+
+const DAY_MS = 86_400_000
+const LEAD_MINUTES = 10
+
+function entryWindow(market, date, phase, now, row, board) {
+  const target = Date.parse(`${date}T00:00:00+05:30`)
+  const today = indiaISODate(now)
+  const tomorrow = indiaISODate(new Date(now.getTime() + DAY_MS))
+  const previous = indiaISODate(new Date(now.getTime() - DAY_MS))
+  const timing = RESULT_CHECK_TIMINGS[market]
+  const fitted = MARKET_TIMINGS[market]
+  const side = phase === "pre" ? "openMinutes" : "closeMinutes"
+  const cutoff = target + (Math.min(timing[side], fitted[side]) - LEAD_MINUTES) * 60_000
+  if (now.getTime() >= cutoff) return null
+  if (phase === "pre") {
+    if ((date !== today && date !== tomorrow) || row || !board.has(market)) return null
+    const declaration = board.get(market)
+    if (declaration.date === date && declaration.kind === "reported") return null
+  } else {
+    if ((date !== today && date !== previous) || !row?.openPanel || row.closePanel
+      || !boardConfirmsLiveResult(board, market, date, { openPanel: row.openPanel, closePanel: null })) return null
+  }
+  return new Date(cutoff).toISOString()
+}
+
+async function loadCharts() {
+  const entries = await Promise.all(Object.entries(ANALYSIS_MARKET_URLS).map(async ([market, url]) => {
+    const query = new URLSearchParams({ market, url })
+    const response = await scrape(new NextRequest(`http://localhost/api/scrape?${query}`))
+    const body = await response.json()
+    if (!response.ok || !body.panels?.length) throw new Error(`${market}: ${body.error ?? "missing chart"}`)
+    return [market, normalizeRecords(body.panels, market, Date.parse(body.scrapedAt))]
+  }))
+  return Object.fromEntries(entries)
+}
+
+async function liveInput(mode, target) {
+  const histories = await loadCharts()
+  const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
+    market, records.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
+  ]))
+  if (mode === "outcomes") return { charts, capturedAt: new Date().toISOString() }
+  const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
+  if (!board.size) throw new Error("A dated result board is required for forecast registration.")
+  const forecasts = []
+  const skipped = {}
+  const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
+  for (const [market, records] of Object.entries(histories)) {
+    const row = records.find(item => getRecordISODate(item) === target)
+    const cutoff = entryWindow(market, target, mode, new Date(), row, board)
+    const latestComplete = charts[market].findLast(([date, open, close]) => date < target && open && close)?.[0]
+    const oldestRecent = indiaISODate(new Date(Date.parse(`${target}T00:00:00+05:30`) - 3 * DAY_MS))
+    const declaration = board.get(market)
+    const priorResult = declaration?.kind === "reported" && declaration.date < target ? declaration : null
+    const chartAgrees = !priorResult || charts[market].some(([date, open, close]) =>
+      date === priorResult.date && open === priorResult.open && close === priorResult.close)
+    if (!cutoff || !chartAgrees || nextExpectedMarketDate(records, target) !== target
+      || !latestComplete || latestComplete < oldestRecent) {
+      skipped[market] = "Outside the verified phase window, inactive weekday, or stale chart"
+      continue
+    }
+    const openPanel = mode === "known" ? row.openPanel : null
+    const date = new Date(`${target}T12:00:00+05:30`)
+    const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel)
+    if (result.status !== "ready" || result.targetDate !== target) {
+      skipped[market] = "Production ranking unavailable for target date"
+      continue
+    }
+    const digits = side => result[side].suttas.map(pick => pick.sutta)
+    const rankings = mode === "pre"
+      ? { open: digits("open"), close_pre: digits("close") }
+      : { close_known: digits("close") }
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings })
+  }
+  const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
+  const capturedAt = new Date().toISOString()
+  const stillEligible = forecasts.filter(row => {
+    const chartRow = histories[row.market].find(item => getRecordISODate(item) === target)
+    if (entryWindow(row.market, target, mode, new Date(capturedAt), chartRow, latestBoard)) return true
+    skipped[row.market] = "Phase window could no longer be verified at registration"
+    return false
+  })
+  return { capturedAt, charts, forecasts: stillEligible, skipped }
+}
+
+if (require.main === module) {
+  const [mode, target] = process.argv.slice(2)
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(target ?? "")
+    && new Date(`${target}T00:00:00Z`).toISOString().slice(0, 10) === target
+  if (!["pre", "known", "outcomes"].includes(mode) || (mode !== "outcomes" && !validDate)) {
+    throw new Error("Usage: node scripts/sutta-top5-live-input.cjs (pre|known) YYYY-MM-DD | outcomes")
+  }
+  liveInput(mode, target).then(value => console.log(JSON.stringify(value))).catch(error => {
+    console.error(error.message)
+    process.exitCode = 1
+  })
+}
+
+module.exports = { entryWindow }
