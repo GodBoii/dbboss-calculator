@@ -170,6 +170,10 @@ The same three recipes were scored against current V2 on all 973 available Octob
 
 Four rules switched between V2 and each finalist using paired wins and losses from earlier completed weeks. The best pooled gains among these rules were 36 Open hits, 86 Close-before-Open hits, and 52 Close-after-Open hits across 4,585 draws. The Open rule with a 16-week window had a weekly interval of +0.09 to +1.55 points, with one lost hit in the extension. The best Close-before-Open route recovered only 86 of the fixed blend's 126 extra hits on this longer replay. The best after-Open route improved on the fixed finalist's 34 extra hits, but lost eight in late 2025 and had a weekly interval of −0.13 to +2.44 points. These best routes were picked after comparing results on the same dates. [Paired selection results](sutta-top5-finalist-routing.json)
 
+## Close blend with the app's market pool
+
+The researched Close blend pools 13 markets, including Supreme Day. The app loads 12 shared histories and fetches either Supreme market's history only when selected. Using the app's shared pool for the Close blend changed at least one Top 5 digit on 1,424 of 4,585 draws. Over the longer comparison it gained 101 hits instead of 126. The app-pool interval ranged from −0.15 to +4.49 points. In 2026 it still gained 125 hits (+3.46 points), while it lost 24 in the late-2025 check. This version retains local history for Supreme Day when predicting that market. Reproducing the original prospective blend would require the additional shared input or a separately frozen protocol for the 12-market version. [Pool parity results](sutta-top5-pool-parity.json)
+
 ## Reproduction
 
 ```powershell
@@ -211,6 +215,9 @@ node scripts/replay-sutta-top5.cjs $chart 2025-10-01 2025-12-31 > "$env:TEMP/sut
 python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-q425.jsonl"
 python scripts/study-sutta-top5-finalist-routing.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-finalist-routing.py
+node -e "require('./research/dp_panel_v3/ts-loader.cjs'); console.log(JSON.stringify(require('./src/lib/analysis-markets.ts').POOLED_ANALYSIS_MARKETS))" > "$env:TEMP/sutta-top5-app-pool.json"
+python scripts/study-sutta-top5-pool-parity.py $chart "$env:TEMP/sutta-top5-app-pool.json" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-pool-parity.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
