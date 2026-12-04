@@ -40,7 +40,8 @@ def ranked_scores(picks: list[list[float]]) -> np.ndarray:
 
 
 def experts(
-    local: np.ndarray, pooled: np.ndarray, day: int, side: int, known_open: int | None
+    local: np.ndarray, pooled: np.ndarray, transitions: np.ndarray,
+    day: int, side: int, known_open: int | None,
 ) -> dict[str, np.ndarray]:
     last_open, last_close = local[-1, 1:]
     recent = np.bincount(local[-30:, side], minlength=10)
@@ -50,6 +51,8 @@ def experts(
     repeat[last_open] += 0.02 if side == 1 else -0.01
     if side == 2:
         repeat[last_close] -= 0.02
+    own_delta = np.roll(frequency(transitions[:, (side - 1) * 2]), local[-1, side])
+    other_delta = np.roll(frequency(transitions[:, (side - 1) * 2 + 1]), local[-1, 3 - side])
     result = {
         "local_frequency": frequency(local[:, side]),
         "pooled_frequency": frequency(pooled[:, side]),
@@ -58,6 +61,7 @@ def experts(
         "cold30": (recent.max() + 1 - recent) / (10 * (recent.max() + 1) - sum(recent)),
         "transition": frequency(transition),
         "repeat": repeat / sum(repeat),
+        "pooled_previous_delta": 0.75 * own_delta + 0.25 * other_delta,
     }
     if known_open is not None:
         result["known_open"] = frequency(local[local[:, 1] == known_open, 2])
@@ -81,6 +85,14 @@ def interval(weekly: dict[int, tuple[int, int]]) -> list[float] | None:
 def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
     groups = defaultdict(list)
     pooled = np.concatenate(list(charts.values()))
+    transitions = np.concatenate([
+        np.column_stack((
+            chart[1:, 0], (chart[1:, 1] - chart[:-1, 1]) % 10,
+            (chart[1:, 1] - chart[:-1, 2]) % 10, (chart[1:, 2] - chart[:-1, 2]) % 10,
+            (chart[1:, 2] - chart[:-1, 1]) % 10,
+        ))
+        for chart in charts.values()
+    ])
     for row in rows:
         groups[row["date"]].append(row)
     running = defaultdict(lambda: defaultdict(float))
@@ -88,6 +100,7 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
     for iso, events in sorted(groups.items()):
         day = date.fromisoformat(iso).toordinal()
         recent_pool = pooled[(pooled[:, 0] < day) & (pooled[:, 0] >= day - 365)]
+        prior_transitions = transitions[(transitions[:, 0] < day) & (transitions[:, 0] >= day - 730), 1:]
         updates = defaultdict(lambda: defaultdict(list))
         for row in sorted(events, key=lambda event: event["market"]):
             market = row["market"]
@@ -97,7 +110,7 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
             for i, channel in enumerate(("open", "close_pre", "close_known")):
                 side, actual = (1, actual_open) if i == 0 else (2, actual_close)
                 base = ranked_scores(row["v2"][i])
-                models = experts(local, recent_pool, day, side, actual_open if i == 2 else None)
+                models = experts(local, recent_pool, prior_transitions, day, side, actual_open if i == 2 else None)
                 models["native"] = ranked_scores(row["native"][side - 1])
                 forecasts = {"v2": base, **models}
                 for name, scores in models.items():
@@ -130,6 +143,7 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
         scored = [item for events in markets.values() for item in events]
         tables = {}
         for block, (start, end) in {
+            "primary": ("2026-04-01", "2026-11-26"),
             "development": ("2026-04-01", "2026-08-31"),
             "validation": ("2026-09-01", "2026-10-31"),
             "late": ("2026-11-01", "2026-11-26"),
@@ -157,10 +171,12 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chart", type=Path)
-    parser.add_argument("replay", type=Path)
+    parser.add_argument("replay", type=Path, nargs="+")
     args = parser.parse_args()
-    with args.replay.open(encoding="utf-8-sig") as source:
-        rows = [json.loads(line) for line in source if line.strip()]
+    rows = []
+    for path in args.replay:
+        with path.open(encoding="utf-8-sig") as source:
+            rows.extend(json.loads(line) for line in source if line.strip())
     keys = {(row["market"], row["date"]) for row in rows}
     if not rows or len(keys) != len(rows):
         raise ValueError("Expected a nonempty replay with one forecast per market and date")
