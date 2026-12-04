@@ -142,3 +142,12 @@ Across 36 rules per forecast, I tested penalties for repeatedly choosing the sam
 python research/v2_weekday_1000/top40_sutta_mix.py sutta-mix.json replay.jsonl fresh.jsonl
 python research/v2_weekday_1000/test_top40_sutta_mix.py
 ```
+
+### Replacing panels within their Sutta groups
+
+I tested 32 rules per forecast that keep each slot's Sutta digit, with an option to also preserve its SP, DP or triple type. The selected Open rule protects the first 32 picks and adjusts the last eight using same-weekday exact-panel counts, backed by earlier market and pooled frequencies. It gained 6/688 in development, 8/673 in selection, 1/252 in the later audit and 1/35 on December 2–4. The selected post-Open Close rule gained 7/673 in selection, lost 2/252 on the later audit and tied on December 2–4. The Open rule advances as `weekdaySutta40` in prospective registries alongside the production list. The Close results do not support a production change. [Paired within-Sutta results](../backtest_reports/2026-12-04/panel-top40-within-sutta-results.json)
+
+```powershell
+python research/v2_weekday_1000/top40_within_sutta.py within-sutta.json backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz replay.jsonl fresh.jsonl
+python research/v2_weekday_1000/test_top40_within_sutta.py
+```
