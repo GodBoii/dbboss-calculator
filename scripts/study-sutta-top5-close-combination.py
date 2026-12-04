@@ -13,8 +13,8 @@ EARLIER = runpy.run_path(str(Path(__file__).with_name("verify-sutta-top5-earlier
 LAGS, STUDY = EARLIER["LAGS"], EARLIER["STUDY"]
 
 
-def one_draw_offsets(rows: list[dict], charts: dict) -> np.ndarray:
-    transitions = STUDY["pooled_transitions"](charts)
+def one_draw_offsets(rows: list[dict], charts: dict, pool: dict | None = None) -> np.ndarray:
+    transitions = STUDY["pooled_transitions"](charts if pool is None else pool)
     predictions = []
     for row in rows:
         day = date.fromisoformat(row["date"]).toordinal()
