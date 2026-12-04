@@ -165,7 +165,8 @@ for (const channel of channels) {
   const names = [...new Set(events.flatMap(row => Object.keys(row[channel].hits)))].sort()
   const comparisons = Object.fromEntries(names.map(name => [name, Object.fromEntries(
     Object.entries(byPeriod).map(([period, rows]) => [period, summarize(rows, channel, name)]))]))
-  const candidates = names.filter(name => !["proportional40", "prefix40"].includes(name) && !name.endsWith("60") && name !== "fitted40")
+  const candidates = names.filter(name => !["proportional40", "prefix40", "production40", "blend40", "unrestricted40", "fitted40"].includes(name)
+    && !name.endsWith("60"))
   const gain = (name, period) => comparisons[name][period].wins - comparisons[name][period].losses
   const eligible = candidates.filter(name => gain(name, "development") >= 0 && gain(name, "selection") > 0)
   const selected = eligible.sort((a, b) => gain(b, "selection") - gain(a, "selection") || gain(b, "development") - gain(a, "development"))[0]
