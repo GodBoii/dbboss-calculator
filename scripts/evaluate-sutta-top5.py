@@ -69,8 +69,9 @@ def experts(
     return result
 
 
-def hit(scores: np.ndarray, actual: int) -> int:
-    return int(actual in np.argsort(-scores, kind="stable")[:5])
+def hit(scores: np.ndarray, actual: int, tie_break: np.ndarray | None = None) -> int:
+    ordering = np.argsort(-scores, kind="stable") if tie_break is None else np.lexsort((-tie_break, -scores))
+    return int(actual in ordering[:5])
 
 
 def interval(weekly: dict[int, tuple[int, int]]) -> list[float] | None:
@@ -80,6 +81,17 @@ def interval(weekly: dict[int, tuple[int, int]]) -> list[float] | None:
     samples = np.random.default_rng(42).integers(len(blocks), size=(8000, len(blocks)))
     gains, totals = blocks[samples].sum(axis=1).T
     return np.round(np.percentile(100 * gains / totals, [2.5, 97.5]), 2).tolist()
+
+
+def select_candidate(models: dict) -> str:
+    def gain(name: str, block: str) -> int:
+        result = models[name].get(block)
+        return result["hits"] - result["v2_hits"] if result else 0
+
+    eligible = sorted(name for name in models
+                      if gain(name, "development") >= 0 and gain(name, "validation") > 0)
+    return max(eligible, key=lambda name: (gain(name, "validation"), gain(name, "development")),
+               default="v2")
 
 
 def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
@@ -96,12 +108,14 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
     for row in rows:
         groups[row["date"]].append(row)
     running = defaultdict(lambda: defaultdict(float))
+    rank_counts = defaultdict(lambda: np.zeros(10))
     results = defaultdict(lambda: defaultdict(list))
     for iso, events in sorted(groups.items()):
         day = date.fromisoformat(iso).toordinal()
         recent_pool = pooled[(pooled[:, 0] < day) & (pooled[:, 0] >= day - 365)]
         prior_transitions = transitions[(transitions[:, 0] < day) & (transitions[:, 0] >= day - 730), 1:]
         updates = defaultdict(lambda: defaultdict(list))
+        ranks_seen = defaultdict(list)
         for row in sorted(events, key=lambda event: event["market"]):
             market = row["market"]
             local = charts[market]
@@ -126,9 +140,18 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
                     forecasts[f"hedge_{'pooled' if scope == 'global' else 'local'}"] = np.average(
                         list(candidates.values()), axis=0, weights=weights
                     )
+                    ranks_seen[channel, scope].append(
+                        next(rank for rank, (digit, _) in enumerate(row["v2"][i]) if digit == actual)
+                    )
+                order = np.argsort(-base, kind="stable")
+                calibrated = np.empty(10)
+                calibrated[order] = (
+                    50 * base[order] + rank_counts[channel, "global"] + rank_counts[channel, market]
+                )
+                forecasts["rank_calibration"] = calibrated
                 base_hit = hit(base, actual)
                 for name, scores in forecasts.items():
-                    correct = hit(scores, actual)
+                    correct = hit(scores, actual, base)
                     results[channel, name][market].append((iso, correct, base_hit))
                     if name in candidates:
                         for scope in ("global", market):
@@ -137,6 +160,8 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray]) -> dict:
         for key, models in updates.items():
             for name, gains in models.items():
                 running[key][name] = 0.98 * running[key][name] + 0.15 * float(np.mean(gains))
+        for key, ranks in ranks_seen.items():
+            rank_counts[key] = 0.98 * rank_counts[key] + np.bincount(ranks, minlength=10) / len(ranks)
 
     output = defaultdict(dict)
     for (channel, model), markets in results.items():
@@ -180,7 +205,9 @@ def main() -> None:
     keys = {(row["market"], row["date"]) for row in rows}
     if not rows or len(keys) != len(rows):
         raise ValueError("Expected a nonempty replay with one forecast per market and date")
-    print(json.dumps(evaluate(rows, read_charts(args.chart)), indent=2))
+    scores = evaluate(rows, read_charts(args.chart))
+    choices = {channel: select_candidate(models) for channel, models in scores.items()}
+    print(json.dumps({"selection": choices, "scores": scores}, indent=2))
 
 
 if __name__ == "__main__":
