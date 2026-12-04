@@ -82,3 +82,13 @@ node scripts/study-panel-top40-forward.cjs replay.jsonl fresh.jsonl
 ```
 
 For staggered Close windows, pass previously saved registries after the new output path to record only newly eligible forecasts. Push each batch before its earliest cutoff. The scorer accepts all batches together and rejects duplicate market-date-channel rows.
+
+### Smaller changes at the cutoff
+
+I tested 18 rules that replace at most 4, 8 or 12 of the last picks, depending on agreement among alternate rankings. Half preserved the exact SP, DP and triple counts. No rule qualified for Open or after-Open Close. I also tested 24 relationship adjustments per channel. These compare observed digit overlap, Sutta offsets and panel-kind transitions against the frequency expected from independent pairings of the same historical panels. The Open model used the last completed Open. The after-Open model used only the declared Open as today's input. All transition counts came from earlier dates. No Open variant qualified. After Open, the selected adjusted ranking gained five hits on selection, lost two in the final audit and tied on the December extension. The copy lists retain the current ranking. [Cutoff swap results](../backtest_reports/2026-12-04/panel-top40-cutoff-results.json) · [Transition results](../backtest_reports/2026-12-04/panel-top40-transition-results.json)
+
+```powershell
+node scripts/study-panel-top40-cutoff.cjs replay.jsonl fresh.jsonl
+node --test scripts/test-panel-top40-cutoff.cjs
+python research/v2_weekday_1000/top40_transition.py transition.json backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz replay.jsonl fresh.jsonl
+```
