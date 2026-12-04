@@ -51,6 +51,15 @@ class SuttaReplayTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             study["ranked_scores"]([[0, 0.1]] * 10)
 
+    def test_late_results_do_not_choose_the_candidate(self) -> None:
+        def results(development: int, validation: int, late: int) -> dict:
+            return {block: {"hits": hits, "v2_hits": 5}
+                    for block, hits in zip(("development", "validation", "late"), (development, validation, late))}
+
+        models = {"v2": results(5, 5, 5), "selected": results(6, 6, 0),
+                  "late_winner": results(6, 5, 10), "development_loss": results(4, 10, 10)}
+        self.assertEqual(study["select_candidate"](models), "selected")
+
 
 if __name__ == "__main__":
     unittest.main()
