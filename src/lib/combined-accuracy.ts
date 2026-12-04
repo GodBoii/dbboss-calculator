@@ -18,6 +18,7 @@ export interface CombinedSuttaAccuracy {
 export function buildCombinedSuttaAccuracy(
   market: string, records: PanelRecord[], allMarkets: Record<string, PanelRecord[]>, count: number,
   knownCache = new Map<string, CombinedAnalysis>(),
+  adjustedOpenInput: "panel" | "sutta" = "panel",
 ): CombinedSuttaAccuracy | null {
   const legal = new Set(ALL_PANELS)
   const dated = records.map((record) => ({ record, date: getRecordISODate(record) }))
@@ -39,12 +40,15 @@ export function buildCombinedSuttaAccuracy(
     const target = new Date(`${date}T12:00:00+05:30`)
     const pre = buildCombinedAnalysis(market, prior, priorMarkets, target)
     const known = knownCache.get(date) ?? buildCombinedAnalysis(market, prior, priorMarkets, target, record.openSutta, record.openPanel)
-    if (pre.status !== "ready" || known.status !== "ready") continue
+    const actualOpen = calculateSutta(record.openPanel), actualClose = calculateSutta(record.closePanel)
+    const adjusted = adjustedOpenInput === "sutta"
+      ? buildCombinedAnalysis(market, prior, priorMarkets, target, actualOpen)
+      : known
+    if (pre.status !== "ready" || known.status !== "ready" || adjusted.status !== "ready") continue
     if (pre.prediction.panelShortlist40?.open.includes(record.openPanel)) panelHits.open++
     if (pre.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.close++
     if (known.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.adjustedClose++
-    const op = pre.open.suttas.slice(0, count), cl = pre.close.suttas.slice(0, count), adj = known.close.suttas.slice(0, count)
-    const actualOpen = calculateSutta(record.openPanel), actualClose = calculateSutta(record.closePanel)
+    const op = pre.open.suttas.slice(0, count), cl = pre.close.suttas.slice(0, count), adj = adjusted.close.suttas.slice(0, count)
     const actualJodi = `${actualOpen}${actualClose}`
     const observations = { open: op.some((p) => p.sutta === actualOpen), close: cl.some((p) => p.sutta === actualClose), adjustedClose: adj.some((p) => p.sutta === actualClose), jodi: buildJodis(op, cl).includes(actualJodi), adjustedJodi: buildJodis(op, adj).includes(actualJodi) }
     for (const key of keys) { totals[key]++; if (observations[key]) correct[key]++ }
