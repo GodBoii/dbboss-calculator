@@ -92,3 +92,19 @@ node scripts/study-panel-top40-cutoff.cjs replay.jsonl fresh.jsonl
 node --test scripts/test-panel-top40-cutoff.cjs
 python research/v2_weekday_1000/top40_transition.py transition.json backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz replay.jsonl fresh.jsonl
 ```
+
+### Learned cutoff ranking
+
+A regularized conditional ranker fit on July–August draws where the actual panel was among the eligible replacements. The experiment compared keeping the first 24, 28, 32 or 36 existing picks. The model used ranks from the frequency and V2 experts. After Open it also used the observed Open panel and the ranked Close lists before and after its declaration. The learning features excluded the outcome being predicted. September–October selected each model and configuration. Later dates never changed the fits or selection.
+
+| Forecast | September–October | November–December 1 | December 2–4 |
+| --- | ---: | ---: | ---: |
+| Open, keep the first 32 | 179→182 / 673 | 57→56 / 252 | 9→9 / 35 |
+| Close after Open, keep the first 36 | 206→212 / 673 | 66→68 / 252 | 15→14 / 35 |
+
+The selected post-Open rule was the strongest of these candidates across the selection and audit blocks, but the last 35 draws provide no confirmation. The research file preserves the fitted coefficients for every variant. The December 5 live batch was already frozen before this study. Its forecasts and the production copies were left as recorded. [Trained cutoff results](../backtest_reports/2026-12-04/panel-top40-learned-cutoff-results.json)
+
+```powershell
+python research/v2_weekday_1000/top40_learned_cutoff.py learned-cutoff.json replay.jsonl fresh.jsonl
+python research/v2_weekday_1000/test_top40_learned_cutoff.py
+```
