@@ -84,6 +84,14 @@ A separate model fit used 15,894 draws dated 2020–2025 across 11 markets, afte
 
 Additional training history improved the aggregate pre-Open Close result by 2.56 points, with a weekly interval of −0.28 to +5.41. Its late loss and the weak results for Open and after-Open Close leave the registered candidates as the forward comparison. The [context and transfer results](sutta-top5-context-results.json) include every recipe and paired count.
 
+## Previous-date cross-market signals
+
+The cross-market study estimated modulo-ten offsets using other markets' Open and Close digits from the previous calendar date. Each offset estimate used a rolling 365-day window, subtracted the expected counts implied by the markets' separate digit frequencies, and required at least 60 matched draws. Missing prior-day data contributed no signal. The study avoided any assumption about the order of publication within the target date.
+
+A 50% blend with V2 added 23 of 2,577 Close-before-Open hits, including ten in late November. Adding one quarter of the cross-market rank to the frozen Close-before-Open candidate produced 1,351 hits versus 1,276 for V2, a gain of 2.91 points. Its paired weekly interval was +0.34 to +5.61 points. The blend lost four hits in late November, and validation favored the already registered candidate by two hits. Both Open blends and both after-Open blends lost hits relative to their registered candidates on the full replay. The [cross-market results](sutta-top5-cross-market-results.json) are exploratory and reuse the earlier dates.
+
+The registered recipes disagree with V2 on whether a draw hits in about 18% of Open, 50% of Close-before-Open and 36% of Close-after-Open forecasts in the primary replay. At those rates, an independent-draw normal approximation for 80% power at a true three-point gain, with a two-sided 5% family error across three comparisons, gives about 2,100, 5,800 and 4,100 paired draws respectively. These counts give the scale of the forward comparison. Market and time dependence affect precision, so the paired weekly analysis still matters.
+
 ## Reproduction
 
 ```powershell
@@ -96,6 +104,8 @@ python scripts/evaluate-sutta-top5.py $chart "$env:TEMP/sutta-top5-main.jsonl" "
 python scripts/study-sutta-top5-context.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/study-sutta-top5-transfer.py $chart backtest_reports/2026-12-04/sutta-top5-transfer-source.json.gz "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-context.py
+python scripts/study-sutta-top5-cross-market.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-cross-market.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
