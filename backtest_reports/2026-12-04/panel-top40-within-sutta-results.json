@@ -1,0 +1,2386 @@
+{
+  "open": {
+    "selected": {
+      "group": "sutta_kind",
+      "protected": 32,
+      "feature": "weekday",
+      "weight": 0.75,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "baseline": 217,
+          "hits": 223,
+          "wins": 11,
+          "losses": 5
+        },
+        "selection": {
+          "draws": 673,
+          "baseline": 179,
+          "hits": 187,
+          "wins": 12,
+          "losses": 4
+        },
+        "audit": {
+          "draws": 252,
+          "baseline": 57,
+          "hits": 58,
+          "wins": 4,
+          "losses": 3
+        },
+        "extension": {
+          "draws": 35,
+          "baseline": 9,
+          "hits": 10,
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    "variants": [
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 0,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 179,
+            "wins": 1,
+            "losses": 1
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 217,
+            "wins": 1,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 179,
+            "wins": 6,
+            "losses": 6
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 0,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 220,
+            "wins": 6,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 179,
+            "wins": 3,
+            "losses": 3
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 58,
+            "wins": 2,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 219,
+            "wins": 3,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 5,
+            "losses": 4
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 225,
+            "wins": 16,
+            "losses": 8
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 185,
+            "wins": 14,
+            "losses": 8
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 3,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 218,
+            "wins": 20,
+            "losses": 19
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 182,
+            "wins": 17,
+            "losses": 14
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 61,
+            "wins": 7,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 11,
+            "wins": 2,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 226,
+            "wins": 21,
+            "losses": 12
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 185,
+            "wins": 18,
+            "losses": 12
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 59,
+            "wins": 7,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 2,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 219,
+            "wins": 19,
+            "losses": 17
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 181,
+            "wins": 19,
+            "losses": 17
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 5,
+            "losses": 7
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 0,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 217,
+            "wins": 1,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 6,
+            "losses": 5
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 0,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 219,
+            "wins": 5,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 3,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 58,
+            "wins": 2,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 217,
+            "wins": 2,
+            "losses": 2
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 181,
+            "wins": 4,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 2,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 226,
+            "wins": 12,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 183,
+            "wins": 11,
+            "losses": 7
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 3,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 228,
+            "wins": 15,
+            "losses": 4
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 12,
+            "losses": 11
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 58,
+            "wins": 4,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 226,
+            "wins": 14,
+            "losses": 5
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 185,
+            "wins": 12,
+            "losses": 6
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 60,
+            "wins": 7,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 225,
+            "wins": 13,
+            "losses": 5
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 182,
+            "wins": 14,
+            "losses": 11
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 4,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 0,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 179,
+            "wins": 1,
+            "losses": 1
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 217,
+            "wins": 1,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 184,
+            "wins": 6,
+            "losses": 1
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 0,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 219,
+            "wins": 5,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 3,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 1,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 220,
+            "wins": 4,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 182,
+            "wins": 5,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 1,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 225,
+            "wins": 16,
+            "losses": 8
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 186,
+            "wins": 14,
+            "losses": 7
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 2,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 218,
+            "wins": 19,
+            "losses": 18
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 184,
+            "wins": 17,
+            "losses": 12
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 59,
+            "wins": 5,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 11,
+            "wins": 2,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 225,
+            "wins": 19,
+            "losses": 11
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 187,
+            "wins": 18,
+            "losses": 10
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 4,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 2,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 220,
+            "wins": 18,
+            "losses": 15
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 181,
+            "wins": 18,
+            "losses": 16
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 54,
+            "wins": 2,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 216,
+            "wins": 0,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 180,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 217,
+            "wins": 1,
+            "losses": 1
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 185,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 0,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 218,
+            "wins": 4,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 181,
+            "wins": 3,
+            "losses": 1
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 1,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 217,
+            "wins": 2,
+            "losses": 2
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 182,
+            "wins": 4,
+            "losses": 1
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 1,
+            "losses": 1
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 225,
+            "wins": 11,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 184,
+            "wins": 11,
+            "losses": 6
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 2,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 227,
+            "wins": 13,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 182,
+            "wins": 12,
+            "losses": 9
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 57,
+            "wins": 3,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 223,
+            "wins": 11,
+            "losses": 5
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 187,
+            "wins": 12,
+            "losses": 4
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 58,
+            "wins": 4,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 217,
+            "hits": 225,
+            "wins": 12,
+            "losses": 4
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 179,
+            "hits": 183,
+            "wins": 14,
+            "losses": 10
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 57,
+            "hits": 55,
+            "wins": 1,
+            "losses": 3
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 9,
+            "hits": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      }
+    ]
+  },
+  "known": {
+    "selected": {
+      "group": "sutta",
+      "protected": 32,
+      "feature": "recent",
+      "weight": 0.25,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "baseline": 202,
+          "hits": 203,
+          "wins": 5,
+          "losses": 4
+        },
+        "selection": {
+          "draws": 673,
+          "baseline": 206,
+          "hits": 213,
+          "wins": 9,
+          "losses": 2
+        },
+        "audit": {
+          "draws": 252,
+          "baseline": 66,
+          "hits": 64,
+          "wins": 2,
+          "losses": 4
+        },
+        "extension": {
+          "draws": 35,
+          "baseline": 15,
+          "hits": 15,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "variants": [
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 201,
+            "wins": 2,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 207,
+            "wins": 4,
+            "losses": 3
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 200,
+            "wins": 5,
+            "losses": 7
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 209,
+            "wins": 9,
+            "losses": 6
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 2,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 199,
+            "wins": 7,
+            "losses": 10
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 200,
+            "wins": 6,
+            "losses": 12
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 3,
+            "losses": 10
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 9,
+            "losses": 12
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 199,
+            "wins": 9,
+            "losses": 12
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 13,
+            "losses": 17
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 63,
+            "wins": 3,
+            "losses": 6
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 185,
+            "wins": 21,
+            "losses": 38
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 188,
+            "wins": 20,
+            "losses": 38
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 9,
+            "losses": 10
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 1,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 196,
+            "wins": 23,
+            "losses": 29
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 192,
+            "wins": 20,
+            "losses": 34
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 8,
+            "losses": 10
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 187,
+            "wins": 17,
+            "losses": 32
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 200,
+            "wins": 24,
+            "losses": 30
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 7,
+            "losses": 9
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 201,
+            "wins": 2,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 208,
+            "wins": 4,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 203,
+            "wins": 5,
+            "losses": 4
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 213,
+            "wins": 9,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 2,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 200,
+            "wins": 6,
+            "losses": 8
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 6,
+            "losses": 8
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 3,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 198,
+            "wins": 3,
+            "losses": 7
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 205,
+            "wins": 7,
+            "losses": 8
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 200,
+            "wins": 6,
+            "losses": 8
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 9,
+            "losses": 11
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 14,
+            "losses": 19
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 200,
+            "wins": 13,
+            "losses": 19
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 6,
+            "losses": 7
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 200,
+            "wins": 16,
+            "losses": 18
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 197,
+            "wins": 11,
+            "losses": 20
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 6,
+            "losses": 8
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 195,
+            "wins": 11,
+            "losses": 18
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 201,
+            "wins": 15,
+            "losses": 20
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 4,
+            "losses": 6
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 201,
+            "wins": 2,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 207,
+            "wins": 4,
+            "losses": 3
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 201,
+            "wins": 5,
+            "losses": 6
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 208,
+            "wins": 8,
+            "losses": 6
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 2,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 201,
+            "wins": 6,
+            "losses": 7
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 201,
+            "wins": 6,
+            "losses": 11
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 196,
+            "wins": 3,
+            "losses": 9
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 9,
+            "losses": 11
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 7,
+            "losses": 12
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 13,
+            "losses": 17
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 63,
+            "wins": 3,
+            "losses": 6
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 187,
+            "wins": 20,
+            "losses": 35
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 192,
+            "wins": 19,
+            "losses": 33
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 66,
+            "wins": 9,
+            "losses": 9
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 1,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 197,
+            "wins": 21,
+            "losses": 26
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 196,
+            "wins": 22,
+            "losses": 32
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 7,
+            "losses": 9
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 24,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 188,
+            "wins": 15,
+            "losses": 29
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 23,
+            "losses": 27
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 63,
+            "wins": 6,
+            "losses": 9
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 201,
+            "wins": 2,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 208,
+            "wins": 4,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 204,
+            "wins": 5,
+            "losses": 3
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 212,
+            "wins": 8,
+            "losses": 2
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 2,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 200,
+            "wins": 5,
+            "losses": 7
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 205,
+            "wins": 6,
+            "losses": 7
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 3,
+            "losses": 4
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.25,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 199,
+            "wins": 3,
+            "losses": 6
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 206,
+            "wins": 7,
+            "losses": 7
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "overall",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 199,
+            "wins": 5,
+            "losses": 8
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 204,
+            "wins": 9,
+            "losses": 11
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 3,
+            "losses": 5
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "recent",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 199,
+            "wins": 15,
+            "losses": 18
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 202,
+            "wins": 12,
+            "losses": 16
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 65,
+            "wins": 6,
+            "losses": 7
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "weekday",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 199,
+            "wins": 14,
+            "losses": 17
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 200,
+            "wins": 13,
+            "losses": 19
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 64,
+            "wins": 5,
+            "losses": 7
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "group": "sutta_kind",
+        "protected": 32,
+        "feature": "conditioned",
+        "weight": 0.75,
+        "periods": {
+          "development": {
+            "draws": 688,
+            "baseline": 202,
+            "hits": 194,
+            "wins": 9,
+            "losses": 17
+          },
+          "selection": {
+            "draws": 673,
+            "baseline": 206,
+            "hits": 203,
+            "wins": 15,
+            "losses": 18
+          },
+          "audit": {
+            "draws": 252,
+            "baseline": 66,
+            "hits": 63,
+            "wins": 3,
+            "losses": 6
+          },
+          "extension": {
+            "draws": 35,
+            "baseline": 15,
+            "hits": 14,
+            "wins": 0,
+            "losses": 1
+          }
+        }
+      }
+    ]
+  }
+}
