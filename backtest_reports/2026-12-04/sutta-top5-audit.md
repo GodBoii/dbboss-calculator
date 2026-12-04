@@ -110,6 +110,12 @@ Each specialist nominated one digit outside V2's Top 5 to replace its fifth pick
 
 The selected local Open policy gained six hits on 2,577 draws and lost two in the 49-draw extension. Swapping in the native expert's preferred digit gained 39 pre-Open Close hits, or 1.51 points, with a weekly interval of 0.00 to +3.13 points. It tied V2 in late November and lost two hits in the extension. Neither online policy changed any after-Open Close forecast, and none of the unconditional swaps improved that endpoint on the primary replay. [Fifth-pick results](sutta-top5-boundary-results.json)
 
+## Close conditioning on the full Open panel
+
+V2 gained 51 hits on 2,577 paired draws when it received the full Open panel, rising from 1,276 before Open to 1,327 after Open. The lift was concentrated in April–October. In late November the ranking after Open lost four hits relative to the ranking before Open.
+
+The specialist estimated Close frequencies from the two years before each target. It tested whether a known Open's panel kind, digit overlap, or exact panel adds information within the same Open Sutta. The Sutta-only specialist lost 28 hits versus V2 after Open. Adding shared digits recovered 12 of those hits. Kind and exact-panel conditioning lost 43 and 56 hits versus V2 when used alone. Retaining three quarters of the V2 rank brought the best blend within two hits of V2. A blend with the before-Open V2 rank gained three primary hits and lost twelve in development. No recipe cleared both development and validation. [Full Open panel results](sutta-top5-open-panel-results.json)
+
 ## Reproduction
 
 ```powershell
@@ -126,6 +132,8 @@ python scripts/study-sutta-top5-cross-market.py $chart "$env:TEMP/sutta-top5-mai
 python scripts/test-study-sutta-top5-cross-market.py
 python scripts/study-sutta-top5-boundary.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-boundary.py
+python scripts/study-sutta-top5-open-panel.py --charts $chart --replays "$env:TEMP/sutta-top5-main.jsonl"
+python scripts/test-study-sutta-top5-open-panel.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
