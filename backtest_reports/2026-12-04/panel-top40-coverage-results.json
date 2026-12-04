@@ -1,0 +1,1786 @@
+{
+  "open": {
+    "coverage": {
+      "development": {
+        "n": 688,
+        "base_hits": 217,
+        "union_hits": 414,
+        "extra_reachable": 197,
+        "mean_union_size": 96.93168604651163
+      },
+      "selection": {
+        "n": 673,
+        "base_hits": 179,
+        "union_hits": 386,
+        "extra_reachable": 207,
+        "mean_union_size": 96.66419019316493
+      },
+      "audit": {
+        "n": 252,
+        "base_hits": 57,
+        "union_hits": 135,
+        "extra_reachable": 78,
+        "mean_union_size": 97.04761904761905
+      },
+      "extension": {
+        "n": 35,
+        "base_hits": 9,
+        "union_hits": 21,
+        "extra_reachable": 12,
+        "mean_union_size": 96.17142857142858
+      }
+    },
+    "selected": null,
+    "variants": [
+      {
+        "lookback_days": 45,
+        "protected": 0,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 216,
+            "wins": 14,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 8,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 59,
+            "wins": 8,
+            "losses": 6
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 0,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 26,
+            "losses": 25
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 170,
+            "wins": 20,
+            "losses": 29
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 63,
+            "wins": 16,
+            "losses": 10
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 10,
+            "wins": 2,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 24,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 216,
+            "wins": 14,
+            "losses": 15
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 8,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 59,
+            "wins": 8,
+            "losses": 6
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 24,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 217,
+            "wins": 23,
+            "losses": 23
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 20,
+            "losses": 28
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 63,
+            "wins": 16,
+            "losses": 10
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 10,
+            "wins": 2,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 32,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 220,
+            "wins": 13,
+            "losses": 10
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 8,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 59,
+            "wins": 8,
+            "losses": 6
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 32,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 220,
+            "wins": 16,
+            "losses": 13
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 19,
+            "losses": 27
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 59,
+            "wins": 11,
+            "losses": 9
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 36,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 217,
+            "wins": 8,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 7,
+            "losses": 15
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 60,
+            "wins": 8,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 36,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 217,
+            "wins": 9,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 169,
+            "wins": 10,
+            "losses": 20
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 60,
+            "wins": 8,
+            "losses": 5
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 0,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 214,
+            "wins": 11,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 174,
+            "wins": 5,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 0,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 219,
+            "wins": 25,
+            "losses": 23
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 174,
+            "wins": 14,
+            "losses": 19
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 60,
+            "wins": 5,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 24,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 214,
+            "wins": 11,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 174,
+            "wins": 5,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 24,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 22,
+            "losses": 21
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 175,
+            "wins": 14,
+            "losses": 18
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 60,
+            "wins": 5,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 32,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 10,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 174,
+            "wins": 5,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 32,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 222,
+            "wins": 16,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 176,
+            "wins": 14,
+            "losses": 17
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 60,
+            "wins": 5,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 1,
+            "losses": 1
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 36,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 216,
+            "wins": 7,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 175,
+            "wins": 5,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 36,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 10,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 170,
+            "wins": 6,
+            "losses": 15
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 60,
+            "wins": 5,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 10,
+            "wins": 1,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 0,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 214,
+            "wins": 11,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 173,
+            "wins": 4,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 0,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 219,
+            "wins": 25,
+            "losses": 23
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 171,
+            "wins": 13,
+            "losses": 21
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 24,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 214,
+            "wins": 11,
+            "losses": 14
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 173,
+            "wins": 4,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 24,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 22,
+            "losses": 21
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 172,
+            "wins": 13,
+            "losses": 20
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 32,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 10,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 173,
+            "wins": 4,
+            "losses": 10
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 32,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 222,
+            "wins": 16,
+            "losses": 11
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 174,
+            "wins": 13,
+            "losses": 18
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 36,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 216,
+            "wins": 7,
+            "losses": 8
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 174,
+            "wins": 4,
+            "losses": 9
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 36,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 217,
+            "hit": 218,
+            "wins": 10,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 179,
+            "hit": 168,
+            "wins": 5,
+            "losses": 16
+          },
+          "audit": {
+            "n": 252,
+            "base": 57,
+            "hit": 56,
+            "wins": 1,
+            "losses": 2
+          },
+          "extension": {
+            "n": 35,
+            "base": 9,
+            "hit": 9,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      }
+    ]
+  },
+  "known": {
+    "coverage": {
+      "development": {
+        "n": 688,
+        "base_hits": 202,
+        "union_hits": 449,
+        "extra_reachable": 247,
+        "mean_union_size": 109.50872093023256
+      },
+      "selection": {
+        "n": 673,
+        "base_hits": 206,
+        "union_hits": 450,
+        "extra_reachable": 244,
+        "mean_union_size": 109.2184249628529
+      },
+      "audit": {
+        "n": 252,
+        "base_hits": 66,
+        "union_hits": 168,
+        "extra_reachable": 102,
+        "mean_union_size": 109.6547619047619
+      },
+      "extension": {
+        "n": 35,
+        "base_hits": 15,
+        "union_hits": 23,
+        "extra_reachable": 8,
+        "mean_union_size": 111.05714285714286
+      }
+    },
+    "selected": {
+      "lookback_days": 45,
+      "protected": 36,
+      "weight": 0.5,
+      "periods": {
+        "development": {
+          "n": 688,
+          "base": 202,
+          "hit": 202,
+          "wins": 2,
+          "losses": 2
+        },
+        "selection": {
+          "n": 673,
+          "base": 206,
+          "hit": 209,
+          "wins": 3,
+          "losses": 0
+        },
+        "audit": {
+          "n": 252,
+          "base": 66,
+          "hit": 65,
+          "wins": 0,
+          "losses": 1
+        },
+        "extension": {
+          "n": 35,
+          "base": 15,
+          "hit": 13,
+          "wins": 0,
+          "losses": 2
+        }
+      }
+    },
+    "variants": [
+      {
+        "lookback_days": 45,
+        "protected": 0,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 212,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 0,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 198,
+            "wins": 5,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 212,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 14,
+            "wins": 1,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 24,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 212,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 24,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 198,
+            "wins": 5,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 212,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 14,
+            "wins": 1,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 32,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 212,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 32,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 199,
+            "wins": 4,
+            "losses": 7
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 212,
+            "wins": 6,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 14,
+            "wins": 1,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 36,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 202,
+            "wins": 2,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 209,
+            "wins": 3,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 45,
+        "protected": 36,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 201,
+            "wins": 3,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 209,
+            "wins": 3,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 13,
+            "wins": 0,
+            "losses": 2
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 0,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 0,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 198,
+            "wins": 5,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 24,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 24,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 198,
+            "wins": 5,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 32,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 32,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 199,
+            "wins": 4,
+            "losses": 7
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 36,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 202,
+            "wins": 2,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 90,
+        "protected": 36,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 201,
+            "wins": 3,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 0,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 0,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 198,
+            "wins": 5,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 24,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 24,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 198,
+            "wins": 5,
+            "losses": 9
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 32,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 200,
+            "wins": 3,
+            "losses": 5
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 32,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 199,
+            "wins": 4,
+            "losses": 7
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 36,
+        "weight": 0.5,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 202,
+            "wins": 2,
+            "losses": 2
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      },
+      {
+        "lookback_days": 180,
+        "protected": 36,
+        "weight": 1.0,
+        "periods": {
+          "development": {
+            "n": 688,
+            "base": 202,
+            "hit": 201,
+            "wins": 3,
+            "losses": 4
+          },
+          "selection": {
+            "n": 673,
+            "base": 206,
+            "hit": 207,
+            "wins": 1,
+            "losses": 0
+          },
+          "audit": {
+            "n": 252,
+            "base": 66,
+            "hit": 65,
+            "wins": 0,
+            "losses": 1
+          },
+          "extension": {
+            "n": 35,
+            "base": 15,
+            "hit": 15,
+            "wins": 0,
+            "losses": 0
+          }
+        }
+      }
+    ]
+  }
+}
