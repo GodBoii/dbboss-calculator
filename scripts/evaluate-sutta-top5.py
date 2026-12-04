@@ -70,8 +70,19 @@ def experts(
 
 
 def hit(scores: np.ndarray, actual: int, tie_break: np.ndarray | None = None) -> int:
+    return int(actual in top_five(scores, tie_break))
+
+
+def top_five(scores: np.ndarray, tie_break: np.ndarray | None = None) -> list[int]:
     ordering = np.argsort(-scores, kind="stable") if tie_break is None else np.lexsort((-tie_break, -scores))
-    return int(actual in ordering[:5])
+    return ordering[:5].tolist()
+
+
+def rank_blend(base: np.ndarray, specialist: np.ndarray, weight: float) -> np.ndarray:
+    order = np.lexsort((-base, -specialist))
+    ranks = np.empty(10)
+    ranks[order] = np.linspace(0.145, 0.055, 10)
+    return (1 - weight) * base + weight * ranks
 
 
 def interval(weekly: dict[int, tuple[int, int]]) -> list[float] | None:
@@ -94,10 +105,8 @@ def select_candidate(models: dict) -> str:
                default="v2")
 
 
-def evaluate(rows: list[dict], charts: dict[str, np.ndarray], refinement: bool = False) -> dict:
-    groups = defaultdict(list)
-    pooled = np.concatenate(list(charts.values()))
-    transitions = np.concatenate([
+def pooled_transitions(charts: dict[str, np.ndarray]) -> np.ndarray:
+    return np.concatenate([
         np.column_stack((
             chart[1:, 0], (chart[1:, 1] - chart[:-1, 1]) % 10,
             (chart[1:, 1] - chart[:-1, 2]) % 10, (chart[1:, 2] - chart[:-1, 2]) % 10,
@@ -105,6 +114,12 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray], refinement: bool =
         ))
         for chart in charts.values()
     ])
+
+
+def evaluate(rows: list[dict], charts: dict[str, np.ndarray], refinement: bool = False) -> dict:
+    groups = defaultdict(list)
+    pooled = np.concatenate(list(charts.values()))
+    transitions = pooled_transitions(charts)
     for row in rows:
         groups[row["date"]].append(row)
     running = defaultdict(lambda: defaultdict(float))
@@ -157,13 +172,9 @@ def evaluate(rows: list[dict], charts: dict[str, np.ndarray], refinement: bool =
                         )
                         specialists.append("delta_with_known_open")
                     for specialist in specialists:
-                        order = np.lexsort((-base, -forecasts[specialist]))
-                        rank_scores = np.empty(10)
-                        rank_scores[order] = np.linspace(0.145, 0.055, 10)
                         for weight in (0.25, 0.5, 0.75):
-                            forecasts[f"rank_blend_{specialist}_{weight}"] = (
-                                (1 - weight) * base + weight * rank_scores
-                            )
+                            forecasts[f"rank_blend_{specialist}_{weight}"] = rank_blend(
+                                base, forecasts[specialist], weight)
                 base_hit = hit(base, actual)
                 for name, scores in forecasts.items():
                     correct = hit(scores, actual, base)
