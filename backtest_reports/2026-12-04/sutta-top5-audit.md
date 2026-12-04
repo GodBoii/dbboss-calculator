@@ -60,6 +60,8 @@ The [first registered batch](sutta-top5-forward-2026-12-05-pre.json) was recorde
 
 The live collector uses the app's dated charts and result board. Each registration records both five-digit lists, the registration time, the draw date, the deadline, the candidate algorithm hash, and digests of the historical inputs. A pre-Open registration requires a dated board entry and no reported target result. The after-Open registration requires the chart and board to agree on the full Open panel and show a pending Close. The cutoff precedes the earlier configured event time by ten minutes. The scorer shows missing outcomes as pending and excludes an after-Open comparison when the registered panel and the final chart disagree. Commit and push each registry before its earliest cutoff so the remote provides evidence that the forecast existed before the draw.
 
+A separate December 2–4 historical replay scored 35 completed app-chart draws after the original December 1 cutoff, including three Supreme Night draws. The frozen forward rules scored 20 versus 21 for Open, 21 versus 19 for Close before Open and 20 versus 19 for Close after Open. It used the December 5 chart capture at 00:01 IST and excluded uncompleted rows. These draws predate the live registration.
+
 ```powershell
 python scripts/forward-sutta-top5.py register pre YYYY-MM-DD registry-pre.json
 python scripts/forward-sutta-top5.py register known YYYY-MM-DD registry-known.json
@@ -67,6 +69,20 @@ python scripts/forward-sutta-top5.py score registry-pre.json registry-known.json
 node --test scripts/test-sutta-top5-live-input.cjs
 python scripts/test-forward-sutta-top5.py
 ```
+
+## Context model and older history
+
+A conditional-logit model assigned weights to each digit's recency, weekday frequency, repeats, modulo-ten offsets and agreement between the V2 and native ranks. Each fit used outcomes from completed calendar weeks before the forecast week. With a 240-draw warmup, 2,288 primary draws were eligible. The selection rule retained V2 for Open and Close after Open. The selected Close-before-Open model went from 1,136 to 1,171 hits, a gain of 1.53 percentage points with a weekly interval of −2.38 to +5.49. It lost three hits in November and four in the 49-draw extension.
+
+A separate model fit used 15,894 draws dated 2020–2025 across 11 markets, after the first 180 complete draws in each market. The archive passed 6,085 full-panel comparisons with the November snapshot. Training used chart features alone. Tests used frozen coefficients and updated those features with strictly earlier rows for each 2026 target. [Earlier chart snapshot](sutta-top5-transfer-source.json.gz)
+
+| Forecast | Selected transfer policy | Primary change | November change | Extension change |
+| --- | --- | ---: | ---: | ---: |
+| Open | Retain V2 | 0 | 0 | 0 |
+| Close before Open | 75% archive rank blend | +66 / 2,577 | −6 / 194 | −7 / 49 |
+| Close after full Open | Archive ranking | +15 / 2,577 | −1 / 194 | 0 / 49 |
+
+Additional training history improved the aggregate pre-Open Close result by 2.56 points, with a weekly interval of −0.28 to +5.41. Its late loss and the weak results for Open and after-Open Close leave the registered candidates as the forward comparison. The [context and transfer results](sutta-top5-context-results.json) include every recipe and paired count.
 
 ## Reproduction
 
@@ -77,9 +93,14 @@ node scripts/replay-sutta-top5.cjs $chart 2026-04-01 2026-11-26 > "$env:TEMP/sut
 node scripts/replay-sutta-top5.cjs $extension 2026-11-27 2026-12-01 > "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/evaluate-sutta-top5.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/evaluate-sutta-top5.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl" --refinement
+python scripts/study-sutta-top5-context.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/study-sutta-top5-transfer.py $chart backtest_reports/2026-12-04/sutta-top5-transfer-source.json.gz "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-context.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
 ```
 
 Use PowerShell 7 for UTF-8 redirected output. Supply market names after the end date to split the replay into independent processes. Pass the resulting files together to the evaluator. The extension uses the recent December snapshot for the production baseline and the original November chart as the common feature source for the added experts, ending November 26.
+
+The context and transfer commands use NumPy and SciPy. The recorded run used NumPy 2.4.5 and SciPy 1.17.1.
