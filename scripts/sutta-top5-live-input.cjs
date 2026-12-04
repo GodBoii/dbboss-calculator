@@ -4,6 +4,7 @@ require("../research/dp_panel_v3/ts-loader.cjs")
 const { GET: scrape } = require("../src/app/api/scrape/route.ts")
 const { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { buildOpenSuttaRanking } = require("../src/lib/sutta-model/production.ts")
 const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
 const { indiaISODate } = require("../src/lib/india-time.ts")
 const { nextExpectedMarketDate } = require("../src/lib/market-history-freshness.ts")
@@ -48,7 +49,7 @@ async function loadCharts() {
   return Object.fromEntries(entries)
 }
 
-async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy) {
+async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false) {
   const histories = await loadCharts()
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
     market, records.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
@@ -106,7 +107,9 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
         before40: before?.prediction.panelShortlist40.close ?? null,
       }]
     })) : undefined
-    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists,
+    const nativeOpen = includeNative
+      ? buildOpenSuttaRanking([], {}, records, market, date).map(pick => pick.sutta) : undefined
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen,
       evidence: board.has(market) ? "dated-board-and-chart" : "early-pre-open-chart" })
   }
   const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
@@ -121,14 +124,14 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
 }
 
 if (require.main === module) {
-  const [mode, target, flag] = process.argv.slice(2)
+  const [mode, target, ...flags] = process.argv.slice(2)
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(target ?? "")
     && new Date(`${target}T00:00:00Z`).toISOString().slice(0, 10) === target
   if (!["pre", "known", "outcomes"].includes(mode) || (mode !== "outcomes" && !validDate)
-    || (flag !== undefined && (mode !== "pre" || flag !== "--early-chart"))) {
-    throw new Error("Usage: node scripts/sutta-top5-live-input.cjs (pre|known) YYYY-MM-DD [--early-chart] | outcomes")
+    || flags.some(flag => mode !== "pre" || !["--early-chart", "--native-open"].includes(flag))) {
+    throw new Error("Usage: node scripts/sutta-top5-live-input.cjs (pre|known) YYYY-MM-DD [--early-chart] [--native-open] | outcomes")
   }
-  liveInput(mode, target, false, flag === "--early-chart").then(value => console.log(JSON.stringify(value))).catch(error => {
+  liveInput(mode, target, false, flags.includes("--early-chart"), flags.includes("--native-open")).then(value => console.log(JSON.stringify(value))).catch(error => {
     console.error(error.message)
     process.exitCode = 1
   })
