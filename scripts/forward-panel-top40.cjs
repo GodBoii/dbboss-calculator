@@ -20,13 +20,14 @@ function mix(primary, secondary) {
 }
 
 function forecastLists(channel, source) {
-  const { production40, legacy60, fitted60, full40, before40 } = source
+  const { production40, legacy60, fitted60, full40, before40, weekdaySutta40 } = source
   const challenger = learnedCutoff(channel, source)
   return {
     production40, legacy60, ...(fitted60 ? { fitted60 } : {}),
     ...(channel === "open" ? { unrestricted40: full40, blend40: mix(production40, full40) } : {}),
     ...(channel === "close_known" ? { blend40: mix(before40, fitted60?.slice(0, 40) ?? full40) } : {}),
     ...(challenger ? { learnedCutoff40: challenger } : {}),
+    ...(weekdaySutta40 ? { weekdaySutta40 } : {}),
   }
 }
 
@@ -67,7 +68,8 @@ function score(registries, charts) {
   for (const result of Object.values(results)) {
     result.comparisons = {}
     for (const [candidate, baseline] of [["production40", "legacy60"], ["production40", "fitted60"],
-      ["unrestricted40", "production40"], ["blend40", "production40"], ["learnedCutoff40", "production40"]]) {
+      ["unrestricted40", "production40"], ["blend40", "production40"], ["learnedCutoff40", "production40"],
+      ["weekdaySutta40", "production40"]]) {
       const paired = result.rows.filter(row => row.hits[candidate] !== undefined && row.hits[baseline] !== undefined)
       result.comparisons[`${candidate} vs ${baseline}`] = {
         draws: paired.length,
