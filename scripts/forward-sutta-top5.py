@@ -15,11 +15,14 @@ import numpy as np
 LIVE_INPUT = Path(__file__).with_name("sutta-top5-live-input.cjs")
 STUDY_PATH = Path(__file__).with_name("evaluate-sutta-top5.py")
 STUDY = runpy.run_path(str(STUDY_PATH))
+COMBINATION_PATH = Path(__file__).with_name("study-sutta-top5-close-combination.py")
+DRAW_LAGS_PATH = Path(__file__).with_name("study-sutta-top5-draw-lags.py")
 POLICIES = {
     "open": "blend_weekday",
     "close_pre": "pooled_previous_delta",
     "close_known": "rank_blend_pooled_previous_delta_0.75",
 }
+BLEND_POLICIES = {"close_pre": "equal_one_and_seven_draw_offsets"}
 
 
 def live_input(*args: str) -> dict:
@@ -33,7 +36,13 @@ def sutta(panel: str) -> int:
     return sum(map(int, panel)) % 10
 
 
-def protocol() -> dict:
+def protocol(close_blend: bool = False) -> dict:
+    if close_blend:
+        sources = [STUDY_PATH, COMBINATION_PATH, DRAW_LAGS_PATH, Path(__file__)]
+        digest = hashlib.sha256()
+        for source in sources:
+            digest.update(source.read_text(encoding="utf-8").encode())
+        return {"version": 2, "policies": BLEND_POLICIES, "algorithmSha256": digest.hexdigest()}
     return {"version": 1, "policies": POLICIES,
             "algorithmSha256": hashlib.sha256(STUDY_PATH.read_text(encoding="utf-8").encode()).hexdigest()}
 
@@ -76,15 +85,43 @@ def registered_forecasts(source: dict) -> list[dict]:
     return registered
 
 
-def register(phase: str, target: str, output: Path, excluded_markets: frozenset[str] = frozenset()) -> None:
-    source = live_input(phase, target)
-    forecasts = registered_forecasts(source)
+def blended_close_forecasts(source: dict) -> list[dict]:
+    if not source["forecasts"]:
+        return []
+    combination = runpy.run_path(str(COMBINATION_PATH))
+    charts = {
+        market: np.array([(date.fromisoformat(day).toordinal(), sutta(opened), sutta(closed))
+                          for day, opened, closed in rows if opened and closed])
+        for market, rows in source["charts"].items()
+    }
+    pool = {market: history for market, history in charts.items() if market != "Supreme Night"}
+    entries = source["forecasts"]
+    one = combination["one_draw_offsets"](entries, charts, pool)
+    seven = combination["LAGS"]["offset_ranks"](charts, entries, 2, pool=pool, lags=(7,))[7]
+    forecasts = []
+    for entry, offset in zip(entries, (one + seven) / 2):
+        digits = entry["rankings"]["close_pre"]
+        before = STUDY["ranked_scores"]([(digit, 0) for digit in digits])
+        forecasts.append({
+            "market": entry["market"], "date": entry["date"], "channel": "close_pre",
+            "cutoff": entry["cutoff"], "openPanel": None, "evidence": entry.get("evidence"),
+            "baseline": digits[:5], "candidate": STUDY["top_five"](offset, before),
+        })
+    return forecasts
+
+
+def register(phase: str, target: str, output: Path, excluded_markets: frozenset[str] = frozenset(),
+             close_blend: bool = False) -> None:
+    if close_blend and phase != "pre":
+        raise ValueError("The Close blend is frozen for forecasts before Open.")
+    source = live_input(phase, target, *(["--early-chart"] if close_blend else []))
+    forecasts = blended_close_forecasts(source) if close_blend else registered_forecasts(source)
     recorded_at = datetime.now(timezone.utc)
     eligible = [row for row in forecasts if row["market"] not in excluded_markets
                 and recorded_at < datetime.fromisoformat(row["cutoff"])]
     if not eligible:
         raise ValueError(f"No eligible forecast for {target}. {source['skipped']}")
-    document = {"protocol": protocol(), "capturedAt": source["capturedAt"],
+    document = {"protocol": protocol(close_blend), "capturedAt": source["capturedAt"],
                 "recordedAt": recorded_at.isoformat(),
                 "inputHashes": {
                     name: hashlib.sha256(json.dumps(
@@ -107,14 +144,16 @@ def score(registries: list[dict], charts: dict) -> dict:
     exclusions = []
     seen = set()
     frozen_protocol = registries[0]["protocol"]
+    policies = {1: POLICIES, 2: BLEND_POLICIES}.get(frozen_protocol["version"])
     for registry in registries:
-        if (registry["protocol"] != frozen_protocol or frozen_protocol["version"] != 1
-                or frozen_protocol["policies"] != POLICIES):
+        if registry["protocol"] != frozen_protocol or policies is None or frozen_protocol["policies"] != policies:
             raise ValueError("Registry protocol differs from the frozen rules.")
         captured = datetime.fromisoformat(registry["capturedAt"])
         recorded = datetime.fromisoformat(registry["recordedAt"])
         for row in registry["forecasts"]:
             market, day, channel = row["market"], row["date"], row["channel"]
+            if channel not in policies:
+                raise ValueError(f"Unexpected channel for the registry protocol: {channel}")
             key = market, day, channel
             if key in seen or not captured <= recorded < datetime.fromisoformat(row["cutoff"]):
                 raise ValueError(f"Forecast duplicated or outside its cutoff: {key}")
@@ -151,7 +190,7 @@ def score(registries: list[dict], charts: dict) -> dict:
         **summary([row for rows in scored[channel].values() for row in rows]),
         "pending": pending[channel],
         "markets": {market: summary(rows) for market, rows in scored[channel].items()},
-    } for channel in POLICIES}, "exclusions": exclusions}
+    } for channel in policies}, "exclusions": exclusions}
 
 
 def main() -> None:
@@ -162,11 +201,12 @@ def main() -> None:
     record.add_argument("date", type=date.fromisoformat)
     record.add_argument("output", type=Path)
     record.add_argument("--exclude-market", action="append", default=[])
+    record.add_argument("--close-blend", action="store_true")
     verify = subcommands.add_parser("score")
     verify.add_argument("registries", type=Path, nargs="+")
     args = parser.parse_args()
     if args.command == "register":
-        register(args.phase, args.date.isoformat(), args.output, frozenset(args.exclude_market))
+        register(args.phase, args.date.isoformat(), args.output, frozenset(args.exclude_market), args.close_blend)
     else:
         documents = [json.loads(file.read_text(encoding="utf-8")) for file in args.registries]
         print(json.dumps(score(documents, live_input("outcomes")["charts"]), indent=2))
