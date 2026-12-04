@@ -144,6 +144,10 @@ Two weekly selectors used the candidate only when earlier wins were sufficiently
 
 A January–March replay on 313 draws from four selected markets checked whether the later gains also appeared earlier. Sridevi Night's Open candidate lost two hits in 88 draws. Close before Open gained eight in Rajdhani Day, three in Time Bazar, three in Sridevi Night, and lost six in Kalyan. The concentration in a few markets makes a broad production change difficult to justify. These market checks are retrospective.
 
+## Patterns over several completed draws
+
+An offset learner used 1, 2, 3, 5, or 7 prior completed draws, with partial pooling of the target market and all markets. The Open mixture gained 33 of 2,577 primary hits (+1.28 points). For Close before Open, the rule based on the seventh previous draw gained 74 hits (+2.87 points), including seven in late November. Its paired weekly interval still included zero, and on 313 selected January–March draws the Open mixture lost three and the Close rule lost six. The weekly expert-weight blend added 18 Close-after-Open hits in the primary window and six in the 49-draw extension. It trained its weights exclusively on completed earlier weeks. [Draw-lag results](sutta-top5-draw-lags-results.json)
+
 ## Reproduction
 
 ```powershell
@@ -170,6 +174,9 @@ python scripts/study-sutta-top5-market-robustness.py $chart "$env:TEMP/sutta-top
 node scripts/replay-sutta-top5.cjs $chart 2026-01-01 2026-03-31 "Sridevi Night" Kalyan "Rajdhani Day" "Time Bazar" > "$env:TEMP/sutta-top5-earlier-markets.jsonl"
 python scripts/study-sutta-top5-market-robustness.py $chart "$env:TEMP/sutta-top5-earlier-markets.jsonl" --early-check
 python scripts/test-study-sutta-top5-market-robustness.py
+python scripts/study-sutta-top5-draw-lags.py $chart "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/study-sutta-top5-draw-lags.py $chart "$env:TEMP/sutta-top5-earlier-markets.jsonl" --earlier-check
+python scripts/test-study-sutta-top5-draw-lags.py
 python scripts/test-evaluate-sutta-top5.py
 node scripts/verify-analysis-versions.cjs
 npm run verify:sutta-ranking
