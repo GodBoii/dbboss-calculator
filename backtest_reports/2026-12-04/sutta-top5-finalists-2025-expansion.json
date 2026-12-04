@@ -1,0 +1,116 @@
+{
+  "q3": {
+    "start": "2025-07-01",
+    "end": "2025-09-30",
+    "markets": [
+      "Kalyan",
+      "Kalyan Night",
+      "Madhur Day",
+      "Madhur Night",
+      "Main Bazar",
+      "Milan Day",
+      "Milan Night",
+      "Rajdhani Day",
+      "Rajdhani Night",
+      "Sridevi",
+      "Sridevi Night",
+      "Supreme Day",
+      "Time Bazar"
+    ],
+    "scores": {
+      "open": {
+        "candidate": "all_equal",
+        "n": 1019,
+        "v2_hits": 517,
+        "hits": 550,
+        "wins": 144,
+        "losses": 111,
+        "paired_week_interval_pp": [
+          0.09,
+          6.28
+        ]
+      },
+      "close_pre": {
+        "candidate": "equal_one_and_seven_draw_offsets",
+        "n": 1019,
+        "v2_hits": 485,
+        "hits": 505,
+        "wins": 284,
+        "losses": 264,
+        "paired_week_interval_pp": [
+          -3.05,
+          7.47
+        ]
+      },
+      "close_known": {
+        "candidate": "small_pooled_open_update",
+        "n": 1019,
+        "v2_hits": 506,
+        "hits": 516,
+        "wins": 226,
+        "losses": 216,
+        "paired_week_interval_pp": [
+          -2.2,
+          4.28
+        ]
+      }
+    }
+  },
+  "second_half": {
+    "start": "2025-07-01",
+    "end": "2025-12-31",
+    "markets": [
+      "Kalyan",
+      "Kalyan Night",
+      "Madhur Day",
+      "Madhur Night",
+      "Main Bazar",
+      "Milan Day",
+      "Milan Night",
+      "Rajdhani Day",
+      "Rajdhani Night",
+      "Sridevi",
+      "Sridevi Night",
+      "Supreme Day",
+      "Time Bazar"
+    ],
+    "scores": {
+      "open": {
+        "candidate": "all_equal",
+        "n": 1992,
+        "v2_hits": 1024,
+        "hits": 1058,
+        "wins": 266,
+        "losses": 232,
+        "paired_week_interval_pp": [
+          -0.36,
+          3.77
+        ]
+      },
+      "close_pre": {
+        "candidate": "equal_one_and_seven_draw_offsets",
+        "n": 1992,
+        "v2_hits": 981,
+        "hits": 992,
+        "wins": 513,
+        "losses": 502,
+        "paired_week_interval_pp": [
+          -3.16,
+          4.4
+        ]
+      },
+      "close_known": {
+        "candidate": "small_pooled_open_update",
+        "n": 1992,
+        "v2_hits": 1003,
+        "hits": 1002,
+        "wins": 433,
+        "losses": 434,
+        "paired_week_interval_pp": [
+          -2.87,
+          2.75
+        ]
+      }
+    }
+  }
+}
