@@ -20,13 +20,15 @@ def transitions(history: np.ndarray, side: int, other_side: int, lag: int) -> np
     return np.column_stack((history[lag:, 0], offsets))
 
 
-def offset_ranks(charts: dict, rows: list[dict], side: int) -> dict[int, np.ndarray]:
+def offset_ranks(charts: dict, rows: list[dict], side: int, *,
+                 pool: dict | None = None, lags: tuple[int, ...] = LAGS) -> dict[int, np.ndarray]:
     model = {}
-    for lag in LAGS:
+    sources = charts if pool is None else pool
+    for lag in lags:
         pooled = {}
         for reference in (side, 3 - side):
             pooled[reference] = np.concatenate([transitions(history, side, reference, lag)
-                                                for history in charts.values()])
+                                                for history in sources.values()])
         predictions = []
         for row in rows:
             day = date.fromisoformat(row["date"]).toordinal()
