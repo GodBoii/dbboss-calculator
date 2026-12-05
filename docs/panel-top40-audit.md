@@ -194,6 +194,8 @@ The first chart-confirmed post-Open outcome was Madhur Day. The registry was pus
 
 Milan Day's independent chart and board agreed on Open `130`, which was frozen as the input to its post-Open registry before cutoff. An interim calculation including this corroborated Open puts Open at 0/4 for Top 40 and 1/4 for Top 60. Both budgets and both Open challengers missed `130`. The primary chart had yet to show that Open at this checkpoint, and the Close remains pending. The saved checkpoint preserves the chart-only scores and the extra Open observation. [Milan Day interim Open check](../backtest_reports/2026-12-04/panel-top40-forward-2026-12-05-milan-open-checkpoint.json)
 
+The December 5 evening chart checkpoint scored all six registered day-market Open and pre-Open Close forecasts, plus three post-Open forecasts. Top 40 versus old Top 60 was 0/6 vs 1/6 for Open, 1/6 vs 2/6 before Open, and 1/3 vs 2/3 after Open. Both post-Open challengers tied production at 1/3. Sridevi Night's post-Open batch was pushed before the cutoff and its Close was pending at capture. [Evening forward checkpoint](../backtest_reports/2026-12-04/panel-top40-forward-2026-12-05-evening-checkpoint.json)
+
 I also tested 24 targeted DP recovery rules per forecast. Each rule preserves the first ten panels and exchanges two to twelve SP tail slots for ranked DP candidates. For Open, the strongest rule on the selection block recovered seven DP hits and gave up ten SP hits. For Close after Open, it recovered five and gave up eight. No rule passed both development and selection, and neither channel reached Top 60 parity on the 252-draw audit. [DP recovery results](../backtest_reports/2026-12-04/panel-top40-dp-recovery-results.json)
 
 ```powershell
