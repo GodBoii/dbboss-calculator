@@ -231,6 +231,13 @@ Using the 7,628-draw replay gave the weekly model training outcomes back to Janu
 
 ## Reproduction
 
+The December 6 pre-Open cohort captured Sridevi, Madhur Day, and Supreme Day from one shared chart snapshot on December 5. Each selected market had both December 5 panels. Supreme Night was excluded because its December 5 draw was still incomplete. The shared pool used the chart history visible at capture, including only completed draws in each source market. The original, Open blend, research Close blend, and app-pool Close blend registries preserve the same V2 picks for each matched forecast.
+
+```powershell
+python scripts/register-sutta-top5-cohorts.py 2026-12-06 2026-12-05 backtest_reports/2026-12-04
+python scripts/score-sutta-top5-preopen-cohorts.py backtest_reports/2026-12-04 --date 2026-12-06
+```
+
 Score each draw date's registries from one chart capture to avoid comparing cohorts against different source states. When both after-Open versions are registered, the scorer pairs them only if the market, date, declared Open panel and V2 five-digit set agree. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
 
 ```powershell
