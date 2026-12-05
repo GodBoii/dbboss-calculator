@@ -54,6 +54,7 @@ interface AnalysisTabsProps {
   jodiResult: JodiAnalysis | null
   backtestReport: BacktestReport | null
   panelAccuracy?: CombinedSuttaAccuracy["panelShortlist40"]
+  specialistAccuracy?: CombinedSuttaAccuracy["specialistAccuracy"]
   activeTab: ActiveTab
   setActiveTab: Dispatch<SetStateAction<ActiveTab>>
   picksSubTab: PicksSubTab
@@ -72,6 +73,7 @@ export function AnalysisTabs({
   jodiResult,
   backtestReport,
   panelAccuracy,
+  specialistAccuracy,
   activeTab,
   setActiveTab,
   picksSubTab,
@@ -84,13 +86,14 @@ export function AnalysisTabs({
   dpPrecision,
 }: AnalysisTabsProps) {
   const spSection = (side: "open" | "close") => {
-    const picks = result.spPanelPicks?.[side]
+    const additional = result.additionalPanelPicks?.[side].sp
+    const picks = additional ?? result.spPanelPicks?.[side]
     if (!picks?.length) return null
     const label = side === "open" ? "Open" : "Close"
     const copyKey = `sp-${side}`
     return (
       <details className="combined-sp-section">
-        <summary>Top 30 {label} SP panels</summary>
+        <summary>{additional ? `30 additional ${label} SP panels` : `Top 30 ${label} SP panels`}</summary>
         <div className="combined-sp-content">
           <CopyButton label={`Copy ${label} SP 30`} isCopied={copyingKey === copyKey}
             onClick={() => handleCopy(copyKey, formatPicksForCopy(picks, `${selectedMarket} - ${analysisVersion.toUpperCase()} ${label} SP 30`))} />
@@ -99,6 +102,8 @@ export function AnalysisTabs({
       </details>
     )
   }
+  const openDpPicks = result.additionalPanelPicks?.open.dp ?? result.openDpPicks
+  const closeDpPicks = result.additionalPanelPicks?.close.dp ?? result.closeDpPicks
   const copyShortlist = (side: "open" | "close") => {
     const panels = result.panelShortlist40?.[side]
     if (analysisVersion !== "v2" || panels?.length !== COMBINED_PANEL_SHORTLIST_COUNT) return null
@@ -191,16 +196,16 @@ export function AnalysisTabs({
                         {copyShortlist("open")}
                         {spSection("open")}
                         <DpFocusSection
-                          title={analysisVersion === "v2" ? "Open DP Top 20" : "Open DP Focus"}
+                          title={analysisVersion === "v2" ? "20 additional Open DP panels" : "Open DP Focus"}
                           description={analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
-                          copyLabel="Copy Open DP"
+                          copyLabel={result.additionalPanelPicks ? "Copy Open DP 20" : "Copy Open DP"}
                           copyKey="open-dp"
-                          picks={result.openDpPicks}
+                          picks={openDpPicks}
                           isCopied={copyingKey === "open-dp"}
                           onCopy={() =>
                             handleCopy(
                               "open-dp",
-                              formatPicksForCopy(result.openDpPicks, `${selectedMarket} - Open DP Picks`)
+                              formatPicksForCopy(openDpPicks, `${selectedMarket} - Open DP Picks`)
                             )
                           }
                           getScoreColor={getScoreColor}
@@ -253,16 +258,16 @@ export function AnalysisTabs({
                         {copyShortlist("close")}
                         {spSection("close")}
                         <DpFocusSection
-                          title={analysisVersion === "v2" ? "Close DP Top 20" : "Close DP Focus"}
+                          title={analysisVersion === "v2" ? "20 additional Close DP panels" : "Close DP Focus"}
                           description={analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
-                          copyLabel="Copy Close DP"
+                          copyLabel={result.additionalPanelPicks ? "Copy Close DP 20" : "Copy Close DP"}
                           copyKey="close-dp"
-                          picks={result.closeDpPicks}
+                          picks={closeDpPicks}
                           isCopied={copyingKey === "close-dp"}
                           onCopy={() =>
                             handleCopy(
                               "close-dp",
-                              formatPicksForCopy(result.closeDpPicks, `${selectedMarket} - Close DP Picks`)
+                              formatPicksForCopy(closeDpPicks, `${selectedMarket} - Close DP Picks`)
                             )
                           }
                           getScoreColor={getScoreColor}
@@ -365,7 +370,7 @@ export function AnalysisTabs({
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
                           <h4 className="stat-section-title" style={{ margin: 0 }}>Jodi-Adjusted Close Panels</h4>
                           <CopyButton
-                            label="Copy Jodi"
+                            label={analysisVersion === "v2" ? "Copy Jodi Close 10" : "Copy Jodi"}
                             isCopied={copyingKey === "jodi"}
                             onClick={() =>
                               handleCopy(
@@ -381,6 +386,12 @@ export function AnalysisTabs({
                         <PicksList picks={jodiResult.adjustedClosePanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("close")}
                         {analysisVersion === "v2" && spSection("close")}
+                        {result.additionalPanelPicks && (
+                          <DpFocusSection title="20 additional Jodi Close DP panels" copyLabel="Copy Jodi Close DP 20"
+                            copyKey="jodi-close-dp-panels" picks={closeDpPicks}
+                            isCopied={copyingKey === "jodi-close-dp-panels"} getScoreColor={getScoreColor}
+                            onCopy={() => handleCopy("jodi-close-dp-panels", formatPicksForCopy(closeDpPicks, "Jodi Close DP"))} />
+                        )}
                         <DpDigitFocusSection
                           title="Jodi Close DP Numbers"
                           copyLabel="Copy DP Numbers"
@@ -471,6 +482,23 @@ export function AnalysisTabs({
                           <div className="stat-row" key={label}>
                             <span className="stat-label">{label}</span>
                             <span className="stat-value">{metric.label}</span>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                    {specialistAccuracy && (
+                      <>
+                        <div className="stat-divider" />
+                        <h4 className="stat-section-title">7-day SP 30 and DP 20 copy backtest</h4>
+                        <p className="picks-hint">SP and DP are scored on draws of the matching panel type.</p>
+                        {([
+                          ["Open", specialistAccuracy.open],
+                          ["Close before Open", specialistAccuracy.close],
+                          ["Close after full Open", specialistAccuracy.adjustedClose],
+                        ] as const).map(([label, metrics]) => (
+                          <div className="stat-row" key={label}>
+                            <span className="stat-label">{label} SP / DP</span>
+                            <span className="stat-value">{metrics.sp.label} / {metrics.dp.label}</span>
                           </div>
                         ))}
                       </>
