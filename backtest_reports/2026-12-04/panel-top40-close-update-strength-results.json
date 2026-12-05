@@ -1,0 +1,1325 @@
+{
+  "selected": null,
+  "variants": [
+    {
+      "label": "fixed_0",
+      "feature": null,
+      "threshold": null,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 166,
+          "wins": 99,
+          "losses": 180
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 173,
+          "wins": 103,
+          "losses": 178
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 61,
+          "wins": 41,
+          "losses": 60
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 10,
+          "wins": 3,
+          "losses": 9
+        }
+      }
+    },
+    {
+      "label": "fixed_0.5",
+      "feature": null,
+      "threshold": null,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 166,
+          "wins": 99,
+          "losses": 180
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 172,
+          "wins": 98,
+          "losses": 174
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 67,
+          "wins": 43,
+          "losses": 56
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 9,
+          "wins": 3,
+          "losses": 10
+        }
+      }
+    },
+    {
+      "label": "fixed_1",
+      "feature": null,
+      "threshold": null,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 191,
+          "wins": 26,
+          "losses": 82
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 199,
+          "wins": 29,
+          "losses": 78
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 63,
+          "wins": 13,
+          "losses": 30
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 12,
+          "wins": 1,
+          "losses": 5
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "shift",
+      "threshold": 0.14529706579879662,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 181,
+          "wins": 61,
+          "losses": 127
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 197,
+          "wins": 63,
+          "losses": 114
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 66,
+          "wins": 28,
+          "losses": 42
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 10,
+          "wins": 2,
+          "losses": 8
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "shift",
+      "threshold": 0.14529706579879662,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 176,
+          "wins": 64,
+          "losses": 135
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 173,
+          "wins": 67,
+          "losses": 142
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 61,
+          "wins": 26,
+          "losses": 45
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 12,
+          "wins": 2,
+          "losses": 6
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "concentration_change",
+      "threshold": -0.6428832632776946,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 181,
+          "wins": 61,
+          "losses": 127
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 191,
+          "wins": 63,
+          "losses": 120
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 62,
+          "wins": 25,
+          "losses": 43
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 11,
+          "wins": 1,
+          "losses": 6
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "concentration_change",
+      "threshold": -0.6428832632776946,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 176,
+          "wins": 64,
+          "losses": 135
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 179,
+          "wins": 67,
+          "losses": 136
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 65,
+          "wins": 29,
+          "losses": 44
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 11,
+          "wins": 3,
+          "losses": 8
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "double_change",
+      "threshold": 0.15787864745491229,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 168,
+          "wins": 59,
+          "losses": 138
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 172,
+          "wins": 63,
+          "losses": 139
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 66,
+          "wins": 27,
+          "losses": 41
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 12,
+          "wins": 2,
+          "losses": 6
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "double_change",
+      "threshold": 0.15787864745491229,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 189,
+          "wins": 66,
+          "losses": 124
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 198,
+          "wins": 67,
+          "losses": 117
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 61,
+          "wins": 27,
+          "losses": 46
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 10,
+          "wins": 2,
+          "losses": 8
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "open_kind",
+      "threshold": 3.0,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 197,
+          "wins": 47,
+          "losses": 97
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 200,
+          "wins": 54,
+          "losses": 102
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 60,
+          "wins": 23,
+          "losses": 43
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 13,
+          "wins": 1,
+          "losses": 4
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "open_kind",
+      "threshold": 3.0,
+      "protected": 0,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 160,
+          "wins": 78,
+          "losses": 165
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 170,
+          "wins": 76,
+          "losses": 154
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 67,
+          "wins": 31,
+          "losses": 44
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 9,
+          "wins": 3,
+          "losses": 10
+        }
+      }
+    },
+    {
+      "label": "fixed_0",
+      "feature": null,
+      "threshold": null,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 177,
+          "wins": 49,
+          "losses": 119
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 179,
+          "wins": 49,
+          "losses": 118
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 71,
+          "wins": 25,
+          "losses": 34
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 13,
+          "wins": 1,
+          "losses": 4
+        }
+      }
+    },
+    {
+      "label": "fixed_0.5",
+      "feature": null,
+      "threshold": null,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 179,
+          "wins": 51,
+          "losses": 119
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 176,
+          "wins": 45,
+          "losses": 117
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 71,
+          "wins": 25,
+          "losses": 34
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 1,
+          "losses": 3
+        }
+      }
+    },
+    {
+      "label": "fixed_1",
+      "feature": null,
+      "threshold": null,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 202,
+          "wins": 0,
+          "losses": 45
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 206,
+          "wins": 0,
+          "losses": 42
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 66,
+          "wins": 0,
+          "losses": 14
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 15,
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "shift",
+      "threshold": 0.14529706579879662,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 189,
+          "wins": 26,
+          "losses": 84
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 197,
+          "wins": 23,
+          "losses": 74
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 69,
+          "wins": 12,
+          "losses": 23
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 1,
+          "losses": 3
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "shift",
+      "threshold": 0.14529706579879662,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 192,
+          "wins": 25,
+          "losses": 80
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 190,
+          "wins": 27,
+          "losses": 85
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 68,
+          "wins": 13,
+          "losses": 25
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 0,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "concentration_change",
+      "threshold": -0.6428832632776946,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 194,
+          "wins": 27,
+          "losses": 80
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 196,
+          "wins": 23,
+          "losses": 75
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 72,
+          "wins": 12,
+          "losses": 20
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 16,
+          "wins": 1,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "concentration_change",
+      "threshold": -0.6428832632776946,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 187,
+          "wins": 24,
+          "losses": 84
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 191,
+          "wins": 27,
+          "losses": 84
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 65,
+          "wins": 13,
+          "losses": 28
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 12,
+          "wins": 0,
+          "losses": 4
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "double_change",
+      "threshold": 0.15787864745491229,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 186,
+          "wins": 24,
+          "losses": 85
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 187,
+          "wins": 25,
+          "losses": 86
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 68,
+          "wins": 12,
+          "losses": 24
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 0,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "double_change",
+      "threshold": 0.15787864745491229,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 195,
+          "wins": 27,
+          "losses": 79
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 200,
+          "wins": 25,
+          "losses": 73
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 69,
+          "wins": 13,
+          "losses": 24
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 1,
+          "losses": 3
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "open_kind",
+      "threshold": 3.0,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 206,
+          "wins": 18,
+          "losses": 59
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 202,
+          "wins": 19,
+          "losses": 65
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 60,
+          "wins": 4,
+          "losses": 24
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 15,
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "open_kind",
+      "threshold": 3.0,
+      "protected": 24,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 175,
+          "wins": 33,
+          "losses": 105
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 185,
+          "wins": 31,
+          "losses": 94
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 77,
+          "wins": 21,
+          "losses": 24
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 13,
+          "wins": 1,
+          "losses": 4
+        }
+      }
+    },
+    {
+      "label": "fixed_0",
+      "feature": null,
+      "threshold": null,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 188,
+          "wins": 25,
+          "losses": 84
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 197,
+          "wins": 29,
+          "losses": 80
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 71,
+          "wins": 16,
+          "losses": 25
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 1,
+          "losses": 3
+        }
+      }
+    },
+    {
+      "label": "fixed_0.5",
+      "feature": null,
+      "threshold": null,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 190,
+          "wins": 26,
+          "losses": 83
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 197,
+          "wins": 28,
+          "losses": 79
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 70,
+          "wins": 15,
+          "losses": 25
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 1,
+          "losses": 3
+        }
+      }
+    },
+    {
+      "label": "fixed_1",
+      "feature": null,
+      "threshold": null,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 202,
+          "wins": 0,
+          "losses": 45
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 206,
+          "wins": 0,
+          "losses": 42
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 66,
+          "wins": 0,
+          "losses": 14
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 15,
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "shift",
+      "threshold": 0.14529706579879662,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 191,
+          "wins": 11,
+          "losses": 67
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 202,
+          "wins": 13,
+          "losses": 59
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 68,
+          "wins": 6,
+          "losses": 18
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 15,
+          "wins": 1,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "shift",
+      "threshold": 0.14529706579879662,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 199,
+          "wins": 14,
+          "losses": 62
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 200,
+          "wins": 15,
+          "losses": 63
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 69,
+          "wins": 10,
+          "losses": 21
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 0,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "concentration_change",
+      "threshold": -0.6428832632776946,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 189,
+          "wins": 9,
+          "losses": 67
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 203,
+          "wins": 12,
+          "losses": 57
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 69,
+          "wins": 6,
+          "losses": 17
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 16,
+          "wins": 1,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "concentration_change",
+      "threshold": -0.6428832632776946,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 201,
+          "wins": 16,
+          "losses": 62
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 199,
+          "wins": 16,
+          "losses": 65
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 68,
+          "wins": 10,
+          "losses": 22
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 13,
+          "wins": 0,
+          "losses": 3
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "double_change",
+      "threshold": 0.15787864745491229,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 197,
+          "wins": 14,
+          "losses": 64
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 201,
+          "wins": 14,
+          "losses": 61
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 70,
+          "wins": 10,
+          "losses": 20
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 0,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "double_change",
+      "threshold": 0.15787864745491229,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 193,
+          "wins": 11,
+          "losses": 65
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 201,
+          "wins": 14,
+          "losses": 61
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 67,
+          "wins": 6,
+          "losses": 19
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 15,
+          "wins": 1,
+          "losses": 2
+        }
+      }
+    },
+    {
+      "label": "more_when_high",
+      "feature": "open_kind",
+      "threshold": 3.0,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 204,
+          "wins": 9,
+          "losses": 52
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 205,
+          "wins": 8,
+          "losses": 51
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 62,
+          "wins": 3,
+          "losses": 21
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 15,
+          "wins": 0,
+          "losses": 1
+        }
+      }
+    },
+    {
+      "label": "less_when_high",
+      "feature": "open_kind",
+      "threshold": 3.0,
+      "protected": 32,
+      "periods": {
+        "development": {
+          "draws": 688,
+          "current40": 202,
+          "old60": 247,
+          "hits": 186,
+          "wins": 16,
+          "losses": 77
+        },
+        "selection": {
+          "draws": 673,
+          "current40": 206,
+          "old60": 248,
+          "hits": 197,
+          "wins": 20,
+          "losses": 71
+        },
+        "audit": {
+          "draws": 252,
+          "current40": 66,
+          "old60": 80,
+          "hits": 75,
+          "wins": 13,
+          "losses": 18
+        },
+        "extension": {
+          "draws": 35,
+          "current40": 15,
+          "old60": 16,
+          "hits": 14,
+          "wins": 1,
+          "losses": 3
+        }
+      }
+    }
+  ]
+}
