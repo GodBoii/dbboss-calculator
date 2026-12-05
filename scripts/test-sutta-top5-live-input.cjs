@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict")
 const test = require("node:test")
-const { entryWindow } = require("./sutta-top5-live-input.cjs")
+const { entryWindow, independentOpen } = require("./sutta-top5-live-input.cjs")
 
 const market = "Main Bazar"
 const date = "2026-12-04"
@@ -26,4 +26,15 @@ test("known Open registration needs chart and board agreement before the overnig
   assert.equal(entryWindow(market, date, "known", now("23:59"), opened,
     board({ kind: "reported", open: "147", close: "348" })), null)
   assert.equal(entryWindow(market, date, "known", now("00:00", "2026-12-05"), opened, reported), null)
+})
+
+test("independent partial Open must match the dated board and declare no Close", () => {
+  const sample = { resultDate: date, panOpen: "147", panClose: null, bracket: "2" }
+  const declaration = reported.get(market)
+  assert.deepEqual(independentOpen([sample], date, declaration), opened)
+  for (const change of [{ resultDate: "2026-12-03" }, { bracket: "5" }, { panClose: "348" }, { panOpen: "159" }]) {
+    assert.equal(independentOpen([{ ...sample, ...change }], date, declaration), null)
+  }
+  assert.equal(independentOpen([sample, sample], date, declaration), null)
+  assert.equal(independentOpen([sample], date, { ...declaration, close: "348" }), null)
 })
