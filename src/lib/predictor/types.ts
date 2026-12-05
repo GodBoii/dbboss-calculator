@@ -27,6 +27,7 @@ export interface PredictionResult {
   closePanelPicks: PanelPick[];
   spPanelPicks?: { open: PanelPick[]; close: PanelPick[] };
   panelShortlist40?: { open: string[]; close: string[] };
+  additionalPanelPicks?: Readonly<Record<"open" | "close", { sp: PanelPick[]; dp: PanelPick[] }>>;
   /** Opt-in 60-panel reference sets for historical replays. */
   combinedPanelShortlist?: { open: string[]; close: string[] };
   fittedCloseShortlist?: string[];
