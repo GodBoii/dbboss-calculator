@@ -225,6 +225,10 @@ Both generations were evaluated against the same V2 picks and outcomes. On the o
 
 On the broader 7,628-draw replay, the current recipes gained 100 Open hits, two Close-before-Open hits, and 24 Close-after-Open hits relative to the first recipes. Their paired weekly intervals were +0.34 to +2.26 points, −1.19 to +1.30 points, and −0.78 to +1.42 points, respectively. These are pointwise intervals on reused historical dates. Close before Open has the strongest lift over V2, but the latest variant adds little over the first candidate on this broader window. [Matched generation results](sutta-top5-generations.json)
 
+## Rechecking the weekly context model with more history
+
+Using the 7,628-draw replay gave the weekly model training outcomes back to January 2025. On the original 2,577-draw test the selection procedure retained V2 for Open and after-Open Close. The selected pre-Open Close context variant gained 71 hits (+2.76 percentage points) with a weekly interval of −0.19 to +5.63 points. It tied in late November and lost four hits in the 49-draw extension. The simpler pre-Open offset blend gained 97 hits on those same 2,577 draws. [Expanded weekly fitting results](sutta-top5-context-expanded.json)
+
 ## Reproduction
 
 Score the December 5 registries from one chart capture to avoid comparing cohorts against different source states. When both after-Open versions are registered, the scorer pairs them only if the market, date, declared Open panel and V2 five-digit set agree. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
@@ -279,6 +283,7 @@ node scripts/replay-sutta-top5.cjs $chart 2025-01-01 2025-06-30 > "$env:TEMP/sut
 python scripts/verify-sutta-top5-finalists-2025.py $chart "$env:TEMP/sutta-top5-h125.jsonl" "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" --start 2025-01-01 --end 2025-12-31
 python scripts/test-verify-sutta-top5-finalists-2025.py
 python scripts/verify-sutta-top5-generations.py $chart "$env:TEMP/sutta-top5-h125.jsonl" "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/study-sutta-top5-context.py $chart "$env:TEMP/sutta-top5-h125.jsonl" "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 node scripts/replay-sutta-top5.cjs "$report/panel-top40-dec05-chart.json.gz" 2026-12-02 2026-12-04 > "$env:TEMP/sutta-top5-december-finalists.jsonl"
 python scripts/verify-sutta-top5-december-finalists.py "$report/panel-top40-dec05-chart.json.gz" "$env:TEMP/sutta-top5-december-finalists.jsonl"
 python scripts/study-sutta-top5-finalist-routing.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
