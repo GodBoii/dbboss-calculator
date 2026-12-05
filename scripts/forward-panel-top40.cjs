@@ -5,6 +5,7 @@ const { execFileSync } = require("node:child_process")
 const { liveInput } = require("./sutta-top5-live-input.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 const { learnedCutoff, learnedCutoffDigest } = require("./panel-top40-learned.cjs")
+const { rankBandDigest } = require("./panel-top40-rank-band.cjs")
 
 const protocol = 1
 const channels = ["open", "close_pre", "close_known"]
@@ -20,7 +21,7 @@ function mix(primary, secondary) {
 }
 
 function forecastLists(channel, source) {
-  const { production40, legacy60, fitted60, full40, before40, weekdaySutta40 } = source
+  const { production40, legacy60, fitted60, full40, before40, weekdaySutta40, rankBand40 } = source
   const challenger = learnedCutoff(channel, source)
   return {
     production40, legacy60, ...(fitted60 ? { fitted60 } : {}),
@@ -28,6 +29,7 @@ function forecastLists(channel, source) {
     ...(channel === "close_known" ? { blend40: mix(before40, fitted60?.slice(0, 40) ?? full40) } : {}),
     ...(challenger ? { learnedCutoff40: challenger } : {}),
     ...(weekdaySutta40 ? { weekdaySutta40 } : {}),
+    ...(rankBand40 ? { rankBand40 } : {}),
   }
 }
 
@@ -55,6 +57,7 @@ function score(registries, charts) {
       seen.add(key)
       assert(lists.production40 && lists.legacy60, `Missing comparator: ${key}`)
       if (lists.learnedCutoff40) assert.equal(registry.learnedCutoffDigest, learnedCutoffDigest, `Changed learned model: ${key}`)
+      if (lists.rankBand40) assert.equal(registry.rankBandDigest, rankBandDigest, `Changed rank-band model: ${key}`)
       for (const [name, panels] of Object.entries(lists)) {
         const size = name.endsWith("60") ? 60 : 40
         assert(panels.length === size && new Set(panels).size === size && panels.every(panel => legal.has(panel)), `${key}/${name}`)
@@ -76,7 +79,9 @@ function score(registries, charts) {
     result.comparisons = {}
     for (const [candidate, baseline] of [["production40", "legacy60"], ["production40", "fitted60"],
       ["unrestricted40", "production40"], ["blend40", "production40"], ["learnedCutoff40", "production40"],
-      ["weekdaySutta40", "production40"]]) {
+      ["weekdaySutta40", "production40"], ["rankBand40", "production40"], ["rankBand40", "legacy60"]]) {
+      if (candidate === "rankBand40" && !registries.some(registry => registry.forecasts.some(row =>
+        results[row.channel] === result && row.lists.rankBand40))) continue
       const paired = result.rows.filter(row => row.hits[candidate] !== undefined && row.hits[baseline] !== undefined)
       result.comparisons[`${candidate} vs ${baseline}`] = {
         draws: paired.length,
@@ -102,7 +107,7 @@ async function createRegistration(phase, date, previousRegistries) {
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
   const recordedAt = new Date().toISOString()
   const forecasts = forecastRows.filter(row => recordedAt < row.cutoff && !alreadyRegistered.has(key(row)))
-  const registration = { protocol, revision, learnedCutoffDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
+  const registration = { protocol, revision, learnedCutoffDigest, rankBandDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
     inputHashes: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) =>
       [market, digest(rows.filter(([day]) => day < date))])) }
   score([registration], {})
