@@ -223,3 +223,7 @@ I tested whether specific panels occurred more or less often than the model assi
 ### Weighting earlier draws by panel similarity
 
 The similarity replay weighted earlier draws by digit overlap with multiplicity, Sutta, panel type, recency and market. Open used the previous completed Open as its reference. Close used the declared Open. The selected Open rule gained two hits in selection, lost three on the later audit and gained one on the December extension. No post-Open rule passed both development and selection. The best audit totals among the 36 variants per phase were 61/252 for Open and 67/252 after Open, still short of the corresponding Top 60 totals of 82 and 80. [Similarity replay results](../backtest_reports/2026-12-04/panel-top40-similar-opens-results.json)
+
+### How much weight to give the declared Open
+
+I tested 33 ways to blend before-Open and after-Open Close probabilities. The adaptive versions used the observed Open type or how much the forecast changed across the two phases. The adaptive boundaries were fit on July–August. The closest exploratory audit result was 77/252 against the old Top 60's 80/252. It gained 11 over the current 40 on that audit, but lost 27 in development, 21 in selection and two on the December extension. No candidate passed both development and selection, so this result does not qualify the rule for deployment. [Close update strength results](../backtest_reports/2026-12-04/panel-top40-close-update-strength-results.json)
