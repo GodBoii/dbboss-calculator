@@ -244,6 +244,8 @@ Score each draw date's registries from one chart capture to avoid comparing coho
 python scripts/score-sutta-top5-preopen-cohorts.py backtest_reports/2026-12-04 --date 2026-12-05 --save-snapshot "$env:TEMP/sutta-dec05-outcomes.json"
 ```
 
+Repeat `--date` to score multiple registered dates from the same chart capture. The scorer requires matching challenger protocols before aggregating hit totals and reports pending draws separately.
+
 ```powershell
 $chart = "backtest_reports/2026-11-29/weekday-panel-source.csv.gz"
 $extension = "backtest_reports/2026-12-02/market-sync-source.json.gz"
