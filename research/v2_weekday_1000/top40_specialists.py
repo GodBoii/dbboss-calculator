@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from study import KIND, PANELS
+from top40_learned_cutoff import fit, ranks
 from top40_transition import PERIODS
 
 
@@ -40,21 +41,41 @@ def study(rows: list[dict], channel: str, name: str, kind: int) -> dict:
         for source in ("local", "pooled", "recent", "full40"):
             evidence[i, experts[source]] += np.arange(40, 0, -1) / 160
     results = []
+
+    def evaluate(candidate: np.ndarray) -> dict:
+        hit = (candidate == target[:, None]).any(axis=1)
+        periods = {}
+        for block, (start, end) in PERIODS.items():
+            present = (dates >= start) & (dates < end)
+            eligible = present & (KIND[target] == kind)
+            periods[block] = {"typed_draws": int(eligible.sum()), "base": int((original & eligible).sum()),
+                              "hits": int((hit & eligible).sum()), "wins": int((hit & ~original & eligible).sum()),
+                              "losses": int((~hit & original & eligible).sum()),
+                              "legacy60": int((legacy & present).sum()),
+                              "adjusted60": int((((legacy & ~original) | hit | top_hits) & present).sum())}
+        return periods
+
     for keep in (0, base.shape[1] // 2, base.shape[1] - 4):
         for anchor in (0.5, 1.5, 3.0):
             for consensus in (0, 0.5, 1.5):
                 candidate = select_tail(score + anchor * rank_bonus + consensus * evidence, base, top, kind, keep)
-                hit = (candidate == target[:, None]).any(axis=1)
-                periods = {}
-                for block, (start, end) in PERIODS.items():
-                    present = (dates >= start) & (dates < end)
-                    eligible = present & (KIND[target] == kind)
-                    periods[block] = {"typed_draws": int(eligible.sum()), "base": int((original & eligible).sum()),
-                                      "hits": int((hit & eligible).sum()), "wins": int((hit & ~original & eligible).sum()),
-                                      "losses": int((~hit & original & eligible).sum()),
-                                      "legacy60": int((legacy & present).sum()),
-                                      "adjusted60": int((((legacy & ~original) | hit | top_hits) & present).sum())}
-                results.append(dict(keep=keep, anchor=anchor, consensus=consensus, periods=periods))
+                results.append(dict(method="fixed", keep=keep, anchor=anchor, consensus=consensus, periods=evaluate(candidate)))
+
+    rank_features = [np.stack([ranks(row[channel]["experts"][source]) for row in rows])
+                     for source in ("local", "pooled", "recent", "full40")]
+    features = np.stack([score, rank_bonus, *rank_features], axis=-1)
+    eligible = np.broadcast_to(KIND == kind, score.shape).copy()
+    row_index = np.arange(len(rows))
+    eligible[row_index[:, None], top] = False
+    train = (dates < "2026-09-01") & eligible[row_index, target]
+    for ridge in (0.1, 0.5):
+        weights = fit(features[train], eligible[train], target[train], ridge)
+        adjusted = features @ weights
+        for keep in (0, base.shape[1] // 2, base.shape[1] - 4):
+            for strength in (0.5, 1.0):
+                candidate = select_tail((1 - strength) * (score + 1.5 * rank_bonus) + strength * adjusted, base, top, kind, keep)
+                results.append(dict(method="trained", keep=keep, ridge=ridge, strength=strength,
+                                    weights=weights.tolist(), periods=evaluate(candidate)))
 
     def gain(candidate, name):
         counts = candidate["periods"][name]
