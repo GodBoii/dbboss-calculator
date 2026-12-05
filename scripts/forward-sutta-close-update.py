@@ -45,7 +45,7 @@ def forecasts(source: dict, excluded: frozenset[str] = frozenset()) -> list[dict
         digits = entry["rankings"]["close_known"]
         base = STUDY["ranked_scores"]([(digit, 0) for digit in digits])
         result.append({"market": entry["market"], "date": entry["date"], "channel": "close_known",
-                       "cutoff": entry["cutoff"], "openPanel": entry["openPanel"],
+                       "cutoff": entry["cutoff"], "openPanel": entry["openPanel"], "evidence": entry.get("evidence"),
                        "baseline": digits[:5], "candidate": STUDY["top_five"](estimate, base)})
     return result
 
