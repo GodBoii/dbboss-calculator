@@ -1,4 +1,4 @@
-"""Score one draw date's frozen Sutta cohorts from a shared chart snapshot."""
+"""Score frozen Sutta cohorts from a shared chart snapshot."""
 
 import argparse
 import hashlib
@@ -44,7 +44,7 @@ def matched_after_open(first: list[dict], finalist: list[dict], charts: dict, ta
     earlier = FORWARD["score"](select(first), charts)
     later = AFTER_OPEN["score"](select(finalist), charts)
     result.update(first=earlier["channels"]["close_known"], finalist=later["close_known"],
-                  exclusions=later["exclusions"])
+                  exclusions=later["exclusions"], finalist_protocol=later["protocol"])
     return result
 
 
@@ -73,6 +73,7 @@ def comparison(directory: Path, snapshot: dict, target: str = DEFAULT_DATE) -> d
     )
     report = {
         "date": target, "chart_captured_at": snapshot["capturedAt"], "registries": registries,
+        "protocols": {name: document["protocol"] for name, document in documents.items()},
         "original": FORWARD["score"]([documents["original"]], charts),
         "open_blend": OPEN["score"]([documents["open_blend"]], charts),
         "close_blend": FORWARD["score"]([documents["close_blend"]], charts),
@@ -91,19 +92,50 @@ def comparison(directory: Path, snapshot: dict, target: str = DEFAULT_DATE) -> d
     return report
 
 
+def series_totals(reports: list[dict]) -> dict:
+    if not reports or len({report["date"] for report in reports}) != len(reports):
+        raise ValueError("Expected one report per distinct draw date.")
+    if len({report["chart_captured_at"] for report in reports}) != 1:
+        raise ValueError("Draw dates must use a shared outcome capture.")
+    if any(report["protocols"] != reports[0]["protocols"] for report in reports):
+        raise ValueError("Pre-Open cohort protocols differ between dates.")
+    after_open = [report["after_open"] for report in reports if report.get("after_open", {}).get("finalist")]
+    if after_open and any(score["finalist_protocol"] != after_open[0]["finalist_protocol"] for score in after_open):
+        raise ValueError("After-Open finalist protocols differ between dates.")
+
+    def summarize(scores: list[dict]) -> dict:
+        return {key: sum(score[key] for score in scores)
+                for key in ("n", "pending", "baseline_hits", "candidate_hits", "wins", "losses")}
+
+    close = [report["paired_close_pools"] for report in reports]
+    return {
+        "open": summarize([report["open_blend"]["open"] for report in reports]),
+        "close_before_open": {key: sum(score[key] for score in close)
+                              for key in ("compared", "pending", "v2Hits", "appPoolHits", "researchPoolHits")},
+        "close_pool_unmatched": [key for score in close for key in score["unmatched"]],
+        "close_after_open": summarize([score["finalist"] for score in after_open]),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--date", type=date.fromisoformat, default=DEFAULT_DATE,
-                        help="Draw date in YYYY-MM-DD format")
+    parser.add_argument("--date", type=date.fromisoformat, action="append",
+                        help="Draw date in YYYY-MM-DD format. Repeat to report combined paired totals.")
     parser.add_argument("--snapshot", type=Path, help="Replay a saved outcomes capture without a network request")
     parser.add_argument("--save-snapshot", type=Path, help="Save the exact capture beside the score for reproduction")
     args = parser.parse_args()
+    dates = [target.isoformat() for target in args.date] if args.date else [DEFAULT_DATE]
+    if len(set(dates)) != len(dates):
+        parser.error("Each draw date may appear only once.")
     if args.snapshot:
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8-sig"))
     else:
         snapshot = FORWARD["live_input"]("outcomes")
-    report = comparison(args.directory, snapshot, args.date.isoformat())
+    reports = [comparison(args.directory, snapshot, target) for target in sorted(dates)]
+    report = reports[0] if len(reports) == 1 else {
+        "chart_captured_at": snapshot["capturedAt"], "draw_dates": reports, "totals": series_totals(reports),
+    }
     encoded = (json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n").encode()
     report["snapshot_sha256"] = hashlib.sha256(encoded).hexdigest()
     if args.save_snapshot:
