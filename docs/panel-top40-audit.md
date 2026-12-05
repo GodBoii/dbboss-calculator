@@ -213,3 +213,7 @@ python research/v2_weekday_1000/test_top40_probability_budget.py
 ```
 
 The next ranking fit compared actual panels against candidates near the Top 40 boundary, using the uncapped probabilities together with the source ranks. July–August trained the coefficients and September–October selected the recipe. The selected Open recipe gained two hits in selection, lost two in the later audit, and tied both budgets in the 35-draw extension. No post-Open Close recipe qualified. The best exploratory audit scores were 59/252 for Open and 71/252 after Open, versus 82/252 and 80/252 for Top 60. [Cutoff training results](../backtest_reports/2026-12-04/panel-top40-margin-fit-results.json)
+
+### Correcting recurring exact-panel probability errors
+
+I tested whether specific panels occurred more or less often than the model assigned probability on earlier dates, using pooled counts and a market adjustment. The selected pooled Open rule kept the first 32 picks and gained 4, 1, 1 and 1 hits across development, selection, audit and extension. Its audit result was 58/252 against 82/252 for the old Top 60. No post-Open Close variant passed both development and selection. The strongest individual audit results across the search were 68/252 for Open and 72/252 after Open. Those numbers were selected on the audit itself and describe the search only. [Paired probability residual results](../backtest_reports/2026-12-04/panel-top40-probability-residual-results.json)
