@@ -3,6 +3,10 @@ import { buildCombinedAnalysis, type CombinedAnalysis } from "./combined-predict
 import { buildJodis } from "./sutta-model/production"
 import { ALL_PANELS, calculateSutta } from "./predictor/panel-utils"
 
+type PanelPhase = "open" | "close" | "adjustedClose"
+type HitMetric = { hits: number; accuracy: number; label: string }
+const panelPhases: PanelPhase[] = ["open", "close", "adjustedClose"]
+
 export interface CombinedSuttaAccuracy {
   drawsTested: number
   startDate: string
@@ -12,7 +16,8 @@ export interface CombinedSuttaAccuracy {
   adjustedClose: { hits: number; accuracy: number; label: string }
   jodi: { hits: number; accuracy: number; label: string }
   adjustedJodi: { hits: number; accuracy: number; label: string }
-  panelShortlist40: Record<"open" | "close" | "adjustedClose", { hits: number; accuracy: number; label: string }>
+  panelShortlist40: Record<PanelPhase, HitMetric>
+  specialistAccuracy: Record<PanelPhase, { sp: HitMetric; dp: HitMetric }>
 }
 
 export function buildCombinedSuttaAccuracy(
@@ -30,6 +35,8 @@ export function buildCombinedSuttaAccuracy(
   const totals = { open: 0, close: 0, adjustedClose: 0, jodi: 0, adjustedJodi: 0 }
   const correct = { ...totals }
   const panelHits = { open: 0, close: 0, adjustedClose: 0 }
+  const counters = () => ({ sp: { hits: 0, draws: 0 }, dp: { hits: 0, draws: 0 } })
+  const specialists = { open: counters(), close: counters(), adjustedClose: counters() }
   const keys = ["open", "close", "adjustedClose", "jodi", "adjustedJodi"] as const
   for (const { record, date } of dated) {
     if (date < startDate) continue
@@ -48,6 +55,20 @@ export function buildCombinedSuttaAccuracy(
     if (pre.prediction.panelShortlist40?.open.includes(record.openPanel)) panelHits.open++
     if (pre.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.close++
     if (known.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.adjustedClose++
+    const copies = {
+      open: { actual: record.openPanel, picks: pre.prediction.additionalPanelPicks?.open },
+      close: { actual: record.closePanel, picks: pre.prediction.additionalPanelPicks?.close },
+      adjustedClose: { actual: record.closePanel, picks: known.prediction.additionalPanelPicks?.close },
+    }
+    for (const phase of panelPhases) {
+      const { actual, picks } = copies[phase]
+      const kind = new Set(actual).size
+      if (!picks || kind === 1) continue
+      const key = kind === 2 ? "dp" : "sp"
+      const counter = specialists[phase][key]
+      counter.draws++
+      counter.hits += Number(picks[key].some(pick => pick.panel === actual))
+    }
     const op = pre.open.suttas.slice(0, count), cl = pre.close.suttas.slice(0, count), adj = adjusted.close.suttas.slice(0, count)
     const actualJodi = `${actualOpen}${actualClose}`
     const observations = { open: op.some((p) => p.sutta === actualOpen), close: cl.some((p) => p.sutta === actualClose), adjustedClose: adj.some((p) => p.sutta === actualClose), jodi: buildJodis(op, cl).includes(actualJodi), adjustedJodi: buildJodis(op, adj).includes(actualJodi) }
@@ -58,6 +79,10 @@ export function buildCombinedSuttaAccuracy(
     return { hits, accuracy, label: `${accuracy.toFixed(1)}% (${hits}/${draws})` }
   }
   const suttaMetric = (key: keyof typeof totals) => metric(correct[key], totals[key])
+  const specialistMetric = (phase: PanelPhase) => {
+    const { sp, dp } = specialists[phase]
+    return { sp: metric(sp.hits, sp.draws), dp: metric(dp.hits, dp.draws) }
+  }
   return totals.open ? {
     drawsTested: totals.open, startDate, endDate, open: suttaMetric("open"), close: suttaMetric("close"),
     adjustedClose: suttaMetric("adjustedClose"), jodi: suttaMetric("jodi"), adjustedJodi: suttaMetric("adjustedJodi"),
@@ -65,5 +90,7 @@ export function buildCombinedSuttaAccuracy(
       open: metric(panelHits.open, totals.open), close: metric(panelHits.close, totals.close),
       adjustedClose: metric(panelHits.adjustedClose, totals.adjustedClose),
     },
+    specialistAccuracy: { open: specialistMetric("open"), close: specialistMetric("close"),
+      adjustedClose: specialistMetric("adjustedClose") },
   } : null
 }
