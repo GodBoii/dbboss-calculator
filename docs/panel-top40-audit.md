@@ -182,6 +182,8 @@ Every hit lost against the mixed Top 60 in these periods was a DP. The current l
 
 The first two completed prospective draws on December 5 tied at 0/2 for Open and 1/2 for pre-Open Close. Seven more outcomes per phase were pending at the time of that check. No post-Open registry was available for those two completed markets.
 
+The first chart-confirmed post-Open outcome was Madhur Day. The registry was pushed before the 14:20 IST cutoff using a board result corroborated by the independently verified chart. The actual Close, `700`, was in the original Top 60 and missed by the production and learned Top 40 lists. With Madhur Day included, the paired totals were 0/3 vs 1/3 for Open, 1/3 vs 2/3 before Open, and 0/1 vs 1/1 after Open. Six forecasts per pre-Open phase remained pending. The interim snapshot preserves the dated chart rows and hashes of the frozen registries. [First chart-confirmed forward checkpoint](../backtest_reports/2026-12-04/panel-top40-forward-2026-12-05-interim-first-close.json)
+
 I also tested 24 targeted DP recovery rules per forecast. Each rule preserves the first ten panels and exchanges two to twelve SP tail slots for ranked DP candidates. For Open, the strongest rule on the selection block recovered seven DP hits and gave up ten SP hits. For Close after Open, it recovered five and gave up eight. No rule passed both development and selection, and neither channel reached Top 60 parity on the 252-draw audit. [DP recovery results](../backtest_reports/2026-12-04/panel-top40-dp-recovery-results.json)
 
 ```powershell
