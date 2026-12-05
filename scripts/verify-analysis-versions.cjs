@@ -137,6 +137,8 @@ for (const iso of ["2026-10-05", "2026-10-09", "2026-10-10", "2026-10-11"]) {
         expected.push(...[...eligible].slice(0, picks.length))
       }
       assert.deepEqual(shortlist, expected)
+      const { sp, dp } = combined.prediction.additionalPanelPicks[side]
+      assert.deepEqual([...top, ...sp.map(pick => pick.panel), ...dp.map(pick => pick.panel)], shortlist)
       assert([...panelPicks, ...spPicks, ...dpPicks].every(pick => shortlist.includes(pick.panel)))
     }
   }
