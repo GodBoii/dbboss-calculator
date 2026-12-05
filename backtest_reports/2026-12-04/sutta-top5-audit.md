@@ -168,6 +168,8 @@ The strongest after-Open experiment applied a small pooled adjustment for the ob
 
 The after-Open update has its own one-day collector. It uses the Sutta from the full Open panel agreed by the chart and board, compares against V2 with that same full panel, and uses the original registration and publication cutoffs. If the stored outcome later reports a different Open panel, the scorer excludes that draw. The prospective recipe reproduced the 1,936 historical hits.
 
+When the primary chart has no target-day row, the Sutta collector can corroborate the board against the app's independent chart. The market must first pass the app's existing historical identity check. The sources must agree on the legal Open panel and both must still show Close as pending. The collector rechecks the board before emitting the forecast. This fallback verified Madhur Day's Open in time to publish both after-Open forecasts before the December 5 cutoff. Earlier markets that closed while collection was offline were excluded.
+
 ```powershell
 node scripts/watch-sutta-top5.cjs 2026-12-05 "$report" --close-update-only
 python scripts/test-forward-sutta-close-update.py
