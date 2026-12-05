@@ -118,7 +118,11 @@ function encode(result, side, actual, pool, before) {
     assert(forecast.panelProbabilities.every(value => Number.isFinite(value) && value > 0))
     assert(Math.abs(forecast.panelProbabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-12)
   }
-  return { hits, kind: kind(actualPanel), probabilities: forecast.panelProbabilities, experts: Object.fromEntries(Object.entries(lists)
+  const additional = result.prediction.additionalPanelPicks?.[side]
+  const specialistCopies = exportMass && additional ? {
+    sp: additional.sp.map(pick => panelIndex.get(pick.panel)), dp: additional.dp.map(pick => panelIndex.get(pick.panel)),
+  } : undefined
+  return { hits, kind: kind(actualPanel), probabilities: forecast.panelProbabilities, specialistCopies, experts: Object.fromEntries(Object.entries(lists)
     .filter(([name]) => !name.endsWith("60")).map(([name, list]) => [name, list.map(panel => panelIndex.get(panel))])) }
 }
 
