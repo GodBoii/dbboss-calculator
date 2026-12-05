@@ -190,3 +190,7 @@ node --test scripts/test-panel-top40-parity.cjs
 python research/v2_weekday_1000/top40_dp_recovery.py recovery.json replay.jsonl fresh.jsonl
 python research/v2_weekday_1000/test_top40_dp_recovery.py
 ```
+
+### DP allocation based on forecast context
+
+This replay lets recent paired performance choose the SP/DP budget conditional on expert agreement about the proposed DP replacements, the original DP count, the market, or the actual Open type for post-Open Close. Same-day outcomes never train the allocation decision. Across 18 Open and 24 post-Open rules, none beat the production Top 40 in selection while holding its development score. On the 252-draw audit, even the best results after observing the entire block still trailed the old Top 60 by 25 Open hits and 14 post-Open Close hits. [Context allocation results](../backtest_reports/2026-12-04/panel-top40-context-allocation-results.json)
