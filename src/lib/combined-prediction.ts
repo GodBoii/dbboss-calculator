@@ -37,6 +37,8 @@ export interface CombinedSide {
   suttas: SuttaPick[]
   presentDigits: number[]
   appearanceProbabilities?: number[]
+  /** Uncapped research inputs in ALL_PANELS order. */
+  panelProbabilities?: number[]
   absentDigits: number[]
 }
 
@@ -108,7 +110,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; useMarketCalendar?: boolean } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; useMarketCalendar?: boolean } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -254,6 +256,7 @@ export function buildCombinedAnalysis(
       rankedPanels,
       suttas,
       presentDigits: pair(false),
+      ...(options.includePanelProbabilities ? { panelProbabilities: full } : {}),
       ...(options.includeDigitProbabilities ? {
         appearanceProbabilities: Array.from({ length: 10 }, (_, digit) =>
           full.reduce((total, probability, index) => total + (DIGITS[index].includes(digit) ? probability : 0), 0)),
