@@ -1,0 +1,788 @@
+{
+  "target": "2026-12-05",
+  "capturedAt": "2026-12-05T09:50:34.569Z",
+  "preFiles": [
+    "panel-top40-forward-2026-12-05-pre.json",
+    "panel-top40-weekday-forward-2026-12-05-pre.json"
+  ],
+  "knownNames": [
+    "panel-top40-forward-2026-12-05-known-084444022.json",
+    "panel-top40-forward-2026-12-05-known-094713249.json"
+  ],
+  "primary": {
+    "Sridevi": [
+      [
+        "2026-12-05",
+        "111",
+        "158"
+      ]
+    ],
+    "Time Bazar": [
+      [
+        "2026-12-05",
+        "770",
+        "569"
+      ]
+    ],
+    "Madhur Day": [
+      [
+        "2026-12-05",
+        "233",
+        "700"
+      ]
+    ],
+    "Milan Day": [],
+    "Supreme Day": [],
+    "Kalyan": [],
+    "Sridevi Night": [],
+    "Supreme Night": [],
+    "Milan Night": []
+  },
+  "corroboration": [
+    {
+      "market": "Milan Day",
+      "forecastRegistry": "panel-top40-forward-2026-12-05-known-094713249.json",
+      "reported": {
+        "kind": "reported",
+        "date": "2026-12-05",
+        "open": "130",
+        "close": null,
+        "observedAt": 1796464014270
+      }
+    }
+  ],
+  "intermediate": {
+    "Sridevi": [
+      [
+        "2026-12-05",
+        "111",
+        "158"
+      ]
+    ],
+    "Time Bazar": [
+      [
+        "2026-12-05",
+        "770",
+        "569"
+      ]
+    ],
+    "Madhur Day": [
+      [
+        "2026-12-05",
+        "233",
+        "700"
+      ]
+    ],
+    "Milan Day": [
+      [
+        "2026-12-05",
+        "130",
+        ""
+      ]
+    ],
+    "Supreme Day": [],
+    "Kalyan": [],
+    "Sridevi Night": [],
+    "Supreme Night": [],
+    "Milan Night": []
+  },
+  "chartOnly": {
+    "open": {
+      "pending": 6,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "111",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "770",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "233",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 3,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 3,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 3,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_pre": {
+      "pending": 6,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "158",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "569",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 3,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_known": {
+      "pending": 1,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    }
+  },
+  "corroboratedBudget": {
+    "open": {
+      "pending": 5,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "111",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "770",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "233",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "130",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_pre": {
+      "pending": 6,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "158",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "569",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 3,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_known": {
+      "pending": 1,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    }
+  },
+  "corroboratedChallengers": {
+    "open": {
+      "pending": 5,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "111",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "770",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "233",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "130",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 4,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_pre": {
+      "pending": 6,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "158",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "569",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 3,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_known": {
+      "pending": 1,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    }
+  }
+}
