@@ -118,6 +118,24 @@ function writeNewJson(output, value) {
   writeFileSync(output, `${JSON.stringify(value, null, 2)}\n`, { flag: "wx" })
 }
 
+function specialistScores(registries, charts) {
+  const scored = score(registries, charts)
+  const originals = new Map(registries.flatMap(registry => registry.forecasts.map(row =>
+    [`${row.market}/${row.date}/${row.channel}`, row.lists.legacy60])))
+  return Object.fromEntries(Object.entries(scored).map(([channel, phase]) => {
+    const rows = phase.rows.map(({ market, date, actual }) => {
+      const panels = originals.get(`${market}/${date}/${channel}`)
+      const kind = new Set(actual).size
+      return { market, date, kind, top10: panels.slice(0, 10).includes(actual),
+        sp30: kind === 3 ? panels.slice(10, 40).includes(actual) : null,
+        dp20: kind === 2 ? panels.slice(40).includes(actual) : null }
+    })
+    const summarize = key => ({ draws: rows.filter(row => row[key] !== null).length, hits: rows.filter(row => row[key]).length })
+    return [channel, { pending: phase.pending, excluded: phase.excluded, top10: summarize("top10"),
+      sp30: summarize("sp30"), dp20: summarize("dp20"), rows }]
+  }))
+}
+
 async function main() {
   const [command, ...args] = process.argv.slice(2)
   if (command === "register") {
@@ -132,12 +150,13 @@ async function main() {
     const input = await liveInput("outcomes")
     writeFileSync(args[0], `${JSON.stringify(input)}\n`, { flag: "wx" })
   } else {
-    assert(command === "score" && args.length, "Use register (pre|known) DATE FILE or score FILE [FILE ...]")
+    assert(["score", "score-specialists"].includes(command) && args.length, "Use register (pre|known) DATE FILE or score / score-specialists FILE [FILE ...]")
     const registries = args.map(file => JSON.parse(readFileSync(file, "utf8")))
     const input = await liveInput("outcomes")
-    console.log(JSON.stringify({ capturedAt: input.capturedAt, channels: score(registries, input.charts) }, null, 2))
+    const evaluate = command === "score-specialists" ? specialistScores : score
+    console.log(JSON.stringify({ capturedAt: input.capturedAt, channels: evaluate(registries, input.charts) }, null, 2))
   }
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
-module.exports = { forecastLists, score, createRegistration, writeNewJson }
+module.exports = { forecastLists, score, specialistScores, createRegistration, writeNewJson }
