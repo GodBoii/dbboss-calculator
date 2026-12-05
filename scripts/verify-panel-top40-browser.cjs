@@ -36,7 +36,7 @@ async function verifyViewport(browser, viewport) {
       throw new Error(`Analysis did not load: ${await page.locator("main").innerText()}`, { cause: error })
     }
     const picks = page.locator(".picks-section")
-    async function copy(label) {
+    async function copy(label, count = 40) {
       await page.evaluate(() => navigator.clipboard.writeText(""))
       const button = page.getByRole("button", { name: new RegExp(`${label}$`) })
       await button.waitFor({ timeout: 120000 })
@@ -44,28 +44,44 @@ async function verifyViewport(browser, viewport) {
       await page.keyboard.press("Enter")
       await page.waitForFunction(async () => (await navigator.clipboard.readText()).length > 0)
       const panels = (await page.evaluate(() => navigator.clipboard.readText())).match(/\d+/g) ?? []
-      assert.equal(panels.length, 40)
-      assert.equal(new Set(panels).size, 40)
+      assert.equal(panels.length, count)
+      assert.equal(new Set(panels).size, count)
       assert(panels.every(panel => legal.has(panel)))
       return panels
     }
+    async function verifySeparate(prefix, group) {
+      const top = await copy(`Copy ${prefix} 10`, 10)
+      await page.locator(".combined-sp-section summary").click()
+      const sp = await copy(`Copy ${group} SP 30`, 30)
+      const dpButton = page.getByRole("button", { name: new RegExp(`Copy ${prefix} DP 20$`) })
+      if (!(await dpButton.isVisible())) await dpButton.locator("xpath=ancestor::details[1]").locator("summary").click()
+      const dp = await copy(`Copy ${prefix} DP 20`, 20)
+      assert(sp.every(panel => new Set(panel).size === 3))
+      assert(dp.every(panel => new Set(panel).size === 2))
+      assert.equal(new Set([...top, ...sp, ...dp]).size, 60)
+    }
     await copy("Copy Open Top 40")
+    await verifySeparate("Open", "Open")
     await picks.getByRole("button", { name: "Close", exact: true }).click()
     const before = await copy("Copy Close Top 40")
+    await verifySeparate("Close", "Close")
     await page.locator(".analysis-open-result summary").click()
     await page.getByPlaceholder("e.g. 368").fill("550")
     await picks.getByRole("button", { name: "Jodi Close", exact: true }).click({ timeout: 120000 })
     const after = await copy("Copy Jodi Close Top 40")
+    await verifySeparate("Jodi Close", "Close")
     assert.notDeepEqual(after, before, "Declared Open did not affect the Close shortlist")
     await page.getByRole("button", { name: "Stats", exact: true }).click()
     await page.getByRole("heading", { name: "7-day Top 40 panel backtest" }).waitFor({ timeout: 120000 })
     for (const label of ["Open", "Close before Open", "Close after full Open"]) {
       const row = page.locator(".stat-row").filter({ has: page.getByText(label, { exact: true }).and(page.locator(".stat-label")) })
       assert.match(await row.locator(".stat-value").textContent(), /^\d+\.\d% \(\d+\/\d+\)$/)
+      const specialists = page.locator(".stat-row").filter({ has: page.getByText(`${label} SP / DP`, { exact: true }) })
+      assert.match(await specialists.locator(".stat-value").textContent(), /^\d+\.\d% \(\d+\/\d+\) \/ \d+\.\d% \(\d+\/\d+\)$/)
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.deepEqual(errors, [])
-    console.log(`Verified Top 40 clipboard and stats at ${viewport.width}×${viewport.height}`)
+    console.log(`Verified Top 40, disjoint specialist copies and stats at ${viewport.width}×${viewport.height}`)
   } finally {
     await context.close()
   }
