@@ -1,10 +1,11 @@
-"""Score the December 5 pre-Open cohorts from one dated chart snapshot."""
+"""Score one draw date's frozen Sutta cohorts from a shared chart snapshot."""
 
 import argparse
 import hashlib
 import json
 import runpy
 import subprocess
+from datetime import date
 from pathlib import Path
 
 
@@ -12,22 +13,16 @@ HERE = Path(__file__).resolve().parent
 OPEN = runpy.run_path(str(HERE / "forward-sutta-open-blend.py"))
 FORWARD = OPEN["FORWARD"]
 AFTER_OPEN = runpy.run_path(str(HERE / "forward-sutta-close-update.py"))
-DATE = "2026-12-05"
-REGISTRIES = {
-    "original": f"sutta-top5-forward-{DATE}-pre.json",
-    "open_blend": f"sutta-top5-open-blend-forward-{DATE}.json",
-    "close_blend": f"sutta-top5-close-blend-forward-{DATE}.json",
-    "app_pool": f"sutta-top5-close-app-pool-forward-{DATE}.json",
-}
+DEFAULT_DATE = "2026-12-05"
 
 
-def matched_after_open(first: list[dict], finalist: list[dict], charts: dict) -> dict:
+def matched_after_open(first: list[dict], finalist: list[dict], charts: dict, target: str) -> dict:
     def indexed(documents: list[dict]) -> dict:
         rows = {}
         for document in documents:
             for row in document["forecasts"]:
                 key = row["market"], row["date"]
-                if row["date"] != DATE or row["channel"] != "close_known" or key in rows:
+                if row["date"] != target or row["channel"] != "close_known" or key in rows:
                     raise ValueError(f"Unexpected or duplicate after-Open forecast: {key}")
                 rows[key] = row
         return rows
@@ -53,13 +48,19 @@ def matched_after_open(first: list[dict], finalist: list[dict], charts: dict) ->
     return result
 
 
-def comparison(directory: Path, snapshot: dict) -> dict:
+def comparison(directory: Path, snapshot: dict, target: str = DEFAULT_DATE) -> dict:
+    registries = {
+        "original": f"sutta-top5-forward-{target}-pre.json",
+        "open_blend": f"sutta-top5-open-blend-forward-{target}.json",
+        "close_blend": f"sutta-top5-close-blend-forward-{target}.json",
+        "app_pool": f"sutta-top5-close-app-pool-forward-{target}.json",
+    }
     documents = {name: json.loads((directory / file).read_text(encoding="utf-8"))
-                 for name, file in REGISTRIES.items()}
+                 for name, file in registries.items()}
     for name, document in documents.items():
         forecasts = document["forecasts"]
-        if not forecasts or any(row["date"] != DATE for row in forecasts):
-            raise ValueError(f"Expected {DATE} forecasts in {name}.")
+        if not forecasts or any(row["date"] != target for row in forecasts):
+            raise ValueError(f"Expected {target} forecasts in {name}.")
     charts = snapshot["charts"]
     paired_inputs = {name: documents[name] for name in ("app_pool", "close_blend")}
     result = subprocess.run(
@@ -71,20 +72,20 @@ def comparison(directory: Path, snapshot: dict) -> dict:
         input=json.dumps({**paired_inputs, "charts": charts}), text=True, stdout=subprocess.PIPE, check=True,
     )
     report = {
-        "date": DATE, "chart_captured_at": snapshot["capturedAt"], "registries": REGISTRIES,
+        "date": target, "chart_captured_at": snapshot["capturedAt"], "registries": registries,
         "original": FORWARD["score"]([documents["original"]], charts),
         "open_blend": OPEN["score"]([documents["open_blend"]], charts),
         "close_blend": FORWARD["score"]([documents["close_blend"]], charts),
         "paired_close_pools": json.loads(result.stdout),
     }
     after_open_files = {
-        name: sorted(directory.glob(f"{prefix}-{DATE}-known-*.json"))
+        name: sorted(directory.glob(f"{prefix}-{target}-known-*.json"))
         for name, prefix in (("first", "sutta-top5-forward"), ("finalist", "sutta-top5-close-update-forward"))
     }
     if any(after_open_files.values()):
         batches = {name: [json.loads(path.read_text(encoding="utf-8")) for path in paths]
                    for name, paths in after_open_files.items()}
-        report["after_open"] = matched_after_open(batches["first"], batches["finalist"], charts)
+        report["after_open"] = matched_after_open(batches["first"], batches["finalist"], charts, target)
         report["after_open"]["registries"] = {name: [path.name for path in paths]
                                              for name, paths in after_open_files.items()}
     return report
@@ -93,6 +94,8 @@ def comparison(directory: Path, snapshot: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--date", type=date.fromisoformat, default=DEFAULT_DATE,
+                        help="Draw date in YYYY-MM-DD format")
     parser.add_argument("--snapshot", type=Path, help="Replay a saved outcomes capture without a network request")
     parser.add_argument("--save-snapshot", type=Path, help="Save the exact capture beside the score for reproduction")
     args = parser.parse_args()
@@ -100,7 +103,7 @@ def main() -> None:
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8-sig"))
     else:
         snapshot = FORWARD["live_input"]("outcomes")
-    report = comparison(args.directory, snapshot)
+    report = comparison(args.directory, snapshot, args.date.isoformat())
     encoded = (json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n").encode()
     report["snapshot_sha256"] = hashlib.sha256(encoded).hexdigest()
     if args.save_snapshot:
