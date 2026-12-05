@@ -11,6 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OPEN = runpy.run_path(str(HERE / "forward-sutta-open-blend.py"))
 FORWARD = OPEN["FORWARD"]
+AFTER_OPEN = runpy.run_path(str(HERE / "forward-sutta-close-update.py"))
 DATE = "2026-12-05"
 REGISTRIES = {
     "original": f"sutta-top5-forward-{DATE}-pre.json",
@@ -18,6 +19,38 @@ REGISTRIES = {
     "close_blend": f"sutta-top5-close-blend-forward-{DATE}.json",
     "app_pool": f"sutta-top5-close-app-pool-forward-{DATE}.json",
 }
+
+
+def matched_after_open(first: list[dict], finalist: list[dict], charts: dict) -> dict:
+    def indexed(documents: list[dict]) -> dict:
+        rows = {}
+        for document in documents:
+            for row in document["forecasts"]:
+                key = row["market"], row["date"]
+                if row["date"] != DATE or row["channel"] != "close_known" or key in rows:
+                    raise ValueError(f"Unexpected or duplicate after-Open forecast: {key}")
+                rows[key] = row
+        return rows
+
+    original, updated = indexed(first), indexed(finalist)
+    common = {key for key in original.keys() & updated.keys()
+              if original[key]["openPanel"] == updated[key]["openPanel"]
+              and set(original[key]["baseline"]) == set(updated[key]["baseline"])}
+    unmatched = sorted((original.keys() | updated.keys()) - common)
+    result = {"matched": len(common), "unmatched": unmatched}
+    if not common:
+        return result
+
+    def select(documents: list[dict]) -> list[dict]:
+        return [{**document, "forecasts": [
+            row for row in document["forecasts"] if (row["market"], row["date"]) in common
+        ]} for document in documents]
+
+    earlier = FORWARD["score"](select(first), charts)
+    later = AFTER_OPEN["score"](select(finalist), charts)
+    result.update(first=earlier["channels"]["close_known"], finalist=later["close_known"],
+                  exclusions=later["exclusions"])
+    return result
 
 
 def comparison(directory: Path, snapshot: dict) -> dict:
@@ -37,13 +70,24 @@ def comparison(directory: Path, snapshot: dict) -> dict:
          str(HERE / "forward-sutta-close-app-pool.cjs")],
         input=json.dumps({**paired_inputs, "charts": charts}), text=True, stdout=subprocess.PIPE, check=True,
     )
-    return {
+    report = {
         "date": DATE, "chart_captured_at": snapshot["capturedAt"], "registries": REGISTRIES,
         "original": FORWARD["score"]([documents["original"]], charts),
         "open_blend": OPEN["score"]([documents["open_blend"]], charts),
         "close_blend": FORWARD["score"]([documents["close_blend"]], charts),
         "paired_close_pools": json.loads(result.stdout),
     }
+    after_open_files = {
+        name: sorted(directory.glob(f"{prefix}-{DATE}-known-*.json"))
+        for name, prefix in (("first", "sutta-top5-forward"), ("finalist", "sutta-top5-close-update-forward"))
+    }
+    if any(after_open_files.values()):
+        batches = {name: [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+                   for name, paths in after_open_files.items()}
+        report["after_open"] = matched_after_open(batches["first"], batches["finalist"], charts)
+        report["after_open"]["registries"] = {name: [path.name for path in paths]
+                                             for name, paths in after_open_files.items()}
+    return report
 
 
 def main() -> None:
