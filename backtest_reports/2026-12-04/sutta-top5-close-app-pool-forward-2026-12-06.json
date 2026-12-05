@@ -1,0 +1,116 @@
+{
+  "protocol": {
+    "model": "close-offsets-app-pool",
+    "algorithmSha256": "ca5e5aa498580dff57c809902b786b6ff5000603a6624ed0b056e7c4977ba542",
+    "pool": [
+      "Sridevi",
+      "Time Bazar",
+      "Madhur Day",
+      "Milan Day",
+      "Rajdhani Day",
+      "Kalyan",
+      "Sridevi Night",
+      "Kalyan Night",
+      "Madhur Night",
+      "Milan Night",
+      "Rajdhani Night",
+      "Main Bazar"
+    ]
+  },
+  "recordedAt": "2026-12-05T14:18:42.655414+00:00",
+  "capturedAt": "2026-12-05T14:18:41.142Z",
+  "inputHashes": {
+    "Sridevi": "0b0cdc781badcabacf09b40e7bc9d31570808ec9c89c338459e1240c5b5b2855",
+    "Time Bazar": "a57e4ba7c97846568a62d917854d5fa8bfcae489e7471d5be53aa0b1c45ce3e1",
+    "Madhur Day": "d2ccccdedd373a19915562ae573995f881992374c06edf940443b092bbf68cd2",
+    "Milan Day": "9939be28291374bda8578fe29a28e6b9d57b29935ac1d23e0fe987d11926a0c7",
+    "Rajdhani Day": "16beb1acc929af50a7bbf4f0de7b100c82b4b4b5029af9c91c1e3563deeea0e4",
+    "Supreme Day": "2c0b5242860ea95620eaf8c99e9632100eb74f93df74e9f8595dfd438bc19088",
+    "Kalyan": "ae62dd6db80b5ef33be1d5e935206edb5edb9db68700cbb1aa20b50730ea628c",
+    "Sridevi Night": "875d0d3b69d81afb32bc9d4f4123fe00e490f906984a2ddbbb370d79235b25e3",
+    "Kalyan Night": "20a33b6de23768e15f3238e90baa1fea9d661ea9eed91262dc14721e49916224",
+    "Madhur Night": "8d41ceb69c697ad01984adb8d89ac9bb249a0977f0ca5c81ba8c75eb27b86efa",
+    "Supreme Night": "348f3e87d5889e2db009a887f1bb065cf4b5e39314996ea8e587eb7893d08092",
+    "Milan Night": "4c4f8ed323ea1d906a89fc9bf994adea8fd93d05836006138b8fd18cd4f52782",
+    "Rajdhani Night": "cfb9816038624b676085601697d9f9ea0e1f0396429f5b0ddb03d499f3605b0d",
+    "Main Bazar": "f688b7f9c7eff30eca28b63993f1cc631ab5839f0c99a9d366f798ad6c16e132"
+  },
+  "forecasts": [
+    {
+      "market": "Sridevi",
+      "date": "2026-12-06",
+      "channel": "close_pre",
+      "cutoff": "2026-12-06T05:55:00.000Z",
+      "baseline": [
+        9,
+        7,
+        8,
+        4,
+        1
+      ],
+      "candidate": [
+        1,
+        2,
+        0,
+        6,
+        3
+      ],
+      "evidence": "dated-board-and-chart"
+    },
+    {
+      "market": "Madhur Day",
+      "date": "2026-12-06",
+      "channel": "close_pre",
+      "cutoff": "2026-12-06T07:50:00.000Z",
+      "baseline": [
+        8,
+        9,
+        0,
+        1,
+        3
+      ],
+      "candidate": [
+        3,
+        4,
+        5,
+        9,
+        6
+      ],
+      "evidence": "dated-board-and-chart"
+    },
+    {
+      "market": "Supreme Day",
+      "date": "2026-12-06",
+      "channel": "close_pre",
+      "cutoff": "2026-12-06T09:55:00.000Z",
+      "baseline": [
+        1,
+        0,
+        6,
+        3,
+        8
+      ],
+      "candidate": [
+        5,
+        1,
+        8,
+        7,
+        4
+      ],
+      "evidence": "dated-board-and-chart"
+    }
+  ],
+  "skipped": {
+    "Time Bazar": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Milan Day": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Rajdhani Day": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Kalyan": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Sridevi Night": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Kalyan Night": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Madhur Night": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Milan Night": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Rajdhani Night": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Main Bazar": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Supreme Night": "No complete chart draw on 2026-12-05"
+  }
+}
