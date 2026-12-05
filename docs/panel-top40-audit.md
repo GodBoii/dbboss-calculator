@@ -196,3 +196,16 @@ python research/v2_weekday_1000/test_top40_dp_recovery.py
 This replay lets recent paired performance choose the SP/DP budget conditional on expert agreement about the proposed DP replacements, the original DP count, the market, or the actual Open type for post-Open Close. Same-day outcomes never train the allocation decision. Across 18 Open and 24 post-Open rules, none beat the production Top 40 in selection while holding its development score. On the 252-draw audit, even the best results after observing the entire block still trailed the old Top 60 by 25 Open hits and 14 post-Open Close hits. [Context allocation results](../backtest_reports/2026-12-04/panel-top40-context-allocation-results.json)
 
 The next experiment ranked exact DP panels by the repeated digit and the single digit separately, combining estimated pair frequencies with the dedicated DP ranking. For post-Open Close it also used earlier results with the same Open Sutta. None of the 24 recipes per channel qualified in development and selection. The highest audit scores across these exploratory variants were 57/252 for Open and 65/252 after Open, against 82/252 and 80/252 for the old Top 60. [Repeated-digit DP results](../backtest_reports/2026-12-04/panel-top40-dp-digits-results.json)
+
+### Allocating the 40 slots using uncapped probabilities
+
+The replay now exports the normalized probabilities for all 220 panels when requested. Display scores cap high values, so a ranking or displayed score loses information about how close two candidates were. I tested recalibrating panel-type probabilities using only prior dates, changing how sharply panels rank within each type, and blending pre-Open and post-Open probabilities for Close. Exact-list parity checks on 35 December replay draws showed that the research export leaves the prior forecasts intact.
+
+The Open rule selected on September–October improved by one hit on that block and tied production in both later blocks. No Close-after-Open rule qualified. The highest exploratory audit scores were 59/252 for Open and 72/252 after Open, against 82/252 and 80/252 for the old Top 60. The post-Open 72-hit rule had lost 27 hits to the current Top 40 in September–October. The audit result alone does not support promotion. [Paired probability results](../backtest_reports/2026-12-04/panel-top40-probability-results.json)
+
+```powershell
+node scripts/replay-panel-top40.cjs 2026-07-01 2026-12-01 0 1 --probabilities > replay.jsonl
+node scripts/replay-panel-top40.cjs 2026-12-02 2026-12-04 0 1 backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz --probabilities > fresh.jsonl
+python research/v2_weekday_1000/top40_probability_budget.py probabilities.json replay.jsonl fresh.jsonl
+python research/v2_weekday_1000/test_top40_probability_budget.py
+```
