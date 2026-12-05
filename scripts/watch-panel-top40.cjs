@@ -54,13 +54,27 @@ function log(message, fields = {}) {
   console.log(JSON.stringify({ at: new Date().toISOString(), message, ...fields }))
 }
 
+function parseArgs(args) {
+  const [date, directory, ...rest] = args
+  const publish = rest.at(-1) === "--publish"
+  const registries = publish ? rest.slice(0, -1) : rest
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date)
+  assert(directory && registries.length >= 1 && registries.length <= 2 && registries.every(file => !file.startsWith("--")))
+  return { date, directory, registries, publish }
+}
+
 async function watch(date, directory, preFiles, push) {
-  assert(/^\d{4}-\d{2}-\d{2}$/.test(date) && existsSync(directory) && preFiles.length === 2)
+  assert(existsSync(directory), "Report directory does not exist")
   const windows = closeWindows(date)
   const prefix = `panel-top40-forward-${date}-known-`
   const registrations = readCohort(directory, prefix)
   const verified = new Set(registrations)
   const pre = preFiles.map(file => JSON.parse(readFileSync(file, "utf8")))
+  for (const registry of pre) {
+    assert(registry.forecasts.length && registry.forecasts.every(row => row.date === date && ["open", "close_pre"].includes(row.channel)),
+      "Expected a pre-Open registry for the monitored date")
+    score([registry], {})
+  }
   const registered = new Set(registrations.flatMap(document => document.forecasts.map(row => row.market)))
   const first = Math.min(...Object.values(windows).map(window => window.start))
   const last = Math.max(...Object.values(windows).map(window => window.end))
@@ -117,7 +131,7 @@ async function watch(date, directory, preFiles, push) {
     unregisteredMarkets: Object.keys(windows).filter(market => !registered.has(market)).sort(),
     unconfirmedPublications: registrations.filter(document => !verified.has(document)).flatMap(document => document.forecasts.map(row => row.market)).sort(),
     originalBudgetComparison: score([pre[0], ...eligible], outcomes.charts),
-    learnedComparison: score([pre[1], ...eligible], outcomes.charts) }
+    ...(pre[1] ? { learnedComparison: score([pre[1], ...eligible], outcomes.charts) } : {}) }
   const output = join(directory, `panel-top40-forward-${date}-score.json`)
   writeNewJson(output, result)
   if (push) log("Published paired score", { revision: publish(output, `Score the ${date} prospective panel cohort`) })
@@ -125,12 +139,11 @@ async function watch(date, directory, preFiles, push) {
 }
 
 if (require.main === module) {
-  const [date, directory, original, challenger, flag] = process.argv.slice(2)
-  assert(flag === undefined || flag === "--publish", "Expected --publish or no flag")
-  watch(date, directory, [original, challenger], flag === "--publish").catch(error => {
+  const { date, directory, registries, publish } = parseArgs(process.argv.slice(2))
+  watch(date, directory, registries, publish).catch(error => {
     log("Panel monitoring stopped", { error: error.message })
     process.exitCode = 1
   })
 }
 
-module.exports = { activeMarketNames, closeWindows, readyMarketNames }
+module.exports = { activeMarketNames, closeWindows, parseArgs, readyMarketNames }
