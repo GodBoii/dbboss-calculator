@@ -217,3 +217,7 @@ The next ranking fit compared actual panels against candidates near the Top 40 b
 ### Correcting recurring exact-panel probability errors
 
 I tested whether specific panels occurred more or less often than the model assigned probability on earlier dates, using pooled counts and a market adjustment. The selected pooled Open rule kept the first 32 picks and gained 4, 1, 1 and 1 hits across development, selection, audit and extension. Its audit result was 58/252 against 82/252 for the old Top 60. No post-Open Close variant passed both development and selection. The strongest individual audit results across the search were 68/252 for Open and 72/252 after Open. Those numbers were selected on the audit itself and describe the search only. [Paired probability residual results](../backtest_reports/2026-12-04/panel-top40-probability-residual-results.json)
+
+### Weighting earlier draws by panel similarity
+
+The similarity replay weighted earlier draws by digit overlap with multiplicity, Sutta, panel type, recency and market. Open used the previous completed Open as its reference. Close used the declared Open. The selected Open rule gained two hits in selection, lost three on the later audit and gained one on the December extension. No post-Open rule passed both development and selection. The best audit totals among the 36 variants per phase were 61/252 for Open and 67/252 after Open, still short of the corresponding Top 60 totals of 82 and 80. [Similarity replay results](../backtest_reports/2026-12-04/panel-top40-similar-opens-results.json)
