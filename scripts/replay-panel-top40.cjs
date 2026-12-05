@@ -13,7 +13,9 @@ const { forecastLists } = require("./forward-panel-top40.cjs")
 const { allocate, panelExperts } = require("./panel-top40-experts.cjs")
 const { weekdayWithinSutta } = require("./panel-top40-within-sutta.cjs")
 
-const [start = "2026-07-01", end = "2026-12-01", shardArg = "0", shardsArg = "1", liveSnapshot] = process.argv.slice(2)
+const replayArgs = process.argv.slice(2)
+const exportMass = replayArgs.includes("--probabilities")
+const [start = "2026-07-01", end = "2026-12-01", shardArg = "0", shardsArg = "1", liveSnapshot] = replayArgs.filter(arg => arg !== "--probabilities")
 const [shard, shards] = [shardArg, shardsArg].map(Number)
 assert(Number.isInteger(shard) && Number.isInteger(shards) && shard >= 0 && shard < shards)
 assert(/^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end)
@@ -111,7 +113,12 @@ function encode(result, side, actual, pool, before) {
     assert.equal(new Set(list).size, list.length)
     return [name, Number(list.includes(actualPanel))]
   }))
-  return { hits, kind: kind(actualPanel), experts: Object.fromEntries(Object.entries(lists)
+  if (exportMass) {
+    assert.equal(forecast.panelProbabilities?.length, ALL_PANELS.length)
+    assert(forecast.panelProbabilities.every(value => Number.isFinite(value) && value > 0))
+    assert(Math.abs(forecast.panelProbabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-12)
+  }
+  return { hits, kind: kind(actualPanel), probabilities: forecast.panelProbabilities, experts: Object.fromEntries(Object.entries(lists)
     .filter(([name]) => !name.endsWith("60")).map(([name, list]) => [name, list.map(panel => panelIndex.get(panel))])) }
 }
 
@@ -128,7 +135,7 @@ for (const [index, [market, rows]] of Object.entries(charts).entries()) {
     if (pool[market].length < 180) continue
     assert(Object.values(pool).every(records => records.every(record => record.dateRangeEnd < date)))
     const dateTime = new Date(`${date}T12:00:00+05:30`)
-    const options = { includeLegacyPanelShortlists: true }
+    const options = { includeLegacyPanelShortlists: true, includePanelProbabilities: exportMass }
     const pre = buildCombinedAnalysis(market, pool[market], pool, dateTime, null, null, options)
     const known = buildCombinedAnalysis(market, pool[market], pool, dateTime, null, row.openPanel, options)
     for (const analysis of [pre, known]) {
