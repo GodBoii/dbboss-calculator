@@ -5,6 +5,8 @@ const { GET: scrape } = require("../src/app/api/scrape/route.ts")
 const { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { buildOpenSuttaRanking } = require("../src/lib/sutta-model/production.ts")
+const { calculateSutta, ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
+const { fetchIndependentChartRows } = require("../src/lib/panel-history-supplement.ts")
 const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
 const { indiaISODate } = require("../src/lib/india-time.ts")
 const { nextExpectedMarketDate } = require("../src/lib/market-history-freshness.ts")
@@ -15,6 +17,17 @@ const { weekdayWithinSutta } = require("./panel-top40-within-sutta.cjs")
 
 const DAY_MS = 86_400_000
 const LEAD_MINUTES = 10
+const legalPanels = new Set(ALL_PANELS)
+
+function independentOpen(rows, date, declaration) {
+  if (declaration?.kind !== "reported" || declaration.date !== date || declaration.close !== null) return null
+  const dated = (rows ?? []).filter(row => row.resultDate === date)
+  if (dated.length !== 1) return null
+  const { panOpen, panClose, bracket } = dated[0]
+  if (panOpen !== declaration.open || !legalPanels.has(panOpen) || (panClose != null && panClose !== "")
+    || String(bracket) !== String(calculateSutta(panOpen))) return null
+  return { openPanel: panOpen, closePanel: "" }
+}
 
 function entryWindow(market, date, phase, now, row, board, allowEarlyChart = false) {
   const target = Date.parse(`${date}T00:00:00+05:30`)
@@ -44,13 +57,18 @@ async function loadCharts() {
     const response = await scrape(new NextRequest(`http://localhost/api/scrape?${query}`))
     const body = await response.json()
     if (!response.ok || !body.panels?.length) throw new Error(`${market}: ${body.error ?? "missing chart"}`)
-    return [market, normalizeRecords(body.panels, market, Date.parse(body.scrapedAt))]
+    return [market, {
+      records: normalizeRecords(body.panels, market, Date.parse(body.scrapedAt)),
+      independentIdentityAccepted: body.historySources?.independentSupplement?.identityAccepted === true,
+    }]
   }))
   return Object.fromEntries(entries)
 }
 
-async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false) {
-  const histories = await loadCharts()
+async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
+  useIndependentOpen = false) {
+  const sources = await loadCharts()
+  const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
     market, records.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
   ]))
@@ -58,14 +76,21 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
   const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   if (!board.size && !(earlyPreOpen && mode === "pre")) throw new Error("A dated result board is required for forecast registration.")
   const forecasts = []
+  const observedRows = new Map()
   const skipped = {}
   const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
   for (const [market, records] of Object.entries(histories)) {
-    const row = records.find(item => getRecordISODate(item) === target)
+    const primaryRow = records.find(item => getRecordISODate(item) === target)
+    const declaration = board.get(market)
+    let row = primaryRow
+    if (!row && useIndependentOpen && mode === "known" && sources[market].independentIdentityAccepted
+      && declaration?.kind === "reported" && declaration.date === target && declaration.close === null) {
+      const rows = await fetchIndependentChartRows(market, { fromDate: target, throughDate: target }).catch(() => null)
+      row = independentOpen(rows, target, declaration)
+    }
     const cutoff = entryWindow(market, target, mode, new Date(), row, board, earlyPreOpen)
     const latestComplete = charts[market].findLast(([date, open, close]) => date < target && open && close)?.[0]
     const oldestRecent = indiaISODate(new Date(Date.parse(`${target}T00:00:00+05:30`) - 3 * DAY_MS))
-    const declaration = board.get(market)
     const priorResult = declaration?.kind === "reported" && declaration.date < target ? declaration : null
     const chartAgrees = !priorResult || charts[market].some(([date, open, close]) =>
       date === priorResult.date && open === priorResult.open && close === priorResult.close)
@@ -109,13 +134,15 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     })) : undefined
     const nativeOpen = includeNative
       ? buildOpenSuttaRanking([], {}, records, market, date).map(pick => pick.sutta) : undefined
-    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen,
-      evidence: board.has(market) ? "dated-board-and-chart" : "early-pre-open-chart" })
+    observedRows.set(market, row)
+    const evidence = row && !primaryRow ? "dated-board-and-verified-independent-chart"
+      : board.has(market) ? "dated-board-and-chart" : "early-pre-open-chart"
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence })
   }
   const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const capturedAt = new Date().toISOString()
   const stillEligible = forecasts.filter(row => {
-    const chartRow = histories[row.market].find(item => getRecordISODate(item) === target)
+    const chartRow = observedRows.get(row.market)
     if (entryWindow(row.market, target, mode, new Date(capturedAt), chartRow, latestBoard, earlyPreOpen)) return true
     skipped[row.market] = "Phase window could no longer be verified at registration"
     return false
@@ -131,10 +158,10 @@ if (require.main === module) {
     || flags.some(flag => mode !== "pre" || !["--early-chart", "--native-open"].includes(flag))) {
     throw new Error("Usage: node scripts/sutta-top5-live-input.cjs (pre|known) YYYY-MM-DD [--early-chart] [--native-open] | outcomes")
   }
-  liveInput(mode, target, false, flags.includes("--early-chart"), flags.includes("--native-open")).then(value => console.log(JSON.stringify(value))).catch(error => {
+  liveInput(mode, target, false, flags.includes("--early-chart"), flags.includes("--native-open"), mode === "known").then(value => console.log(JSON.stringify(value))).catch(error => {
     console.error(error.message)
     process.exitCode = 1
   })
 }
 
-module.exports = { entryWindow, liveInput }
+module.exports = { entryWindow, independentOpen, liveInput }
