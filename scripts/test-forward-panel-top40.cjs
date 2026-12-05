@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict")
 const { test } = require("node:test")
-const { forecastLists, score } = require("./forward-panel-top40.cjs")
+const { forecastLists, score, specialistScores } = require("./forward-panel-top40.cjs")
 const { entryWindow } = require("./sutta-top5-live-input.cjs")
 const { learnedCutoffDigest } = require("./panel-top40-learned.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
@@ -44,6 +44,18 @@ test("rejects conflicting finalized chart entries and counts identical copies on
   const duplicate = score([document], { [market]: [draw, [...draw]] })
   assert.equal(duplicate.open.rows.length, 1)
   assert.throws(() => score([document], { [market]: [draw, [date, "000", ""]] }), /Conflicting outcomes/)
+})
+
+test("specialist accuracy uses matching outcome kinds and the actual copy partitions", () => {
+  const document = registry("open")
+  const top = ALL_PANELS.slice(0, 10)
+  const sp = ALL_PANELS.filter(panel => new Set(panel).size === 3 && !top.includes(panel)).slice(0, 30)
+  const dp = ALL_PANELS.filter(panel => new Set(panel).size === 2 && !top.includes(panel)).slice(0, 20)
+  document.forecasts[0].lists.legacy60 = [...top, ...sp, ...dp]
+  const drawn = specialistScores([document], { [market]: [[date, dp[0], ""]] }).open
+  assert.deepEqual(drawn.top10, { draws: 1, hits: 0 })
+  assert.deepEqual(drawn.sp30, { draws: 0, hits: 0 })
+  assert.deepEqual(drawn.dp20, { draws: 1, hits: 1 })
 })
 
 test("rejects duplicate cohorts and timestamps past the registered cutoff", () => {
