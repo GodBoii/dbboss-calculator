@@ -168,3 +168,25 @@ Across the 287 replay draws from November 1 through December 4, the weekday Open
 ```powershell
 python research/v2_weekday_1000/top40_paired_uncertainty.py paired.json backtest_reports/2026-12-04 replay.jsonl fresh.jsonl
 ```
+
+### Matching the old Top 60 at 40 picks
+
+The first milestone is at least as many exact hits as the original mixed Top 60 on the same draws, separately for Open and Close after Open. The target after parity is a positive paired gain at the same 40-panel budget. A tie on a small batch is useful to record and provides limited evidence about future parity.
+
+| Forecast | July–October, current 40 / old 60 | November–December 1, current 40 / old 60 | December 2–4, current 40 / old 60 |
+| --- | ---: | ---: | ---: |
+| Open | 396 / 491 hits on 1,361 draws | 57 / 82 hits on 252 draws | 9 / 9 hits on 35 draws |
+| Close after Open | 408 / 495 hits on 1,361 draws | 66 / 80 hits on 252 draws | 15 / 16 hits on 35 draws |
+
+Every hit lost against the mixed Top 60 in these periods was a DP. The current lists are subsets of that reference. Moving some DP back into the 40 exchanges SP coverage for DP coverage. The pooled selection chose the local frequency ranker for Open, but it hit 54/252 in the audit against production's 57 and the old list's 82. For Close after Open, pooled selection chose the current list. Market-specific selection recovered more in the selection block and failed to repeat on either later block. A hindsight union of methods covered more outcomes than the old list, but that union exceeds the 40-panel budget and is only a coverage diagnostic. [Paired budget-gap results](../backtest_reports/2026-12-04/panel-top40-parity-results.json)
+
+The first two completed prospective draws on December 5 tied at 0/2 for Open and 1/2 for pre-Open Close. Seven more outcomes per phase were pending at the time of that check. No post-Open registry was available for those two completed markets.
+
+I also tested 24 targeted DP recovery rules per forecast. Each rule preserves the first ten panels and exchanges two to twelve SP tail slots for ranked DP candidates. For Open, the strongest rule on the selection block recovered seven DP hits and gave up ten SP hits. For Close after Open, it recovered five and gave up eight. No rule passed both development and selection, and neither channel reached Top 60 parity on the 252-draw audit. [DP recovery results](../backtest_reports/2026-12-04/panel-top40-dp-recovery-results.json)
+
+```powershell
+node scripts/study-panel-top40-parity.cjs replay.jsonl fresh.jsonl
+node --test scripts/test-panel-top40-parity.cjs
+python research/v2_weekday_1000/top40_dp_recovery.py recovery.json replay.jsonl fresh.jsonl
+python research/v2_weekday_1000/test_top40_dp_recovery.py
+```
