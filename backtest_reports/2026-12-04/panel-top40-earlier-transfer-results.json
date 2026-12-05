@@ -1,0 +1,2479 @@
+{
+  "metadata": {
+    "sources": [
+      [
+        "backtest_reports/2026-11-29/weekday-panel-source.csv.gz",
+        "7fc81ab554d12af8cf28830dbe57ef6435c0ce049f9737f1894f6ec5af2ff36c"
+      ],
+      [
+        "backtest_reports/2026-12-02/market-sync-source.json.gz",
+        "e7f29774393496a50783f4e178213569303c69bf9299204499f12ab6cb198215"
+      ]
+    ],
+    "start": "2026-04-01",
+    "end": "2026-06-30",
+    "shards": 5
+  },
+  "channels": {
+    "open": {
+      "all": {
+        "production40": {
+          "versus60": {
+            "draws": 1022,
+            "hits": 260,
+            "legacyHits": 337,
+            "wins": 0,
+            "losses": 77,
+            "gapHits": -77,
+            "lossesByKind": {
+              "SP": 0,
+              "DP": 77,
+              "triple": 0
+            }
+          },
+          "versus40": {
+            "draws": 1022,
+            "hits": 260,
+            "legacyHits": 260,
+            "wins": 0,
+            "losses": 0,
+            "gapHits": 0,
+            "lossesByKind": {
+              "SP": 0,
+              "DP": 0,
+              "triple": 0
+            }
+          }
+        },
+        "weekdaySutta40": {
+          "versus60": {
+            "draws": 1022,
+            "hits": 254,
+            "legacyHits": 337,
+            "wins": 15,
+            "losses": 98,
+            "gapHits": -83,
+            "lossesByKind": {
+              "SP": 21,
+              "DP": 77,
+              "triple": 0
+            }
+          },
+          "versus40": {
+            "draws": 1022,
+            "hits": 254,
+            "legacyHits": 260,
+            "wins": 15,
+            "losses": 21,
+            "gapHits": -6,
+            "lossesByKind": {
+              "SP": 21,
+              "DP": 0,
+              "triple": 0
+            }
+          }
+        },
+        "learnedCutoff40": {
+          "versus60": {
+            "draws": 1022,
+            "hits": 262,
+            "legacyHits": 337,
+            "wins": 2,
+            "losses": 77,
+            "gapHits": -75,
+            "lossesByKind": {
+              "SP": 0,
+              "DP": 77,
+              "triple": 0
+            }
+          },
+          "versus40": {
+            "draws": 1022,
+            "hits": 262,
+            "legacyHits": 260,
+            "wins": 2,
+            "losses": 0,
+            "gapHits": 2,
+            "lossesByKind": {
+              "SP": 0,
+              "DP": 0,
+              "triple": 0
+            }
+          }
+        }
+      },
+      "months": {
+        "2026-04": {
+          "production40": {
+            "versus60": {
+              "draws": 341,
+              "hits": 99,
+              "legacyHits": 119,
+              "wins": 0,
+              "losses": 20,
+              "gapHits": -20,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 20,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 341,
+              "hits": 99,
+              "legacyHits": 99,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 341,
+              "hits": 94,
+              "legacyHits": 119,
+              "wins": 3,
+              "losses": 28,
+              "gapHits": -25,
+              "lossesByKind": {
+                "SP": 8,
+                "DP": 20,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 341,
+              "hits": 94,
+              "legacyHits": 99,
+              "wins": 3,
+              "losses": 8,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 8,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 341,
+              "hits": 100,
+              "legacyHits": 119,
+              "wins": 1,
+              "losses": 20,
+              "gapHits": -19,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 20,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 341,
+              "hits": 100,
+              "legacyHits": 99,
+              "wins": 1,
+              "losses": 0,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "2026-05": {
+          "production40": {
+            "versus60": {
+              "draws": 342,
+              "hits": 90,
+              "legacyHits": 114,
+              "wins": 0,
+              "losses": 24,
+              "gapHits": -24,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 24,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 342,
+              "hits": 90,
+              "legacyHits": 90,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 342,
+              "hits": 90,
+              "legacyHits": 114,
+              "wins": 8,
+              "losses": 32,
+              "gapHits": -24,
+              "lossesByKind": {
+                "SP": 8,
+                "DP": 24,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 342,
+              "hits": 90,
+              "legacyHits": 90,
+              "wins": 8,
+              "losses": 8,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 8,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 342,
+              "hits": 91,
+              "legacyHits": 114,
+              "wins": 1,
+              "losses": 24,
+              "gapHits": -23,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 24,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 342,
+              "hits": 91,
+              "legacyHits": 90,
+              "wins": 1,
+              "losses": 0,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "2026-06": {
+          "production40": {
+            "versus60": {
+              "draws": 339,
+              "hits": 71,
+              "legacyHits": 104,
+              "wins": 0,
+              "losses": 33,
+              "gapHits": -33,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 33,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 339,
+              "hits": 71,
+              "legacyHits": 71,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 339,
+              "hits": 70,
+              "legacyHits": 104,
+              "wins": 4,
+              "losses": 38,
+              "gapHits": -34,
+              "lossesByKind": {
+                "SP": 5,
+                "DP": 33,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 339,
+              "hits": 70,
+              "legacyHits": 71,
+              "wins": 4,
+              "losses": 5,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 5,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 339,
+              "hits": 71,
+              "legacyHits": 104,
+              "wins": 0,
+              "losses": 33,
+              "gapHits": -33,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 33,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 339,
+              "hits": 71,
+              "legacyHits": 71,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        }
+      },
+      "markets": {
+        "Kalyan": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 30,
+              "legacyHits": 31,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 1,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 30,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 30,
+              "legacyHits": 31,
+              "wins": 2,
+              "losses": 3,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 1,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 30,
+              "legacyHits": 30,
+              "wins": 2,
+              "losses": 2,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 30,
+              "legacyHits": 31,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 1,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 30,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Kalyan Night": {
+          "production40": {
+            "versus60": {
+              "draws": 62,
+              "hits": 10,
+              "legacyHits": 15,
+              "wins": 0,
+              "losses": 5,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 62,
+              "hits": 10,
+              "legacyHits": 10,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 62,
+              "hits": 12,
+              "legacyHits": 15,
+              "wins": 3,
+              "losses": 6,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 62,
+              "hits": 12,
+              "legacyHits": 10,
+              "wins": 3,
+              "losses": 1,
+              "gapHits": 2,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 62,
+              "hits": 10,
+              "legacyHits": 15,
+              "wins": 0,
+              "losses": 5,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 62,
+              "hits": 10,
+              "legacyHits": 10,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Madhur Day": {
+          "production40": {
+            "versus60": {
+              "draws": 90,
+              "hits": 25,
+              "legacyHits": 34,
+              "wins": 0,
+              "losses": 9,
+              "gapHits": -9,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 90,
+              "hits": 25,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 90,
+              "hits": 25,
+              "legacyHits": 34,
+              "wins": 1,
+              "losses": 10,
+              "gapHits": -9,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 90,
+              "hits": 25,
+              "legacyHits": 25,
+              "wins": 1,
+              "losses": 1,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 90,
+              "hits": 26,
+              "legacyHits": 34,
+              "wins": 1,
+              "losses": 9,
+              "gapHits": -8,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 90,
+              "hits": 26,
+              "legacyHits": 25,
+              "wins": 1,
+              "losses": 0,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Madhur Night": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 24,
+              "wins": 0,
+              "losses": 7,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 24,
+              "wins": 2,
+              "losses": 9,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 17,
+              "wins": 2,
+              "losses": 2,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 24,
+              "wins": 0,
+              "losses": 7,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Main Bazar": {
+          "production40": {
+            "versus60": {
+              "draws": 64,
+              "hits": 11,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 6,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 64,
+              "hits": 11,
+              "legacyHits": 11,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 64,
+              "hits": 10,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 7,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 64,
+              "hits": 10,
+              "legacyHits": 11,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 64,
+              "hits": 11,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 6,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 64,
+              "hits": 11,
+              "legacyHits": 11,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Milan Day": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 19,
+              "legacyHits": 28,
+              "wins": 0,
+              "losses": 9,
+              "gapHits": -9,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 19,
+              "legacyHits": 19,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 28,
+              "wins": 1,
+              "losses": 12,
+              "gapHits": -11,
+              "lossesByKind": {
+                "SP": 3,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 19,
+              "wins": 1,
+              "losses": 3,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 3,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 19,
+              "legacyHits": 28,
+              "wins": 0,
+              "losses": 9,
+              "gapHits": -9,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 19,
+              "legacyHits": 19,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Milan Night": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Rajdhani Day": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 32,
+              "legacyHits": 36,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 32,
+              "legacyHits": 32,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 29,
+              "legacyHits": 36,
+              "wins": 1,
+              "losses": 8,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 4,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 29,
+              "legacyHits": 32,
+              "wins": 1,
+              "losses": 4,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 4,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 33,
+              "legacyHits": 36,
+              "wins": 1,
+              "losses": 4,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 33,
+              "legacyHits": 32,
+              "wins": 1,
+              "losses": 0,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Rajdhani Night": {
+          "production40": {
+            "versus60": {
+              "draws": 65,
+              "hits": 18,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 5,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 65,
+              "hits": 18,
+              "legacyHits": 18,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 65,
+              "hits": 18,
+              "legacyHits": 23,
+              "wins": 1,
+              "losses": 6,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 65,
+              "hits": 18,
+              "legacyHits": 18,
+              "wins": 1,
+              "losses": 1,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 65,
+              "hits": 18,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 5,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 65,
+              "hits": 18,
+              "legacyHits": 18,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Sridevi": {
+          "production40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 23,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 7,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 23,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 22,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 8,
+              "gapHits": -8,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 22,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 23,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 7,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 23,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Sridevi Night": {
+          "production40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 16,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 9,
+              "gapHits": -9,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 16,
+              "legacyHits": 16,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 14,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 11,
+              "gapHits": -11,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 14,
+              "legacyHits": 16,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 16,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 9,
+              "gapHits": -9,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 9,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 16,
+              "legacyHits": 16,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Supreme Day": {
+          "production40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 18,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 5,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 18,
+              "legacyHits": 18,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 19,
+              "legacyHits": 23,
+              "wins": 3,
+              "losses": 7,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 19,
+              "legacyHits": 18,
+              "wins": 3,
+              "losses": 2,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 18,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 5,
+              "gapHits": -5,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 5,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 18,
+              "legacyHits": 18,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Time Bazar": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 20,
+              "legacyHits": 26,
+              "wins": 0,
+              "losses": 6,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 20,
+              "legacyHits": 20,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "weekdaySutta40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 20,
+              "legacyHits": 26,
+              "wins": 1,
+              "losses": 7,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 20,
+              "legacyHits": 20,
+              "wins": 1,
+              "losses": 1,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 20,
+              "legacyHits": 26,
+              "wins": 0,
+              "losses": 6,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 20,
+              "legacyHits": 20,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "known": {
+      "all": {
+        "production40": {
+          "versus60": {
+            "draws": 1022,
+            "hits": 264,
+            "legacyHits": 322,
+            "wins": 0,
+            "losses": 58,
+            "gapHits": -58,
+            "lossesByKind": {
+              "SP": 0,
+              "DP": 58,
+              "triple": 0
+            }
+          },
+          "versus40": {
+            "draws": 1022,
+            "hits": 264,
+            "legacyHits": 264,
+            "wins": 0,
+            "losses": 0,
+            "gapHits": 0,
+            "lossesByKind": {
+              "SP": 0,
+              "DP": 0,
+              "triple": 0
+            }
+          }
+        },
+        "learnedCutoff40": {
+          "versus60": {
+            "draws": 1022,
+            "hits": 261,
+            "legacyHits": 322,
+            "wins": 8,
+            "losses": 69,
+            "gapHits": -61,
+            "lossesByKind": {
+              "SP": 11,
+              "DP": 58,
+              "triple": 0
+            }
+          },
+          "versus40": {
+            "draws": 1022,
+            "hits": 261,
+            "legacyHits": 264,
+            "wins": 8,
+            "losses": 11,
+            "gapHits": -3,
+            "lossesByKind": {
+              "SP": 11,
+              "DP": 0,
+              "triple": 0
+            }
+          }
+        }
+      },
+      "months": {
+        "2026-04": {
+          "production40": {
+            "versus60": {
+              "draws": 341,
+              "hits": 84,
+              "legacyHits": 113,
+              "wins": 0,
+              "losses": 29,
+              "gapHits": -29,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 29,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 341,
+              "hits": 84,
+              "legacyHits": 84,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 341,
+              "hits": 85,
+              "legacyHits": 113,
+              "wins": 2,
+              "losses": 30,
+              "gapHits": -28,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 29,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 341,
+              "hits": 85,
+              "legacyHits": 84,
+              "wins": 2,
+              "losses": 1,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "2026-05": {
+          "production40": {
+            "versus60": {
+              "draws": 342,
+              "hits": 84,
+              "legacyHits": 96,
+              "wins": 0,
+              "losses": 12,
+              "gapHits": -12,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 12,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 342,
+              "hits": 84,
+              "legacyHits": 84,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 342,
+              "hits": 80,
+              "legacyHits": 96,
+              "wins": 1,
+              "losses": 17,
+              "gapHits": -16,
+              "lossesByKind": {
+                "SP": 5,
+                "DP": 12,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 342,
+              "hits": 80,
+              "legacyHits": 84,
+              "wins": 1,
+              "losses": 5,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 5,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "2026-06": {
+          "production40": {
+            "versus60": {
+              "draws": 339,
+              "hits": 96,
+              "legacyHits": 113,
+              "wins": 0,
+              "losses": 17,
+              "gapHits": -17,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 17,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 339,
+              "hits": 96,
+              "legacyHits": 96,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 339,
+              "hits": 96,
+              "legacyHits": 113,
+              "wins": 5,
+              "losses": 22,
+              "gapHits": -17,
+              "lossesByKind": {
+                "SP": 5,
+                "DP": 17,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 339,
+              "hits": 96,
+              "legacyHits": 96,
+              "wins": 5,
+              "losses": 5,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 5,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        }
+      },
+      "markets": {
+        "Kalyan": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 21,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Kalyan Night": {
+          "production40": {
+            "versus60": {
+              "draws": 62,
+              "hits": 16,
+              "legacyHits": 20,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 62,
+              "hits": 16,
+              "legacyHits": 16,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 62,
+              "hits": 14,
+              "legacyHits": 20,
+              "wins": 0,
+              "losses": 6,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 62,
+              "hits": 14,
+              "legacyHits": 16,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Madhur Day": {
+          "production40": {
+            "versus60": {
+              "draws": 90,
+              "hits": 21,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 2,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 90,
+              "hits": 21,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 90,
+              "hits": 20,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 3,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 2,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 90,
+              "hits": 20,
+              "legacyHits": 21,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Madhur Night": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 27,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 3,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 3,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 27,
+              "legacyHits": 27,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 26,
+              "legacyHits": 30,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 3,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 26,
+              "legacyHits": 27,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Main Bazar": {
+          "production40": {
+            "versus60": {
+              "draws": 64,
+              "hits": 12,
+              "legacyHits": 15,
+              "wins": 0,
+              "losses": 3,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 3,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 64,
+              "hits": 12,
+              "legacyHits": 12,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 64,
+              "hits": 13,
+              "legacyHits": 15,
+              "wins": 1,
+              "losses": 3,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 3,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 64,
+              "hits": 13,
+              "legacyHits": 12,
+              "wins": 1,
+              "losses": 0,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Milan Day": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 19,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 2,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 18,
+              "legacyHits": 19,
+              "wins": 2,
+              "losses": 3,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 2,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 18,
+              "legacyHits": 17,
+              "wins": 2,
+              "losses": 1,
+              "gapHits": 1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Milan Night": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 14,
+              "legacyHits": 18,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 14,
+              "legacyHits": 14,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 16,
+              "legacyHits": 18,
+              "wins": 2,
+              "losses": 4,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 4,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 16,
+              "legacyHits": 14,
+              "wins": 2,
+              "losses": 0,
+              "gapHits": 2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Rajdhani Day": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 23,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 2,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 23,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 23,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 2,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 23,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Rajdhani Night": {
+          "production40": {
+            "versus60": {
+              "draws": 65,
+              "hits": 16,
+              "legacyHits": 23,
+              "wins": 0,
+              "losses": 7,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 65,
+              "hits": 16,
+              "legacyHits": 16,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 65,
+              "hits": 16,
+              "legacyHits": 23,
+              "wins": 1,
+              "losses": 8,
+              "gapHits": -7,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 7,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 65,
+              "hits": 16,
+              "legacyHits": 16,
+              "wins": 1,
+              "losses": 1,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Sridevi": {
+          "production40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 26,
+              "legacyHits": 36,
+              "wins": 0,
+              "losses": 10,
+              "gapHits": -10,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 10,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 26,
+              "legacyHits": 26,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 24,
+              "legacyHits": 36,
+              "wins": 0,
+              "losses": 12,
+              "gapHits": -12,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 10,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 24,
+              "legacyHits": 26,
+              "wins": 0,
+              "losses": 2,
+              "gapHits": -2,
+              "lossesByKind": {
+                "SP": 2,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Sridevi Night": {
+          "production40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 28,
+              "legacyHits": 31,
+              "wins": 0,
+              "losses": 3,
+              "gapHits": -3,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 3,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 28,
+              "legacyHits": 28,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 27,
+              "legacyHits": 31,
+              "wins": 0,
+              "losses": 4,
+              "gapHits": -4,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 3,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 27,
+              "legacyHits": 28,
+              "wins": 0,
+              "losses": 1,
+              "gapHits": -1,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Supreme Day": {
+          "production40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 26,
+              "legacyHits": 32,
+              "wins": 0,
+              "losses": 6,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 26,
+              "legacyHits": 26,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 91,
+              "hits": 26,
+              "legacyHits": 32,
+              "wins": 1,
+              "losses": 7,
+              "gapHits": -6,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 6,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 91,
+              "hits": 26,
+              "legacyHits": 26,
+              "wins": 1,
+              "losses": 1,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        },
+        "Time Bazar": {
+          "production40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 25,
+              "wins": 0,
+              "losses": 8,
+              "gapHits": -8,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 8,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 17,
+              "wins": 0,
+              "losses": 0,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 0,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          },
+          "learnedCutoff40": {
+            "versus60": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 25,
+              "wins": 1,
+              "losses": 9,
+              "gapHits": -8,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 8,
+                "triple": 0
+              }
+            },
+            "versus40": {
+              "draws": 78,
+              "hits": 17,
+              "legacyHits": 17,
+              "wins": 1,
+              "losses": 1,
+              "gapHits": 0,
+              "lossesByKind": {
+                "SP": 1,
+                "DP": 0,
+                "triple": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
