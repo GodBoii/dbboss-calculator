@@ -1,6 +1,16 @@
 const assert = require("node:assert/strict")
 const { test } = require("node:test")
-const { activeMarketNames, closeWindows, readyMarketNames } = require("./watch-panel-top40.cjs")
+const { activeMarketNames, closeWindows, parseArgs, readyMarketNames } = require("./watch-panel-top40.cjs")
+
+test("the watcher accepts one registry with all comparators or two versioned registries", () => {
+  const prefix = ["2026-12-06", "reports"]
+  assert.deepEqual(parseArgs([...prefix, "paired.json", "--publish"]), {
+    date: "2026-12-06", directory: "reports", registries: ["paired.json"], publish: true,
+  })
+  assert.deepEqual(parseArgs([...prefix, "original.json", "challenger.json"]).registries, ["original.json", "challenger.json"])
+  assert.throws(() => parseArgs([...prefix, "--publish"]))
+  assert.throws(() => parseArgs(["2026-02-30", "reports", "paired.json"]))
+})
 
 test("the one-day watcher uses IST windows and excludes the exact cutoff", () => {
   const windows = closeWindows("2026-12-05")
