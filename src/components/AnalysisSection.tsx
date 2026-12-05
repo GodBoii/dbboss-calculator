@@ -922,6 +922,7 @@ export default function AnalysisSection() {
           {/* ── Tab Navigation ───────────────────────────────────────────── */}
           <AnalysisTabs
             panelAccuracy={analysisVersion === "v2" ? combinedState.accuracy?.panelShortlist40 : undefined}
+            specialistAccuracy={analysisVersion === "v2" ? combinedState.accuracy?.specialistAccuracy : undefined}
             analysisVersion={analysisVersion}
             updatingCombined={analysisVersion === "v2" && combinedState.pending}
             result={result}
