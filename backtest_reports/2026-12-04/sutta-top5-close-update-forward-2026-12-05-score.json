@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-05",
+  "scoredAt": "2026-12-05T22:34:30.460Z",
+  "registries": [
+    "backtest_reports/2026-12-04/sutta-top5-close-update-forward-2026-12-05-known-084324622.json",
+    "backtest_reports/2026-12-04/sutta-top5-close-update-forward-2026-12-05-known-094715920.json",
+    "backtest_reports/2026-12-04/sutta-top5-close-update-forward-2026-12-05-known-102439482.json",
+    "backtest_reports/2026-12-04/sutta-top5-close-update-forward-2026-12-05-known-134805574.json",
+    "backtest_reports/2026-12-04/sutta-top5-close-update-forward-2026-12-05-known-154139552.json"
+  ],
+  "protocol": {
+    "model": "equal_close_offsets_with_small_open_update",
+    "algorithmSha256": "60fafa91a16fc29e3d986e74451565a722b4f6e9ff87af1035da5dfe7347180b"
+  },
+  "close_known": {
+    "n": 5,
+    "baseline_hits": 3,
+    "candidate_hits": 3,
+    "wins": 2,
+    "losses": 2,
+    "paired_week_interval_pp": null,
+    "pending": 0,
+    "markets": {
+      "Madhur Day": {
+        "n": 1,
+        "baseline_hits": 1,
+        "candidate_hits": 0,
+        "wins": 0,
+        "losses": 1,
+        "paired_week_interval_pp": null
+      },
+      "Milan Day": {
+        "n": 1,
+        "baseline_hits": 1,
+        "candidate_hits": 0,
+        "wins": 0,
+        "losses": 1,
+        "paired_week_interval_pp": null
+      },
+      "Kalyan": {
+        "n": 1,
+        "baseline_hits": 1,
+        "candidate_hits": 1,
+        "wins": 0,
+        "losses": 0,
+        "paired_week_interval_pp": null
+      },
+      "Sridevi Night": {
+        "n": 1,
+        "baseline_hits": 0,
+        "candidate_hits": 1,
+        "wins": 1,
+        "losses": 0,
+        "paired_week_interval_pp": null
+      },
+      "Milan Night": {
+        "n": 1,
+        "baseline_hits": 0,
+        "candidate_hits": 1,
+        "wins": 1,
+        "losses": 0,
+        "paired_week_interval_pp": null
+      }
+    }
+  },
+  "exclusions": []
+}
