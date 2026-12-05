@@ -171,6 +171,12 @@ python research/v2_weekday_1000/top40_paired_uncertainty.py paired.json backtest
 
 ### Matching the old Top 60 at 40 picks
 
+V2 now offers the Top 40 copy and three separate copies of the original mixed 60. The Top 10 is followed by 30 additional SP panels and 20 additional DP panels. These copies are disjoint. Seven-day Stats scores each specialist copy on outcomes of its own type. Chrome verification exercised all four copy buttons on Open, Close and Jodi Close at mobile and desktop widths.
+
+The copied Open SP and DP lists scored 42/173 and 25/79 on the November–December 1 audit. Close before Open scored 50/195 and 17/57, and Close after Open scored 45/195 and 14/57. I tested 39 rank variants per list, including conditional likelihood fits using July–August outcomes. Two SP rules qualified in selection, gaining two Open hits and one pre-Open Close hit. Each lost one hit in the later audit. Neither DP channel nor either post-Open specialist produced a qualifying rule. The copy workflow uses the existing ranking while the accuracy goal remains open. [Specialist ranking results](../backtest_reports/2026-12-04/panel-specialist-reranking-results.json)
+
+Run `node scripts/forward-panel-top40.cjs score-specialists registry.json` to score the separate copies from a frozen registry. Pass additional nonoverlapping registries to include more phases or draw dates.
+
 An exact-panel calibration test grouped uncapped probabilities by type, rank within type and whether the panel was already in the current 40. Earlier forecasts supplied panel opportunities and hits for each group. The Open variant selected before the audit improved by 7, 4, 5 and 3 hits across the four replay blocks. Its audit score was 62/252 versus 82/252 for the old Top 60, and its 12/35 on the December extension beat the old list's 9/35. The smaller cohort does not establish parity. No post-Open candidate passed development and selection. [Rank-band calibration results](../backtest_reports/2026-12-04/panel-top40-rank-band-results.json)
 
 The prospective Open version locks its rank-band rates from chart outcomes through December 4 for the next cohort. It protects the first 32 panels, reranks the other eight, records a calibration digest and scores the same draws against both frozen production budgets. Exact panel order matches the Python fixtures. Production uses its existing ranking while the candidate is evaluated. [Frozen calibration](../backtest_reports/2026-12-04/panel-top40-open-rank-band-calibration.json)
