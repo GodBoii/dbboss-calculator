@@ -94,7 +94,7 @@ async function createRegistration(phase, date, previousRegistries) {
   score(previousRegistries, {})
   const key = row => `${row.market}/${row.date}/${row.channel}`
   const alreadyRegistered = new Set(previousRegistries.flatMap(document => document.forecasts.map(key)))
-  const input = await liveInput(phase, date, true)
+  const input = await liveInput(phase, date, true, phase === "pre", false, phase === "known")
   const forecastRows = input.forecasts.flatMap(row => Object.entries(row.panelLists).map(([channel, lists]) => ({
     market: row.market, date: row.date, cutoff: row.cutoff, channel, openPanel: row.openPanel, evidence: row.evidence,
     lists: forecastLists(channel, lists),
