@@ -59,6 +59,16 @@ function buildLegacyPanelShortlist(side: CombinedSide): string[] {
   return [...picks]
 }
 
+function additionalPanelPicks(side: CombinedSide, shortlist: string[]) {
+  const picks = new Map([...side.rankedPanels, ...side.spPicks, ...side.dpPicks].map(pick => [pick.panel, pick]))
+  const findPick = (panel: string) => {
+    const pick = picks.get(panel)
+    if (!pick) throw new Error(`Missing shortlist panel ${panel}`)
+    return pick
+  }
+  return { sp: shortlist.slice(10, 40).map(findPick), dp: shortlist.slice(40).map(findPick) }
+}
+
 export type CombinedAnalysis = {
   status: "ready"
   targetDate: string
@@ -277,6 +287,9 @@ export function buildCombinedAnalysis(
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
     ...(shortlist ? {
       spPanelPicks: { open: open.spPicks, close: close.spPicks },
+      additionalPanelPicks: {
+        open: additionalPanelPicks(open, shortlist.open), close: additionalPanelPicks(close, shortlist.close),
+      },
       panelShortlist40: {
         // The legacy order is Top 10, then 30 additional SP, then 20 DP.
         open: shortlist.open.slice(0, COMBINED_PANEL_SHORTLIST_COUNT),
