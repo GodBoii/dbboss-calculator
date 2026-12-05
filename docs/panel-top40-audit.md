@@ -173,6 +173,8 @@ python research/v2_weekday_1000/top40_paired_uncertainty.py paired.json backtest
 
 An April–June 2026 transfer replay used the already-frozen challengers on 1,022 draws outside their July–December panel evaluation. Each replay used chart rows dated before its target, but the production code and challenger recipes were frozen later in the year, so this is retrospective evidence. The Open learned rule scored 262/1,022 against production's 260 and the old Top 60's 337. The weekday Open rule scored 254. After Open, the learned rule scored 261/1,022 against production's 264 and the old Top 60's 322. Neither challenger closed the gap. [Paired earlier-window results](../backtest_reports/2026-12-04/panel-top40-earlier-transfer-results.json)
 
+Refitting the same cutoff recipes using April–June labels tied the current Open Top 40 in all four later blocks. For Close after Open, it lost nine hits to the current Top 40 over the combined later blocks. The previously frozen coefficients, protection counts and benchmarks are recorded alongside the refit. [Earlier-training refit results](../backtest_reports/2026-12-04/panel-top40-earlier-refit-results.json)
+
 The first milestone is at least as many exact hits as the original mixed Top 60 on the same draws, separately for Open and Close after Open. The target after parity is a positive paired gain at the same 40-panel budget. A tie on a small batch is useful to record and provides limited evidence about future parity.
 
 | Forecast | July–October, current 40 / old 60 | November–December 1, current 40 / old 60 | December 2–4, current 40 / old 60 |
