@@ -231,10 +231,10 @@ Using the 7,628-draw replay gave the weekly model training outcomes back to Janu
 
 ## Reproduction
 
-Score the December 5 registries from one chart capture to avoid comparing cohorts against different source states. When both after-Open versions are registered, the scorer pairs them only if the market, date, declared Open panel and V2 five-digit set agree. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
+Score each draw date's registries from one chart capture to avoid comparing cohorts against different source states. When both after-Open versions are registered, the scorer pairs them only if the market, date, declared Open panel and V2 five-digit set agree. Set `--save-snapshot` to archive that exact input. Use `--snapshot` to repeat the comparison later without fetching again.
 
 ```powershell
-python scripts/score-sutta-top5-preopen-cohorts.py backtest_reports/2026-12-04 --save-snapshot "$env:TEMP/sutta-dec05-outcomes.json"
+python scripts/score-sutta-top5-preopen-cohorts.py backtest_reports/2026-12-04 --date 2026-12-05 --save-snapshot "$env:TEMP/sutta-dec05-outcomes.json"
 ```
 
 ```powershell
