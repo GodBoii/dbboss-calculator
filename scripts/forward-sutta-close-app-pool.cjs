@@ -17,8 +17,7 @@ function jsonFile(file) {
   return JSON.parse(readFileSync(file, "utf8"))
 }
 
-async function register(date) {
-  const snapshot = await liveInput("pre", date, false, true)
+function registryFromSnapshot(snapshot, date) {
   const cutoff = historicalCutoffISO(date)
   const charts = Object.fromEntries(Object.entries(snapshot.charts).map(([market, history]) => [
     market, history.filter(([iso, open, close]) => iso >= cutoff && iso < date && open && close)
@@ -106,7 +105,7 @@ async function main() {
   assert(first && second, "Usage: register DATE OUTPUT | score APP_REGISTRY RESEARCH_REGISTRY")
   if (command === "register") {
     assert(/^\d{4}-\d{2}-\d{2}$/.test(first) && new Date(`${first}T00:00:00Z`).toISOString().slice(0, 10) === first)
-    const document = await register(first)
+    const document = registryFromSnapshot(await liveInput("pre", first, false, true), first)
     writeFileSync(second, JSON.stringify(document, null, 2) + "\n", { encoding: "utf8", flag: "wx" })
     console.log(`Registered ${document.forecasts.length} app-pool Close forecasts.`)
   } else if (command === "score") {
@@ -121,4 +120,4 @@ if (require.main === module) {
   main().catch(error => { console.error(error.message); process.exitCode = 1 })
 }
 
-module.exports = { score }
+module.exports = { score, registryFromSnapshot }
