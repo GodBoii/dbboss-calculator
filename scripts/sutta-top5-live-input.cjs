@@ -14,6 +14,7 @@ const { MARKET_TIMINGS, RESULT_CHECK_TIMINGS } = require("../src/lib/market-sche
 const { boardConfirmsLiveResult, readResultBoard } = require("../src/lib/result-availability.ts")
 const { panelExperts } = require("./panel-top40-experts.cjs")
 const { weekdayWithinSutta } = require("./panel-top40-within-sutta.cjs")
+const { rankBandOpen } = require("./panel-top40-rank-band.cjs")
 
 const DAY_MS = 86_400_000
 const LEAD_MINUTES = 10
@@ -101,7 +102,7 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     }
     const openPanel = mode === "known" ? row.openPanel : null
     const date = new Date(`${target}T12:00:00+05:30`)
-    const options = { includeLegacyPanelShortlists: panelStudy }
+    const options = { includeLegacyPanelShortlists: panelStudy, includePanelProbabilities: panelStudy && mode === "pre" }
     const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel, options)
     if (result.status !== "ready" || result.targetDate !== target) {
       skipped[market] = "Production ranking unavailable for target date"
@@ -124,6 +125,7 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
       return [channel, {
         experts,
         weekdaySutta40: side === "open" ? weekdayWithinSutta(result, market, histories, experts) : undefined,
+        rankBand40: side === "open" ? rankBandOpen(result.open.panelProbabilities, result.prediction.panelShortlist40.open, target) : undefined,
         openPanel,
         production40: result.prediction.panelShortlist40[side],
         legacy60: result.prediction.combinedPanelShortlist[side],
