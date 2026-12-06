@@ -73,6 +73,33 @@ function scoreCohort(pre, post, charts) {
   }
 }
 
+async function settleCohort(pre, post, { load, wait, onRetry, attempts = 5 }) {
+  let best
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let snapshot
+    try {
+      snapshot = await load()
+    } catch (error) {
+      lastError = error
+    }
+    if (snapshot) {
+      const scored = scoreCohort(pre, post, snapshot.charts)
+      const pending = Object.values(scored.originalBudgetComparison).reduce((sum, phase) => sum + phase.pending, 0)
+        + Object.values(scored.learnedComparison ?? {}).reduce((sum, phase) => sum + phase.pending, 0)
+      const candidate = { capturedAt: snapshot.capturedAt, pending, scored }
+      if (!best || pending <= best.pending) best = candidate
+      if (!pending) return candidate
+    }
+    if (attempt < attempts) {
+      onRetry({ attempt, ...(snapshot ? { pending: best.pending } : { error: lastError.message }) })
+      await wait()
+    }
+  }
+  if (!best) throw lastError
+  return best
+}
+
 async function watch(date, directory, preFiles, push) {
   assert(existsSync(directory), "Report directory does not exist")
   const windows = closeWindows(date)
@@ -124,23 +151,16 @@ async function watch(date, directory, preFiles, push) {
   // Score shortly after the overnight close, allowing for the chart propagation delay.
   const settleAt = last + 40 * minute
   while (Date.now() < settleAt) await delay(Math.min(minute, settleAt - Date.now()))
-  let outcomes
-  for (let attempt = 1; attempt <= 5; attempt++) {
-    try {
-      outcomes = await liveInput("outcomes")
-      break
-    } catch (error) {
-      if (attempt === 5) throw error
-      log("Retrying final chart capture", { attempt, error: error.message })
-      await delay(2 * minute)
-    }
-  }
   const eligible = registrations.filter(registration => verified.has(registration))
-  const result = { date, capturedAt: outcomes.capturedAt,
+  const settlement = await settleCohort(pre, eligible, {
+    load: () => liveInput("outcomes"), wait: () => delay(5 * minute),
+    onRetry: details => log("Awaiting chart settlement", details),
+  })
+  const result = { date, capturedAt: settlement.capturedAt,
     registeredAfterOpen: eligible.flatMap(document => document.forecasts.map(row => row.market)).sort(),
     unregisteredMarkets: Object.keys(windows).filter(market => !registered.has(market)).sort(),
     unconfirmedPublications: registrations.filter(document => !verified.has(document)).flatMap(document => document.forecasts.map(row => row.market)).sort(),
-    ...scoreCohort(pre, eligible, outcomes.charts) }
+    ...settlement.scored }
   const output = join(directory, `panel-top40-forward-${date}-score.json`)
   writeNewJson(output, result)
   if (push) log("Published paired score", { revision: publish(output, `Score the ${date} prospective panel cohort`) })
@@ -155,4 +175,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { activeMarketNames, closeWindows, parseArgs, readyMarketNames, scoreCohort }
+module.exports = { activeMarketNames, closeWindows, parseArgs, readyMarketNames, scoreCohort, settleCohort }
