@@ -5,7 +5,7 @@ import hashlib
 import json
 import runpy
 import subprocess
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -14,13 +14,32 @@ OPEN = runpy.run_path(str(HERE / "forward-sutta-open-blend.py"))
 FORWARD = OPEN["FORWARD"]
 
 
+def completed_schedule(rows: list[list[str]], through: str) -> bool:
+    days = {date.fromisoformat(day): bool(opened and closed) for day, opened, closed in rows if day <= through}
+    if not days:
+        return False
+    last = max(days)
+    if not days[last]:
+        return False
+    end = date.fromisoformat(through)
+    cursor = last + timedelta(days=1)
+    # Match the app calendar's 84-day lookback and 30-draw minimum for a closed weekday.
+    while cursor <= end:
+        cutoff = cursor - timedelta(days=84)
+        recent = [day for day in days if cutoff <= day < cursor]
+        if len(recent) < 30 or any(day.weekday() == cursor.weekday() for day in recent):
+            return False
+        cursor += timedelta(days=1)
+    return True
+
+
 def capture_cohorts(target: str, completed_through: str) -> dict:
     source = FORWARD["live_input"]("pre", target, "--early-chart", "--native-open")
     have_close = {market for market, rows in source["charts"].items()
-                  if any(day == completed_through and opened and closed for day, opened, closed in rows)}
+                  if completed_schedule(rows, completed_through)}
     source["forecasts"] = [row for row in source["forecasts"] if row["market"] in have_close]
     if not source["forecasts"]:
-        raise ValueError(f"No eligible market has a completed chart on {completed_through}.")
+        raise ValueError(f"No eligible market has completed its expected chart draws through {completed_through}.")
     shared = {row["market"] for row in source["forecasts"]}
     original = FORWARD["registered_forecasts"](source)
     opened = OPEN["forecasts"](source)
@@ -56,7 +75,7 @@ def capture_cohorts(target: str, completed_through: str) -> dict:
             "protocol": protocol, "recordedAt": recorded.isoformat(), "capturedAt": source["capturedAt"],
             "inputHashes": app["inputHashes"] if prefix == "sutta-top5-close-app-pool-forward" else inputs,
             "forecasts": rows, "skipped": {**source["skipped"], **{
-                market: f"No complete chart draw on {completed_through}"
+                market: f"Missing an expected completed draw through {completed_through}"
                 for market in source["charts"].keys() - have_close if market not in source["skipped"]}},
         }
     return batch
