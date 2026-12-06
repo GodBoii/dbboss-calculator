@@ -2,6 +2,7 @@ import { getRecordISODate, type PanelRecord } from "./db"
 import { buildCombinedAnalysis, type CombinedAnalysis } from "./combined-prediction"
 import { buildJodis } from "./sutta-model/production"
 import { ALL_PANELS, calculateSutta } from "./predictor/panel-utils"
+import { suttaRanking } from "./sutta-model/top5"
 
 type PanelPhase = "open" | "close" | "adjustedClose"
 type HitMetric = { hits: number; accuracy: number; label: string }
@@ -45,11 +46,12 @@ export function buildCombinedSuttaAccuracy(
     const priorMarkets = Object.fromEntries(Object.entries(allMarkets).map(([name, rows]) => [name, rows.filter((row) => { const iso = getRecordISODate(row); return iso !== null && iso < date })]))
     priorMarkets[market] = prior
     const target = new Date(`${date}T12:00:00+05:30`)
-    const pre = buildCombinedAnalysis(market, prior, priorMarkets, target)
-    const known = knownCache.get(date) ?? buildCombinedAnalysis(market, prior, priorMarkets, target, record.openSutta, record.openPanel)
+    const options = { suttaCount: count }
+    const pre = buildCombinedAnalysis(market, prior, priorMarkets, target, null, null, options)
+    const known = knownCache.get(date) ?? buildCombinedAnalysis(market, prior, priorMarkets, target, record.openSutta, record.openPanel, options)
     const actualOpen = calculateSutta(record.openPanel), actualClose = calculateSutta(record.closePanel)
     const adjusted = adjustedOpenInput === "sutta"
-      ? buildCombinedAnalysis(market, prior, priorMarkets, target, actualOpen)
+      ? buildCombinedAnalysis(market, prior, priorMarkets, target, actualOpen, null, options)
       : known
     if (pre.status !== "ready" || known.status !== "ready" || adjusted.status !== "ready") continue
     if (pre.prediction.panelShortlist40?.open.includes(record.openPanel)) panelHits.open++
@@ -69,7 +71,9 @@ export function buildCombinedSuttaAccuracy(
       counter.draws++
       counter.hits += Number(picks[key].some(pick => pick.panel === actual))
     }
-    const op = pre.open.suttas.slice(0, count), cl = pre.close.suttas.slice(0, count), adj = adjusted.close.suttas.slice(0, count)
+    const op = suttaRanking(pre.open, count).slice(0, count)
+    const cl = suttaRanking(pre.close, count).slice(0, count)
+    const adj = suttaRanking(adjusted.close, count).slice(0, count)
     const actualJodi = `${actualOpen}${actualClose}`
     const observations = { open: op.some((p) => p.sutta === actualOpen), close: cl.some((p) => p.sutta === actualClose), adjustedClose: adj.some((p) => p.sutta === actualClose), jodi: buildJodis(op, cl).includes(actualJodi), adjustedJodi: buildJodis(op, adj).includes(actualJodi) }
     for (const key of keys) { totals[key]++; if (observations[key]) correct[key]++ }
