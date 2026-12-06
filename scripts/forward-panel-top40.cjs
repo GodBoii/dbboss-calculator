@@ -6,6 +6,7 @@ const { liveInput } = require("./sutta-top5-live-input.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 const { learnedCutoff, learnedCutoffDigest } = require("./panel-top40-learned.cjs")
 const { rankBandDigest, dpRankBandDigest } = require("./panel-top40-rank-band.cjs")
+const { digitGuidanceDigest, pairs } = require("./panel-top40-digit-guidance.cjs")
 
 const protocol = 1
 const channels = ["open", "close_pre", "close_known"]
@@ -31,6 +32,8 @@ function forecastLists(channel, source) {
     ...(weekdaySutta40 ? { weekdaySutta40 } : {}),
     ...(rankBand40 ? { rankBand40 } : {}),
     ...(dpRankBand20 ? { dpRankBand20 } : {}),
+    ...(source.absenceGuidance ? { digitGuided40: source.absenceGuidance.panel40 } : {}),
+    ...(source.absenceGuidance?.sp30 ? { digitGuidedSp30: source.absenceGuidance.sp30 } : {}),
   }
 }
 
@@ -59,12 +62,21 @@ function score(registries, charts) {
       assert(lists.production40 && lists.legacy60, `Missing comparator: ${key}`)
       if (lists.learnedCutoff40) assert.equal(registry.learnedCutoffDigest, learnedCutoffDigest, `Changed learned model: ${key}`)
       if (lists.rankBand40) assert.equal(registry.rankBandDigest, rankBandDigest, `Changed rank-band model: ${key}`)
+      if (lists.digitGuided40) {
+        assert.equal(registry.digitGuidanceDigest, digitGuidanceDigest, `Changed digit-guidance model: ${key}`)
+        assert(channel !== "close_pre" && row.absence && [row.absence.reference, row.absence.calibrated].every(pair =>
+          pairs.some(legalPair => Array.isArray(pair) && pair.length === 2 && pair.every((digit, index) => digit === legalPair[index]))))
+      }
+      if (lists.digitGuidedSp30) {
+        assert(lists.digitGuided40 && channel === "open" && lists.digitGuidedSp30.every(panel =>
+          new Set(panel).size === 3 && !lists.legacy60.slice(0, 10).includes(panel)))
+      }
       if (lists.dpRankBand20) {
         assert.equal(registry.dpRankBandDigest, dpRankBandDigest, `Changed DP rank-band model: ${key}`)
         assert(channel === "close_known" && lists.dpRankBand20.every(panel => new Set(panel).size === 2 && !lists.legacy60.slice(0, 10).includes(panel)))
       }
       for (const [name, panels] of Object.entries(lists)) {
-        const size = name === "dpRankBand20" ? 20 : name.endsWith("60") ? 60 : 40
+        const size = name === "dpRankBand20" ? 20 : name === "digitGuidedSp30" ? 30 : name.endsWith("60") ? 60 : 40
         assert(panels.length === size && new Set(panels).size === size && panels.every(panel => legal.has(panel)), `${key}/${name}`)
       }
       const outcome = outcomes.get(`${market}/${date}`)
@@ -76,7 +88,10 @@ function score(registries, charts) {
         result.excluded.push({ market, date, reason: "Declared Open differs from final chart" })
         continue
       }
-      result.rows.push({ market, date, actual, hits: Object.fromEntries(Object.entries(lists).map(([name, panels]) =>
+      const absent = pair => pair.every(digit => !actual.includes(String(digit)))
+      result.rows.push({ market, date, actual, ...(lists.digitGuided40 ? { absence: {
+        reference: absent(row.absence.reference), calibrated: absent(row.absence.calibrated),
+      } } : {}), hits: Object.fromEntries(Object.entries(lists).map(([name, panels]) =>
         [name, Number(panels.includes(actual))])) })
     }
   }
@@ -84,9 +99,10 @@ function score(registries, charts) {
     result.comparisons = {}
     for (const [candidate, baseline] of [["production40", "legacy60"], ["production40", "fitted60"],
       ["unrestricted40", "production40"], ["blend40", "production40"], ["learnedCutoff40", "production40"],
-      ["weekdaySutta40", "production40"], ["rankBand40", "production40"], ["rankBand40", "legacy60"]]) {
-      if (candidate === "rankBand40" && !registries.some(registry => registry.forecasts.some(row =>
-        results[row.channel] === result && row.lists.rankBand40))) continue
+      ["weekdaySutta40", "production40"], ["rankBand40", "production40"], ["rankBand40", "legacy60"],
+      ["digitGuided40", "production40"], ["digitGuided40", "legacy60"]]) {
+      if (["rankBand40", "digitGuided40"].includes(candidate) && !registries.some(registry => registry.forecasts.some(row =>
+        results[row.channel] === result && row.lists[candidate]))) continue
       const paired = result.rows.filter(row => row.hits[candidate] !== undefined && row.hits[baseline] !== undefined)
       result.comparisons[`${candidate} vs ${baseline}`] = {
         draws: paired.length,
@@ -108,11 +124,12 @@ async function createRegistration(phase, date, previousRegistries) {
   const forecastRows = input.forecasts.flatMap(row => Object.entries(row.panelLists).map(([channel, lists]) => ({
     market: row.market, date: row.date, cutoff: row.cutoff, channel, openPanel: row.openPanel, evidence: row.evidence,
     lists: forecastLists(channel, lists),
+    ...(lists.absenceGuidance ? { absence: { reference: lists.absenceGuidance.reference, calibrated: lists.absenceGuidance.calibrated } } : {}),
   })))
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
   const recordedAt = new Date().toISOString()
   const forecasts = forecastRows.filter(row => recordedAt < row.cutoff && !alreadyRegistered.has(key(row)))
-  const registration = { protocol, revision, learnedCutoffDigest, rankBandDigest, dpRankBandDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
+  const registration = { protocol, revision, learnedCutoffDigest, rankBandDigest, dpRankBandDigest, digitGuidanceDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
     inputHashes: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) =>
       [market, digest(rows.filter(([day]) => day < date))])) }
   score([registration], {})
@@ -133,16 +150,19 @@ function specialistScores(registries, charts) {
       const kind = new Set(actual).size
       return { market, date, kind, top10: panels.slice(0, 10).includes(actual),
         sp30: kind === 3 ? panels.slice(10, 40).includes(actual) : null,
+        digitGuidedSp30: kind === 3 && hits.digitGuidedSp30 !== undefined ? Boolean(hits.digitGuidedSp30) : null,
         dp20: kind === 2 ? panels.slice(40).includes(actual) : null,
         dpRankBand20: kind === 2 && hits.dpRankBand20 !== undefined ? Boolean(hits.dpRankBand20) : null }
     })
     const summarize = key => ({ draws: rows.filter(row => row[key] !== null).length, hits: rows.filter(row => row[key]).length })
     const paired = rows.filter(row => row.dpRankBand20 !== null)
+    const guided = rows.filter(row => row.digitGuidedSp30 !== null)
     return [channel, { pending: phase.pending, excluded: phase.excluded, top10: summarize("top10"),
       sp30: summarize("sp30"), dp20: summarize("dp20"), dpRankBand20: {
         draws: paired.length, candidateHits: paired.filter(row => row.dpRankBand20).length,
         baselineHits: paired.filter(row => row.dp20).length,
-      }, rows }]
+      }, digitGuidedSp30: { draws: guided.length, candidateHits: guided.filter(row => row.digitGuidedSp30).length,
+        baselineHits: guided.filter(row => row.sp30).length }, rows }]
   }))
 }
 
