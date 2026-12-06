@@ -1,2 +1,2 @@
-export const APP_VERSION = "1.0.46";
+export const APP_VERSION = "1.0.47";
 export const SUTTA_MODEL_VERSION = "2.0.0-recency";
