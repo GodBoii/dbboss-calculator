@@ -229,6 +229,10 @@ On the broader 7,628-draw replay, the current recipes gained 100 Open hits, two 
 
 Using the 7,628-draw replay gave the weekly model training outcomes back to January 2025. On the original 2,577-draw test the selection procedure retained V2 for Open and after-Open Close. The selected pre-Open Close context variant gained 71 hits (+2.76 percentage points) with a weekly interval of −0.19 to +5.63 points. It tied in late November and lost four hits in the 49-draw extension. The simpler pre-Open offset blend gained 97 hits on those same 2,577 draws. [Expanded weekly fitting results](sutta-top5-context-expanded.json)
 
+## Training on the fifth-pick cutoff
+
+A weekly ranker compared the actual digit with three V2 digits on the opposite side of the five-pick cutoff. It fit those comparisons on completed prior weeks, with a V2 score anchor and a feature indicating membership in the frozen finalist's five picks. The test retained V2 during the initial 240-draw warmup. On 7,628 draws, the fitted rankings lost 98 Open hits and 155 after-Open Close hits relative to V2. Before Open, the fitted Close ranking gained 105 hits compared with 178 for the frozen offset blend. Focusing the training objective on the Top 5 boundary did not improve on the fixed finalists. [Cutoff-trained replay](sutta-top5-cutoff-fit.json)
+
 ## Reproduction
 
 The December 6 pre-Open cohort captured Sridevi, Madhur Day, and Supreme Day from one shared chart snapshot on December 5. Each selected market had both December 5 panels. Supreme Night was excluded because its December 5 draw was still incomplete. The shared pool used the chart history visible at capture, including only completed draws in each source market. The original, Open blend, research Close blend, and app-pool Close blend registries preserve the same V2 picks for each matched forecast.
@@ -307,6 +311,8 @@ python scripts/study-sutta-top5-calendar-offsets.py $chart "$env:TEMP/sutta-top5
 python scripts/test-study-sutta-top5-calendar-offsets.py
 python scripts/study-sutta-top5-uncertainty.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-uncertainty.py
+python scripts/study-sutta-top5-cutoff-fit.py $chart "$env:TEMP/sutta-top5-h125.jsonl" "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
+python scripts/test-study-sutta-top5-cutoff-fit.py
 python scripts/study-sutta-top5-margin.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-margin.py
 python scripts/study-sutta-top5-held-out-market.py $chart "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
