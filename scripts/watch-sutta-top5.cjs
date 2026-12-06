@@ -18,6 +18,12 @@ function log(message, details = {}) {
   console.log(JSON.stringify({ at: new Date().toISOString(), message, ...details }))
 }
 
+function registrationFailure(error) {
+  // execFile's message starts with the command and can hide the Python error.
+  const lines = String(error.stderr ?? "").trim().split(/\r?\n/)
+  return (lines.at(-1) || error.message).slice(0, 300)
+}
+
 async function git(...args) {
   const result = await invoke("git", args, { cwd: root, timeout: 30_000 })
   return result.stdout.trim()
@@ -135,7 +141,7 @@ async function watch(date, directory, preFile, closeUpdate = false) {
         for (const row of document.forecasts) recorded.add(row.market)
         await publishRegistry(file, document)
       } catch (error) {
-        log("After-Open registration attempt did not finish", { reason: error.message.slice(0, 300) })
+        log("After-Open registration attempt did not finish", { reason: registrationFailure(error) })
       }
     }
     await delay(minute)
@@ -178,4 +184,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { eligibleCutoff, publishWithRetry }
+module.exports = { eligibleCutoff, publishWithRetry, registrationFailure }
