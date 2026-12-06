@@ -9,6 +9,7 @@ const { buildOpenSuttaRanking, buildCloseSuttaRanking, buildJodis } = require(".
 const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { buildCombinedSuttaAccuracy } = require("../src/lib/combined-accuracy.ts")
+const { suttaRanking } = require("../src/lib/sutta-model/top5.ts")
 const { improveJodiClosePicks } = require("../src/lib/predictor/jodi-close-picks.ts")
 const { runMarketBacktest } = require("../src/lib/backtest.ts")
 
@@ -189,7 +190,7 @@ let differentRankings = 0
 for (const row of events.filter(row => row.market === "Kalyan" && row.date >= accuracy.startDate && row.date <= accuracy.endDate)) {
   const pool = histories(row.date)
   const target = new Date(`${row.date}T12:00:00+05:30`)
-  const pre = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target)
+  const pre = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target, null, null, { suttaCount: 5 })
   const known = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target, null, row.open)
   const digit = buildCombinedAnalysis("Kalyan", pool.Kalyan, pool, target, calculateSutta(row.open))
   assert.equal(pre.status, "ready")
@@ -203,7 +204,7 @@ for (const row of events.filter(row => row.market === "Kalyan" && row.date >= ac
     known.close.suttas.slice(0, 5).map(pick => pick.sutta).join())
   const closeHit = digit.close.suttas.slice(0, 5).some(pick => pick.sutta === actualClose)
   digitCloseHits += Number(closeHit)
-  digitJodiHits += Number(closeHit && pre.open.suttas.slice(0, 5).some(pick => pick.sutta === actualOpen))
+  digitJodiHits += Number(closeHit && suttaRanking(pre.open, 5).slice(0, 5).some(pick => pick.sutta === actualOpen))
   shortlistHits.open += Number(pre.prediction.panelShortlist40.open.includes(row.open))
   shortlistHits.close += Number(pre.prediction.panelShortlist40.close.includes(row.close))
   shortlistHits.adjustedClose += Number(known.prediction.panelShortlist40.close.includes(row.close))
