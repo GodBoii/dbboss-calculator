@@ -1,0 +1,815 @@
+{
+  "date": "2026-12-05",
+  "capturedAt": "2026-12-06T11:13:33.882Z",
+  "registeredAfterOpen": [
+    "Kalyan",
+    "Madhur Day",
+    "Milan Day",
+    "Milan Night",
+    "Sridevi Night"
+  ],
+  "unregisteredMarkets": [
+    "Kalyan Night",
+    "Madhur Night",
+    "Main Bazar",
+    "Rajdhani Day",
+    "Rajdhani Night",
+    "Sridevi",
+    "Supreme Day",
+    "Supreme Night",
+    "Time Bazar"
+  ],
+  "unconfirmedPublications": [],
+  "originalBudgetComparison": {
+    "open": {
+      "pending": 0,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "111",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "770",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "233",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "130",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Supreme Day",
+          "date": "2026-12-05",
+          "actual": "368",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Kalyan",
+          "date": "2026-12-05",
+          "actual": "170",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Sridevi Night",
+          "date": "2026-12-05",
+          "actual": "145",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Supreme Night",
+          "date": "2026-12-05",
+          "actual": "250",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        },
+        {
+          "market": "Milan Night",
+          "date": "2026-12-05",
+          "actual": "466",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 2
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_pre": {
+      "pending": 0,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "158",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "569",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "228",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Supreme Day",
+          "date": "2026-12-05",
+          "actual": "577",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Kalyan",
+          "date": "2026-12-05",
+          "actual": "589",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Sridevi Night",
+          "date": "2026-12-05",
+          "actual": "660",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Supreme Night",
+          "date": "2026-12-05",
+          "actual": "245",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Milan Night",
+          "date": "2026-12-05",
+          "actual": "359",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 9,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_known": {
+      "pending": 0,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "228",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        },
+        {
+          "market": "Kalyan",
+          "date": "2026-12-05",
+          "actual": "589",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1,
+            "blend40": 1,
+            "learnedCutoff40": 1
+          }
+        },
+        {
+          "market": "Sridevi Night",
+          "date": "2026-12-05",
+          "actual": "660",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        },
+        {
+          "market": "Milan Night",
+          "date": "2026-12-05",
+          "actual": "359",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 5,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 5,
+          "candidateHits": 1,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 5,
+          "candidateHits": 1,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    }
+  },
+  "learnedComparison": {
+    "open": {
+      "pending": 0,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "111",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "770",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "233",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "130",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Supreme Day",
+          "date": "2026-12-05",
+          "actual": "368",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Kalyan",
+          "date": "2026-12-05",
+          "actual": "170",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Sridevi Night",
+          "date": "2026-12-05",
+          "actual": "145",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        },
+        {
+          "market": "Supreme Night",
+          "date": "2026-12-05",
+          "actual": "250",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 1
+          }
+        },
+        {
+          "market": "Milan Night",
+          "date": "2026-12-05",
+          "actual": "466",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "unrestricted40": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0,
+            "weekdaySutta40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 2
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 9,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 9,
+          "candidateHits": 1,
+          "baselineHits": 0,
+          "wins": 1,
+          "losses": 0
+        }
+      }
+    },
+    "close_pre": {
+      "pending": 0,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Sridevi",
+          "date": "2026-12-05",
+          "actual": "158",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Time Bazar",
+          "date": "2026-12-05",
+          "actual": "569",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "228",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Supreme Day",
+          "date": "2026-12-05",
+          "actual": "577",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Kalyan",
+          "date": "2026-12-05",
+          "actual": "589",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Sridevi Night",
+          "date": "2026-12-05",
+          "actual": "660",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Supreme Night",
+          "date": "2026-12-05",
+          "actual": "245",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        },
+        {
+          "market": "Milan Night",
+          "date": "2026-12-05",
+          "actual": "359",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 9,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    },
+    "close_known": {
+      "pending": 0,
+      "excluded": [],
+      "rows": [
+        {
+          "market": "Madhur Day",
+          "date": "2026-12-05",
+          "actual": "700",
+          "hits": {
+            "production40": 0,
+            "legacy60": 1,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        },
+        {
+          "market": "Milan Day",
+          "date": "2026-12-05",
+          "actual": "228",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        },
+        {
+          "market": "Kalyan",
+          "date": "2026-12-05",
+          "actual": "589",
+          "hits": {
+            "production40": 1,
+            "legacy60": 1,
+            "blend40": 1,
+            "learnedCutoff40": 1
+          }
+        },
+        {
+          "market": "Sridevi Night",
+          "date": "2026-12-05",
+          "actual": "660",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        },
+        {
+          "market": "Milan Night",
+          "date": "2026-12-05",
+          "actual": "359",
+          "hits": {
+            "production40": 0,
+            "legacy60": 0,
+            "blend40": 0,
+            "learnedCutoff40": 0
+          }
+        }
+      ],
+      "comparisons": {
+        "production40 vs legacy60": {
+          "draws": 5,
+          "candidateHits": 1,
+          "baselineHits": 2,
+          "wins": 0,
+          "losses": 1
+        },
+        "production40 vs fitted60": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "unrestricted40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        },
+        "blend40 vs production40": {
+          "draws": 5,
+          "candidateHits": 1,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "learnedCutoff40 vs production40": {
+          "draws": 5,
+          "candidateHits": 1,
+          "baselineHits": 1,
+          "wins": 0,
+          "losses": 0
+        },
+        "weekdaySutta40 vs production40": {
+          "draws": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "wins": 0,
+          "losses": 0
+        }
+      }
+    }
+  }
+}
