@@ -5,7 +5,7 @@ const { execFileSync } = require("node:child_process")
 const { liveInput } = require("./sutta-top5-live-input.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 const { learnedCutoff, learnedCutoffDigest } = require("./panel-top40-learned.cjs")
-const { rankBandDigest } = require("./panel-top40-rank-band.cjs")
+const { rankBandDigest, dpRankBandDigest } = require("./panel-top40-rank-band.cjs")
 
 const protocol = 1
 const channels = ["open", "close_pre", "close_known"]
@@ -21,7 +21,7 @@ function mix(primary, secondary) {
 }
 
 function forecastLists(channel, source) {
-  const { production40, legacy60, fitted60, full40, before40, weekdaySutta40, rankBand40 } = source
+  const { production40, legacy60, fitted60, full40, before40, weekdaySutta40, rankBand40, dpRankBand20 } = source
   const challenger = learnedCutoff(channel, source)
   return {
     production40, legacy60, ...(fitted60 ? { fitted60 } : {}),
@@ -30,6 +30,7 @@ function forecastLists(channel, source) {
     ...(challenger ? { learnedCutoff40: challenger } : {}),
     ...(weekdaySutta40 ? { weekdaySutta40 } : {}),
     ...(rankBand40 ? { rankBand40 } : {}),
+    ...(dpRankBand20 ? { dpRankBand20 } : {}),
   }
 }
 
@@ -58,8 +59,12 @@ function score(registries, charts) {
       assert(lists.production40 && lists.legacy60, `Missing comparator: ${key}`)
       if (lists.learnedCutoff40) assert.equal(registry.learnedCutoffDigest, learnedCutoffDigest, `Changed learned model: ${key}`)
       if (lists.rankBand40) assert.equal(registry.rankBandDigest, rankBandDigest, `Changed rank-band model: ${key}`)
+      if (lists.dpRankBand20) {
+        assert.equal(registry.dpRankBandDigest, dpRankBandDigest, `Changed DP rank-band model: ${key}`)
+        assert(channel === "close_known" && lists.dpRankBand20.every(panel => new Set(panel).size === 2 && !lists.legacy60.slice(0, 10).includes(panel)))
+      }
       for (const [name, panels] of Object.entries(lists)) {
-        const size = name.endsWith("60") ? 60 : 40
+        const size = name === "dpRankBand20" ? 20 : name.endsWith("60") ? 60 : 40
         assert(panels.length === size && new Set(panels).size === size && panels.every(panel => legal.has(panel)), `${key}/${name}`)
       }
       const outcome = outcomes.get(`${market}/${date}`)
@@ -107,7 +112,7 @@ async function createRegistration(phase, date, previousRegistries) {
   const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
   const recordedAt = new Date().toISOString()
   const forecasts = forecastRows.filter(row => recordedAt < row.cutoff && !alreadyRegistered.has(key(row)))
-  const registration = { protocol, revision, learnedCutoffDigest, rankBandDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
+  const registration = { protocol, revision, learnedCutoffDigest, rankBandDigest, dpRankBandDigest, capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
     inputHashes: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) =>
       [market, digest(rows.filter(([day]) => day < date))])) }
   score([registration], {})
@@ -123,16 +128,21 @@ function specialistScores(registries, charts) {
   const originals = new Map(registries.flatMap(registry => registry.forecasts.map(row =>
     [`${row.market}/${row.date}/${row.channel}`, row.lists.legacy60])))
   return Object.fromEntries(Object.entries(scored).map(([channel, phase]) => {
-    const rows = phase.rows.map(({ market, date, actual }) => {
+    const rows = phase.rows.map(({ market, date, actual, hits }) => {
       const panels = originals.get(`${market}/${date}/${channel}`)
       const kind = new Set(actual).size
       return { market, date, kind, top10: panels.slice(0, 10).includes(actual),
         sp30: kind === 3 ? panels.slice(10, 40).includes(actual) : null,
-        dp20: kind === 2 ? panels.slice(40).includes(actual) : null }
+        dp20: kind === 2 ? panels.slice(40).includes(actual) : null,
+        dpRankBand20: kind === 2 && hits.dpRankBand20 !== undefined ? Boolean(hits.dpRankBand20) : null }
     })
     const summarize = key => ({ draws: rows.filter(row => row[key] !== null).length, hits: rows.filter(row => row[key]).length })
+    const paired = rows.filter(row => row.dpRankBand20 !== null)
     return [channel, { pending: phase.pending, excluded: phase.excluded, top10: summarize("top10"),
-      sp30: summarize("sp30"), dp20: summarize("dp20"), rows }]
+      sp30: summarize("sp30"), dp20: summarize("dp20"), dpRankBand20: {
+        draws: paired.length, candidateHits: paired.filter(row => row.dpRankBand20).length,
+        baselineHits: paired.filter(row => row.dp20).length,
+      }, rows }]
   }))
 }
 
