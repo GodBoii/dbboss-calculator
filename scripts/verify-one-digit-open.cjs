@@ -7,6 +7,8 @@ const root = process.cwd();
 const { predictAdaptiveOpenDigit } = require(root + '/src/lib/one-digit-open.ts');
 const read = path => gunzipSync(fs.readFileSync(path)).toString('utf8').trim().split(/\r?\n/);
 const hash = crypto.createHash("sha256");
+const exportPredictions = process.argv.includes("--predictions");
+const predictions = [];
 const charts = {};
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 for (const row of read('backtest_reports/2026-11-29/weekday-panel-source.csv.gz').slice(1)) {
@@ -24,8 +26,11 @@ for (const line of read('research/v2_one_digit_2026_11/long-history-v2-marginals
   if (row.iso < "2026-10-01") continue;
   const result = predictAdaptiveOpenDigit(row.market, row.iso, row.outputs.open.marginal, charts, () => assert.fail('Archive replay hit live path'));
   hash.update(key + "=" + result + "\n");
+  if (exportPredictions) predictions.push({date: row.iso, market: row.market, actual: row.outputs.open.actual,
+    adaptive: result, probabilities: row.outputs.open.marginal});
   verified++;
 }
 assert.equal(verified, 368);
 assert.equal(hash.digest("hex"), "0a55adcd69bbab61d07681fae00b74a27cdd0e56585cb2eb1f2484321adbcce8");
-console.log(verified + ' adaptive Open predictions matched the Python research');
+if (exportPredictions) console.log(JSON.stringify(predictions));
+else console.log(verified + ' adaptive Open predictions matched the Python research');
