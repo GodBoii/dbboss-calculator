@@ -36,7 +36,6 @@ import { canonicalPanel } from "@/lib/predictor/panel-utils"
 import { improveJodiClosePicks } from "@/lib/predictor/jodi-close-picks"
 import { useAnalysisMetrics } from "@/hooks/useAnalysisMetrics"
 import { SUTTA_MODEL_VERSION } from "@/lib/app-version"
-import { SUTTA_PREDICTION_COUNT } from "@/lib/prediction-contract"
 import { IMPROVED_SUTTA_COUNT, suttaRanking } from "@/lib/sutta-model/top5"
 import { useCombinedAnalysis } from "@/hooks/useCombinedAnalysis"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
@@ -165,7 +164,7 @@ export default function AnalysisSection() {
   const [suttaSignalView, setSuttaSignalView] = useState<"open" | "close">("open")
   const [digitPanelMode, setDigitPanelMode] = useState<DigitPanelMode>("present")
   const [suttaCopyExpanded, setSuttaCopyExpanded] = useState(false)
-  const [copyCount, setCopyCount] = useState(SUTTA_PREDICTION_COUNT)
+  const [copyCount, setCopyCount] = useState(IMPROVED_SUTTA_COUNT)
   const [openSuttaInput, setOpenSuttaInput] = useState<number | null>(null)
   const [openPanelInput, setOpenPanelInput] = useState("")
   const [baseJodiResult, setJodiResult] = useState<JodiAnalysis | null>(null)
