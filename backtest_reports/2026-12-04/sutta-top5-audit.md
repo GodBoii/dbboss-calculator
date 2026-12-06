@@ -241,6 +241,10 @@ The structural replay sums probability across every legal panel that maps to a d
 
 This replay assigns weights to V2, the offset finalist, and the structural digit blend using only results from completed prior weeks. On 7,579 draws, keeping accumulated rewards gained 171 pre-Open Close hits over V2 (+2.26 points), compared with 177 (+2.34) for the fixed offset model. The weighted model gained 82 hits in 2025 and 89 in 2026. The offset model gained 43 and 134, and the structural blend gained 95 and 12. Discounting older rewards gained 104 hits overall. The accumulated-reward policy improved the 2025 replay but fell short of the fixed model across both years. The comparison uses the same historical outcomes already reviewed for the underlying models. [Weekly expert mix results](sutta-top5-close-expert-mix.json)
 
+## Sensitivity to a missing shared chart
+
+Across 7,628 draws the full 12-market app-pool offset blend gained 120 pre-Open Close hits over V2 (+1.57 points). Removing one shared feed at a time left each target's own chart in place. The gains ranged from 97 to 160 hits, while the five-digit sets changed on 1,651 to 2,949 draws, depending on the omitted feed. The full-pool weekly interval included zero. These are retrospective outage simulations. They give no basis for picking a smaller pool after seeing the scores or weakening the live registration requirements. [Missing-feed results](sutta-top5-close-feed-sensitivity.json)
+
 ## Reproduction
 
 The December 6 pre-Open cohort captured Sridevi, Madhur Day, and Supreme Day from one shared chart snapshot on December 5. Each selected market had both December 5 panels. Supreme Night was excluded because its December 5 draw was still incomplete. The shared pool used the chart history visible at capture, including only completed draws in each source market. The original, Open blend, research Close blend, and app-pool Close blend registries preserve the same V2 picks for each matched forecast.
@@ -314,6 +318,7 @@ python scripts/test-study-sutta-top5-finalist-routing.py
 node -e "require('./research/dp_panel_v3/ts-loader.cjs'); console.log(JSON.stringify(require('./src/lib/analysis-markets.ts').POOLED_ANALYSIS_MARKETS))" > "$env:TEMP/sutta-top5-app-pool.json"
 python scripts/study-sutta-top5-pool-parity.py $chart "$env:TEMP/sutta-top5-app-pool.json" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/test-study-sutta-top5-pool-parity.py
+python scripts/study-sutta-top5-pool-parity.py --missing-feed $chart "$env:TEMP/sutta-top5-app-pool.json" "$env:TEMP/sutta-top5-h125.jsonl" "$env:TEMP/sutta-top5-q325.jsonl" "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 python scripts/verify-sutta-close-offsets-ts.py $chart "$env:TEMP/sutta-top5-q425.jsonl" "$env:TEMP/sutta-top5-earlier-all.jsonl" "$env:TEMP/sutta-top5-main.jsonl" "$env:TEMP/sutta-top5-extension.jsonl"
 node scripts/forward-sutta-close-app-pool.cjs score "$report/sutta-top5-close-app-pool-forward-2026-12-05.json" "$report/sutta-top5-close-blend-forward-2026-12-05.json"
 node --test scripts/test-forward-sutta-close-app-pool.cjs
