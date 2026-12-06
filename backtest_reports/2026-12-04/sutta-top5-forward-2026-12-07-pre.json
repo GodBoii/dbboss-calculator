@@ -1,0 +1,457 @@
+{
+  "protocol": {
+    "version": 1,
+    "policies": {
+      "open": "blend_weekday",
+      "close_pre": "pooled_previous_delta",
+      "close_known": "rank_blend_pooled_previous_delta_0.75"
+    },
+    "algorithmSha256": "fc43b6115e0e798952fa6de2a9bb36b4a22078f436c49016a6d5d2a67c37e353"
+  },
+  "recordedAt": "2026-12-06T11:27:40.467998+00:00",
+  "capturedAt": "2026-12-06T11:27:39.541Z",
+  "inputHashes": {
+    "Sridevi": "94ae5bf357fca2c82336c9cf6929036340df95b69e09e6bd112d543750da2ff7",
+    "Time Bazar": "4addeeba78a1c97674177793ab085e2346ae326eafcab5023b86e33f9a1f8f8f",
+    "Madhur Day": "9cc399f0ad436d177088a66575d3771af6759b331570228c59acc3183ac086d6",
+    "Milan Day": "7a1f15bda603412a4a6a98e8c3e75019eeb5019319b96dd696fdc074cb390b01",
+    "Rajdhani Day": "f8f24f5f31d238212ffa566bf1bbe813616b32cc924cce4d8f97247662acc43c",
+    "Supreme Day": "f116b50ea3e01a92dcce6fd18f9b1b9460e68aeba0de38dfdf8227e097fa4fee",
+    "Kalyan": "5abd4501e876c106e09830396460289d04b41aa34ee6f0e0ac1ddf4fc9067664",
+    "Sridevi Night": "e24ae587abf729f8a61c1919c0d7808e3580824230b739be219d069ceb57d18b",
+    "Kalyan Night": "113a3be25b542c1d79c152899f701bad52318ef597705de3dfce997b389ed9e2",
+    "Madhur Night": "d81cbf6b469010878da9e23589a500c633564ddad73960b02d08cf63bfdfe4c0",
+    "Supreme Night": "628ce31c9c43d6025df91f74e9f4feffed77da17afc83ffdaf8944c1373e463b",
+    "Milan Night": "f42c80dbf55e17832688057667207d050c3d74fb250e16fc1881753d0de0c887",
+    "Rajdhani Night": "5284278f3e05007e2fbd3ef5517c3b64da9274afb4d4911f0e819e9f7de2a682",
+    "Main Bazar": "cf5506376a6fac32771f11ca73ba4258e51b43927d2b156ff48e016e10975193"
+  },
+  "forecasts": [
+    {
+      "market": "Sridevi",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T05:55:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        1,
+        3,
+        5,
+        4,
+        0
+      ],
+      "candidate": [
+        1,
+        3,
+        6,
+        7,
+        5
+      ]
+    },
+    {
+      "market": "Sridevi",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T05:55:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        9,
+        7,
+        8,
+        1,
+        4
+      ],
+      "candidate": [
+        9,
+        8,
+        0,
+        5,
+        2
+      ]
+    },
+    {
+      "market": "Time Bazar",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T07:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        3,
+        7,
+        1,
+        5,
+        9
+      ],
+      "candidate": [
+        3,
+        1,
+        4,
+        0,
+        9
+      ]
+    },
+    {
+      "market": "Time Bazar",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T07:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        1,
+        6,
+        4,
+        2,
+        8
+      ],
+      "candidate": [
+        6,
+        8,
+        9,
+        7,
+        5
+      ]
+    },
+    {
+      "market": "Milan Day",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T09:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        3,
+        4,
+        6,
+        0,
+        1
+      ],
+      "candidate": [
+        4,
+        1,
+        3,
+        9,
+        0
+      ]
+    },
+    {
+      "market": "Milan Day",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T09:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        9,
+        7,
+        8,
+        6,
+        5
+      ],
+      "candidate": [
+        8,
+        7,
+        1,
+        9,
+        0
+      ]
+    },
+    {
+      "market": "Rajdhani Day",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T09:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        0,
+        2,
+        4,
+        1,
+        3
+      ],
+      "candidate": [
+        0,
+        8,
+        2,
+        4,
+        9
+      ]
+    },
+    {
+      "market": "Rajdhani Day",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T09:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        0,
+        1,
+        7,
+        9,
+        8
+      ],
+      "candidate": [
+        0,
+        9,
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "market": "Kalyan",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T10:05:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        8,
+        4,
+        3,
+        1,
+        6
+      ],
+      "candidate": [
+        5,
+        3,
+        4,
+        1,
+        8
+      ]
+    },
+    {
+      "market": "Kalyan",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T10:05:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        4,
+        8,
+        1,
+        5,
+        3
+      ],
+      "candidate": [
+        8,
+        7,
+        1,
+        9,
+        0
+      ]
+    },
+    {
+      "market": "Kalyan Night",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T16:00:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        4,
+        1,
+        6,
+        2,
+        0
+      ],
+      "candidate": [
+        1,
+        4,
+        6,
+        9,
+        0
+      ]
+    },
+    {
+      "market": "Kalyan Night",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T16:00:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        2,
+        3,
+        6,
+        9,
+        8
+      ],
+      "candidate": [
+        6,
+        8,
+        9,
+        7,
+        5
+      ]
+    },
+    {
+      "market": "Madhur Night",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T14:50:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        1,
+        0,
+        9,
+        4,
+        2
+      ],
+      "candidate": [
+        1,
+        0,
+        4,
+        2,
+        9
+      ]
+    },
+    {
+      "market": "Madhur Night",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T14:50:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        6,
+        5,
+        3,
+        0,
+        7
+      ],
+      "candidate": [
+        9,
+        8,
+        0,
+        5,
+        2
+      ]
+    },
+    {
+      "market": "Milan Night",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T15:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        7,
+        6,
+        3,
+        2,
+        5
+      ],
+      "candidate": [
+        6,
+        2,
+        7,
+        3,
+        0
+      ]
+    },
+    {
+      "market": "Milan Night",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T15:25:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        1,
+        0,
+        8,
+        5,
+        6
+      ],
+      "candidate": [
+        3,
+        4,
+        2,
+        5,
+        9
+      ]
+    },
+    {
+      "market": "Rajdhani Night",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T15:55:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        5,
+        0,
+        7,
+        4,
+        6
+      ],
+      "candidate": [
+        5,
+        7,
+        4,
+        0,
+        9
+      ]
+    },
+    {
+      "market": "Rajdhani Night",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T15:55:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        6,
+        7,
+        8,
+        2,
+        5
+      ],
+      "candidate": [
+        5,
+        4,
+        8,
+        6,
+        7
+      ]
+    },
+    {
+      "market": "Main Bazar",
+      "date": "2026-12-07",
+      "channel": "open",
+      "cutoff": "2026-12-07T16:20:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        2,
+        4,
+        7,
+        3,
+        1
+      ],
+      "candidate": [
+        4,
+        7,
+        2,
+        8,
+        3
+      ]
+    },
+    {
+      "market": "Main Bazar",
+      "date": "2026-12-07",
+      "channel": "close_pre",
+      "cutoff": "2026-12-07T16:20:00.000Z",
+      "openPanel": null,
+      "baseline": [
+        3,
+        6,
+        9,
+        4,
+        5
+      ],
+      "candidate": [
+        3,
+        6,
+        4,
+        5,
+        2
+      ]
+    }
+  ],
+  "skipped": {
+    "Madhur Day": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Supreme Day": "Outside the verified phase window, inactive weekday, or stale chart",
+    "Supreme Night": "Missing an expected completed draw through 2026-12-06",
+    "Sridevi Night": "Missing an expected completed draw through 2026-12-06"
+  }
+}
