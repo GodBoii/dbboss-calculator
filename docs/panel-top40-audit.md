@@ -177,6 +177,12 @@ The copied Open SP and DP lists scored 42/173 and 25/79 on the November–Decemb
 
 Run `node scripts/forward-panel-top40.cjs score-specialists registry.json` to score the separate copies from a frozen registry. Pass additional nonoverlapping registries to include more phases or draw dates.
 
+### Using one present digit and two absent digits as panel signals
+
+The digit-guidance replay calibrates one-digit appearance and joint two-digit absence against earlier forecasts. It tested them separately and together as soft scoring bonuses for the panel-list tails. The digit controls are computed from the uncapped panel model. This experiment does not compare against the adaptive Open digit picker or claim parity with selective UI overrides.
+
+No one-digit calibration qualified in development and selection. The selected Open two-digit rule gained 28 hits in selection, lost five in the audit, and gained five on the December extension. A soft bonus for its absence prediction gained one audit Open Top 40 hit (58/252 versus 57/252), and the selected post-Open bonus gained five (71/252 versus 66/252) before losing one on the extension. The corresponding Top 60 audit totals were 82 and 80. The Open SP 30 bonus tied on audit and gained two on the extension. The post-Open DP 20 bonus tied on both later blocks. No digit-guided rule has been promoted. [Digit guidance replay](../backtest_reports/2026-12-04/panel-top40-digit-guidance-results.json)
+
 A follow-up grouped specialist candidates by panel type, rank within type and membership in the current copy. The calibration used only earlier dates and preserved the three disjoint copy groups. The selected post-Open DP rule gained one development hit and four selection hits, then tied production on the audit (14/57) and December extension (1/11). No other Open or Close specialist qualified. [Specialist rank-band results](../backtest_reports/2026-12-04/panel-specialist-rank-band-results.json)
 
 Exact-panel frequency swaps preserved the Top 10 and changed at most eight SP or DP picks. The selected Open SP rule gained ten hits on selection, lost three on the audit (39/173 versus 42/173), and gained one on the December extension. The selected post-Open SP rule gained one audit hit (46/195 versus 45/195) and lost two on the extension. Neither DP rule qualified in development and selection. These reversals leave the copied rankings unchanged. [Specialist frequency results](../backtest_reports/2026-12-04/panel-specialist-frequency-results.json)
