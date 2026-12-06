@@ -131,11 +131,12 @@ def main() -> None:
     if args.snapshot:
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8-sig"))
     else:
-        snapshot = FORWARD["live_input"]("outcomes")
+        snapshot = FORWARD["live_input"]("outcomes-partial")
     reports = [comparison(args.directory, snapshot, target) for target in sorted(dates)]
     report = reports[0] if len(reports) == 1 else {
         "chart_captured_at": snapshot["capturedAt"], "draw_dates": reports, "totals": series_totals(reports),
     }
+    report["unavailable_charts"] = snapshot.get("unavailable", [])
     encoded = (json.dumps(snapshot, sort_keys=True, separators=(",", ":")) + "\n").encode()
     report["snapshot_sha256"] = hashlib.sha256(encoded).hexdigest()
     if args.save_snapshot:
