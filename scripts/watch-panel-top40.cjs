@@ -3,7 +3,7 @@ const { execFileSync } = require("node:child_process")
 const { existsSync, readFileSync, readdirSync } = require("node:fs")
 const { join, resolve, relative } = require("node:path")
 const { setTimeout: delay } = require("node:timers/promises")
-const { createRegistration, score, writeNewJson } = require("./forward-panel-top40.cjs")
+const { createRegistration, score, specialistScores, writeNewJson } = require("./forward-panel-top40.cjs")
 const { readResultBoard } = require("../src/lib/result-availability.ts")
 const { RESULT_CHECK_TIMINGS, MARKET_TIMINGS } = require("../src/lib/market-schedule.ts")
 const { liveInput } = require("./sutta-top5-live-input.cjs")
@@ -61,6 +61,16 @@ function parseArgs(args) {
   assert(/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") && new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date)
   assert(directory && registries.length >= 1 && registries.length <= 2 && registries.every(file => !file.startsWith("--")))
   return { date, directory, registries, publish }
+}
+
+function scoreCohort(pre, post, charts) {
+  const original = [pre[0], ...post]
+  const challenger = pre[1] ? [pre[1], ...post] : original
+  return {
+    originalBudgetComparison: score(original, charts),
+    ...(pre[1] ? { learnedComparison: score(challenger, charts) } : {}),
+    specialistComparison: specialistScores(challenger, charts),
+  }
 }
 
 async function watch(date, directory, preFiles, push) {
@@ -130,8 +140,7 @@ async function watch(date, directory, preFiles, push) {
     registeredAfterOpen: eligible.flatMap(document => document.forecasts.map(row => row.market)).sort(),
     unregisteredMarkets: Object.keys(windows).filter(market => !registered.has(market)).sort(),
     unconfirmedPublications: registrations.filter(document => !verified.has(document)).flatMap(document => document.forecasts.map(row => row.market)).sort(),
-    originalBudgetComparison: score([pre[0], ...eligible], outcomes.charts),
-    ...(pre[1] ? { learnedComparison: score([pre[1], ...eligible], outcomes.charts) } : {}) }
+    ...scoreCohort(pre, eligible, outcomes.charts) }
   const output = join(directory, `panel-top40-forward-${date}-score.json`)
   writeNewJson(output, result)
   if (push) log("Published paired score", { revision: publish(output, `Score the ${date} prospective panel cohort`) })
@@ -146,4 +155,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { activeMarketNames, closeWindows, parseArgs, readyMarketNames }
+module.exports = { activeMarketNames, closeWindows, parseArgs, readyMarketNames, scoreCohort }
