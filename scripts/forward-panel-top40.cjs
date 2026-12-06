@@ -97,6 +97,17 @@ function score(registries, charts) {
   }
   for (const result of Object.values(results)) {
     result.comparisons = {}
+    const guided = result.rows.filter(row => row.absence)
+    if (guided.length || registries.some(registry => registry.forecasts.some(row =>
+      results[row.channel] === result && row.lists.digitGuided40))) {
+      result.absenceComparison = {
+        draws: guided.length,
+        candidateHits: guided.filter(row => row.absence.calibrated).length,
+        baselineHits: guided.filter(row => row.absence.reference).length,
+        wins: guided.filter(row => row.absence.calibrated && !row.absence.reference).length,
+        losses: guided.filter(row => row.absence.reference && !row.absence.calibrated).length,
+      }
+    }
     for (const [candidate, baseline] of [["production40", "legacy60"], ["production40", "fitted60"],
       ["unrestricted40", "production40"], ["blend40", "production40"], ["learnedCutoff40", "production40"],
       ["weekdaySutta40", "production40"], ["rankBand40", "production40"], ["rankBand40", "legacy60"],
