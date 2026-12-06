@@ -4,6 +4,7 @@ import { runMarketBacktest, type BacktestReport } from "./backtest"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { bestAppearanceDigit, predictAdaptiveOpenDigit } from "./one-digit-open"
 import { toIstIsoDate } from "./sutta-model/v2-recency"
+import { IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
 
 export interface CombinedRequest {
   market: string
@@ -27,6 +28,7 @@ self.onmessage = (event: MessageEvent<CombinedRequest>) => {
     const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets,
       new Date(request.analysisDateISO), request.knownOpenSutta, request.knownOpenPanel, {
         includeDigitProbabilities: request.digitOnly, useMarketCalendar: true,
+        suttaCount: request.digitOnly ? undefined : IMPROVED_SUTTA_COUNT,
       })
     if (!request.digitOnly) self.postMessage({ kind: "live", analysis: live } satisfies CombinedResponse)
     if (live.status !== "ready") {
@@ -62,7 +64,7 @@ self.onmessage = (event: MessageEvent<CombinedRequest>) => {
       days: 30, minTrainingRecords: 180,
       predictor: (market, records, all, date, options) => {
         const panel = options?.knownOpenPanel ?? null
-        const combined = buildCombinedAnalysis(market, records, all, date, null, panel)
+        const combined = buildCombinedAnalysis(market, records, all, date, null, panel, { suttaCount: request.copyCount })
         const target = toIstIsoDate(date ?? new Date())
         knownCache.set(target, combined)
         return combined.status === "ready" ? combined.prediction : null
