@@ -15,6 +15,7 @@ const { boardConfirmsLiveResult, readResultBoard } = require("../src/lib/result-
 const { panelExperts } = require("./panel-top40-experts.cjs")
 const { weekdayWithinSutta } = require("./panel-top40-within-sutta.cjs")
 const { rankBandOpen, rankBandDp } = require("./panel-top40-rank-band.cjs")
+const { absenceGuidance } = require("./panel-top40-digit-guidance.cjs")
 
 const DAY_MS = 86_400_000
 const LEAD_MINUTES = 10
@@ -123,13 +124,15 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
       const side = channel === "open" ? "open" : "close"
       const experts = panelExperts(result, side, market, { ...pool, [market]: records })
       const legacy60 = result.prediction.combinedPanelShortlist[side]
+      const production40 = result.prediction.panelShortlist40[side]
       return [channel, {
         experts,
         weekdaySutta40: side === "open" ? weekdayWithinSutta(result, market, histories, experts) : undefined,
         rankBand40: side === "open" ? rankBandOpen(result.open.panelProbabilities, result.prediction.panelShortlist40.open, target) : undefined,
         dpRankBand20: channel === "close_known" ? rankBandDp(result.close.panelProbabilities, legacy60.slice(40), legacy60.slice(0, 10), target) : undefined,
         openPanel,
-        production40: result.prediction.panelShortlist40[side],
+        production40,
+        absenceGuidance: absenceGuidance(channel, target, market, result[side].panelProbabilities, production40, legacy60),
         legacy60,
         fitted60: side === "close" ? result.prediction.fittedCloseShortlist ?? null : null,
         full40: result[side].rankedPanels.slice(0, 40).map(pick => pick.panel),
