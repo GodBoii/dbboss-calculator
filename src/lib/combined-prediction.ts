@@ -20,6 +20,8 @@ import { rankFittedClosePanels } from "./combined-close-model"
 import { rankFittedOpenDp } from "./combined-open-dp-model"
 import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-freshness"
 import { COMBINED_PANEL_SHORTLIST_COUNT } from "./prediction-contract"
+import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
+import { buildImprovedSuttas, IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
@@ -35,6 +37,7 @@ export interface CombinedSide {
   dpPicks: PanelPick[]
   rankedPanels: PanelPick[]
   suttas: SuttaPick[]
+  topFiveSuttas?: SuttaPick[]
   presentDigits: number[]
   appearanceProbabilities?: number[]
   /** Uncapped research inputs in ALL_PANELS order. */
@@ -120,7 +123,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; useMarketCalendar?: boolean } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -162,7 +165,8 @@ export function buildCombinedAnalysis(
   const fullRankings = base.panelRankings
   const absentInputs = absent
   const presentInputs = present
-  const openSutta = suttaProbabilities(buildOpenSuttaRanking([], {}, prior, market, date))
+  const nativeOpenRanking = buildOpenSuttaRanking([], {}, prior, market, date)
+  const openSutta = suttaProbabilities(nativeOpenRanking)
   const nativeCloseRanking = buildCloseSuttaRanking([], {}, prior, market, null, {}, date)
   const closeSutta = suttaProbabilities(nativeCloseRanking)
   const conditionalCounts = Array.from({ length: 10 }, () => Array<number>(10).fill(0))
@@ -276,6 +280,20 @@ export function buildCombinedAnalysis(
   }
   const open = buildSide("open")
   const close = buildSide(declaredSutta === null ? "close_pre" : "close_known")
+  if (options.suttaCount === IMPROVED_SUTTA_COUNT &&
+      POOLED_ANALYSIS_MARKETS.every(name => priorMarkets[name]?.length > 0)) {
+    const draws = (history: PanelRecord[]) => history.flatMap(row => {
+      const drawDate = getRecordISODate(row)
+      return drawDate ? [{ date: drawDate, open: row.openSutta, close: row.closeSutta }] : []
+    })
+    const improved = buildImprovedSuttas({
+      target, localHistory: draws(prior), pool: POOLED_ANALYSIS_MARKETS.map(name => draws(priorMarkets[name])),
+      open: open.suttas, close: close.suttas, nativeOpen: nativeOpenRanking,
+      knownOpen: declaredSutta, fullOpen: declaredPanel !== null,
+    })
+    open.topFiveSuttas = improved.open
+    close.topFiveSuttas = improved.close
+  }
   const shortlist = options.panelPolicy === "baseline" ? undefined
     : { open: buildLegacyPanelShortlist(open), close: buildLegacyPanelShortlist(close) }
   const fittedCloseShortlist = shortlist && (declaredSutta === null || (options.includeLegacyPanelShortlists && declaredPanel))
