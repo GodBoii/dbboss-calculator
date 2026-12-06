@@ -1,6 +1,14 @@
 const assert = require("node:assert/strict")
 const test = require("node:test")
-const { eligibleCutoff, publishWithRetry } = require("./watch-sutta-top5.cjs")
+const { eligibleCutoff, publishWithRetry, registrationFailure } = require("./watch-sutta-top5.cjs")
+
+test("registration failures preserve the final Python error rather than the command line", () => {
+  const error = Object.assign(new Error("Command failed"), {
+    stderr: "Traceback (most recent call last):\r\nValueError: No chart-confirmed Open before Close.\r\n",
+  })
+  assert.equal(registrationFailure(error), "ValueError: No chart-confirmed Open before Close.")
+  assert.equal(registrationFailure(new Error("network failure")), "network failure")
+})
 
 test("Sutta batches use their earliest eligible publication deadline", () => {
   assert.equal(eligibleCutoff({ forecasts: [
