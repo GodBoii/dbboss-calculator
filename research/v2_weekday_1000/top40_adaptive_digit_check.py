@@ -64,7 +64,26 @@ def evaluate(events: list[dict], adaptive: list[dict]) -> dict:
                       "dp20": stats(panel_hits(select_tail(scores, dp, top10, 2, 16)), panel_hits(dp), KIND[actual] == 2)}
             panels[str(weight)] = points
         result[source] = {"digit": digit, "panels": panels}
-    return {"matched": len(paired), "archive": len(adaptive), "outcomeConflicts": conflicts, "results": result}
+    digit_mass = marginals[indices]
+    raw_agrees = digit_mass.argmax(axis=1) == live_digit
+    gap = digit_mass.max(axis=1) - digit_mass[np.arange(len(actual)), live_digit]
+    confident = digit_mass[np.arange(len(actual)), live_digit] >= 0.30
+    gated = {}
+    for name, mask in {"agreement": raw_agrees, "disagreement": ~raw_agrees,
+                       "within_0025": gap <= 0.025, "confident": confident}.items():
+        gated[name] = {}
+        for weight in (0.15, 0.4):
+            scores = np.log(probs) + weight * BITS[:, live_digit].T
+            top40 = np.where(mask[:, None], forecast(scores, baseline, 32), baseline)
+            sp30 = np.where(mask[:, None], select_tail(scores, sp, top10, 3, 26), sp)
+            dp20 = np.where(mask[:, None], select_tail(scores, dp, top10, 2, 16), dp)
+            gated[name][str(weight)] = {"activated": {month: int((month_mask & mask).sum()) for month, month_mask in blocks.items()},
+                                        "adaptive_digit": stats(adaptive_hits, BITS[actual, raw_digit].astype(bool), mask),
+                                        "top40": stats(panel_hits(top40), panel_hits(baseline), every),
+                                        "old60": stats(panel_hits(top40), old60, every),
+                                        "sp30": stats(panel_hits(sp30), panel_hits(sp), KIND[actual] == 3),
+                                        "dp20": stats(panel_hits(dp20), panel_hits(dp), KIND[actual] == 2)}
+    return {"matched": len(paired), "archive": len(adaptive), "outcomeConflicts": conflicts, "results": result, "gated": gated}
 
 
 def main() -> None:
