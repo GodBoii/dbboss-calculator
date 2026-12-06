@@ -237,6 +237,8 @@ A weekly ranker compared the actual digit with three V2 digits on the opposite s
 
 The December 6 pre-Open cohort captured Sridevi, Madhur Day, and Supreme Day from one shared chart snapshot on December 5. Each selected market had both December 5 panels. Supreme Night was excluded because its December 5 draw was still incomplete. The shared pool used the chart history visible at capture, including only completed draws in each source market. The original, Open blend, research Close blend, and app-pool Close blend registries preserve the same V2 picks for each matched forecast.
 
+The December 7 batch uses one December 6 capture across ten markets. The latest row must be complete. A missing day after that row qualifies as a routine closure only if the prior 84 days contain at least 30 draws and no draw on that weekday, matching the app's calendar rule. A partial row or an expected missing draw excludes the market.
+
 ```powershell
 python scripts/register-sutta-top5-cohorts.py 2026-12-06 2026-12-05 backtest_reports/2026-12-04
 python scripts/score-sutta-top5-preopen-cohorts.py backtest_reports/2026-12-04 --date 2026-12-06
