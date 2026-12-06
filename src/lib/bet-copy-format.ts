@@ -77,6 +77,24 @@ export function formatBetForCopy(
   return tokens.join("\u0000") === formattedTokens.join("\u0000") ? formatted : rawBet
 }
 
+export function shuffleJodisForCopy(jodis: readonly string[]): string {
+  const shuffled = [...jodis]
+
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    const jodi = shuffled[index]
+    shuffled[index] = shuffled[swapIndex]
+    shuffled[swapIndex] = jodi
+  }
+
+  // A shuffle can land on the original grid order. Move the first jodi if it does.
+  if (shuffled.length > 1 && shuffled.every((jodi, index) => jodi === jodis[index])) {
+    shuffled.push(...shuffled.splice(0, 1))
+  }
+
+  return shuffled.join("-")
+}
+
 export function formatRandomBetForCopy(rawBet: string): string {
   if (!rawBet) return rawBet
 
