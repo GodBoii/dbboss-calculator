@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict")
 const { test } = require("node:test")
-const { activeMarketNames, closeWindows, parseArgs, readyMarketNames } = require("./watch-panel-top40.cjs")
+const { activeMarketNames, closeWindows, parseArgs, readyMarketNames, scoreCohort } = require("./watch-panel-top40.cjs")
 
 test("the watcher accepts one registry with all comparators or two versioned registries", () => {
   const prefix = ["2026-12-06", "reports"]
@@ -31,4 +31,11 @@ test("a pending or stale board does not trigger a post-Open capture", () => {
     ["Milan Day", { kind: "reported", date, open: "120", close: "000" }],
   ])
   assert.deepEqual(readyMarketNames(board, date, [...board.keys()]), ["Sridevi"])
+})
+
+test("the watcher writes specialist scores for a single paired cohort", () => {
+  const outcome = scoreCohort([{ protocol: 1, forecasts: [] }], [], {})
+  assert.equal(outcome.learnedComparison, undefined)
+  assert.deepEqual(outcome.specialistComparison.open.sp30, { draws: 0, hits: 0 })
+  assert.deepEqual(outcome.specialistComparison.close_known.dp20, { draws: 0, hits: 0 })
 })
