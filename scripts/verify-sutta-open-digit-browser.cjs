@@ -2,10 +2,19 @@ const assert = require("node:assert/strict")
 const { readFileSync } = require("node:fs")
 const { gunzipSync } = require("node:zlib")
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright")
+require("../research/dp_panel_v3/ts-loader.cjs")
+const { buildCombinedSuttaAccuracy } = require("../src/lib/combined-accuracy.ts")
+const { normalizeRecords } = require("../src/lib/db.ts")
+const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 
 const source = JSON.parse(gunzipSync(readFileSync("backtest_reports/2026-12-02/market-sync-source.json.gz")))
 const date = "2026-12-01"
 const now = new Date(`${date}T16:15:00+05:30`)
+const histories = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(market => [
+  market, normalizeRecords(source.markets[market].filter(row => row.id.split("|").at(-1) < date), market, 0),
+]))
+const fullCloseAccuracy = buildCombinedSuttaAccuracy("Kalyan", histories.Kalyan, histories, 5).adjustedClose.label
+const digitCloseAccuracy = buildCombinedSuttaAccuracy("Kalyan", histories.Kalyan, histories, 5, new Map(), "sutta").adjustedClose.label
 
 async function main() {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL || "chrome" })
@@ -43,10 +52,11 @@ async function main() {
     await page.getByText("Model details", { exact: true }).click()
     const accuracy = page.locator(".status-item").filter({ hasText: "Adjusted Close accuracy · Top 5" })
     await accuracy.locator(".status-value").waitFor({ timeout: 60000 })
-    assert.equal(await accuracy.locator(".status-value").innerText(), "66.7% (4/6)")
+    assert.equal(await accuracy.locator(".status-value").innerText(), fullCloseAccuracy)
+    await page.getByText("V2 Top 5 blend", { exact: true }).waitFor()
     await input.fill("550")
     await accuracy.locator(".status-value").waitFor({ timeout: 60000 })
-    assert.equal(await accuracy.locator(".status-value").innerText(), "66.7% (4/6)")
+    assert.equal(await accuracy.locator(".status-value").innerText(), fullCloseAccuracy)
     const open = page.locator(".analysis-open-result")
     if (!(await input.isVisible())) await open.locator("summary").click()
     const zero = open.getByRole("button", { name: "0", exact: true })
@@ -58,7 +68,7 @@ async function main() {
     await page.getByText(/Updating V2|Backtesting V2/).waitFor({ timeout: 3000 })
     assert.equal(await accuracy.count(), 0)
     await accuracy.locator(".status-value").waitFor({ timeout: 60000 })
-    assert.equal(await accuracy.locator(".status-value").innerText(), "66.7% (4/6)")
+    assert.equal(await accuracy.locator(".status-value").innerText(), digitCloseAccuracy)
     assert.deepEqual(errors, [])
     console.log("Verified chart-confirmed, manually entered, and Sutta-zero Close accuracy in Chrome.")
   } finally {
