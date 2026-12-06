@@ -21,6 +21,30 @@ def offset_picks(rows: list[dict], charts: dict, sources: dict) -> np.ndarray:
                      for row, scores in zip(rows, (one + seven) / 2)])
 
 
+def missing_feed_study(rows: list[dict], charts: dict, app_markets: list[str]) -> dict:
+    rows = sorted(rows, key=lambda row: (row["date"], row["market"]))
+    if not rows or len({(row["date"], row["market"]) for row in rows}) != len(rows):
+        raise ValueError("Expected a nonempty replay with one row per market and date.")
+    if len(set(app_markets)) != len(app_markets) or len(app_markets) < 2 or not set(app_markets) <= set(charts):
+        raise ValueError("Expected distinct production markets from the chart.")
+    summarize = BLEND["EARLIER"]["summarize"]
+    pool = {name: charts[name] for name in app_markets}
+    full = offset_picks(rows, charts, pool)
+    v2 = np.array([[digit for digit, _ in row["v2"][1][:5]] for row in rows])
+    actual = np.array([row["actual"][1] for row in rows])
+    variants = {}
+    for missing in app_markets:
+        # Only the shared feed is missing. A target market still needs its own chart.
+        reranked = offset_picks(rows, charts, {name: history for name, history in pool.items() if name != missing})
+        changed = np.any(np.sort(full, axis=1) != np.sort(reranked, axis=1), axis=1)
+        variants[missing] = {
+            "compared_with_v2": summarize(rows, v2, reranked, actual),
+            "compared_with_full_pool": summarize(rows, full, reranked, actual),
+            "changed_sets": int(changed.sum()),
+        }
+    return {"full_app_pool_vs_v2": summarize(rows, v2, full, actual), "missing_feed": variants}
+
+
 def study(rows: list[dict], charts: dict, app_markets: list[str]) -> dict:
     rows = sorted(rows, key=lambda row: (row["date"], row["market"]))
     if not rows or len({(row["date"], row["market"]) for row in rows}) != len(rows):
@@ -53,13 +77,15 @@ def main() -> None:
     parser.add_argument("chart", type=Path)
     parser.add_argument("market_list", type=Path, help="JSON list from POOLED_ANALYSIS_MARKETS")
     parser.add_argument("replays", type=Path, nargs="+")
+    parser.add_argument("--missing-feed", action="store_true", help="Replay each individual shared feed outage")
     args = parser.parse_args()
     rows = []
     for file in args.replays:
         with file.open(encoding="utf-8-sig") as stream:
             rows.extend(json.loads(line) for line in stream if line.strip())
     markets = json.loads(args.market_list.read_text(encoding="utf-8-sig"))
-    print(json.dumps(study(rows, STUDY["read_charts"](args.chart), markets), indent=2))
+    compare = missing_feed_study if args.missing_feed else study
+    print(json.dumps(compare(rows, STUDY["read_charts"](args.chart), markets), indent=2))
 
 
 if __name__ == "__main__":
