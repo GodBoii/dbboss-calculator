@@ -53,28 +53,37 @@ function entryWindow(market, date, phase, now, row, board, allowEarlyChart = fal
   return new Date(cutoff).toISOString()
 }
 
-async function loadCharts() {
-  const entries = await Promise.all(Object.entries(ANALYSIS_MARKET_URLS).map(async ([market, url]) => {
-    const query = new URLSearchParams({ market, url })
-    const response = await scrape(new NextRequest(`http://localhost/api/scrape?${query}`))
-    const body = await response.json()
-    if (!response.ok || !body.panels?.length) throw new Error(`${market}: ${body.error ?? "missing chart"}`)
-    return [market, {
-      records: normalizeRecords(body.panels, market, Date.parse(body.scrapedAt)),
-      independentIdentityAccepted: body.historySources?.independentSupplement?.identityAccepted === true,
-    }]
-  }))
-  return Object.fromEntries(entries)
+async function readChart(market, url) {
+  const query = new URLSearchParams({ market, url })
+  const response = await scrape(new NextRequest(`http://localhost/api/scrape?${query}`))
+  const body = await response.json()
+  if (!response.ok || !body.panels?.length) throw new Error(`${market}: ${body.error ?? "missing chart"}`)
+  return {
+    records: normalizeRecords(body.panels, market, Date.parse(body.scrapedAt)),
+    independentIdentityAccepted: body.historySources?.independentSupplement?.identityAccepted === true,
+  }
+}
+
+async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_MARKET_URLS) {
+  const markets = Object.entries(urls)
+  const pending = markets.map(async ([market, url]) => [market, await fetchChart(market, url)])
+  if (!allowPartial) return { sources: Object.fromEntries(await Promise.all(pending)), unavailable: [] }
+  const settled = await Promise.allSettled(pending)
+  const sources = Object.fromEntries(settled.flatMap(result => result.status === "fulfilled" ? [result.value] : []))
+  const unavailable = markets.map(([market]) => market).filter(market => !Object.hasOwn(sources, market))
+  if (!Object.keys(sources).length) throw new Error("No verified outcome charts could be loaded.")
+  return { sources, unavailable }
 }
 
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
   useIndependentOpen = false) {
-  const sources = await loadCharts()
+  const { sources, unavailable } = await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
     market, records.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
   ]))
   if (mode === "outcomes") return { charts, capturedAt: new Date().toISOString() }
+  if (mode === "outcomes-partial") return { charts, unavailable, capturedAt: new Date().toISOString() }
   const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   if (!board.size && !(earlyPreOpen && mode === "pre")) throw new Error("A dated result board is required for forecast registration.")
   const forecasts = []
@@ -161,9 +170,9 @@ if (require.main === module) {
   const [mode, target, ...flags] = process.argv.slice(2)
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(target ?? "")
     && new Date(`${target}T00:00:00Z`).toISOString().slice(0, 10) === target
-  if (!["pre", "known", "outcomes"].includes(mode) || (mode !== "outcomes" && !validDate)
+  if (!["pre", "known", "outcomes", "outcomes-partial"].includes(mode) || (["pre", "known"].includes(mode) && !validDate)
     || flags.some(flag => mode !== "pre" || !["--early-chart", "--native-open"].includes(flag))) {
-    throw new Error("Usage: node scripts/sutta-top5-live-input.cjs (pre|known) YYYY-MM-DD [--early-chart] [--native-open] | outcomes")
+    throw new Error("Usage: node scripts/sutta-top5-live-input.cjs (pre|known) YYYY-MM-DD [--early-chart] [--native-open] | outcomes | outcomes-partial")
   }
   liveInput(mode, target, false, flags.includes("--early-chart"), flags.includes("--native-open"), mode === "known").then(value => console.log(JSON.stringify(value))).catch(error => {
     console.error(error.message)
@@ -171,4 +180,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { entryWindow, independentOpen, liveInput }
+module.exports = { entryWindow, independentOpen, liveInput, loadCharts }
