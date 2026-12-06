@@ -3,6 +3,7 @@ const { test } = require("node:test")
 const { forecastLists, score, specialistScores } = require("./forward-panel-top40.cjs")
 const { entryWindow } = require("./sutta-top5-live-input.cjs")
 const { learnedCutoffDigest } = require("./panel-top40-learned.cjs")
+const { digitGuidanceDigest } = require("./panel-top40-digit-guidance.cjs")
 const { ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 
 const date = "2026-12-05"
@@ -63,6 +64,19 @@ test("rejects duplicate cohorts and timestamps past the registered cutoff", () =
   assert.throws(() => score([document, document], {}), /Sridevi/)
   document.recordedAt = document.forecasts[0].cutoff
   assert.throws(() => score([document], {}), /Late forecast/)
+})
+
+test("joint absence has a paired score using the chart-confirmed panel", () => {
+  const document = registry("open")
+  const row = document.forecasts[0]
+  row.lists.digitGuided40 = row.lists.production40
+  row.absence = { reference: [1, 2], calibrated: [8, 9] }
+  assert.throws(() => score([document], {}), /Changed digit-guidance model/)
+  document.digitGuidanceDigest = digitGuidanceDigest
+  assert.equal(score([document], {}).open.absenceComparison.draws, 0)
+  const result = score([document], { [market]: [[date, "123", ""]] })
+  assert.deepEqual(result.open.absenceComparison, { draws: 1, candidateHits: 1, baselineHits: 0, wins: 1, losses: 0 })
+  assert.equal(result.close_pre.absenceComparison, undefined)
 })
 
 test("scores a learned challenger only with its frozen calibration digest", () => {
