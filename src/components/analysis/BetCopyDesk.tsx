@@ -1,3 +1,4 @@
+import { shuffleJodisForCopy } from "@/lib/bet-copy-format"
 import type { CopySuttaPick } from "@/lib/sutta-model/production"
 import { CopyButton } from "./AnalysisWidgets"
 
@@ -104,7 +105,7 @@ export function BetCopyDesk({
         <CopyButton
           label={`${copyCount * copyCount}-Jodi Grid`}
           isCopied={copyingKey === "bet-jodi"}
-          onClick={() => handleCopy("bet-jodi", jodis.join("-"))}
+          onClick={() => handleCopy("bet-jodi", shuffleJodisForCopy(jodis))}
         />
       </div>
     </div>
