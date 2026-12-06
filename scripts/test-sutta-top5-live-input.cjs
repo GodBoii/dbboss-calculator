@@ -1,6 +1,20 @@
 const assert = require("node:assert/strict")
 const test = require("node:test")
-const { entryWindow, independentOpen } = require("./sutta-top5-live-input.cjs")
+const { entryWindow, independentOpen, loadCharts } = require("./sutta-top5-live-input.cjs")
+
+test("partial outcome capture retains healthy charts without relaxing forecast input requirements", async () => {
+  const urls = { Healthy: "chart-a", Unavailable: "chart-b" }
+  const healthy = { records: [["2026-12-06", "147", "348"]] }
+  const fetchChart = async market => {
+    if (market === "Unavailable") throw new Error("Chart unavailable")
+    return healthy
+  }
+  assert.deepEqual(await loadCharts(true, fetchChart, urls), {
+    sources: { Healthy: healthy }, unavailable: ["Unavailable"],
+  })
+  await assert.rejects(loadCharts(false, fetchChart, urls), /Chart unavailable/)
+  await assert.rejects(loadCharts(true, fetchChart, { Unavailable: "chart-b" }), /No verified outcome charts/)
+})
 
 const market = "Main Bazar"
 const date = "2026-12-04"
