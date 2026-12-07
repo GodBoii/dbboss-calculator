@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { gunzipSync } from 'node:zlib'
 const require = createRequire(import.meta.url)
 require('../research/dp_panel_v3/ts-loader.cjs')
 const { GET } = require('../src/app/api/scrape/route.ts')
@@ -184,5 +186,54 @@ const rejected = await scrape(chartStart, archiveHistory, recentConflict)
 assert.deepEqual(rejected.requestedStarts, [recentStart])
 assert.deepEqual(rejected.history, restored.history.slice(-210))
 assert.equal(rejected.audit.identityAccepted, false)
+
+// The December 7 incident returned only six days from the 28-month window.
+const snapshot = JSON.parse(gunzipSync(readFileSync(new URL(
+  '../backtest_reports/2026-12-06/sutta-top5-1.0.44-charts.json.gz', import.meta.url,
+))))
+const madhurRelease = snapshot.charts['Madhur Day']
+const latestWeek = madhurRelease.slice(-7, -1).map(([date, open, close]) => rowForDate(date, open, close))
+const madhurUrl = 'https://dpboss.tax/panel-chart-record/madhur-day.php'
+const madhurRequest = { nextUrl: new URL('https://app.example/api/scrape') }
+madhurRequest.nextUrl.search = new URLSearchParams({ url: madhurUrl, market: 'Madhur Day' })
+
+async function scrapeMadhur(rows) {
+  const originalFetch = globalThis.fetch
+  try {
+    globalThis.fetch = async input => {
+      if (input === madhurUrl) {
+        return Object.defineProperty(new Response(chartHtml(rows)), 'url', { value: madhurUrl })
+      }
+      return Response.json({}, { status: 503 })
+    }
+    const response = await GET(madhurRequest)
+    const body = await response.json()
+    assert.equal(response.status, 200, JSON.stringify(body.error))
+    return {
+      draws: body.panels.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
+      releaseArchive: body.historySources.releaseArchive,
+    }
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+}
+
+const recovered = await scrapeMadhur(latestWeek)
+assert.equal(recovered.releaseArchive, '2026-12-06')
+assert.deepEqual(recovered.draws, madhurRelease)
+
+const healthyMadhur = await scrapeMadhur(madhurRelease.map(([date, open, close]) => rowForDate(date, open, close)))
+assert.equal(healthyMadhur.releaseArchive, undefined)
+assert.deepEqual(healthyMadhur.draws, recovered.draws)
+
+const newOpen = { ...rowForDate('2026-12-07', '123'), bracket: '', panClose: '' }
+const withLiveOpen = await scrapeMadhur([...latestWeek, newOpen])
+assert.deepEqual(withLiveOpen.draws, [...madhurRelease.slice(1), ['2026-12-07', '123', '']])
+
+const disagreeingDraw = rowForDate(latestWeek[0].resultDate, '123')
+const conflictingMadhur = await scrapeMadhur([disagreeingDraw, ...latestWeek.slice(1)])
+assert.equal(conflictingMadhur.releaseArchive, undefined)
+assert.equal(conflictingMadhur.draws.length, latestWeek.length)
+assert.deepEqual((await scrapeMadhur([])).draws, [])
 
 console.log('Panel history supplement verification passed.')
