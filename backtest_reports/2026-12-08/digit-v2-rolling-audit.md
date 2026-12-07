@@ -37,7 +37,22 @@ The direct models estimate each digit or pair's probability of meeting its own c
 | Two absent, Close boosted model | 0 | +6 | 0 | +30 |
 | One present, pooled Open and Close trained model | +3 | +2 | −15 | −22 |
 
-The absence finalists passed the four rolling windows on their own sides, but the Open model lost two hits in the earlier validation block and the Close model lost five hits in the later holdout. The direct present model also lost four validation hits. The learned one-digit finalists each lost hits in at least one requested window. Those regressions rule out a live model switch based on this study.
+The absence finalists passed the four rolling windows on their own sides, but the Open model lost two hits in the earlier validation block and the Close model lost five hits in the later holdout. The direct present model also lost four validation hits. The learned one-digit finalists each lost hits in at least one requested window. These learned overrides were discarded.
+
+An older-history single-digit test trained on 29,900 panels from 2021 through September 2025. It verified 4,668 of 4,670 overlapping results and used the app chart for overlapping dates. The combined finalist gained one hit in each of the 7-, 30-, and 90-day windows and lost one over 180 days. The Close-only finalist gained 0, 5, 6, and 4 hits respectively, with a five-hit loss in the earlier validation block. [Older-history transfer results](digit-transfer-single.json)
+
+## V2 present-pair update in 1.0.49
+
+The release uses the app's fixed 12-market pool and adds the selected market when it is outside that pool. The most frequent joint pair over the previous 365 complete calendar days becomes the Open and pre-Open Close pick. The rule counts each distinct pair once per panel. V2 keeps its adjusted Close rule when an Open is declared and falls back to its panel-distribution rule if the pool is unavailable.
+
+| Calendar window | Previous V2 | Updated V2 | Open gain | Close gain |
+| --- | ---: | ---: | ---: | ---: |
+| Last 7 days | 6/172 (3.49%) | 9/172 (5.23%) | +1 | +2 |
+| Last 30 days | 30/608 (4.93%) | 39/608 (6.41%) | +5 | +4 |
+| Last 90 days | 93/2,050 (4.54%) | 119/2,050 (5.80%) | +10 | +16 |
+| Last 180 days | 231/4,230 (5.46%) | 247/4,230 (5.84%) | +3 | +13 |
+
+The production-pool variant gained six validation hits and 18 holdout hits. The four rolling windows are nested retrospective checks. The [production-pool registry](digit-present-production-forward.json) compares the shipped pairs against controls recorded before the update.
 
 ## Close after Open
 
