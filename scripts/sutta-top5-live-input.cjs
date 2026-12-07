@@ -76,7 +76,7 @@ async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_
 }
 
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
-  useIndependentOpen = false) {
+  useIndependentOpen = false, includePresentDigits = false) {
   const { sources, unavailable } = await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
@@ -153,7 +153,10 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     observedRows.set(market, row)
     const evidence = row && !primaryRow ? "dated-board-and-verified-independent-chart"
       : board.has(market) ? "dated-board-and-chart" : "early-pre-open-chart"
-    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence })
+    const presentDigits = includePresentDigits
+      ? Object.fromEntries(Object.keys(rankings).map(channel => [channel, result[channel === 'open' ? 'open' : 'close'].presentDigits]))
+      : undefined
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence, presentDigits })
   }
   const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const capturedAt = new Date().toISOString()
