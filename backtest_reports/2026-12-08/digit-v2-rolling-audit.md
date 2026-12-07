@@ -56,6 +56,21 @@ The release uses the app's fixed 12-market pool and adds the selected market whe
 
 The production-pool variant gained six validation hits and 18 holdout hits. On December 7 it hit one of 28 panels, up from zero. The four rolling windows are nested retrospective checks. The [production-pool registry](digit-present-production-forward.json) compares the shipped pairs against controls recorded before the update.
 
+## V2 one-digit Open update in 1.0.50
+
+A conditional likelihood model estimates a joint distribution over the 220 legal panels, then sums the mass of panels containing each digit. It uses the previous completed draw, the local last-180-Open digit frequencies, and published results from the fixed V2 market pool. An earlier market must be scheduled more than 45 minutes before the target Open. The worker falls back to the existing adaptive Open pick if no eligible result is available or if the new model agrees with the raw V2 digit. The Close one-digit pick still uses the pre-Open V2 distribution.
+
+| Calendar window | Open previous → updated | Open and Close previous → updated |
+| --- | ---: | ---: |
+| Last 7 days | 22 → 31 out of 86 | 44 → 53 out of 172 |
+| Last 30 days | 92 → 93 out of 304 | 174 → 175 out of 608 |
+| Last 90 days | 280 → 290 out of 1,025 | 580 → 590 out of 2,050 |
+| Last 180 days | 596 → 608 out of 2,115 | 1,217 → 1,229 out of 4,230 |
+
+The Open rule added 28 validation hits and 15 holdout hits. Each historical fit used only earlier outcomes. The shipped fit used data through November 26 and reproduced all 130 Python Open forecasts from November 27 through December 7 in TypeScript. On December 7, it moved the full-day single-digit total from 8/28 to 11/28. The longer weekly intervals include zero, and actual peer availability may differ from scheduled availability in the replay. [Panel model results](digit-panel-likelihood-results.json)
+
+The same model's absent-pair Open rule gained 48 hits over 180 days and lost two over 30 days. Requiring a larger score gain or agreement among different fits did not produce a finalist that passed every rolling window. The absence challengers were discarded.
+
 ## Close after Open
 
 The full-Open replay scored 5,129 matched Close outcomes. For the two pair modes, it used the current V2 adjusted picks as the control. The one-digit control stayed on V2's before-Open path, which matches what the app displays. The test compared blends of before- and after-Open probabilities and estimated how historical Close frequencies change with the declared Open panel. Every selected override lost hits in at least one requested window. [Confirmed Open results](digit-known-open-results.json)
