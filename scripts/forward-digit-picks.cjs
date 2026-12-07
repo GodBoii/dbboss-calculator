@@ -4,12 +4,14 @@ const { execFileSync } = require('node:child_process')
 const { readFileSync, writeFileSync } = require('node:fs')
 const { liveInput } = require('./sutta-top5-live-input.cjs')
 const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
+const absenceFit = require('../src/lib/combined-open-absence-fit.json')
 
 const rule = { id: 'pooled-present-pair-v1', days: 365 }
 const productionRule = { id: 'v2-production-pool-present-pair', days: 365 }
 const channels = { open: 1, close_pre: 2 }
 const choices = Array.from({ length: 10 }, (_, left) => Array.from({ length: 9 - left }, (_, i) => [left, left + i + 1])).flat()
 const sha256 = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+const absenceRule = { id: 'v2-open-absence-residual-v1', fitSha256: sha256(absenceFit) }
 const validDate = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) && new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso
 const pairKey = pair => Array.isArray(pair) && pair.length === 2 ? [...pair].sort((a, b) => a - b).join('') : ''
 const legalPairs = new Set(choices.map(pairKey))
@@ -31,10 +33,12 @@ function score(registries, charts) {
     new Map(rows.map(row => [row[0], row]))]))
   for (const entry of registries) {
     assert.deepEqual(entry.rule, registries[0].rule)
-    assert.deepEqual(entry.rule, entry.rule.id === productionRule.id ? productionRule : rule)
+    const absent = entry.rule.id === absenceRule.id
+    assert.deepEqual(entry.rule, absent ? absenceRule : entry.rule.id === productionRule.id ? productionRule : rule)
     for (const row of entry.forecasts) {
       const key = `${row.date}|${row.market}|${row.channel}`
       assert(validDate(row.date) && Object.hasOwn(channels, row.channel) && !seen.has(key), key)
+      assert(!absent || row.channel === 'open', key)
       assert(legalPairs.has(pairKey(row.v2)) && legalPairs.has(pairKey(row.challenger)), key)
       assert(Date.parse(entry.capturedAt) <= Date.parse(entry.recordedAt) &&
         Date.parse(entry.recordedAt) < Date.parse(row.cutoff), `Invalid capture time for ${key}`)
@@ -45,8 +49,9 @@ function score(registries, charts) {
         result.pending++
         continue
       }
-      const v2 = hit(row.v2, actual)
-      const challenger = hit(row.challenger, actual)
+      const forecastHit = pair => absent ? pair.every(digit => !actual.includes(String(digit))) : hit(pair, actual)
+      const v2 = forecastHit(row.v2)
+      const challenger = forecastHit(row.challenger)
       result.scored++
       result.v2Hits += Number(v2)
       result.challengerHits += Number(challenger)
@@ -95,6 +100,22 @@ async function main() {
   if (operation === 'register') {
     assert([2, 3].includes(args.length) && validDate(args[0]), 'Use register YYYY-MM-DD FILE [FROZEN_CONTROL]')
     await register(...args)
+  } else if (operation === 'register-absence') {
+    const [target, output] = args
+    assert(args.length === 2 && validDate(target) && target >= absenceFit.startsOn, 'Use register-absence YYYY-MM-DD FILE')
+    const input = await liveInput('pre', target, false, true, false, false, false, true)
+    const recordedAt = new Date().toISOString()
+    const forecasts = input.forecasts.filter(row => row.absenceComparison && recordedAt < row.cutoff).map(row => ({
+      market: row.market, date: row.date, cutoff: row.cutoff, evidence: row.evidence, channel: 'open', ...row.absenceComparison,
+    }))
+    assert(forecasts.length, `No eligible Open absence forecasts on ${target}`)
+    const entry = { rule: absenceRule, revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+      capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
+      chartDigests: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
+        sha256(rows.filter(([day]) => day < target))])) }
+    score([entry], {})
+    writeFileSync(output, `${JSON.stringify(entry, null, 2)}\n`, { flag: 'wx' })
+    console.log(`Frozen ${forecasts.length} V2 Open absence comparisons`)
   } else {
     assert(operation === 'score' && args.length, 'Use score REGISTRY [REGISTRY ...]')
     const entries = args.map(path => JSON.parse(readFileSync(path, 'utf8')))
