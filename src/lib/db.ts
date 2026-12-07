@@ -84,15 +84,8 @@ const DAY_OFFSETS: Record<string, number> = {
   Sunday: 6,
 }
 
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date)
-  next.setUTCDate(next.getUTCDate() + days)
-  return next
-}
-
-function toISODate(date: Date): string {
-  return date.toISOString().slice(0, 10)
-}
+// Replay revisits the same chart weeks across markets and forecast dates.
+const datesByWeekday = Array.from({ length: 7 }, () => new Map<string, string>())
 
 /** Parse DD/MM/YYYY into a UTC date. */
 export function parsePanelDate(dateStr: string): Date | null {
@@ -108,9 +101,18 @@ export function parsePanelDate(dateStr: string): Date | null {
 }
 
 export function getRecordISODate(record: Pick<PanelRecord, 'dateRangeStart' | 'day'>): string | null {
+  if (!Object.hasOwn(DAY_OFFSETS, record.day)) return null
+  const offset = DAY_OFFSETS[record.day]
+  const dates = datesByWeekday[offset]
+  const cached = dates.get(record.dateRangeStart)
+  if (cached !== undefined) return cached
   const start = parsePanelDate(record.dateRangeStart)
-  if (!start || !Object.hasOwn(DAY_OFFSETS, record.day)) return null
-  return toISODate(addDays(start, DAY_OFFSETS[record.day]))
+  if (!start) return null
+  start.setUTCDate(start.getUTCDate() + offset)
+  const iso = start.toISOString().slice(0, 10)
+  if (dates.size >= 2048) dates.clear()
+  dates.set(record.dateRangeStart, iso)
+  return iso
 }
 
 export class HistoryValidationError extends Error {
