@@ -73,12 +73,16 @@ const scored = new Set()
 const daily = new Map()
 const merged = new Map()
 let panels = null
+let presentPolicy = null
 for (const path of ledgerPaths) {
   const [headerLine, ...lines] = readFileSync(path, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/)
   const header = JSON.parse(headerLine)
   const recycled = header.sha256 !== sha256 && header.sha256 === previousSha256
   assert(header.sha256 === sha256 || recycled, `Replay must use a supplied chart snapshot: ${path}`)
   assert(!header.closeAfterOpen, `Expected pre-Open replay: ${path}`)
+  const policy = header.presentPolicy ?? 'panel-distribution'
+  if (presentPolicy === null) presentPolicy = policy
+  else assert.equal(presentPolicy, policy, `Present-pair policy differs in ${path}`)
   if (panels === null) panels = header.panels
   else assert.deepEqual(header.panels, panels, `Panel order differs in ${path}`)
   for (const line of lines) {
@@ -119,7 +123,7 @@ const windows = Object.fromEntries(periods.map(days => {
 }))
 if (mergedPath) {
   const keys = [...merged.keys()].sort()
-  const header = { source: chartPath, sha256, capturedAt: snapshot.capturedAt, start: keys[0].slice(0, 10), end, panels }
+  const header = { source: chartPath, sha256, capturedAt: snapshot.capturedAt, start: keys[0].slice(0, 10), end, panels, presentPolicy }
   writeFileSync(mergedPath, `${[JSON.stringify(header), ...keys.map(key => merged.get(key))].join('\n')}\n`, { flag: 'wx' })
 }
 console.log(JSON.stringify({ capturedAt: snapshot.capturedAt, sha256, previousSha256, recomputeFrom, windows, daily: rows }, null, 2))
