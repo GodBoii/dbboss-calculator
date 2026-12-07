@@ -5,6 +5,7 @@ const { gunzipSync } = require('node:zlib')
 const { pooledPair } = require('./forward-digit-picks.cjs')
 const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 const { buildPooledPresentDigits } = require('../src/lib/combined-present-digits.ts')
+const { calibrateOpenAbsence } = require('../src/lib/combined-open-absence.ts')
 const { buildCombinedAnalysis } = require('../src/lib/combined-prediction.ts')
 const { ALL_PANELS, calculateSutta } = require('../src/lib/predictor/panel-utils.ts')
 
@@ -33,6 +34,37 @@ test('pooled picks use complete prior draws, include the first day of the window
 
 const charts = JSON.parse(gunzipSync(readFileSync('backtest_reports/2026-12-08/digit-charts-through-dec07.json.gz'))).charts
 const histories = Object.fromEntries(Object.entries(charts).map(([market, rows]) => [market, rows.map(row => record(market, row))]))
+
+test('Open absence corrections match all 130 frozen Python picks', () => {
+  const fixtures = require('./fixtures/open-absence-residuals.json')
+  const pairs = Array.from({ length: 10 }, (_, a) => Array.from({ length: 9 - a }, (_, i) => [a, a + i + 1])).flat()
+  assert.equal(fixtures.length, 130)
+  let changes = 0
+  for (const fixture of fixtures) {
+    const scores = pairs.map((digits, index) => ({ digits, probability: fixture.scores[index] }))
+    const updated = calibrateOpenAbsence(fixture.market, scores, fixture.baseline)
+    assert.deepEqual(updated, fixture.expected, `${fixture.market}/${fixture.date}`)
+    changes += Number(updated.join('') !== fixture.baseline.join(''))
+  }
+  assert(changes > 0)
+})
+
+test('live V2 applies the Open absence correction without changing either Close phase', () => {
+  const date = new Date('2026-12-08T12:00:00+05:30')
+  const market = 'Kalyan'
+  const old = buildCombinedAnalysis(market, histories[market], histories, date, null, null, { openAbsencePolicy: 'baseline' })
+  const live = buildCombinedAnalysis(market, histories[market], histories, date, null, null, { includePanelProbabilities: true })
+  const adjusted = buildCombinedAnalysis(market, histories[market], histories, date, null, '550')
+  const adjustedOld = buildCombinedAnalysis(market, histories[market], histories, date, null, '550', { openAbsencePolicy: 'baseline' })
+  for (const result of [old, live, adjusted, adjustedOld]) assert.equal(result.status, 'ready')
+  const slots = Array.from({ length: 10 }, (_, a) => Array.from({ length: 9 - a }, (_, i) => [a, a + i + 1])).flat()
+  const scores = slots.map(digits => ({ digits, probability: ALL_PANELS.reduce((sum, panel, i) =>
+    sum + (digits.every(digit => !panel.includes(String(digit))) ? live.open.panelProbabilities[i] : 0), 0) }))
+  assert.deepEqual(live.open.absentDigits, calibrateOpenAbsence(market, scores, old.open.absentDigits))
+  assert.deepEqual(live.close.absentDigits, old.close.absentDigits)
+  assert.deepEqual(adjusted.close.absentDigits, adjustedOld.close.absentDigits)
+  assert.deepEqual(adjusted.open.absentDigits, live.open.absentDigits)
+})
 
 test('combined V2 uses the audited pair before Open and its adjusted model after Open', () => {
   for (const market of ['Kalyan', 'Supreme Day', 'Supreme Night']) {
