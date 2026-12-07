@@ -169,6 +169,7 @@ export function runMarketBacktest(
     minTrainingRecords?: number
     predictor?: typeof analyzeMarket
     adjustJodi?: (analysis: JodiAnalysis, prediction: PredictionResult) => JodiAnalysis
+    jodiFromPrediction?: (prediction: PredictionResult) => Pick<JodiAnalysis, 'adjustedClosePicks' | 'adjustedClosePanelPicks' | 'kindPrediction'>
   } = {},
 ): BacktestReport | null {
   const days = options.days ?? 30
@@ -230,16 +231,13 @@ export function runMarketBacktest(
     )
 
     if (record.openSutta >= 0 && record.closePanel) {
-      const originalJodi = computeJodiAnalysis(
-        record.openSutta,
-        record.openPanel || null,
-        prior,
-        buildContextFromResult(prediction),
-        prediction.closeDpKindContext,
-        { includeFullPanelOrder: !options.adjustJodi },
-      )
-      const jodiResult = options.adjustJodi ? options.adjustJodi(originalJodi, prediction)
-        : improveJodiClosePicks(originalJodi, market, prior, priorAllMarkets, target)
+      let jodiResult = options.jodiFromPrediction?.(prediction)
+      if (!jodiResult) {
+        const original = computeJodiAnalysis(record.openSutta, record.openPanel || null, prior,
+          buildContextFromResult(prediction), prediction.closeDpKindContext, { includeFullPanelOrder: !options.adjustJodi })
+        jodiResult = options.adjustJodi ? options.adjustJodi(original, prediction)
+          : improveJodiClosePicks(original, market, prior, priorAllMarkets, target)
+      }
       evaluatePickSet(
         jodi,
         jodiResult.adjustedClosePanelPicks,
