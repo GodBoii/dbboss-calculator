@@ -35,7 +35,7 @@ The pair forecasts and one-digit Close forecast use the pre-Open path. Adaptive 
 ```powershell
 $digitCharts = 'backtest_reports/2026-12-06/sutta-top5-1.0.44-charts.json.gz'
 $digitLedger = Join-Path $env:TEMP 'dbboss-digit-picks.jsonl'
-node scripts/replay-digit-picks.cjs $digitCharts 2025-10-01 2026-12-06 > $digitLedger
+node scripts/replay-digit-picks.cjs $digitCharts 2025-10-01 2026-12-06 --legacy-present > $digitLedger
 node scripts/evaluate-digit-picks.cjs $digitLedger --baseline-only
 node scripts/evaluate-digit-picks.cjs $digitLedger
 ```
