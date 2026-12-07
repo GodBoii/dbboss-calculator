@@ -161,8 +161,9 @@ async function main() {
       }
       assert.equal(await page.getByText(/Sridevi Open for 2026-10-16 is pending/).count(),0)
       await page.getByRole('button',{name:'Copy Sutta / Jodi',exact:true}).click()
+      assert.equal(await page.getByLabel('Top count',{exact:true}).inputValue(),'5')
       await page.getByRole('button',{name:'Increase count'}).click()
-      await page.waitForFunction(()=>document.querySelector('.copy-count-input')?.value==='7')
+      await page.waitForFunction(()=>document.querySelector('.copy-count-input')?.value==='6')
       await page.locator('.analysis-open-result summary').click()
       await page.getByPlaceholder('e.g. 368').fill('000')
       await page.waitForFunction(()=>!document.body.textContent.includes('Updating V2'))
