@@ -76,7 +76,7 @@ async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_
 }
 
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
-  useIndependentOpen = false, includePresentDigits = false) {
+  useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false) {
   const { sources, unavailable } = await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
@@ -156,7 +156,16 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     const presentDigits = includePresentDigits
       ? Object.fromEntries(Object.keys(rankings).map(channel => [channel, result[channel === 'open' ? 'open' : 'close'].presentDigits]))
       : undefined
-    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence, presentDigits })
+    let absenceComparison
+    if (compareOpenAbsence && mode === 'pre') {
+      const original = buildCombinedAnalysis(market, records, pool, date, null, null, { ...options, openAbsencePolicy: 'baseline' })
+      if (original.status !== 'ready' || original.targetDate !== target) {
+        skipped[market] = 'Original V2 absence pick is unavailable'
+        continue
+      }
+      absenceComparison = { v2: original.open.absentDigits, challenger: result.open.absentDigits }
+    }
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence, presentDigits, absenceComparison })
   }
   const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const capturedAt = new Date().toISOString()
