@@ -3,6 +3,7 @@ import { buildCombinedSuttaAccuracy, type CombinedSuttaAccuracy } from "./combin
 import { runMarketBacktest, type BacktestReport } from "./backtest"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { bestAppearanceDigit, predictAdaptiveOpenDigit } from "./one-digit-open"
+import { predictPanelOpenDigit } from "./one-digit-open-panel"
 import { toIstIsoDate } from "./sutta-model/v2-recency"
 import { IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
 import { APP_VERSION } from "./app-version"
@@ -72,7 +73,8 @@ function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
     const beforeOpen = live.knownOpenSutta === null ? live : replay(request.market, live.targetDate)
     if (beforeOpen.status === "ready" && beforeOpen.open.appearanceProbabilities && beforeOpen.close.appearanceProbabilities) {
       const close = bestAppearanceDigit(beforeOpen.close.appearanceProbabilities)
-      const open = predictAdaptiveOpenDigit(request.market, live.targetDate, beforeOpen.open.appearanceProbabilities, histories,
+      const open = predictPanelOpenDigit(request.market, live.targetDate, histories, beforeOpen.open.appearanceProbabilities)
+        ?? predictAdaptiveOpenDigit(request.market, live.targetDate, beforeOpen.open.appearanceProbabilities, histories,
         (market, date) => {
           const forecast = replay(market, date)
           return forecast.status === "ready" ? forecast.open.appearanceProbabilities ?? null : null
