@@ -28,6 +28,11 @@ const LEGAL = new Set(ALL_PANELS)
 const PANEL_INDEX = new Map(ALL_PANELS.map((panel, i) => [panel, i]))
 const PAIRS = Array.from({ length: 10 }, (_, a) => Array.from({ length: 9 - a }, (_, offset) => [a, a + offset + 1])).flat()
 const DIGITS = ALL_PANELS.map((panel) => [...new Set([...panel].map(Number))])
+const PAIR_PANELS = PAIRS.map(digits => ({
+  digits,
+  present: DIGITS.flatMap((panel, i) => digits.every(d => panel.includes(d)) ? [i] : []),
+  absent: DIGITS.flatMap((panel, i) => digits.every(d => !panel.includes(d)) ? [i] : []),
+}))
 const DP_INDICES = DOUBLE_PANELS.map((panel) => PANEL_INDEX.get(panel)!)
 const SUTTAS = ALL_PANELS.map(calculateSutta)
 
@@ -145,7 +150,9 @@ export function buildCombinedAnalysis(
   const priorMarkets: Record<string, PanelRecord[]> = {}
   try {
     prior = priorHistory(records, target)
-    for (const [name, history] of Object.entries(allMarkets)) priorMarkets[name] = priorHistory(history, target)
+    for (const [name, history] of Object.entries(allMarkets)) {
+      priorMarkets[name] = history === records ? prior : priorHistory(history, target)
+    }
   } catch (error) {
     return { status: "unavailable", reason: error instanceof Error ? error.message : "Unable to validate combined history." }
   }
@@ -247,10 +254,11 @@ export function buildCombinedAnalysis(
     }
     const pair = (absentPair: boolean, values = full, rounded = false) => {
       let best = PAIRS[0], maximum = -1
-      for (const candidate of PAIRS) {
-        const mass = values.reduce((sum, p, i) => sum + (candidate.every((d) => DIGITS[i].includes(d) !== absentPair) ? p : 0), 0)
+      for (const candidate of PAIR_PANELS) {
+        const indices = absentPair ? candidate.absent : candidate.present
+        const mass = indices.reduce((sum, i) => sum + values[i], 0)
         const probability = rounded ? Math.round(mass * 1e12) / 1e12 : mass
-        if (probability > maximum) { maximum = probability; best = candidate }
+        if (probability > maximum) { maximum = probability; best = candidate.digits }
       }
       return [...best]
     }
