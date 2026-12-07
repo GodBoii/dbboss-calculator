@@ -13,6 +13,7 @@ import { applyRankProbabilities } from "./sutta-model/shared"
 import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
 import { buildPresentDigitsPredictionFromPanels } from "./present-digits"
 import { buildPooledPresentDigits } from "./combined-present-digits"
+import { calibrateOpenAbsence, OPEN_ABSENCE_CALIBRATION_START } from "./combined-open-absence"
 import { COMBINED_POLICY, type CombinedChannel, type CombinedEndpoint, type CombinationWeights } from "./combined-policy"
 import { buildSelectiveCombinedOutputs } from "./combined-selective"
 import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
@@ -129,7 +130,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -273,6 +274,12 @@ export function buildCombinedAnalysis(
       ? rankFittedOpenDp({ market, target, weekday: baseResult.analysisDayName, histories: priorMarkets,
         full: rankedPanels, specialist: dpRanking, top: panelPicks, suttas })
       : dpRanking.slice(0, 20)
+    const absentBaseline = selective?.kind === "sridevi-open" ? pair(true, selective.absent, true) : pair(true)
+    const absentDigits = channel === "open" && target >= OPEN_ABSENCE_CALIBRATION_START && options.openAbsencePolicy !== "baseline"
+      ? calibrateOpenAbsence(market, PAIR_PANELS.map(({ digits, absent }) => ({
+        digits, probability: absent.reduce((sum, index) => sum + full[index], 0),
+      })), absentBaseline)
+      : absentBaseline
     return {
       panelPicks,
       spPicks: selective ? ranked(selective.sp, "SP", true).slice(0, 30) : ranked(full, "SP").slice(0, 30),
@@ -285,7 +292,7 @@ export function buildCombinedAnalysis(
         appearanceProbabilities: Array.from({ length: 10 }, (_, digit) =>
           full.reduce((total, probability, index) => total + (DIGITS[index].includes(digit) ? probability : 0), 0)),
       } : {}),
-      absentDigits: selective?.kind === "sridevi-open" ? pair(true, selective.absent, true) : pair(true),
+      absentDigits,
     }
   }
   const open = buildSide("open")
