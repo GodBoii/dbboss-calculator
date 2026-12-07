@@ -160,6 +160,40 @@ function evaluatePickSet(
   if (signal.state === 'snapback') bucket.actualSnapback++
 }
 
+// Replay dates move forward. For chronological charts, each pooled row crosses
+// the cutoff once. Older callers may supply unordered charts; retain their order.
+export function createReplayPool(market: string, allMarkets: Record<string, PanelRecord[]>) {
+  const histories = Object.entries(allMarkets).map(([name, records]) => {
+    const dates: string[] = []
+    const valid: PanelRecord[] = []
+    let ordered = true
+    for (const row of records) {
+      const date = getRecordISODate(row)
+      if (date === null) continue
+      if (dates.length && date < dates[dates.length - 1]) ordered = false
+      dates.push(date)
+      valid.push(row)
+    }
+    return { name, dates, valid, ordered, end: 0 }
+  })
+  return (date: string, prior: PanelRecord[]) => {
+    const pool: Record<string, PanelRecord[]> = {}
+    for (const history of histories) {
+      const { name, dates, valid } = history
+      if (name === market) pool[name] = prior
+      else if (history.ordered) {
+        while (history.end < dates.length && dates[history.end] < date) history.end++
+        while (history.end > 0 && dates[history.end - 1] >= date) history.end--
+        pool[name] = valid.slice(0, history.end)
+      } else {
+        pool[name] = valid.filter((_, i) => dates[i] < date)
+      }
+    }
+    pool[market] = prior
+    return pool
+  }
+}
+
 export function runMarketBacktest(
   market: string,
   records: PanelRecord[],
@@ -188,6 +222,7 @@ export function runMarketBacktest(
   const close = emptyBucket()
   const jodi = emptyBucket()
   const jodiMovement = { better: 0, worse: 0, same: 0 }
+  const poolBefore = createReplayPool(market, allMarketsRecords)
 
   for (const { record, isoDate } of datedRecords) {
     if (isoDate < startDate || isoDate > endDate) continue
@@ -197,14 +232,7 @@ export function runMarketBacktest(
       .map((item) => item.record)
     if (prior.length < minTrainingRecords) continue
 
-    const priorAllMarkets: Record<string, PanelRecord[]> = {}
-    for (const [marketName, marketRecords] of Object.entries(allMarketsRecords)) {
-      priorAllMarkets[marketName] = marketRecords.filter((marketRecord) => {
-        const marketISODate = getRecordISODate(marketRecord)
-        return marketISODate !== null && marketISODate < isoDate
-      })
-    }
-    priorAllMarkets[market] = prior
+    const priorAllMarkets = poolBefore(isoDate, prior)
 
     // Close panels are scored after today's Open is declared, as the Close tab shows them.
     const target = new Date(`${isoDate}T12:00:00+05:30`)
@@ -334,6 +362,7 @@ export function runSuttaBacktest7d(
   let closeSuttaHits = 0
   let jodiHits = 0
   let drawsTested = 0
+  const poolBefore = createReplayPool(market, allMarketsRecords)
 
   for (const { record, isoDate } of testRows) {
     const prior = datedRecords
@@ -342,14 +371,7 @@ export function runSuttaBacktest7d(
 
     if (prior.length < 50) continue
 
-    const priorAllMarkets: Record<string, PanelRecord[]> = {}
-    for (const [mkt, mktRecords] of Object.entries(allMarketsRecords)) {
-      priorAllMarkets[mkt] = mktRecords.filter((mktRecord) => {
-        const mktISODate = getRecordISODate(mktRecord)
-        return mktISODate !== null && mktISODate < isoDate
-      })
-    }
-    priorAllMarkets[market] = prior
+    const priorAllMarkets = poolBefore(isoDate, prior)
 
     const targetDate = new Date(`${isoDate}T12:00:00+05:30`)
     const prediction = analyzeMarket(market, prior, priorAllMarkets, targetDate)
