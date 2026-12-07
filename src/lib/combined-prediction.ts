@@ -12,6 +12,7 @@ import type { SuttaPick } from "./sutta-model/types"
 import { applyRankProbabilities } from "./sutta-model/shared"
 import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
 import { buildPresentDigitsPredictionFromPanels } from "./present-digits"
+import { buildPooledPresentDigits } from "./combined-present-digits"
 import { COMBINED_POLICY, type CombinedChannel, type CombinedEndpoint, type CombinationWeights } from "./combined-policy"
 import { buildSelectiveCombinedOutputs } from "./combined-selective"
 import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from "./predictor/weekday-panels"
@@ -186,6 +187,7 @@ export function buildCombinedAnalysis(
   const preConditional = closeSutta.map((_, c) => openSutta.reduce((sum, p, o) => sum + p * conditional[o][c], 0))
   const pooledClose = options.panelPolicy !== "baseline" && declaredSutta === null
     ? weekdayPanelCounts(market, priorMarkets, target)?.close : undefined
+  const pooledPresent = buildPooledPresentDigits(market, priorMarkets, target)
 
   function buildSide(channel: CombinedChannel): CombinedSide {
     const side = channel === "open" ? "open" : "close"
@@ -277,7 +279,7 @@ export function buildCombinedAnalysis(
       dpPicks,
       rankedPanels,
       suttas,
-      presentDigits: pair(false),
+      presentDigits: (channel === "close_known" ? null : pooledPresent?.[side]) ?? pair(false),
       ...(options.includePanelProbabilities ? { panelProbabilities: full } : {}),
       ...(options.includeDigitProbabilities ? {
         appearanceProbabilities: Array.from({ length: 10 }, (_, digit) =>
