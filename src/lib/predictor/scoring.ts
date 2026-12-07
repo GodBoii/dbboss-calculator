@@ -217,12 +217,10 @@ function buildKindPrediction(
   // while confirmed multi-signal situations (sutta-3 + digit trigger
   // ≥ 1.50) flip to DP. At the 1.50 level the actual DP probability in
   // the research data was consistently above 55-70%.
-  const expectedDpInTop30 = (90 / 220) * 30; // ≈ 12.27
   // Kind-only mode: SP/DP comes from contextual DP pressure, not panel rank.
   const dpThresholdReached = dpBias >= dpBiasThreshold;
   const predictedKind: PanelKind = dpThresholdReached ? "DP" : "SP";
 
-  const totalScore = Object.values(scores).reduce((sum, s) => sum + s, 0);
   const baseDpRate = 24.4;
   const estimatedDpRate = Math.max(
     5,
