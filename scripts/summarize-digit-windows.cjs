@@ -1,15 +1,21 @@
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
-const { readFileSync } = require('node:fs')
+const { readFileSync, writeFileSync } = require('node:fs')
 const { gunzipSync } = require('node:zlib')
 
 const [chartPath, end, ...args] = process.argv.slice(2)
-const previousFlag = args.indexOf('--previous-chart')
-const previousPath = previousFlag < 0 ? null : args[previousFlag + 1]
-const ledgerPaths = args.filter((_, index) => previousFlag < 0 || (index !== previousFlag && index !== previousFlag + 1))
+function takePath(flag) {
+  const index = args.indexOf(flag)
+  if (index < 0) return null
+  const [, path] = args.splice(index, 2)
+  assert(path && !path.startsWith('--'), `${flag} requires a path`)
+  return path
+}
+const previousPath = takePath('--previous-chart')
+const mergedPath = takePath('--write-ledger')
+const ledgerPaths = args
 assert(chartPath && /^\d{4}-\d{2}-\d{2}$/.test(end) && ledgerPaths.length,
-  'Usage: node scripts/summarize-digit-windows.cjs CHARTS.json.gz END LEDGER.jsonl [...] [--previous-chart CHARTS.json.gz]')
-assert(previousFlag < 0 || previousPath, '--previous-chart requires a path')
+  'Usage: node scripts/summarize-digit-windows.cjs CHARTS.json.gz END LEDGER.jsonl [...] [--previous-chart CHARTS.json.gz] [--write-ledger FILE]')
 
 const periods = [7, 30, 90, 180]
 const shift = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
@@ -65,18 +71,27 @@ function outcomes(pick, panel) {
 
 const scored = new Set()
 const daily = new Map()
+const merged = new Map()
+let panels = null
 for (const path of ledgerPaths) {
   const [headerLine, ...lines] = readFileSync(path, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/)
   const header = JSON.parse(headerLine)
   const recycled = header.sha256 !== sha256 && header.sha256 === previousSha256
   assert(header.sha256 === sha256 || recycled, `Replay must use a supplied chart snapshot: ${path}`)
   assert(!header.closeAfterOpen, `Expected pre-Open replay: ${path}`)
+  if (panels === null) panels = header.panels
+  else assert.deepEqual(header.panels, panels, `Panel order differs in ${path}`)
   for (const line of lines) {
     const row = JSON.parse(line)
-    if (row.date < earliest || row.date > end) continue
+    if (row.date > end) continue
     if (recycled && recomputeFrom !== null && row.date >= recomputeFrom) continue
     assert(row.date >= header.start && row.date <= header.end, `Prediction outside replay window in ${path}`)
     const key = `${row.date}|${row.market}|${row.side}`
+    if (mergedPath) {
+      assert(!merged.has(key), `Duplicate prediction ${key}`)
+      merged.set(key, line)
+    }
+    if (row.date < earliest) continue
     assert(!scored.has(key), `Duplicate prediction ${key}`)
     assert.equal(cohort.get(key), row.panel, `Replay and chart disagree for ${key}`)
     const counts = daily.get(row.date) ?? { date: row.date, panels: 0, absent: 0, present: 0, single: 0, allThree: 0 }
@@ -102,4 +117,9 @@ const windows = Object.fromEntries(periods.map(days => {
   return [days, { start, end, panels: total, datesWithResults: dates.length,
     fullDays: dates.filter(row => row.panels === 28).length, results }]
 }))
+if (mergedPath) {
+  const keys = [...merged.keys()].sort()
+  const header = { source: chartPath, sha256, capturedAt: snapshot.capturedAt, start: keys[0].slice(0, 10), end, panels }
+  writeFileSync(mergedPath, `${[JSON.stringify(header), ...keys.map(key => merged.get(key))].join('\n')}\n`, { flag: 'wx' })
+}
 console.log(JSON.stringify({ capturedAt: snapshot.capturedAt, sha256, previousSha256, recomputeFrom, windows, daily: rows }, null, 2))
