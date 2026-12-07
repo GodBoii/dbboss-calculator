@@ -6,6 +6,7 @@ import {
 } from '@/lib/panel-history-supplement'
 import { coversHistoricalWindow, historicalCutoffISO } from '@/lib/prediction-contract'
 import { normalizeRecords, getRecordISODate } from '@/lib/db'
+import madhurDayReleaseHistory from './madhur-day-release-history.json'
 
 export const runtime = 'nodejs'
 // No caching - always fetch fresh data
@@ -71,10 +72,20 @@ export async function GET(request: NextRequest) {
     let supplemented = supplementPanelHistory(primaryPanels, independentRows, marketName)
     let panels = filterRecentPanels(normalizeRecords(supplemented.panels, marketName, Date.now()))
     const newestISO = panelISODate(panels.at(-1))
+    let restoredFromRelease = false
+
+    if (marketName === 'Madhur Day' && parsedUrl.pathname === '/panel-chart-record/madhur-day.php'
+      && newestISO && !coversHistoricalWindow(panelISODate(panels[0]), newestISO)) {
+      const restored = restoreMadhurDayHistory(primaryPanels, newestISO)
+      if (restored) {
+        panels = restored
+        restoredFromRelease = true
+      }
+    }
 
     // A short primary chart may still provide enough overlap to verify the archive.
     if (
-      newestISO && supplemented.audit.supported
+      !restoredFromRelease && newestISO && supplemented.audit.supported
       && supplemented.audit.validationMatches === supplemented.audit.validationOverlap
       && !coversHistoricalWindow(panelISODate(panels[0]), newestISO)
     ) {
@@ -99,6 +110,7 @@ export async function GET(request: NextRequest) {
         historySources: {
           primary: new URL(response.url).hostname,
           independentSupplement: supplemented.audit,
+          ...(restoredFromRelease && { releaseArchive: '2026-12-06' }),
         },
       },
       {
@@ -268,6 +280,43 @@ function parseHtmlForPanels(html: string, market: string): ParsedPanel[] {
 
 function panelISODate(panel?: ParsedPanel): string | null {
   return panel ? getRecordISODate(panel) : null
+}
+
+function restoreMadhurDayHistory(primary: ParsedPanel[], newestISO: string) {
+  // Use the exact chart captured for backtest_reports/2026-12-06/sutta-top5-1.0.44-charts.json.gz.
+  const releaseByDate = new Map(madhurDayReleaseHistory.map(([date, openPanel, closePanel]) =>
+    [date, { openPanel, closePanel }]))
+  let matchingDraw = false
+  for (const row of primary) {
+    const date = panelISODate(row)
+    const archived = date && releaseByDate.get(date)
+    if (!archived) continue
+    if ((row.openPanel && row.openPanel !== archived.openPanel)
+      || (row.closePanel && row.closePanel !== archived.closePanel)) return null
+    if (row.openPanel && row.closePanel) matchingDraw = true
+  }
+  if (!matchingDraw) return null
+
+  const cutoff = historicalCutoffISO(newestISO)
+  const archived = madhurDayReleaseHistory
+    .filter(([date]) => date >= cutoff)
+    .map(([date, openPanel, closePanel]) => {
+      const weekStart = new Date(`${date}T00:00:00Z`)
+      const weekday = weekStart.getUTCDay()
+      weekStart.setUTCDate(weekStart.getUTCDate() - (weekday + 6) % 7)
+      const dateRangeStart = weekStart.toISOString().slice(0, 10).split('-').reverse().join('/')
+      weekStart.setUTCDate(weekStart.getUTCDate() + 6)
+      return {
+        market: 'Madhur Day',
+        dateRangeStart,
+        dateRangeEnd: weekStart.toISOString().slice(0, 10).split('-').reverse().join('/'),
+        day: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][weekday],
+        openPanel,
+        closePanel,
+      }
+    })
+  const restored = filterRecentPanels(normalizeRecords([...archived, ...primary], 'Madhur Day', Date.now()))
+  return coversHistoricalWindow(panelISODate(restored[0]), panelISODate(restored.at(-1))) ? restored : null
 }
 
 function filterRecentPanels(panels: ParsedPanel[]): ParsedPanel[] {
