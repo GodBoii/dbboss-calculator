@@ -41,6 +41,8 @@ The absence finalists passed the four rolling windows on their own sides, but th
 
 An older-history single-digit test trained on 29,900 panels from 2021 through September 2025. It verified 4,668 of 4,670 overlapping results and used the app chart for overlapping dates. The combined finalist gained one hit in each of the 7-, 30-, and 90-day windows and lost one over 180 days. The Close-only finalist gained 0, 5, 6, and 4 hits respectively, with a five-hit loss in the earlier validation block. [Older-history transfer results](digit-transfer-single.json)
 
+The expert switch tested eight rules that use earlier realized performance and 36 rules that switch only when V2's probability margin is small. No selected rule passed all four windows. The strongest steady Open absence candidate was the confidence-gated shallow tree. It gained nine, ten and 28 hits over 30, 90 and 180 days, and lost one hit over seven days. It stays out of the live model. [Expert switch results](digit-portfolio-results.json)
+
 ## V2 present-pair update in 1.0.49
 
 The release uses the app's fixed 12-market pool and adds the selected market when it is outside that pool. The most frequent joint pair over the previous 365 complete calendar days becomes the Open and pre-Open Close pick. The rule counts each distinct pair once per panel. V2 keeps its adjusted Close rule when an Open is declared and falls back to its panel-distribution rule if the pool is unavailable.
@@ -52,7 +54,7 @@ The release uses the app's fixed 12-market pool and adds the selected market whe
 | Last 90 days | 93/2,050 (4.54%) | 119/2,050 (5.80%) | +10 | +16 |
 | Last 180 days | 231/4,230 (5.46%) | 247/4,230 (5.84%) | +3 | +13 |
 
-The production-pool variant gained six validation hits and 18 holdout hits. The four rolling windows are nested retrospective checks. The [production-pool registry](digit-present-production-forward.json) compares the shipped pairs against controls recorded before the update.
+The production-pool variant gained six validation hits and 18 holdout hits. On December 7 it hit one of 28 panels, up from zero. The four rolling windows are nested retrospective checks. The [production-pool registry](digit-present-production-forward.json) compares the shipped pairs against controls recorded before the update.
 
 ## Close after Open
 
@@ -67,7 +69,7 @@ $digitSnapshot = 'backtest_reports/2026-12-08/digit-charts-through-dec07.json.gz
 $digitLedger = Join-Path $env:TEMP 'digit-before-open.jsonl'
 $digitKnown = Join-Path $env:TEMP 'digit-close-after-open.jsonl'
 $digitSchedule = Join-Path $env:TEMP 'digit-market-schedule.json'
-node scripts/replay-digit-picks.cjs $digitSnapshot 2025-10-01 2026-12-07 --v2-only > $digitLedger
+node scripts/replay-digit-picks.cjs $digitSnapshot 2025-10-01 2026-12-07 --v2-only --legacy-present > $digitLedger
 node scripts/summarize-digit-windows.cjs $digitSnapshot 2026-12-07 $digitLedger
 node -r ./research/dp_panel_v3/ts-loader.cjs -e "console.log(JSON.stringify(require('./src/lib/market-schedule.ts').MARKET_TIMINGS))" > $digitSchedule
 python research/digit_context_v1/study.py --schedule $digitSchedule --output digit-context.json $digitLedger
