@@ -43,6 +43,8 @@ async function main() {
     await page.locator("#btn-analyze").click()
     await page.getByText("Top 10 Open panels - V2 combined", { exact: true }).waitFor({ timeout: 60000 })
     await page.getByRole("button", { name: "Copy Sutta / Jodi", exact: true }).click()
+    assert.equal(await page.getByLabel("Top count", { exact: true }).inputValue(), "5")
+    await page.getByRole("button", { name: "Increase count" }).click()
     await page.getByRole("button", { name: "Decrease count" }).click()
     await page.locator(".analysis-open-result summary").click()
     const input = page.getByPlaceholder("e.g. 368")
