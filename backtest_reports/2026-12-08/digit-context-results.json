@@ -1,0 +1,1106 @@
+{
+  "source": "backtest_reports/2026-12-08/digit-charts-through-dec07.json.gz",
+  "sha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "fitDates": [
+    "2026-01-01",
+    "2026-04-01",
+    "2026-05-01",
+    "2026-07-01",
+    "2026-09-01",
+    "2026-10-01",
+    "2026-11-27"
+  ],
+  "periods": {
+    "selection": [
+      "2026-01-01",
+      "2026-05-01"
+    ],
+    "validation": [
+      "2026-05-01",
+      "2026-09-01"
+    ],
+    "holdout": [
+      "2026-09-01",
+      "2026-11-27"
+    ],
+    "recent": [
+      "2026-11-27",
+      "2026-12-08"
+    ]
+  },
+  "features": [
+    "v2_mass",
+    "v2_relative",
+    "local_30",
+    "local_180",
+    "local_500",
+    "pooled_365",
+    "weekday_730",
+    "previous_open_overlap",
+    "previous_close_overlap",
+    "successor_of_similar_overlap",
+    "draws_since_hit",
+    "eligible_peer_overlap",
+    "newest_peer_overlap",
+    "peer_count",
+    "side",
+    "weekday",
+    "pick_gap"
+  ],
+  "schedule": {
+    "Supreme Night": [
+      1245,
+      1365
+    ],
+    "Supreme Day": [
+      935,
+      1055
+    ],
+    "Madhur Day": [
+      810,
+      870
+    ],
+    "Sridevi Night": [
+      1155,
+      1215
+    ],
+    "Milan Day": [
+      910,
+      1030
+    ],
+    "Kalyan": [
+      945,
+      1065
+    ],
+    "Milan Night": [
+      1265,
+      1385
+    ],
+    "Time Bazar": [
+      790,
+      850
+    ],
+    "Main Bazar": [
+      1320,
+      1450
+    ],
+    "Kalyan Night": [
+      1305,
+      1425
+    ],
+    "Rajdhani Day": [
+      905,
+      1025
+    ],
+    "Madhur Night": [
+      1230,
+      1350
+    ],
+    "Rajdhani Night": [
+      1295,
+      1425
+    ],
+    "Sridevi": [
+      695,
+      755
+    ]
+  },
+  "results": {
+    "absent": {
+      "combined": {
+        "candidate": "logistic/0.5",
+        "selectionDeltas": {
+          "logistic/0.1": 8,
+          "logistic/0.25": 10,
+          "logistic/0.5": 40,
+          "logistic/1": -28,
+          "boosted-7/0.1": 8,
+          "boosted-7/0.25": 19,
+          "boosted-7/0.5": 24,
+          "boosted-7/1": 12,
+          "boosted-15/0.1": 10,
+          "boosted-15/0.25": 14,
+          "boosted-15/0.5": 40,
+          "boosted-15/1": 31
+        },
+        "periods": {
+          "selection": {
+            "events": 2894,
+            "baselineHits": 1477,
+            "challengerHits": 1517,
+            "wins": 206,
+            "losses": 166,
+            "interval": [
+              0.0034842598973144527,
+              0.025036325765167348
+            ]
+          },
+          "validation": {
+            "events": 2982,
+            "baselineHits": 1518,
+            "challengerHits": 1523,
+            "wins": 130,
+            "losses": 125,
+            "interval": [
+              -0.009454988313445689,
+              0.011937617877738699
+            ]
+          },
+          "holdout": {
+            "events": 1990,
+            "baselineHits": 1031,
+            "challengerHits": 1023,
+            "wins": 99,
+            "losses": 107,
+            "interval": [
+              -0.014851722468507637,
+              0.006593406593406593
+            ]
+          },
+          "recent": {
+            "events": 260,
+            "baselineHits": 127,
+            "challengerHits": 124,
+            "wins": 14,
+            "losses": 17,
+            "interval": [
+              -0.023255813953488372,
+              0.03571428571428571
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 172,
+            "baselineHits": 85,
+            "challengerHits": 82,
+            "wins": 7,
+            "losses": 10,
+            "interval": [
+              -0.027777777777777776,
+              0.03571428571428571
+            ]
+          },
+          "30": {
+            "events": 608,
+            "baselineHits": 317,
+            "challengerHits": 317,
+            "wins": 31,
+            "losses": 31,
+            "interval": [
+              -0.018018018018018018,
+              0.015625
+            ]
+          },
+          "90": {
+            "events": 2050,
+            "baselineHits": 1046,
+            "challengerHits": 1031,
+            "wins": 102,
+            "losses": 117,
+            "interval": [
+              -0.01702159638425788,
+              0.002293736232202086
+            ]
+          },
+          "180": {
+            "events": 4230,
+            "baselineHits": 2152,
+            "challengerHits": 2155,
+            "wins": 201,
+            "losses": 198,
+            "interval": [
+              -0.007201657317145459,
+              0.008870948982237073
+            ]
+          }
+        },
+        "rollingNonRegression": false
+      },
+      "open": {
+        "candidate": "boosted-15/0.5",
+        "selectionDeltas": {
+          "logistic/0.1": 1,
+          "logistic/0.25": 6,
+          "logistic/0.5": 25,
+          "logistic/1": 4,
+          "boosted-7/0.1": -1,
+          "boosted-7/0.25": 8,
+          "boosted-7/0.5": 21,
+          "boosted-7/1": 18,
+          "boosted-15/0.1": 0,
+          "boosted-15/0.25": 5,
+          "boosted-15/0.5": 27,
+          "boosted-15/1": 12
+        },
+        "periods": {
+          "selection": {
+            "events": 1447,
+            "baselineHits": 737,
+            "challengerHits": 764,
+            "wins": 164,
+            "losses": 137,
+            "interval": [
+              -0.004834421303194944,
+              0.04108658946083107
+            ]
+          },
+          "validation": {
+            "events": 1491,
+            "baselineHits": 766,
+            "challengerHits": 764,
+            "wins": 111,
+            "losses": 113,
+            "interval": [
+              -0.018401307308033195,
+              0.016202280079976088
+            ]
+          },
+          "holdout": {
+            "events": 995,
+            "baselineHits": 526,
+            "challengerHits": 552,
+            "wins": 87,
+            "losses": 61,
+            "interval": [
+              0.011956413476528668,
+              0.04096872424214671
+            ]
+          },
+          "recent": {
+            "events": 130,
+            "baselineHits": 58,
+            "challengerHits": 59,
+            "wins": 12,
+            "losses": 11,
+            "interval": [
+              -0.03333333333333333,
+              0.07142857142857142
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 86,
+            "baselineHits": 38,
+            "challengerHits": 39,
+            "wins": 8,
+            "losses": 7,
+            "interval": [
+              0.0,
+              0.07142857142857142
+            ]
+          },
+          "30": {
+            "events": 304,
+            "baselineHits": 158,
+            "challengerHits": 167,
+            "wins": 28,
+            "losses": 19,
+            "interval": [
+              0.016574585635359115,
+              0.04741379310344827
+            ]
+          },
+          "90": {
+            "events": 1025,
+            "baselineHits": 527,
+            "challengerHits": 551,
+            "wins": 89,
+            "losses": 65,
+            "interval": [
+              0.010810567543240812,
+              0.03614605191804397
+            ]
+          },
+          "180": {
+            "events": 2115,
+            "baselineHits": 1095,
+            "challengerHits": 1125,
+            "wins": 177,
+            "losses": 147,
+            "interval": [
+              -0.00047872665428728674,
+              0.028009932484669854
+            ]
+          }
+        },
+        "rollingNonRegression": true
+      },
+      "close": {
+        "candidate": "boosted-15/1",
+        "selectionDeltas": {
+          "logistic/0.1": 7,
+          "logistic/0.25": 4,
+          "logistic/0.5": 15,
+          "logistic/1": -32,
+          "boosted-7/0.1": 9,
+          "boosted-7/0.25": 11,
+          "boosted-7/0.5": 3,
+          "boosted-7/1": -6,
+          "boosted-15/0.1": 10,
+          "boosted-15/0.25": 9,
+          "boosted-15/0.5": 13,
+          "boosted-15/1": 19
+        },
+        "periods": {
+          "selection": {
+            "events": 1447,
+            "baselineHits": 740,
+            "challengerHits": 759,
+            "wins": 317,
+            "losses": 298,
+            "interval": [
+              -0.02442338659367738,
+              0.05010891877173135
+            ]
+          },
+          "validation": {
+            "events": 1491,
+            "baselineHits": 752,
+            "challengerHits": 765,
+            "wins": 323,
+            "losses": 310,
+            "interval": [
+              -0.030728408681908514,
+              0.04381542794011829
+            ]
+          },
+          "holdout": {
+            "events": 995,
+            "baselineHits": 505,
+            "challengerHits": 500,
+            "wins": 211,
+            "losses": 216,
+            "interval": [
+              -0.036062761359148716,
+              0.02714085303457491
+            ]
+          },
+          "recent": {
+            "events": 130,
+            "baselineHits": 69,
+            "challengerHits": 70,
+            "wins": 29,
+            "losses": 28,
+            "interval": [
+              -0.03333333333333333,
+              0.21428571428571427
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 86,
+            "baselineHits": 47,
+            "challengerHits": 47,
+            "wins": 20,
+            "losses": 20,
+            "interval": [
+              -0.041666666666666664,
+              0.21428571428571427
+            ]
+          },
+          "30": {
+            "events": 304,
+            "baselineHits": 159,
+            "challengerHits": 165,
+            "wins": 68,
+            "losses": 62,
+            "interval": [
+              -0.022222222222222223,
+              0.11797752808988764
+            ]
+          },
+          "90": {
+            "events": 1025,
+            "baselineHits": 519,
+            "challengerHits": 519,
+            "wins": 220,
+            "losses": 220,
+            "interval": [
+              -0.03027507812276024,
+              0.03176223236749235
+            ]
+          },
+          "180": {
+            "events": 2115,
+            "baselineHits": 1057,
+            "challengerHits": 1087,
+            "wins": 451,
+            "losses": 421,
+            "interval": [
+              -0.009606697289386798,
+              0.03831976852803886
+            ]
+          }
+        },
+        "rollingNonRegression": true
+      }
+    },
+    "present": {
+      "combined": {
+        "candidate": "logistic/1",
+        "selectionDeltas": {
+          "logistic/0.1": 3,
+          "logistic/0.25": -1,
+          "logistic/0.5": 3,
+          "logistic/1": 27,
+          "boosted-7/0.1": 0,
+          "boosted-7/0.25": -2,
+          "boosted-7/0.5": 8,
+          "boosted-7/1": -17,
+          "boosted-15/0.1": -2,
+          "boosted-15/0.25": 0,
+          "boosted-15/0.5": 11,
+          "boosted-15/1": -11
+        },
+        "periods": {
+          "selection": {
+            "events": 2894,
+            "baselineHits": 153,
+            "challengerHits": 180,
+            "wins": 158,
+            "losses": 131,
+            "interval": [
+              -0.001548017592621459,
+              0.019573186029008666
+            ]
+          },
+          "validation": {
+            "events": 2982,
+            "baselineHits": 183,
+            "challengerHits": 179,
+            "wins": 136,
+            "losses": 140,
+            "interval": [
+              -0.013112741000197842,
+              0.010877073500118448
+            ]
+          },
+          "holdout": {
+            "events": 1990,
+            "baselineHits": 95,
+            "challengerHits": 109,
+            "wins": 88,
+            "losses": 74,
+            "interval": [
+              -0.004314490397275306,
+              0.018201507619427473
+            ]
+          },
+          "recent": {
+            "events": 260,
+            "baselineHits": 15,
+            "challengerHits": 16,
+            "wins": 12,
+            "losses": 11,
+            "interval": [
+              -0.06666666666666667,
+              0.07142857142857142
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 172,
+            "baselineHits": 6,
+            "challengerHits": 11,
+            "wins": 9,
+            "losses": 4,
+            "interval": [
+              0.020833333333333332,
+              0.07142857142857142
+            ]
+          },
+          "30": {
+            "events": 608,
+            "baselineHits": 30,
+            "challengerHits": 33,
+            "wins": 25,
+            "losses": 22,
+            "interval": [
+              -0.011367374401913873,
+              0.022988505747126436
+            ]
+          },
+          "90": {
+            "events": 2050,
+            "baselineHits": 93,
+            "challengerHits": 112,
+            "wins": 90,
+            "losses": 71,
+            "interval": [
+              0.0005121909569505532,
+              0.018309988133931795
+            ]
+          },
+          "180": {
+            "events": 4230,
+            "baselineHits": 231,
+            "challengerHits": 240,
+            "wins": 186,
+            "losses": 177,
+            "interval": [
+              -0.006302594601595893,
+              0.01029868528140031
+            ]
+          }
+        },
+        "rollingNonRegression": true
+      },
+      "open": {
+        "candidate": "boosted-15/0.5",
+        "selectionDeltas": {
+          "logistic/0.1": 3,
+          "logistic/0.25": -6,
+          "logistic/0.5": -1,
+          "logistic/1": 3,
+          "boosted-7/0.1": -1,
+          "boosted-7/0.25": -2,
+          "boosted-7/0.5": -1,
+          "boosted-7/1": -8,
+          "boosted-15/0.1": -1,
+          "boosted-15/0.25": -1,
+          "boosted-15/0.5": 8,
+          "boosted-15/1": -7
+        },
+        "periods": {
+          "selection": {
+            "events": 1447,
+            "baselineHits": 71,
+            "challengerHits": 79,
+            "wins": 35,
+            "losses": 27,
+            "interval": [
+              -0.002112676056338028,
+              0.013818269774454984
+            ]
+          },
+          "validation": {
+            "events": 1491,
+            "baselineHits": 94,
+            "challengerHits": 93,
+            "wins": 28,
+            "losses": 29,
+            "interval": [
+              -0.01076825145099024,
+              0.01051980198019802
+            ]
+          },
+          "holdout": {
+            "events": 995,
+            "baselineHits": 47,
+            "challengerHits": 39,
+            "wins": 16,
+            "losses": 24,
+            "interval": [
+              -0.023061006920131463,
+              0.005882497257980717
+            ]
+          },
+          "recent": {
+            "events": 130,
+            "baselineHits": 6,
+            "challengerHits": 8,
+            "wins": 3,
+            "losses": 1,
+            "interval": [
+              0.0,
+              0.023255813953488372
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 86,
+            "baselineHits": 3,
+            "challengerHits": 5,
+            "wins": 2,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.027777777777777776
+            ]
+          },
+          "30": {
+            "events": 304,
+            "baselineHits": 15,
+            "challengerHits": 13,
+            "wins": 4,
+            "losses": 6,
+            "interval": [
+              -0.04285714285714286,
+              0.01126126126126126
+            ]
+          },
+          "90": {
+            "events": 1025,
+            "baselineHits": 43,
+            "challengerHits": 43,
+            "wins": 19,
+            "losses": 19,
+            "interval": [
+              -0.011095743170791355,
+              0.011246485473289597
+            ]
+          },
+          "180": {
+            "events": 2115,
+            "baselineHits": 117,
+            "challengerHits": 112,
+            "wins": 42,
+            "losses": 47,
+            "interval": [
+              -0.011031212100046353,
+              0.006395665019801944
+            ]
+          }
+        },
+        "rollingNonRegression": false
+      },
+      "close": {
+        "candidate": "logistic/1",
+        "selectionDeltas": {
+          "logistic/0.1": 0,
+          "logistic/0.25": 5,
+          "logistic/0.5": 4,
+          "logistic/1": 24,
+          "boosted-7/0.1": 1,
+          "boosted-7/0.25": 0,
+          "boosted-7/0.5": 9,
+          "boosted-7/1": -9,
+          "boosted-15/0.1": -1,
+          "boosted-15/0.25": 1,
+          "boosted-15/0.5": 3,
+          "boosted-15/1": -4
+        },
+        "periods": {
+          "selection": {
+            "events": 1447,
+            "baselineHits": 82,
+            "challengerHits": 106,
+            "wins": 86,
+            "losses": 62,
+            "interval": [
+              -0.003489244445570686,
+              0.035567784316785866
+            ]
+          },
+          "validation": {
+            "events": 1491,
+            "baselineHits": 89,
+            "challengerHits": 93,
+            "wins": 61,
+            "losses": 57,
+            "interval": [
+              -0.012405880303543755,
+              0.018617534048022744
+            ]
+          },
+          "holdout": {
+            "events": 995,
+            "baselineHits": 48,
+            "challengerHits": 56,
+            "wins": 37,
+            "losses": 29,
+            "interval": [
+              -0.00604869257086999,
+              0.023518514770762604
+            ]
+          },
+          "recent": {
+            "events": 130,
+            "baselineHits": 9,
+            "challengerHits": 8,
+            "wins": 5,
+            "losses": 6,
+            "interval": [
+              -0.13333333333333333,
+              0.07142857142857142
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 86,
+            "baselineHits": 3,
+            "challengerHits": 5,
+            "wins": 4,
+            "losses": 2,
+            "interval": [
+              0.013888888888888888,
+              0.07142857142857142
+            ]
+          },
+          "30": {
+            "events": 304,
+            "baselineHits": 15,
+            "challengerHits": 17,
+            "wins": 10,
+            "losses": 8,
+            "interval": [
+              -0.019337016574585635,
+              0.05747126436781609
+            ]
+          },
+          "90": {
+            "events": 1025,
+            "baselineHits": 50,
+            "challengerHits": 60,
+            "wins": 40,
+            "losses": 30,
+            "interval": [
+              -0.003996505502529599,
+              0.02495019203736704
+            ]
+          },
+          "180": {
+            "events": 2115,
+            "baselineHits": 114,
+            "challengerHits": 122,
+            "wins": 78,
+            "losses": 70,
+            "interval": [
+              -0.007197492445767375,
+              0.015049092372245368
+            ]
+          }
+        },
+        "rollingNonRegression": true
+      }
+    },
+    "single": {
+      "combined": {
+        "candidate": "boosted-15/0.5",
+        "selectionDeltas": {
+          "logistic/0.1": 5,
+          "logistic/0.25": 16,
+          "logistic/0.5": 0,
+          "logistic/1": -21,
+          "boosted-7/0.1": 4,
+          "boosted-7/0.25": 16,
+          "boosted-7/0.5": 21,
+          "boosted-7/1": -19,
+          "boosted-15/0.1": 0,
+          "boosted-15/0.25": 12,
+          "boosted-15/0.5": 24,
+          "boosted-15/1": -29
+        },
+        "periods": {
+          "selection": {
+            "events": 2894,
+            "baselineHits": 817,
+            "challengerHits": 841,
+            "wins": 137,
+            "losses": 113,
+            "interval": [
+              -0.001341426666108133,
+              0.017618040873854827
+            ]
+          },
+          "validation": {
+            "events": 2982,
+            "baselineHits": 863,
+            "challengerHits": 849,
+            "wins": 124,
+            "losses": 138,
+            "interval": [
+              -0.013721763484142521,
+              0.003814334743853633
+            ]
+          },
+          "holdout": {
+            "events": 1990,
+            "baselineHits": 552,
+            "challengerHits": 541,
+            "wins": 91,
+            "losses": 102,
+            "interval": [
+              -0.017923154757979422,
+              0.007191067039128184
+            ]
+          },
+          "recent": {
+            "events": 260,
+            "baselineHits": 78,
+            "challengerHits": 77,
+            "wins": 10,
+            "losses": 11,
+            "interval": [
+              -0.08333333333333333,
+              0.03571428571428571
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 172,
+            "baselineHits": 44,
+            "challengerHits": 47,
+            "wins": 9,
+            "losses": 6,
+            "interval": [
+              0.013888888888888888,
+              0.03571428571428571
+            ]
+          },
+          "30": {
+            "events": 608,
+            "baselineHits": 174,
+            "challengerHits": 176,
+            "wins": 31,
+            "losses": 29,
+            "interval": [
+              -0.019337016574585635,
+              0.028735632183908046
+            ]
+          },
+          "90": {
+            "events": 2050,
+            "baselineHits": 580,
+            "challengerHits": 565,
+            "wins": 90,
+            "losses": 105,
+            "interval": [
+              -0.019979495268138803,
+              0.005735165694028794
+            ]
+          },
+          "180": {
+            "events": 4230,
+            "baselineHits": 1217,
+            "challengerHits": 1195,
+            "wins": 188,
+            "losses": 210,
+            "interval": [
+              -0.013939760372356601,
+              0.0034546996432666573
+            ]
+          }
+        },
+        "rollingNonRegression": false
+      },
+      "open": {
+        "candidate": "boosted-7/1",
+        "selectionDeltas": {
+          "logistic/0.1": 4,
+          "logistic/0.25": 14,
+          "logistic/0.5": -6,
+          "logistic/1": 21,
+          "boosted-7/0.1": 1,
+          "boosted-7/0.25": 11,
+          "boosted-7/0.5": 13,
+          "boosted-7/1": 25,
+          "boosted-15/0.1": -2,
+          "boosted-15/0.25": 11,
+          "boosted-15/0.5": 12,
+          "boosted-15/1": 11
+        },
+        "periods": {
+          "selection": {
+            "events": 1447,
+            "baselineHits": 384,
+            "challengerHits": 409,
+            "wins": 288,
+            "losses": 263,
+            "interval": [
+              -0.01622075634577389,
+              0.050570218312153796
+            ]
+          },
+          "validation": {
+            "events": 1491,
+            "baselineHits": 413,
+            "challengerHits": 422,
+            "wins": 267,
+            "losses": 258,
+            "interval": [
+              -0.02417182765995366,
+              0.03357988730448786
+            ]
+          },
+          "holdout": {
+            "events": 995,
+            "baselineHits": 262,
+            "challengerHits": 258,
+            "wins": 173,
+            "losses": 177,
+            "interval": [
+              -0.041758790709744385,
+              0.033579055966562896
+            ]
+          },
+          "recent": {
+            "events": 130,
+            "baselineHits": 39,
+            "challengerHits": 26,
+            "wins": 18,
+            "losses": 31,
+            "interval": [
+              -0.3,
+              -0.023255813953488372
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 86,
+            "baselineHits": 22,
+            "challengerHits": 19,
+            "wins": 13,
+            "losses": 16,
+            "interval": [
+              -0.14285714285714285,
+              -0.013888888888888888
+            ]
+          },
+          "30": {
+            "events": 304,
+            "baselineHits": 92,
+            "challengerHits": 73,
+            "wins": 50,
+            "losses": 69,
+            "interval": [
+              -0.125,
+              0.02830188679245283
+            ]
+          },
+          "90": {
+            "events": 1025,
+            "baselineHits": 280,
+            "challengerHits": 257,
+            "wins": 173,
+            "losses": 196,
+            "interval": [
+              -0.061084551043471054,
+              0.01862044469745008
+            ]
+          },
+          "180": {
+            "events": 2115,
+            "baselineHits": 596,
+            "challengerHits": 565,
+            "wins": 355,
+            "losses": 386,
+            "interval": [
+              -0.03965361810808143,
+              0.010617358145803476
+            ]
+          }
+        },
+        "rollingNonRegression": false
+      },
+      "close": {
+        "candidate": "boosted-15/0.5",
+        "selectionDeltas": {
+          "logistic/0.1": 1,
+          "logistic/0.25": 2,
+          "logistic/0.5": 6,
+          "logistic/1": -42,
+          "boosted-7/0.1": 3,
+          "boosted-7/0.25": 5,
+          "boosted-7/0.5": 8,
+          "boosted-7/1": -44,
+          "boosted-15/0.1": 2,
+          "boosted-15/0.25": 1,
+          "boosted-15/0.5": 12,
+          "boosted-15/1": -40
+        },
+        "periods": {
+          "selection": {
+            "events": 1447,
+            "baselineHits": 433,
+            "challengerHits": 445,
+            "wins": 50,
+            "losses": 38,
+            "interval": [
+              -0.00335345405767941,
+              0.019580749439240003
+            ]
+          },
+          "validation": {
+            "events": 1491,
+            "baselineHits": 450,
+            "challengerHits": 436,
+            "wins": 41,
+            "losses": 55,
+            "interval": [
+              -0.021248692935897606,
+              0.003180864425923038
+            ]
+          },
+          "holdout": {
+            "events": 995,
+            "baselineHits": 290,
+            "challengerHits": 292,
+            "wins": 36,
+            "losses": 34,
+            "interval": [
+              -0.01236047915312471,
+              0.017917412098526382
+            ]
+          },
+          "recent": {
+            "events": 130,
+            "baselineHits": 39,
+            "challengerHits": 37,
+            "wins": 1,
+            "losses": 3,
+            "interval": [
+              -0.03333333333333333,
+              0.0
+            ]
+          }
+        },
+        "rolling": {
+          "7": {
+            "events": 86,
+            "baselineHits": 22,
+            "challengerHits": 21,
+            "wins": 1,
+            "losses": 2,
+            "interval": [
+              -0.013888888888888888,
+              0.0
+            ]
+          },
+          "30": {
+            "events": 304,
+            "baselineHits": 82,
+            "challengerHits": 83,
+            "wins": 9,
+            "losses": 8,
+            "interval": [
+              -0.01948051948051948,
+              0.03153153153153153
+            ]
+          },
+          "90": {
+            "events": 1025,
+            "baselineHits": 300,
+            "challengerHits": 299,
+            "wins": 33,
+            "losses": 34,
+            "interval": [
+              -0.015322873728922019,
+              0.012670874340322345
+            ]
+          },
+          "180": {
+            "events": 2115,
+            "baselineHits": 621,
+            "challengerHits": 611,
+            "wins": 67,
+            "losses": 77,
+            "interval": [
+              -0.015474346965782098,
+              0.006258397903340953
+            ]
+          }
+        },
+        "rollingNonRegression": false
+      }
+    }
+  }
+}
