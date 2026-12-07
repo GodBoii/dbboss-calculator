@@ -3,8 +3,10 @@ const { createHash } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 const { readFileSync, writeFileSync } = require('node:fs')
 const { liveInput } = require('./sutta-top5-live-input.cjs')
+const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 
 const rule = { id: 'pooled-present-pair-v1', days: 365 }
+const productionRule = { id: 'v2-production-pool-present-pair', days: 365 }
 const channels = { open: 1, close_pre: 2 }
 const choices = Array.from({ length: 10 }, (_, left) => Array.from({ length: 9 - left }, (_, i) => [left, left + i + 1])).flat()
 const sha256 = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -28,7 +30,8 @@ function score(registries, charts) {
   const outcomeByMarket = Object.fromEntries(Object.entries(charts).map(([market, rows]) => [market,
     new Map(rows.map(row => [row[0], row]))]))
   for (const entry of registries) {
-    assert.deepEqual(entry.rule, rule)
+    assert.deepEqual(entry.rule, registries[0].rule)
+    assert.deepEqual(entry.rule, entry.rule.id === productionRule.id ? productionRule : rule)
     for (const row of entry.forecasts) {
       const key = `${row.date}|${row.market}|${row.channel}`
       assert(validDate(row.date) && Object.hasOwn(channels, row.channel) && !seen.has(key), key)
@@ -55,18 +58,33 @@ function score(registries, charts) {
   return results
 }
 
-async function register(target, output) {
+async function register(target, output, controlPath) {
+  const control = controlPath ? JSON.parse(readFileSync(controlPath, 'utf8')) : null
+  if (control) {
+    assert.deepEqual(control.rule, rule)
+    score([control], {})
+  }
   const input = await liveInput('pre', target, false, true, false, false, true)
-  const candidates = Object.fromEntries(Object.keys(channels).map(channel => [channel, pooledPair(input.charts, target, channel)]))
+  const chartDigests = Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
+    sha256(rows.filter(([day]) => day < target))]))
+  if (control) assert.deepEqual(chartDigests, control.chartDigests, 'Chart inputs differ from the frozen V2 control')
+  const allCandidates = control ? null : Object.fromEntries(Object.keys(channels).map(channel =>
+    [channel, pooledPair(input.charts, target, channel)]))
   const recordedAt = new Date().toISOString()
   const forecasts = input.forecasts.filter(row => recordedAt < row.cutoff).flatMap(row => Object.entries(row.presentDigits)
-    .map(([channel, v2]) => ({ market: row.market, date: row.date, cutoff: row.cutoff, evidence: row.evidence,
-      channel, v2, challenger: candidates[channel] })))
+    .map(([channel, current]) => {
+      const evidence = { market: row.market, date: row.date, cutoff: row.cutoff, evidence: row.evidence, channel }
+      if (!control) return { ...evidence, v2: current, challenger: allCandidates[channel] }
+      const before = control.forecasts.find(old => old.market === row.market && old.date === row.date && old.channel === channel)
+      assert(before, `Missing frozen V2 control for ${row.market}/${row.date}/${channel}`)
+      const pool = Object.fromEntries([...new Set([...POOLED_ANALYSIS_MARKETS, row.market])].map(name => [name, input.charts[name]]))
+      assert.deepEqual(current, pooledPair(pool, target, channel), `Runtime differs from backtest for ${row.market}/${channel}`)
+      return { ...evidence, v2: before.v2, challenger: current }
+    }))
   assert(forecasts.length, `No eligible forecasts for ${target}: ${JSON.stringify(input.skipped)}`)
-  const entry = { rule, revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped,
-    chartDigests: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
-      sha256(rows.filter(([day]) => day < target))])) }
+  const entry = { rule: control ? productionRule : rule,
+    revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+    capturedAt: input.capturedAt, recordedAt, forecasts, skipped: input.skipped, chartDigests }
   score([entry], {})
   writeFileSync(output, `${JSON.stringify(entry, null, 2)}\n`, { flag: 'wx' })
   console.log(`Frozen ${forecasts.length} V2 and challenger comparisons`)
@@ -75,7 +93,7 @@ async function register(target, output) {
 async function main() {
   const [operation, ...args] = process.argv.slice(2)
   if (operation === 'register') {
-    assert(args.length === 2 && validDate(args[0]), 'Use register YYYY-MM-DD FILE')
+    assert([2, 3].includes(args.length) && validDate(args[0]), 'Use register YYYY-MM-DD FILE [FROZEN_CONTROL]')
     await register(...args)
   } else {
     assert(operation === 'score' && args.length, 'Use score REGISTRY [REGISTRY ...]')
