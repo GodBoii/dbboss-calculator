@@ -41,7 +41,7 @@ import { useCombinedAnalysis } from "@/hooks/useCombinedAnalysis"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
 import { AnalysisVersionSelector } from "./analysis/AnalysisVersionSelector"
 
-type LoadingState = "idle" | "fetching" | "analyzing" | "done" | "error"
+type LoadingState = "idle" | "fetching" | "done" | "error"
 
 function AvoidDigitColumn({
   label,
@@ -156,7 +156,7 @@ export default function AnalysisSection() {
   )
   const [loadingState, setLoadingState] = useState<LoadingState>("idle")
   const [marketPickerExpanded, setMarketPickerExpanded] = useState(true)
-  const [baseResult, setResult] = useState<PredictionResult | null>(null)
+  const [analysisInput, setAnalysisInput] = useState<Pick<PredictionResult, "market" | "analysisDateISO"> | null>(null)
   const [analysisVersion, setAnalysisVersion] = useState<AnalysisVersion>("v2")
   const [errorMsg, setErrorMsg] = useState("")
   const [activeTab, setActiveTab] = useState<"picks" | "stats" | "intel">("picks")
@@ -170,9 +170,11 @@ export default function AnalysisSection() {
   const [baseJodiResult, setJodiResult] = useState<JodiAnalysis | null>(null)
   const [cachedRecords, setCachedRecords] = useState<PanelRecord[]>([])
   const [allMarketsRecords, setAllMarketsRecords] = useState<Record<string, PanelRecord[]>>({})
-  const cachedRecordsRef = useRef<PanelRecord[]>([])
-  const allMarketsRecordsRef = useRef<Record<string, PanelRecord[]>>({})
-  const combinedState = useCombinedAnalysis(analysisVersion, baseResult, cachedRecords, allMarketsRecords,
+  const getBaseResult = useCallback(() => analysisInput
+    ? analyzeMarket(analysisInput.market, cachedRecords, allMarketsRecords, new Date(analysisInput.analysisDateISO), { useMarketCalendar: true })
+    : null, [analysisInput, cachedRecords, allMarketsRecords])
+  const baseResult = useMemo(() => analysisVersion === "v1" ? getBaseResult() : null, [analysisVersion, getBaseResult])
+  const combinedState = useCombinedAnalysis(analysisVersion, analysisInput, cachedRecords, allMarketsRecords,
     openSuttaInput, openPanelInput.length === 3 ? openPanelInput : null, copyCount, digitPanelMode === "single")
   const combined = combinedState.analysis?.status === "ready" ? combinedState.analysis : null
   const result = analysisVersion === "v2" && combined ? combined.prediction : baseResult
@@ -183,8 +185,9 @@ export default function AnalysisSection() {
   const [marketAvailability, setMarketAvailability] = useState<MarketResultAvailability[]>([])
   useEffect(() => () => requestRef.current?.abort(), [])
   const jodiResult = useMemo(() => {
-    if (!baseJodiResult || !baseResult) return null
+    if (!baseJodiResult) return null
     if (analysisVersion === "v1") {
+      if (!baseResult) return null
       return improveJodiClosePicks(baseJodiResult, baseResult.market, cachedRecords, allMarketsRecords,
         new Date(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO))
     }
@@ -210,25 +213,26 @@ export default function AnalysisSection() {
 
   // ── Jodi Model: compute when user enters Open Sutta ──────────────────────
   const runJodiModel = useCallback((sutta: number, panelStr: string | null) => {
-    if (!baseResult) return
-    const requestedTime = Date.parse(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO)
-    const targetTime = Date.parse(baseResult.analysisDateISO)
+    const base = baseResult ?? getBaseResult()
+    if (!base) return
+    const requestedTime = Date.parse(base.analysisAsOfISO ?? base.analysisDateISO)
+    const targetTime = Date.parse(base.analysisDateISO)
     const target = new Date(Math.min(requestedTime, targetTime))
     const iso = indiaISODate(target)
-    const prior = cachedRecordsRef.current.filter(row => {
+    const prior = cachedRecords.filter(row => {
       const date = getRecordISODate(row)
       return date !== null && date < iso
     })
-    const contextResult = baseResult.analysisAsOfISO
-      ? analyzeMarket(baseResult.market, prior, allMarketsRecordsRef.current, target, { knownOpenPanel: null })
-      : baseResult
+    const contextResult = base.analysisAsOfISO
+      ? analyzeMarket(base.market, prior, allMarketsRecords, target, { knownOpenPanel: null })
+      : base
     if (!contextResult) return
     const ctx = buildContextFromResult(contextResult)
     const analysis = computeJodiAnalysis(sutta, canonicalPanel(panelStr), prior, ctx, contextResult.closeDpKindContext,
       { includeFullPanelOrder: true })
     setJodiResult(analysis)
     setPicksSubTab("jodi")
-  }, [baseResult])
+  }, [baseResult, getBaseResult, cachedRecords, allMarketsRecords])
 
   const fetchAndAnalyze = useCallback(
     async (forceRefresh = false) => {
@@ -240,7 +244,7 @@ export default function AnalysisSection() {
       setMarketAvailability([])
       setLoadingState("fetching")
       setErrorMsg("")
-      setResult(null)
+      setAnalysisInput(null)
       setJodiResult(null)
       setCachedRecords([])
       setAllMarketsRecords({})
@@ -256,15 +260,10 @@ export default function AnalysisSection() {
         const records = allMarketsRecords[selectedMarket]
         setHistoryNotice(snapshot.notice)
         setMarketAvailability(snapshot.availability)
-        setLoadingState("analyzing")
-        cachedRecordsRef.current = records
-        allMarketsRecordsRef.current = allMarketsRecords
         setCachedRecords(records)
         setAllMarketsRecords(allMarketsRecords)
-        const prediction = analyzeMarket(selectedMarket, records, allMarketsRecords, asOf, { useMarketCalendar: true })
-        if (!prediction) throw new Error("Not enough data to generate predictions.")
-
-        setResult(prediction)
+        if (!records.length) throw new Error("Not enough data to generate predictions.")
+        setAnalysisInput({ market: selectedMarket, analysisDateISO: asOf.toISOString() })
         setMarketPickerExpanded(false)
         setLoadingState("done")
       } catch (err) {
@@ -312,7 +311,7 @@ export default function AnalysisSection() {
     setHistoryNotice("")
     setMarketAvailability([])
     setSelectedMarket(s === "day" ? "Kalyan" : "Main Bazar")
-    setResult(null)
+    setAnalysisInput(null)
     setCachedRecords([])
     setJodiResult(null)
     setActiveTab("picks")
@@ -322,7 +321,7 @@ export default function AnalysisSection() {
 
   const activeMarkets = session === "day" ? DAY_MARKETS : NIGHT_MARKETS
   const isNight = session === "night"
-  const isBusy = loadingState === "fetching" || loadingState === "analyzing"
+  const isBusy = loadingState === "fetching" || (combinedState.pending && !combined)
   const usesSharedDefaults = !POOLED_ANALYSIS_MARKETS.includes(selectedMarket)
   const openSuttaRanking = useMemo(
     () => analysisVersion === "v2" ? combined ? suttaRanking(combined.open, copyCount) : [] : result
@@ -447,7 +446,7 @@ export default function AnalysisSection() {
                   setSelectedMarket(market)
                   setHistoryNotice("")
                   setMarketAvailability([])
-                  setResult(null)
+                  setAnalysisInput(null)
                   setCachedRecords([])
                   setJodiResult(null)
                   setActiveTab("picks")
@@ -534,7 +533,10 @@ export default function AnalysisSection() {
       )}
 
       {/* ── Results ──────────────────────────────────────────────────────── */}
-      {analysisVersion === "v2" && baseResult && loadingState === "done" && !combined && (
+      {analysisVersion === "v1" && analysisInput && !baseResult && (
+        <p className="analysis-status" role="alert">Not enough data to generate predictions.</p>
+      )}
+      {analysisVersion === "v2" && analysisInput && loadingState === "done" && !combined && !isBusy && (
         <div className="glass-panel" role="status">
           {combinedState.error ?? (combinedState.analysis?.status === "unavailable" ? combinedState.analysis.reason : "Preparing V2 predictions…")}
         </div>
