@@ -71,6 +71,8 @@ The Open rule added 28 validation hits and 15 holdout hits. Each historical fit 
 
 The same model's absent-pair Open rule gained 48 hits over 180 days and lost two over 30 days. Requiring a larger score gain or agreement among different fits did not produce a finalist that passed every rolling window. The absence challengers were discarded.
 
+A separate agreement screen required the direct absence model's proposed pair to rank among the joint distribution's leading choices. The pooled finalist gained 14 hits over 180 days and lost three, five, and five over 7, 30, and 90 days. The Open finalist lost two hits in both shorter windows. This screen used the exact production pool for both models. [Absence agreement results](digit-absence-agreement-results.json)
+
 ## Close after Open
 
 The full-Open replay scored 5,129 matched Close outcomes. For the two pair modes, it used the current V2 adjusted picks as the control. The one-digit control stayed on V2's before-Open path, which matches what the app displays. The test compared blends of before- and after-Open probabilities and estimated how historical Close frequencies change with the declared Open panel. Every selected override lost hits in at least one requested window. [Confirmed Open results](digit-known-open-results.json)
