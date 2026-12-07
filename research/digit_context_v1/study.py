@@ -159,26 +159,33 @@ def event_features(
     )).astype(np.float32)
 
 
-def dataset(events: list[Event], panels: list[str], charts: dict[str, Chart], timing: dict, mode: str) -> tuple:
+def dataset(
+    events: list[Event], panels: list[str], charts: dict[str, Chart], timing: dict, mode: str,
+    live_pool: set[str] | None = None,
+) -> tuple:
     overlap, eligible = pick_arrays(panels, mode)
     picks = MODES[mode]
     index = {pick: i for i, pick in enumerate(picks)}
     gap = np.array([pick[-1] - pick[0] for pick in picks])
     daily = chart_tables(charts)
-    slots = {market: earlier_slots(market, timing) for market in timing}
+    slots = {market: [(name, side) for name, side in earlier_slots(market, timing)
+                      if live_pool is None or name in live_pool] for market in timing}
+    pools = {market: {name: chart for name, chart in charts.items()
+                      if live_pool is None or name in live_pool or name == market} for market in charts}
     features, targets, baseline = [], [], []
     verified = set()
     for event in events:
         if daily[event.day][event.market][event.side] != event.panel:
             raise ValueError(f"Chart differs from replay at {event.market} {date.fromordinal(event.day)}")
-        values = event_features(event, charts, daily, slots[event.market], overlap, eligible, gap)
+        values = event_features(event, pools[event.market], daily, slots[event.market], overlap, eligible, gap)
         if event.market not in verified:
             # Changing same-day panels outside the permitted time slots cannot change any feature.
             today = daily[event.day]
             allowed = set(slots[event.market])
             daily[event.day] = {name: [panel if (name, side) in allowed else (int(panel) + 1) % len(panels)
                                        for side, panel in enumerate(pair)] for name, pair in today.items()}
-            np.testing.assert_array_equal(values, event_features(event, charts, daily, slots[event.market], overlap, eligible, gap))
+            perturbed = event_features(event, pools[event.market], daily, slots[event.market], overlap, eligible, gap)
+            np.testing.assert_array_equal(values, perturbed)
             daily[event.day] = today
             verified.add(event.market)
         features.append(values)
