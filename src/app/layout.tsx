@@ -30,14 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/lakshmi-boss.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/lakshmi-boss.png" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta
-          name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent"
-        />
         <Script
           id="pwa-install-event-capture"
           strategy="beforeInteractive"
