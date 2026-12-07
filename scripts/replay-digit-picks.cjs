@@ -13,13 +13,17 @@ const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 
 const [source, start, end, ...flags] = process.argv.slice(2)
 const closeAfterOpen = flags.includes('--close-after-open')
+const legacyPresent = flags.includes('--legacy-present')
 const includeStandalone = !flags.includes('--v2-only') && !closeAfterOpen
 assert(source && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end &&
-  flags.every(flag => flag === '--close-after-open' || flag === '--v2-only'),
-  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open]')
+  flags.every(flag => ['--close-after-open', '--v2-only', '--legacy-present'].includes(flag)),
+  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open] [--legacy-present]')
 const bytes = readFileSync(source)
 const snapshot = JSON.parse(gunzipSync(bytes))
 const legal = new Set(ALL_PANELS)
+const pairs = Array.from({ length: 10 }, (_, left) => Array.from({ length: 9 - left }, (_, i) => [left, left + i + 1])).flat()
+const pairPanels = pairs.map(pair => ALL_PANELS.flatMap((panel, index) =>
+  pair.every(digit => panel.includes(String(digit))) ? [index] : []))
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const charts = Object.fromEntries(Object.entries(snapshot.charts).map(([market, rows]) => {
   const dated = new Map()
@@ -72,7 +76,8 @@ function replayOpen(market, target, available, extraMarket) {
 }
 
 console.log(JSON.stringify({ source, sha256: createHash('sha256').update(bytes).digest('hex'),
-  capturedAt: snapshot.capturedAt, start, end, panels: ALL_PANELS, ...(closeAfterOpen ? { closeAfterOpen } : {}) }))
+  capturedAt: snapshot.capturedAt, start, end, panels: ALL_PANELS, ...(closeAfterOpen ? { closeAfterOpen } : {}),
+  presentPolicy: legacyPresent || closeAfterOpen ? 'panel-distribution' : 'production-pool' }))
 const dates = [...new Set(Object.values(charts).flatMap(rows => rows.map(([date]) => date)))].sort()
 const recordsByDate = Object.fromEntries(Object.entries(charts).map(([market, rows]) => [market, new Map(rows)]))
 for (const iso of dates) {
@@ -106,8 +111,9 @@ for (const iso of dates) {
       ['close', actual.closePanel, before.close, closeDigit],
     ]
     for (const [side, panel, model, single] of endpoints) {
+      const scores = legacyPresent ? pairPanels.map(indices => indices.reduce((sum, index) => sum + model.panelProbabilities[index], 0)) : null
       console.log(JSON.stringify({ date: iso, market, side, panel,
-        baseline: { present: model.presentDigits, absent: model.absentDigits, single },
+        baseline: { present: scores ? pairs[scores.indexOf(Math.max(...scores))] : model.presentDigits, absent: model.absentDigits, single },
         ...(absent && present ? { v1: { present: present[side].predictedDigits, absent: absent[side].candidateAvoidDigits,
           call: absent[side].status === 'CALL' } } : {}),
         distribution: model.panelProbabilities }))
