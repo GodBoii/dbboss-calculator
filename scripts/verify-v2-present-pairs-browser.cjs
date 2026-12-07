@@ -6,17 +6,32 @@ require('../research/dp_panel_v3/ts-loader.cjs')
 const { buildCombinedAnalysis } = require('../src/lib/combined-prediction.ts')
 const { normalizeRecords } = require('../src/lib/db.ts')
 const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
+const { MARKET_TIMINGS } = require('../src/lib/market-schedule.ts')
+const { predictPanelOpenDigit } = require('../src/lib/one-digit-open-panel.ts')
+const { bestAppearanceDigit } = require('../src/lib/one-digit-open.ts')
 
 const target = '2026-12-01'
 const market = 'Kalyan'
-const now = new Date(`${target}T12:00:00+05:30`)
+const now = new Date(`${target}T14:55:00+05:30`)
 const source = JSON.parse(gunzipSync(readFileSync('backtest_reports/2026-12-02/market-sync-source.json.gz')))
-const charts = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name,
-  source.markets[name].filter(row => row.id.split('|').at(-1) < target)]))
+const cutoff = MARKET_TIMINGS[market].openMinutes - 45
+const charts = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => {
+  const rows = source.markets[name].filter(row => row.id.split('|').at(-1) < target)
+  const today = source.markets[name].find(row => row.id.split('|').at(-1) === target)
+  if (today?.openPanel && MARKET_TIMINGS[name].openMinutes < cutoff) {
+    rows.push(MARKET_TIMINGS[name].closeMinutes < cutoff ? today : {
+      ...today, closePanel: '', closeSutta: -1, jodi: String(today.openSutta),
+    })
+  }
+  return [name, rows]
+}))
 const histories = Object.fromEntries(Object.entries(charts).map(([name, rows]) => [name, normalizeRecords(rows, name, now.getTime())]))
-const before = buildCombinedAnalysis(market, histories[market], histories, now)
+const before = buildCombinedAnalysis(market, histories[market], histories, now, null, null, { includeDigitProbabilities: true })
 const after = buildCombinedAnalysis(market, histories[market], histories, now, null, '550')
 assert(before.status === 'ready' && after.status === 'ready')
+const single = predictPanelOpenDigit(market, target, histories, before.open.appearanceProbabilities)
+assert.notEqual(single, null, 'Browser fixture must exercise the new Open panel model')
+const singleDigits = [single, bestAppearanceDigit(before.close.appearanceProbabilities)]
 
 async function check(browser, viewport) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' })
@@ -44,6 +59,9 @@ async function check(browser, viewport) {
     assert.deepEqual((await digits.allTextContents()).map(Number), [...before.open.presentDigits, ...before.close.presentDigits])
     await selector.selectOption('absent')
     assert.deepEqual((await digits.allTextContents()).map(Number), [...before.open.absentDigits, ...before.close.absentDigits])
+    await selector.selectOption('single')
+    await page.waitForFunction(expected => Array.from(document.querySelectorAll('.avoid-digit-number'), node => Number(node.textContent))
+      .join(',') === expected, singleDigits.join(','), { timeout: 60000 })
     await selector.selectOption('present')
     await page.locator('.analysis-open-result summary').click()
     await page.getByPlaceholder('e.g. 368').fill('550')
@@ -60,7 +78,7 @@ async function main() {
   try {
     await check(browser, { width: 390, height: 844 })
     await check(browser, { width: 1366, height: 900 })
-    console.log('V2 digit picks verified at mobile and desktop sizes')
+    console.log('V2 pair and single-digit picks verified at mobile and desktop sizes')
   } finally {
     await browser.close()
   }
