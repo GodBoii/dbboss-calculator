@@ -3,6 +3,7 @@ import { buildCombinedAnalysis, type CombinedAnalysis } from "./combined-predict
 import { buildJodis } from "./sutta-model/production"
 import { ALL_PANELS, calculateSutta } from "./predictor/panel-utils"
 import { suttaRanking } from "./sutta-model/top5"
+import { createReplayPool } from "./backtest"
 
 type PanelPhase = "open" | "close" | "adjustedClose"
 type HitMetric = { hits: number; accuracy: number; label: string }
@@ -39,12 +40,12 @@ export function buildCombinedSuttaAccuracy(
   const counters = () => ({ sp: { hits: 0, draws: 0 }, dp: { hits: 0, draws: 0 } })
   const specialists = { open: counters(), close: counters(), adjustedClose: counters() }
   const keys = ["open", "close", "adjustedClose", "jodi", "adjustedJodi"] as const
+  const poolBefore = createReplayPool(market, allMarkets)
   for (const { record, date } of dated) {
     if (date < startDate) continue
     const prior = dated.filter((row) => row.date < date).map((row) => row.record)
     if (prior.length < 180) continue
-    const priorMarkets = Object.fromEntries(Object.entries(allMarkets).map(([name, rows]) => [name, rows.filter((row) => { const iso = getRecordISODate(row); return iso !== null && iso < date })]))
-    priorMarkets[market] = prior
+    const priorMarkets = poolBefore(date, prior)
     const target = new Date(`${date}T12:00:00+05:30`)
     const options = { suttaCount: count }
     const pre = buildCombinedAnalysis(market, prior, priorMarkets, target, null, null, options)
