@@ -11,9 +11,12 @@ const { ALL_PANELS, calculateSutta } = require('../src/lib/predictor/panel-utils
 const { historicalCutoffISO } = require('../src/lib/prediction-contract.ts')
 const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 
-const [source, start, end] = process.argv.slice(2)
-assert(source && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end,
-  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END')
+const [source, start, end, ...flags] = process.argv.slice(2)
+const closeAfterOpen = flags.includes('--close-after-open')
+const includeStandalone = !flags.includes('--v2-only') && !closeAfterOpen
+assert(source && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end &&
+  flags.every(flag => flag === '--close-after-open' || flag === '--v2-only'),
+  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open]')
 const bytes = readFileSync(source)
 const snapshot = JSON.parse(gunzipSync(bytes))
 const legal = new Set(ALL_PANELS)
@@ -69,7 +72,7 @@ function replayOpen(market, target, available, extraMarket) {
 }
 
 console.log(JSON.stringify({ source, sha256: createHash('sha256').update(bytes).digest('hex'),
-  capturedAt: snapshot.capturedAt, start, end, panels: ALL_PANELS }))
+  capturedAt: snapshot.capturedAt, start, end, panels: ALL_PANELS, ...(closeAfterOpen ? { closeAfterOpen } : {}) }))
 const dates = [...new Set(Object.values(charts).flatMap(rows => rows.map(([date]) => date)))].sort()
 const recordsByDate = Object.fromEntries(Object.entries(charts).map(([market, rows]) => [market, new Map(rows)]))
 for (const iso of dates) {
@@ -83,10 +86,18 @@ for (const iso of dates) {
     const extraMarket = POOLED_ANALYSIS_MARKETS.includes(market) ? '' : market
     const pool = extraMarket ? [...POOLED_ANALYSIS_MARKETS, market] : POOLED_ANALYSIS_MARKETS
     const prior = Object.fromEntries(pool.map(name => [name, histories[name]]))
+    if (closeAfterOpen) {
+      const result = forecast(market, iso, prior, actual.openPanel)
+      assert.equal(result.prediction.declaredOpenPanel, actual.openPanel)
+      console.log(JSON.stringify({ date: iso, market, side: 'close', panel: actual.closePanel,
+        knownOpenPanel: actual.openPanel, baseline: { present: result.close.presentDigits, absent: result.close.absentDigits },
+        distribution: result.close.panelProbabilities }))
+      continue
+    }
     const sameDay = Object.fromEntries(pool.map(name => [name, name === market ? prior[name] : available[name]]))
     const before = forecast(market, iso, prior)
-    const absent = buildAbsentDigitsPredictionFromPanels(market, histories[market], date)
-    const present = buildPresentDigitsPredictionFromPanels(market, histories[market], date)
+    const absent = includeStandalone ? buildAbsentDigitsPredictionFromPanels(market, histories[market], date) : null
+    const present = includeStandalone ? buildPresentDigitsPredictionFromPanels(market, histories[market], date) : null
     const openDigit = predictAdaptiveOpenDigit(market, iso, before.open.appearanceProbabilities, sameDay,
       (name, target) => replayOpen(name, target, sameDay, extraMarket))
     const closeDigit = bestAppearanceDigit(before.close.appearanceProbabilities)
@@ -97,8 +108,8 @@ for (const iso of dates) {
     for (const [side, panel, model, single] of endpoints) {
       console.log(JSON.stringify({ date: iso, market, side, panel,
         baseline: { present: model.presentDigits, absent: model.absentDigits, single },
-        v1: { present: present[side].predictedDigits, absent: absent[side].candidateAvoidDigits,
-          call: absent[side].status === 'CALL' },
+        ...(absent && present ? { v1: { present: present[side].predictedDigits, absent: absent[side].candidateAvoidDigits,
+          call: absent[side].status === 'CALL' } } : {}),
         distribution: model.panelProbabilities }))
     }
   }
