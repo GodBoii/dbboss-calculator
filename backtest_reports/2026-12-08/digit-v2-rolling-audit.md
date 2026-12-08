@@ -90,6 +90,18 @@ The new rule corrects each Open digit's estimated appearance from observed minus
 
 Open gained four hits on validation and 20 on the holdout. On December 7 the full-day absence count rose from 12 to 13 out of 28. TypeScript reproduced all 130 held-out Open picks from the final Python fit. The longer uncertainty intervals are mixed. Fourteen Open comparisons were frozen before December 8 outcomes. [Open residual backtest](digit-absence-residuals.json) · [Forward registry](digit-absence-production-forward.json)
 
+## Further confirmed Close tests
+
+All three screens used the same 5,129 matched Close outcomes and selected one rule per mode on the January–April block. The joint distribution learned how the confirmed Open panel relates to Close. The later-peer variant also used other results scheduled between Open and 20 minutes before Close, and fell back when no such result was present. The similarity screen weighted earlier draws by shared digits, repetition, kind, and Sutta. All inputs came from earlier dates or the scheduled same-day window.
+
+| Two-absent Close finalist | 7-day hit change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: |
+| Joint distribution after confirmed Open | +5 | −6 | −13 | −14 |
+| Joint distribution with later peer results | +9 | 0 | +8 | −2 |
+| Weighted similar-Open history | −5 | +3 | −25 | −44 |
+
+The later-peer variant had 3,702 eligible panels and lost seven absence hits on the separate May–August validation block. The selected two-present and one-present Close rules also regressed in at least one rolling window. None of these Close overrides shipped. [Joint distribution](digit-close-likelihood.json) · [Later peer results](digit-close-likelihood-late.json) · [Similar-Open weighting](digit-close-neighbors.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
