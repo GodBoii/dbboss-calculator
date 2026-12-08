@@ -52,7 +52,7 @@ async function reportSlot(request: CombinedRequest, mode: "panel" | "sutta") {
 function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
   const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets,
     new Date(request.analysisDateISO), request.knownOpenSutta, request.knownOpenPanel, {
-      includeDigitProbabilities: request.digitOnly, useMarketCalendar: true,
+      includeDigitProbabilities: request.digitOnly, includePanelTypeForecast: !request.digitOnly, useMarketCalendar: true,
       suttaCount: request.digitOnly ? undefined : IMPROVED_SUTTA_COUNT,
     })
   if (!request.digitOnly) self.postMessage({ kind: "live", analysis: live } satisfies CombinedResponse)
