@@ -102,6 +102,20 @@ All three screens used the same 5,129 matched Close outcomes and selected one ru
 
 The later-peer variant had 3,702 eligible panels and lost seven absence hits on the separate May–August validation block. The selected two-present and one-present Close rules also regressed in at least one rolling window. None of these Close overrides shipped. [Joint distribution](digit-close-likelihood.json) · [Later peer results](digit-close-likelihood-late.json) · [Similar-Open weighting](digit-close-neighbors.json)
 
+## Research-only follow-up on December 8
+
+At 17:21 IST, the research collector froze seven one-digit Open comparisons against the previous adaptive Open rule. Five picks differ. The collector used the V2 history pool for each market, excluded already opened markets, and checked the dated result board again after scoring the forecasts. All seven outcomes were pending at 17:24 IST. [Single-digit forward registry](digit-single-open-forward.json)
+
+Two further Close tests used 5,129 matched panels. The probability blend rewarded experts for their earlier Brier scores across all possible digits or distinct pairs. The SP/DP test used the same odds calculation as V2 1.0.53 to reweight completed replay forecasts while preserving triple mass. It compared the before-Open version with the actual pooled present-pair rule and the after-Open version with the adjusted pair rules. The single-digit control remained the live pre-Open pick in both phases.
+
+| Close challenger | 7-day change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: |
+| After-Open two-absent, Brier-weighted | +4 | +9 | −10 | −32 |
+| Pre-Open two-absent, SP/DP odds | −1 | −3 | +7 | +13 |
+| Pre-Open one-present, SP/DP odds | 0 | +4 | +4 | 0 |
+
+The pre-Open one-digit challenger also lost eight on the separate May–August validation block. The SP/DP odds shifted which types of panels carried probability without producing a repeatable digit improvement. [Brier blend results](digit-close-brier.json) · [SP/DP digit results](digit-panel-type-digits.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
