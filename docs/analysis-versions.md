@@ -17,6 +17,7 @@ V2 uses a weighted combination. It ports the fixed `all10`, `sp30` and `dp20` se
 - V2 applies the fitted Open DP ranking to the separate 20-pick Open DP list Monday through Thursday on supported markets with sufficient chart history. [Open DP replay](../research/v2_weekday_1000/PANEL_BRANCH_REPORT.md)
 - The existing count control still selects 1-10 Open and Close Suttas, and Jodi remains their count-squared Cartesian grid.
 - Declared Open panels activate the known-Open Close model. A Sutta-only input uses smoothed historical Open-to-Close conditioning with a minimum weight of 0.25; exact-panel features remain unavailable in that case.
+- The V2 SP or DP forecast displays estimated type probabilities for Open and Close. SP has three distinct digits and DP has two. The percentages are conditional on the outcome being one of those two types.
 - The verified DP-call boundary remains unchanged. V2 does not emit a verified DP alert.
 
 V2 uses only complete legal rows strictly before its target date, within the existing 28-calendar-month history. It derives Suttas/Jodi from panel digits, rejects conflicting dates, and requires 180 completed draws. Live Analysis estimates the next operating date from verified weekday history after a completed or normally closed date. An unfinished Main Bazar result keeps its original draw date during the overnight window. A declared Open conditions Close on its active draw date.
@@ -40,6 +41,22 @@ When the V2 forecast uses a digit-only Open input, the adjusted Close Sutta and 
 Changing market/version cancels the old worker. Editing Open inputs preserves the input element and shows an updating state; prediction copy controls are disabled while their result is stale. Changes to the count preserve the live ranking and hide accuracy computed for another count until its replacement is ready. Responses from cancelled workers are ignored.
 
 V1 calibration figures are hidden in V2. V2 derived digit pairs do not inherit V1's reliability or safe-call labels. Insufficient history and worker errors are shown explicitly rather than silently displaying V1 predictions as V2.
+
+## SP or DP replay
+
+The type model uses smoothed per-panel weekday rates from the preceding 365 days across the 12 core markets. For Open and for Close after a full Open panel, it also uses the DP share of the V2 SP/DP panel distribution. A full Open panel adds the observed relationship between Open and Close types. A digit-only Open uses the pre-Open type model. The model uses completed dates before the draw and can include a declared same-market Open panel for Close.
+
+Coefficients were fitted on chronological replays from October 2025 through April 2026. The May 1–December 1, 2026 replay scored the 13 markets in the December 2 chart snapshot. Five Open triples and seven Close triples were outside the binary score. Brier score is mean squared error for the DP probability. Lower scores are better.
+
+| Forecast | SP/DP outcomes | Fixed 25% DP | Raw V2 Brier | Calibrated Brier | Correct favored type |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Open | 2,321 | 0.19499 | 0.19466 | 0.19429 | 1,706 (73.5%) |
+| Close before Open | 2,319 | 0.18152 | 0.20231 | 0.17973 | 1,767 (76.2%) |
+| Close after Open | 2,319 | 0.18152 | 0.18159 | 0.17899 | 1,767 (76.2%) |
+
+SP was favored in every scored case, so those accuracy rates equal the always-SP baseline. This is a retrospective comparison of estimated probabilities.
+
+Run `node scripts/score-v2-panel-type.cjs 2026-05-01 2026-12-01` to replay the shipping model against the tracked snapshot.
 
 ## Verification
 
