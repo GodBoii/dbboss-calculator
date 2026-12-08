@@ -119,10 +119,10 @@ def fit_panels(
     return scores, fits, final_weights
 
 
-def evaluate(
+def candidate_picks(
     events: list[Event], panels: list[str], prior: np.ndarray, distributions: dict[str, np.ndarray], mode: str,
     available: np.ndarray,
-) -> dict:
+) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     _, eligible = pick_arrays(panels, mode)
     targets = eligible[[event.panel for event in events]]
     raw = prior @ eligible
@@ -136,7 +136,14 @@ def evaluate(
         for blend in (0.25, 0.5, 1):
             selected = ((1 - blend) * raw + blend * calibrated).argmax(axis=1)
             candidates[f"{name}/blend-{blend:g}"] = np.where((selected == direct_choice) | ~available, baseline, selected)
-    return compare(events, targets, baseline, candidates)
+    return targets, baseline, candidates
+
+
+def evaluate(
+    events: list[Event], panels: list[str], prior: np.ndarray, distributions: dict[str, np.ndarray], mode: str,
+    available: np.ndarray,
+) -> dict:
+    return compare(events, *candidate_picks(events, panels, prior, distributions, mode, available))
 
 
 def evaluate_absent_consensus(
