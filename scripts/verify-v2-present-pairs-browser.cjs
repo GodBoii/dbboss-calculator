@@ -27,12 +27,18 @@ const charts = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => {
   return [name, rows]
 }))
 const histories = Object.fromEntries(Object.entries(charts).map(([name, rows]) => [name, normalizeRecords(rows, name, now.getTime())]))
-const before = buildCombinedAnalysis(market, histories[market], histories, now, null, null, { includeDigitProbabilities: true })
-const after = buildCombinedAnalysis(market, histories[market], histories, now, null, '550')
+const before = buildCombinedAnalysis(market, histories[market], histories, now, null, null, {
+  includeDigitProbabilities: true, includePanelTypeForecast: true,
+})
+const after = buildCombinedAnalysis(market, histories[market], histories, now, null, '550', { includePanelTypeForecast: true })
 assert(before.status === 'ready' && after.status === 'ready')
 const single = predictPanelOpenDigit(market, target, histories, before.open.appearanceProbabilities)
 assert.notEqual(single, null, 'Browser fixture must exercise the new Open panel model')
 const singleDigits = [single, bestAppearanceDigit(before.close.appearanceProbabilities)]
+const oddsText = ({ dpProbability }) => {
+  const dp = Math.round(dpProbability * 1000)
+  return `SP ${((1000 - dp) / 10).toFixed(1)}% · DP ${(dp / 10).toFixed(1)}%`
+}
 
 async function check(browser, viewport) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' })
@@ -53,6 +59,13 @@ async function check(browser, viewport) {
     await page.locator('#market-kalyan').click()
     await page.locator('#btn-analyze').click()
     await page.getByText('Top 10 Open panels - V2 combined', { exact: true }).waitFor({ timeout: 60000 })
+    const forecast = page.getByRole('region', { name: 'SP or DP forecast' })
+    for (const [index, side] of ['open', 'close'].entries()) {
+      const card = forecast.locator('.kind-forecast-card').nth(index)
+      await card.getByText(oddsText(before[side].panelType), { exact: true }).waitFor()
+      await card.getByText(`${before[side].panelType.favored} favored`, { exact: true }).waitFor()
+      assert(await card.evaluate(node => node.scrollWidth <= node.clientWidth), 'Panel type forecast fits its column')
+    }
     const selector = page.getByLabel('Choose digit prediction')
     await selector.selectOption('present')
     const digits = page.locator('.avoid-digit-number')
@@ -68,6 +81,15 @@ async function check(browser, viewport) {
     await page.getByPlaceholder('e.g. 368').fill('550')
     await page.waitForFunction(expected => Array.from(document.querySelectorAll('.avoid-digit-number'), node => Number(node.textContent))
       .join(',') === expected, [...after.open.presentDigits, ...after.close.presentDigits].join(','), { timeout: 60000 })
+    const closeForecast = forecast.locator('.kind-forecast-card').nth(1)
+    await closeForecast.getByText('After Open 550', { exact: true }).waitFor()
+    await closeForecast.getByText(oddsText(after.close.panelType), { exact: true }).waitFor()
+    if (process.env.FORECAST_SCREENSHOT_DIR) {
+      await forecast.screenshot({ path: `${process.env.FORECAST_SCREENSHOT_DIR}/panel-type-${viewport.width}.png` })
+    }
+    await page.locator('.analysis-settings summary').click()
+    await page.locator('#analysis-v1').click()
+    await forecast.waitFor({ state: 'hidden' })
     assert.deepEqual(errors, [])
   } finally {
     await context.close()
@@ -122,7 +144,7 @@ async function main() {
     await check(browser, { width: 390, height: 844 })
     await check(browser, { width: 1366, height: 900 })
     await checkNewAbsence(browser)
-    console.log('V2 pair, single-digit, and calibrated Open absence picks verified in Chrome')
+    console.log('V2 panel type, digit pairs, single-digit and calibrated Open absence forecasts verified in Chrome')
   } finally {
     await browser.close()
   }
