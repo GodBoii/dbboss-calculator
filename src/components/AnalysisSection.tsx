@@ -543,6 +543,36 @@ export default function AnalysisSection() {
       )}
       {result && loadingState === "done" && (analysisVersion === "v1" || combined) && (
         <>
+          {combined?.open.panelType && combined.close.panelType && (
+            <section className="glass-panel" aria-labelledby="panel-type-title">
+              <h3 className="section-title" id="panel-type-title">SP or DP forecast</h3>
+              <div className="confidence-strip kind-forecast-strip" aria-live="polite">
+                {(["open", "close"] as const).map(side => {
+                  const forecast = combined[side].panelType
+                  if (!forecast) return null
+                  const dp = Math.round(forecast.dpProbability * 1000)
+                  return (
+                    <div className="kind-forecast-card" key={side}>
+                      <div className="kind-forecast-head">
+                        <span className="kind-forecast-label">{side === "open" ? "Open" : "Close"}</span>
+                        {!combinedState.pending && (
+                          <span className="kind-forecast-pill">{forecast.favored} favored</span>
+                        )}
+                      </div>
+                      <p className="kind-forecast-label">
+                        {combinedState.pending ? "Updating forecast…" : `SP ${((1000 - dp) / 10).toFixed(1)}% · DP ${(dp / 10).toFixed(1)}%`}
+                      </p>
+                      {side === "close" && !combinedState.pending && combined.prediction.declaredOpenPanel && (
+                        <p className="digit-panel-summary">After Open {combined.prediction.declaredOpenPanel}</p>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+              <p className="digit-panel-summary">Odds are conditional on a single or double panel.</p>
+            </section>
+          )}
+
           {(verifiedDpCalls.open || verifiedDpCalls.close) && (
             <div className="confidence-strip kind-forecast-strip glass-panel">
               {verifiedDpCalls.open && (
