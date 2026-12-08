@@ -116,6 +116,14 @@ Two further Close tests used 5,129 matched panels. The probability blend rewarde
 
 The pre-Open one-digit challenger also lost eight on the separate May–August validation block. The SP/DP odds shifted which types of panels carried probability without producing a repeatable digit improvement. [Brier blend results](digit-close-brier.json) · [SP/DP digit results](digit-panel-type-digits.json)
 
+### Separate signals by peer market
+
+The confirmed-Open Close replay learned separate digit effects for each available peer market and side. It used the fixed V2 pool, excluded the target market's own Close and peers scheduled at or after the forecast cutoff, and required at least one peer scheduled during the target market's Open-to-Close interval. This left 3,702 eligible panels out of 5,129. A perturbation check changed the target Close and cutoff or later peers and confirmed that the features stayed the same. Chart dates and schedule times establish the replay window. Actual posting times can differ.
+
+The two-present Close challenger gained 7, 9, and 16 hits over 7, 30, and 90 days, then lost seven over 180 days and 15 on validation. A market-specific route selected only when it gained in both January–February and March–April, with at least ten changed picks in each half. That screen selected seven markets for two-present, seven for two-absent, and three for one-present. Its 180-day changes were −13, −57, and −5 hits respectively. [Named peer and market-route results](digit-close-named-peers.json)
+
+At 17:25 IST, five frozen Open outcomes were scorable. The released absence rule had four hits versus five for its control. The released present-pair rule had zero versus one on Open and tied at one on Close. The seven evening one-digit comparisons were still pending.
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
