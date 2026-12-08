@@ -77,6 +77,19 @@ A separate agreement screen required the direct absence model's proposed pair to
 
 The full-Open replay scored 5,129 matched Close outcomes. For the two pair modes, it used the current V2 adjusted picks as the control. The one-digit control stayed on V2's before-Open path, which matches what the app displays. The test compared blends of before- and after-Open probabilities and estimated how historical Close frequencies change with the declared Open panel. Every selected override lost hits in at least one requested window. [Confirmed Open results](digit-known-open-results.json)
 
+## V2 two-absent Open update in 1.0.51
+
+The new rule corrects each Open digit's estimated appearance from observed minus forecast presence over the preceding 365 days. Each market's correction is shrunk toward the pooled Open correction. V2 subtracts half of each digit's correction from the joint absence score and keeps the existing choice when the top raw pair stays the same. The released offsets use only data before November 27. Both Close phases retain their existing absence picks.
+
+| Calendar window | Open previous → updated | Open and Close previous → updated |
+| --- | ---: | ---: |
+| Last 7 days | 38 → 41 out of 86 | 85 → 88 out of 172 |
+| Last 30 days | 158 → 161 out of 304 | 317 → 320 out of 608 |
+| Last 90 days | 527 → 545 out of 1,025 | 1,046 → 1,064 out of 2,050 |
+| Last 180 days | 1,095 → 1,126 out of 2,115 | 2,152 → 2,183 out of 4,230 |
+
+Open gained four hits on validation and 20 on the holdout. On December 7 the full-day absence count rose from 12 to 13 out of 28. TypeScript reproduced all 130 held-out Open picks from the final Python fit. The longer uncertainty intervals are mixed. Fourteen Open comparisons were frozen before December 8 outcomes. [Open residual backtest](digit-absence-residuals.json) · [Forward registry](digit-absence-production-forward.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
