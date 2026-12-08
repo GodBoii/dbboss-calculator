@@ -9,6 +9,7 @@ const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 const { MARKET_TIMINGS } = require('../src/lib/market-schedule.ts')
 const { predictPanelOpenDigit } = require('../src/lib/one-digit-open-panel.ts')
 const { bestAppearanceDigit } = require('../src/lib/one-digit-open.ts')
+const { calculateSutta } = require('../src/lib/predictor/panel-utils.ts')
 
 const target = '2026-12-01'
 const market = 'Kalyan'
@@ -73,12 +74,55 @@ async function check(browser, viewport) {
   }
 }
 
+async function checkNewAbsence(browser) {
+  const targetDate = '2026-12-08'
+  const captureTime = new Date(`${targetDate}T10:00:00+05:30`)
+  const registry = require('../backtest_reports/2026-12-08/digit-absence-production-forward.json')
+  const frozen = registry.forecasts.find(row => row.market === 'Time Bazar')
+  assert.notDeepEqual(frozen.v2, frozen.challenger)
+  const archive = JSON.parse(gunzipSync(readFileSync('backtest_reports/2026-12-08/digit-charts-through-dec07.json.gz'))).charts
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  const payload = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, archive[name].map(([date, opened, closed]) => {
+    const week = new Date(`${date}T00:00:00Z`)
+    const weekday = week.getUTCDay()
+    week.setUTCDate(week.getUTCDate() - (weekday + 6) % 7)
+    const openSutta = calculateSutta(opened), closeSutta = calculateSutta(closed)
+    return { id: `${name}|${date}`, market: name, day: weekdays[weekday], dateRangeEnd: date,
+      dateRangeStart: week.toISOString().slice(0, 10).split('-').reverse().join('/'),
+      openPanel: opened, closePanel: closed, openSutta, closeSutta, jodi: `${openSutta}${closeSutta}` }
+  })]))
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+  try {
+    const page = await context.newPage()
+    await page.clock.install({ time: captureTime })
+    await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({ json: { data: [] } }))
+    await page.route('**/api/scrape?**', route => {
+      const name = new URL(route.request().url()).searchParams.get('market')
+      assert(payload[name], `Unexpected chart for ${name}`)
+      return route.fulfill({ json: { panels: payload[name], scrapedAt: captureTime.toISOString() } })
+    })
+    await page.goto(process.env.TEST_URL || 'http://localhost:3128')
+    await page.locator('#tab-analysis').click()
+    await page.getByRole('button', { name: 'Day', exact: true }).click()
+    await page.locator('#market-time-bazar').click()
+    await page.locator('#btn-analyze').click()
+    await page.getByText('Top 10 Open panels - V2 combined', { exact: true }).waitFor({ timeout: 60000 })
+    await page.getByLabel('Choose digit prediction').selectOption('absent')
+    const open = page.locator('.avoid-digit-column').first().locator('.avoid-digit-number')
+    await open.nth(1).waitFor()
+    assert.deepEqual((await open.allTextContents()).map(Number), frozen.challenger)
+  } finally {
+    await context.close()
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL || 'chrome' })
   try {
     await check(browser, { width: 390, height: 844 })
     await check(browser, { width: 1366, height: 900 })
-    console.log('V2 pair and single-digit picks verified at mobile and desktop sizes')
+    await checkNewAbsence(browser)
+    console.log('V2 pair, single-digit, and calibrated Open absence picks verified in Chrome')
   } finally {
     await browser.close()
   }
