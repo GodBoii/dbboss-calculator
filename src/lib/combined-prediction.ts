@@ -24,6 +24,7 @@ import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-fre
 import { COMBINED_PANEL_SHORTLIST_COUNT } from "./prediction-contract"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { buildImprovedSuttas, IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
+import { buildPanelTypeForecaster, combinedDpMass, type PanelTypeForecast } from "./combined-panel-type"
 
 export type AnalysisVersion = "v1" | "v2"
 const LEGAL = new Set(ALL_PANELS)
@@ -50,6 +51,7 @@ export interface CombinedSide {
   /** Uncapped research inputs in ALL_PANELS order. */
   panelProbabilities?: number[]
   absentDigits: number[]
+  panelType?: PanelTypeForecast
 }
 
 function buildLegacyPanelShortlist(side: CombinedSide): string[] {
@@ -130,7 +132,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -189,6 +191,9 @@ export function buildCombinedAnalysis(
   const pooledClose = options.panelPolicy !== "baseline" && declaredSutta === null
     ? weekdayPanelCounts(market, priorMarkets, target)?.close : undefined
   const pooledPresent = buildPooledPresentDigits(market, priorMarkets, target)
+  const panelTypeForecast = options.includePanelTypeForecast
+    ? buildPanelTypeForecaster(priorMarkets, target, baseResult.analysisDayName, declaredPanel)
+    : null
 
   function buildSide(channel: CombinedChannel): CombinedSide {
     const side = channel === "open" ? "open" : "close"
@@ -293,6 +298,7 @@ export function buildCombinedAnalysis(
           full.reduce((total, probability, index) => total + (DIGITS[index].includes(digit) ? probability : 0), 0)),
       } : {}),
       absentDigits,
+      ...(panelTypeForecast ? { panelType: panelTypeForecast(side, combinedDpMass(full)) } : {}),
     }
   }
   const open = buildSide("open")
