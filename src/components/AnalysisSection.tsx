@@ -31,7 +31,9 @@ import { formatRandomBetForCopy } from "@/lib/bet-copy-format"
 import { HistorySyncError, loadAnalysisHistory } from "@/lib/analysis-history"
 import type { MarketResultAvailability } from "@/lib/result-availability"
 import { DAY_MARKETS, NIGHT_MARKETS, POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
-import { indiaHour, indiaISODate } from "@/lib/india-time"
+import { indiaHour, indiaISODate, indiaNoon } from "@/lib/india-time"
+import { completedDrawOn, historyBeforeDraw, isPreOpenRun, readDailyPicks, saveDailyPicks } from "@/lib/analysis-draw"
+import { nextExpectedMarketDate } from "@/lib/market-history-freshness"
 import { canonicalPanel } from "@/lib/predictor/panel-utils"
 import { improveJodiClosePicks } from "@/lib/predictor/jodi-close-picks"
 import { useAnalysisMetrics } from "@/hooks/useAnalysisMetrics"
@@ -141,6 +143,7 @@ function PresentDigitColumn({
 // ─── Component ────────────────────────────────────────────────────────────────
 type Session = "day" | "night"
 type DigitPanelMode = "present" | "absent" | "single"
+const drawDateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })
 
 export default function AnalysisSection() {
   const verifiedDpCalls = getVerifiedDpCalls()
@@ -168,15 +171,39 @@ export default function AnalysisSection() {
   const [openSuttaInput, setOpenSuttaInput] = useState<number | null>(null)
   const [openPanelInput, setOpenPanelInput] = useState("")
   const [baseJodiResult, setJodiResult] = useState<JodiAnalysis | null>(null)
-  const [cachedRecords, setCachedRecords] = useState<PanelRecord[]>([])
-  const [allMarketsRecords, setAllMarketsRecords] = useState<Record<string, PanelRecord[]>>({})
-  const getBaseResult = useCallback(() => analysisInput
-    ? analyzeMarket(analysisInput.market, cachedRecords, allMarketsRecords, new Date(analysisInput.analysisDateISO), { useMarketCalendar: true })
-    : null, [analysisInput, cachedRecords, allMarketsRecords])
+  const [loadedHistories, setLoadedHistories] = useState<Record<string, PanelRecord[]>>({})
+  const [today, setToday] = useState(() => indiaISODate())
+  const [completedSelection, setCompletedSelection] = useState<string | null>(null)
+  const [dailyPicks, setDailyPicks] = useState<Record<AnalysisVersion, Awaited<ReturnType<typeof readDailyPicks>>> | null>(null)
+  useEffect(() => {
+    const nextMidnight = Date.parse(`${today}T00:00:00+05:30`) + 86_400_000
+    const timer = window.setTimeout(() => setToday(indiaISODate()), Math.max(0, nextMidnight - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [today])
+  const marketHistory = useMemo(() => loadedHistories[selectedMarket] ?? [], [loadedHistories, selectedMarket])
+  const completedDraw = analysisInput ? completedDrawOn(marketHistory, today) : null
+  const completedDate = completedDraw && completedSelection === today ? today : null
+  const savedPicks = completedDate ? dailyPicks?.[analysisVersion] : null
+  const savedV1 = savedPicks?.version === "v1" ? savedPicks : null
+  const savedV2 = savedPicks?.version === "v2" ? savedPicks : null
+  const allMarketsRecords = useMemo(() => completedDate ? historyBeforeDraw(loadedHistories, completedDate) : loadedHistories,
+    [loadedHistories, completedDate])
+  const cachedRecords = useMemo(() => allMarketsRecords[selectedMarket] ?? [], [allMarketsRecords, selectedMarket])
+  const predictionInput = useMemo(() => completedDate && analysisInput
+    ? { market: analysisInput.market, analysisDateISO: indiaNoon(completedDate).toISOString(), replay: true }
+    : analysisInput && { ...analysisInput, replay: false }, [completedDate, analysisInput])
+  const getBaseResult = useCallback(() => savedV1?.prediction ?? (predictionInput
+    ? analyzeMarket(predictionInput.market, cachedRecords, allMarketsRecords, new Date(predictionInput.analysisDateISO), {
+        useMarketCalendar: !predictionInput.replay,
+      })
+    : null), [savedV1, predictionInput, cachedRecords, allMarketsRecords])
   const baseResult = useMemo(() => analysisVersion === "v1" ? getBaseResult() : null, [analysisVersion, getBaseResult])
-  const combinedState = useCombinedAnalysis(analysisVersion, analysisInput, cachedRecords, allMarketsRecords,
-    openSuttaInput, openPanelInput.length === 3 ? openPanelInput : null, copyCount, digitPanelMode === "single")
-  const combined = combinedState.analysis?.status === "ready" ? combinedState.analysis : null
+  const combinedState = useCombinedAnalysis(analysisVersion, predictionInput, cachedRecords, allMarketsRecords,
+    completedDate ? null : openSuttaInput, !completedDate && openPanelInput.length === 3 ? openPanelInput : null, copyCount,
+    digitPanelMode === "single" && !savedV2?.digits)
+  const combined = savedV2?.analysis ?? (combinedState.analysis?.status === "ready" ? combinedState.analysis : null)
+  const updatingCombined = combinedState.pending && !savedV2
+  const digitPicks = savedV2?.digits ?? combinedState.digits
   const result = analysisVersion === "v2" && combined ? combined.prediction : baseResult
   const v1Metrics = useAnalysisMetrics(analysisVersion, baseResult, cachedRecords, allMarketsRecords, copyCount)
   const backtestReport = analysisVersion === "v2" ? combinedState.backtest : v1Metrics.backtest
@@ -237,6 +264,7 @@ export default function AnalysisSection() {
   const fetchAndAnalyze = useCallback(
     async (forceRefresh = false) => {
       const asOf = new Date()
+      setToday(indiaISODate(asOf))
       requestRef.current?.abort()
       const controller = new AbortController()
       requestRef.current = controller
@@ -245,9 +273,10 @@ export default function AnalysisSection() {
       setLoadingState("fetching")
       setErrorMsg("")
       setAnalysisInput(null)
+      setCompletedSelection(null)
+      setDailyPicks(null)
       setJodiResult(null)
-      setCachedRecords([])
-      setAllMarketsRecords({})
+      setLoadedHistories({})
       setActiveTab("picks")
       setPicksSubTab("open")
       setOpenSuttaInput(null)
@@ -258,11 +287,16 @@ export default function AnalysisSection() {
         if (requestRef.current !== controller) return
         const allMarketsRecords = snapshot.histories
         const records = allMarketsRecords[selectedMarket]
+        if (!records.length) throw new Error("Not enough data to generate predictions.")
+        const runDate = indiaISODate(asOf)
+        if (completedDrawOn(records, runDate)) {
+          const [v1, v2] = await Promise.all([readDailyPicks(selectedMarket, runDate, "v1"), readDailyPicks(selectedMarket, runDate, "v2")])
+          if (requestRef.current !== controller || controller.signal.aborted) return
+          setDailyPicks({ v1, v2 })
+        }
         setHistoryNotice(snapshot.notice)
         setMarketAvailability(snapshot.availability)
-        setCachedRecords(records)
-        setAllMarketsRecords(allMarketsRecords)
-        if (!records.length) throw new Error("Not enough data to generate predictions.")
+        setLoadedHistories(allMarketsRecords)
         setAnalysisInput({ market: selectedMarket, analysisDateISO: asOf.toISOString() })
         setMarketPickerExpanded(false)
         setLoadingState("done")
@@ -312,7 +346,8 @@ export default function AnalysisSection() {
     setMarketAvailability([])
     setSelectedMarket(s === "day" ? "Kalyan" : "Main Bazar")
     setAnalysisInput(null)
-    setCachedRecords([])
+    setLoadedHistories({})
+    setCompletedSelection(null)
     setJodiResult(null)
     setActiveTab("picks")
     setPicksSubTab("open")
@@ -324,7 +359,7 @@ export default function AnalysisSection() {
   const isBusy = loadingState === "fetching" || (combinedState.pending && !combined)
   const usesSharedDefaults = !POOLED_ANALYSIS_MARKETS.includes(selectedMarket)
   const openSuttaRanking = useMemo(
-    () => analysisVersion === "v2" ? combined ? suttaRanking(combined.open, copyCount) : [] : result
+    () => savedV1?.openSuttas ?? (analysisVersion === "v2" ? combined ? suttaRanking(combined.open, copyCount) : [] : result
       ? buildOpenSuttaRanking(
           result.openPicks,
           result.openSuttaDroughts,
@@ -333,11 +368,11 @@ export default function AnalysisSection() {
           new Date(result.analysisDateISO),
           allMarketsRecords,
         )
-      : [],
-    [analysisVersion, combined, copyCount, result, cachedRecords, selectedMarket, allMarketsRecords],
+      : []),
+    [savedV1, analysisVersion, combined, copyCount, result, cachedRecords, selectedMarket, allMarketsRecords],
   )
   const closeSuttaRanking = useMemo(
-    () => analysisVersion === "v2" ? combined ? suttaRanking(combined.close, copyCount) : [] : result
+    () => savedV1?.closeSuttas ?? (analysisVersion === "v2" ? combined ? suttaRanking(combined.close, copyCount) : [] : result
       ? buildCloseSuttaRanking(
           jodiResult?.adjustedClosePicks ?? result.closePicks,
           result.closeSuttaDroughts,
@@ -347,8 +382,8 @@ export default function AnalysisSection() {
           allMarketsRecords,
           new Date(openSuttaInput === null ? result.analysisDateISO : result.analysisAsOfISO ?? result.analysisDateISO),
         )
-      : [],
-    [analysisVersion, combined, copyCount, result, jodiResult, cachedRecords, selectedMarket, openSuttaInput, allMarketsRecords],
+      : []),
+    [savedV1, analysisVersion, combined, copyCount, result, jodiResult, cachedRecords, selectedMarket, openSuttaInput, allMarketsRecords],
   )
   const openCopySuttas = useMemo(() => openSuttaRanking.slice(0, copyCount), [openSuttaRanking, copyCount])
   const closeCopySuttas = useMemo(() => closeSuttaRanking.slice(0, copyCount), [closeSuttaRanking, copyCount])
@@ -357,23 +392,36 @@ export default function AnalysisSection() {
     [openCopySuttas, closeCopySuttas],
   )
   const absentDigitsPrediction = useMemo(
-    () => analysisVersion === "v1" && result
+    () => savedV1 ? savedV1.absent : analysisVersion === "v1" && result
       ? buildAbsentDigitsPredictionFromPanels(
           selectedMarket,
           cachedRecords,
           new Date(result.analysisDateISO),
         )
       : null,
-    [analysisVersion, result, selectedMarket, cachedRecords],
+    [savedV1, analysisVersion, result, selectedMarket, cachedRecords],
   )
   const presentDigitsPrediction = useMemo(
-    () => analysisVersion === "v1" && result
+    () => savedV1 ? savedV1.present : analysisVersion === "v1" && result
       ? buildPresentDigitsPredictionFromPanels(
           selectedMarket, cachedRecords, new Date(result.analysisDateISO),
         )
       : null,
-    [analysisVersion, result, selectedMarket, cachedRecords],
+    [savedV1, analysisVersion, result, selectedMarket, cachedRecords],
   )
+  useEffect(() => {
+    if (!analysisInput || completedDate || !result || result.declaredOpenPanel || openSuttaInput !== null ||
+      loadingState !== "done" || (analysisVersion === "v2" && combinedState.pending)) return
+    const date = indiaISODate(new Date(result.analysisDateISO))
+    if (!isPreOpenRun(result.market, date, new Date(analysisInput.analysisDateISO))) return
+    if (analysisVersion === "v2" && combined?.knownOpenSutta === null) {
+      void saveDailyPicks(result.market, date, analysisInput.analysisDateISO, { version: "v2", analysis: combined, digits: digitPicks })
+    } else if (analysisVersion === "v1") {
+      void saveDailyPicks(result.market, date, analysisInput.analysisDateISO, { version: "v1", prediction: result, openSuttas: openSuttaRanking,
+        closeSuttas: closeSuttaRanking, present: presentDigitsPrediction, absent: absentDigitsPrediction })
+    }
+  }, [analysisInput, completedDate, result, openSuttaInput, loadingState, analysisVersion, combinedState.pending,
+    combined, digitPicks, openSuttaRanking, closeSuttaRanking, presentDigitsPrediction, absentDigitsPrediction])
   const displayedDigitMode = analysisVersion === "v1" && digitPanelMode === "single" ? "present" : digitPanelMode
   const suttaModelLabel = analysisVersion === "v2"
     ? (copyCount === IMPROVED_SUTTA_COUNT && combined?.open.topFiveSuttas ? "V2 Top 5 blend" : "V2 combined")
@@ -447,7 +495,8 @@ export default function AnalysisSection() {
                   setHistoryNotice("")
                   setMarketAvailability([])
                   setAnalysisInput(null)
-                  setCachedRecords([])
+                  setLoadedHistories({})
+                  setCompletedSelection(null)
                   setJodiResult(null)
                   setActiveTab("picks")
                   setPicksSubTab("open")
@@ -459,6 +508,31 @@ export default function AnalysisSection() {
             ))}
           </div>
         </div>
+
+        {completedDraw && (
+          <div className="analysis-draw-picker">
+            <label htmlFor="analysis-draw-date">Prediction date</label>
+            <select id="analysis-draw-date" className="digit-panel-select" value={completedDate ? "completed" : "next"}
+              onChange={event => {
+                setCompletedSelection(event.target.value === "completed" ? today : null)
+                setOpenSuttaInput(null)
+                setOpenPanelInput("")
+                setJodiResult(null)
+                setCopyingKey(null)
+                setActiveTab("picks")
+                setPicksSubTab("open")
+              }}
+            >
+              <option value="next">{drawDateLabel.format(indiaNoon(nextExpectedMarketDate(marketHistory, today, true)))} · Next draw</option>
+              <option value="completed">{drawDateLabel.format(indiaNoon(today))} · Completed draw</option>
+            </select>
+            {completedDate && (
+              <p role="status">
+                {savedPicks ? "Saved pre-Open picks" : "Replayed pre-Open picks"} · Actual Open {completedDraw.openPanel} · Close {completedDraw.closePanel}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="action-row">
           <button
@@ -555,14 +629,14 @@ export default function AnalysisSection() {
                     <div className="kind-forecast-card" key={side}>
                       <div className="kind-forecast-head">
                         <span className="kind-forecast-label">{side === "open" ? "Open" : "Close"}</span>
-                        {!combinedState.pending && (
+                        {!updatingCombined && (
                           <span className="kind-forecast-pill">{forecast.favored} favored</span>
                         )}
                       </div>
                       <p className="kind-forecast-label">
-                        {combinedState.pending ? "Updating forecast…" : `SP ${((1000 - dp) / 10).toFixed(1)}% · DP ${(dp / 10).toFixed(1)}%`}
+                        {updatingCombined ? "Updating forecast…" : `SP ${((1000 - dp) / 10).toFixed(1)}% · DP ${(dp / 10).toFixed(1)}%`}
                       </p>
-                      {side === "close" && !combinedState.pending && combined.prediction.declaredOpenPanel && (
+                      {side === "close" && !updatingCombined && combined.prediction.declaredOpenPanel && (
                         <p className="digit-panel-summary">After Open {combined.prediction.declaredOpenPanel}</p>
                       )}
                     </div>
@@ -680,7 +754,7 @@ export default function AnalysisSection() {
               </button>
 
               {suttaCopyExpanded && (
-                <div className="sutta-map-tools" inert={analysisVersion === "v2" && combinedState.pending ? true : undefined}>
+                <div className="sutta-map-tools" inert={analysisVersion === "v2" && updatingCombined ? true : undefined}>
                   <BetCopyDesk
                     copyCount={copyCount}
                     onCopyCountChange={setCopyCount}
@@ -719,9 +793,10 @@ export default function AnalysisSection() {
                   <>{(["open", "close"] as const).map((side) => <div className="avoid-digit-column" key={side}>
                     <div className="avoid-digit-column-head"><span className="avoid-digit-label">{side === "open" ? "Open" : "Close"}</span></div>
                     <div className="avoid-digit-row">{(displayedDigitMode === "single"
-                      ? combinedState.digits ? [combinedState.digits[side]] : []
+                      ? digitPicks ? [digitPicks[side]] : []
                       : displayedDigitMode === "present" ? combined[side].presentDigits : combined[side].absentDigits).map((digit) => <div key={digit} className="avoid-digit-chip"><span className="avoid-digit-number">{digit}</span></div>)}</div>
-                    {displayedDigitMode === "single" && !combinedState.digits && <p className="avoid-digit-status" role="status">{combinedState.digitError ?? "Calculating one-digit pick…"}</p>}
+                    {displayedDigitMode === "single" && !digitPicks && <p className="avoid-digit-status" role="status">{combinedState.digitError ?? "Calculating one-digit pick…"}</p>}
+                    {displayedDigitMode === "single" && savedV2 && !savedV2.digits && digitPicks && <p className="avoid-digit-status">Replayed</p>}
                   </div>)}</>
                 ) : displayedDigitMode === "present" ? (
                   <>
@@ -738,7 +813,7 @@ export default function AnalysisSection() {
             </div>
           </div>
 
-          <details className="glass-panel analysis-disclosure analysis-open-result">
+          {!completedDate && <details className="glass-panel analysis-disclosure analysis-open-result">
             <summary>Enter Open result{openSuttaInput !== null && <span> Sutta {openSuttaInput}</span>}</summary>
 
             <div style={{ marginBottom: "12px" }}>
@@ -803,7 +878,7 @@ export default function AnalysisSection() {
                 Close and Jodi predictions updated
               </p>
             )}
-          </details>
+          </details>}
 
           <details className="analysis-disclosure analysis-method">
             <summary>Model details</summary>
@@ -838,7 +913,7 @@ export default function AnalysisSection() {
               <ConfidenceBadge label="Jodi" panelHits={backtestReport?.jodi.panelTop10} panelDraws={backtestReport?.jodi.n} panelLabel="Close after Open Top 10" liveSuttaAcc={displayedJodiAccuracy?.accuracy} liveSuttaLabel={`7d Top ${copyCount}`} />
             </div>}
             {analysisVersion === "v2" && combined && <p className="analysis-version-description" role="status">
-              Target date {combined.targetDate}{combinedState.pending ? " · Updating V2…" : !combinedState.accuracy && !combinedState.error ? " · Backtesting V2…" : ""}
+              Target date {combined.targetDate}{updatingCombined ? " · Updating V2…" : !combinedState.accuracy && !combinedState.error ? " · Backtesting V2…" : ""}
               {combinedState.error ? ` · ${combinedState.error}` : ""}
             </p>}
 
@@ -959,7 +1034,7 @@ export default function AnalysisSection() {
             panelAccuracy={analysisVersion === "v2" ? combinedState.accuracy?.panelShortlist40 : undefined}
             specialistAccuracy={analysisVersion === "v2" ? combinedState.accuracy?.specialistAccuracy : undefined}
             analysisVersion={analysisVersion}
-            updatingCombined={analysisVersion === "v2" && combinedState.pending}
+            updatingCombined={analysisVersion === "v2" && updatingCombined}
             result={result}
             jodiResult={jodiResult}
             backtestReport={backtestReport}
