@@ -29,9 +29,10 @@ export interface PanelRecord {
 }
 
 const DB_NAME = 'dbboss_v2'
-const DB_VERSION = 2
+const DB_VERSION = 3
 const STORE_NAME = 'panels'
 const VERIFICATION_STORE = 'historyVerification'
+const DAILY_PICKS_STORE = 'dailyPicks'
 
 export interface MarketHistorySnapshot {
   records: PanelRecord[]
@@ -59,7 +60,8 @@ function openDB(): Promise<IDBDatabase> {
         store.createIndex('market', 'market', { unique: false })
         store.createIndex('savedAt', 'savedAt', { unique: false })
       }
-      db.createObjectStore(VERIFICATION_STORE)
+      if (!db.objectStoreNames.contains(VERIFICATION_STORE)) db.createObjectStore(VERIFICATION_STORE)
+      db.createObjectStore(DAILY_PICKS_STORE)
     }
 
     request.onsuccess = () => {
@@ -72,6 +74,30 @@ function openDB(): Promise<IDBDatabase> {
   })
 
   return dbPromise
+}
+
+export async function getDailyPrediction(key: string): Promise<unknown> {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DAILY_PICKS_STORE, 'readonly')
+    const request = tx.objectStore(DAILY_PICKS_STORE).get(key)
+    tx.oncomplete = () => resolve(request.result)
+    tx.onabort = () => reject(tx.error)
+  })
+}
+
+export async function putDailyPrediction(key: string, entry: { requestedAt: string; date: string; picks: unknown }): Promise<void> {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DAILY_PICKS_STORE, 'readwrite')
+    const store = tx.objectStore(DAILY_PICKS_STORE)
+    const previous = store.get(key)
+    previous.onsuccess = () => {
+      if (!previous.result || previous.result.requestedAt <= entry.requestedAt) store.put(entry, key)
+    }
+    tx.oncomplete = () => resolve()
+    tx.onabort = () => reject(tx.error)
+  })
 }
 
 const DAY_OFFSETS: Record<string, number> = {
