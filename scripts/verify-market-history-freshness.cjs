@@ -18,6 +18,7 @@ require.extensions['.ts'] = function registerTs(module, filename) {
 
 const { analysisMarketDate, getMarketHistoryStatus, isMarketHistoryFresh, nextExpectedMarketDate } = require(path.join(__dirname, '..', 'src', 'lib', 'market-history-freshness.ts'))
 const { boardReportsChange, parseResultBoard } = require(path.join(__dirname, '..', 'src', 'lib', 'result-availability.ts'))
+const { completedDrawOn, historyBeforeDraw, isPreOpenRun } = require(path.join(__dirname, '..', 'src', 'lib', 'analysis-draw.ts'))
 
 function record(date, market, openPanel, closePanel, savedAt) {
   const [year, month, day] = date.split('-')
@@ -103,5 +104,26 @@ mainBazar[mainBazar.length - 1].closePanel = '124'
 assert.equal(analysisMarketDate('Main Bazar', midnight, mainBazar),'2026-09-29')
 assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', midnight), true)
 assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', new Date('2026-09-28T20:00:00Z')), true)
+
+const drawDate = '2026-12-09'
+const previousMadhur = record('2026-12-08', 'Madhur Day', '123', '124', savedAt)
+const madhurOpen = record(drawDate, 'Madhur Day', '789', '', savedAt)
+const madhurComplete = { ...madhurOpen, closePanel: '145' }
+const previousSridevi = record('2026-12-08', 'Sridevi', '130', '140', savedAt)
+const nextSridevi = record('2026-12-10', 'Sridevi', '234', '456', savedAt)
+const sameDaySridevi = record(drawDate, 'Sridevi', '234', '456', savedAt)
+assert.equal(completedDrawOn([previousMadhur, madhurOpen], drawDate), null)
+assert.equal(completedDrawOn([previousMadhur, madhurComplete], drawDate), madhurComplete)
+assert.equal(nextExpectedMarketDate([previousMadhur, madhurComplete], drawDate, true), '2026-12-10')
+assert.deepEqual(historyBeforeDraw({
+  'Madhur Day': [previousMadhur, madhurComplete],
+  Sridevi: [previousSridevi, sameDaySridevi, nextSridevi],
+}, drawDate), {
+  'Madhur Day': [previousMadhur],
+  Sridevi: [previousSridevi],
+})
+assert.equal(isPreOpenRun('Madhur Day', drawDate, new Date('2026-12-09T13:29:59+05:30')), true)
+assert.equal(isPreOpenRun('Madhur Day', drawDate, new Date('2026-12-09T13:30:00+05:30')), false)
+assert.equal(isPreOpenRun('Madhur Day', drawDate, new Date('2026-12-10T00:01:00+05:30')), false)
 
 console.log('Scheduled cache freshness checks passed')
