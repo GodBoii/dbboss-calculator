@@ -97,7 +97,15 @@ async function main() {
   assert(command === 'register' && args.length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0]),
     'Use register DATE FILE [PRIOR_REGISTRY ...], score FILE [...], or parity CHARTS.gz FIXTURES.json')
   const [date, path, ...previous] = args
-  const prior = previous.flatMap(file => JSON.parse(readFileSync(file, 'utf8')).forecasts)
+  const entry = await register(date, previous.map(file => JSON.parse(readFileSync(file, 'utf8'))))
+  if (!entry) { console.log(`No verified, unregistered Close windows for ${date}`); return }
+  writeFileSync(path, `${JSON.stringify(entry, null, 2)}\n`, { flag: 'wx' })
+  console.log(`Froze ${entry.forecasts.length} confirmed-Open Close comparisons`)
+}
+
+async function register(date, entries) {
+  score(entries, {})
+  const prior = entries.flatMap(entry => entry.forecasts)
   const input = await liveInput('known', date, false, false, false, true, false, false, true)
   const forecasts = input.forecasts.filter(row => !prior.some(old => old.date === date && old.market === row.market)).map(row => {
     const { market, openPanel: open, cutoff, evidence, closeAbsence } = row
@@ -107,15 +115,14 @@ async function main() {
   const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const now = new Date()
   const ready = forecasts.filter(row => entryWindow(row.market, date, 'known', now, { openPanel: row.open }, board))
-  if (!ready.length) { console.log(`No verified, unregistered Close windows for ${date}`); return }
+  if (!ready.length) return null
   const entry = { policy, revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     capturedAt: input.capturedAt, recordedAt: now.toISOString(), forecasts: ready,
     chartDigests: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
       digest(rows.filter(([iso]) => iso < date))])) }
   score([entry], {})
-  writeFileSync(path, `${JSON.stringify(entry, null, 2)}\n`, { flag: 'wx' })
-  console.log(`Froze ${ready.length} confirmed-Open Close comparisons`)
+  return entry
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
-module.exports = { predict, score }
+module.exports = { predict, register, score }
