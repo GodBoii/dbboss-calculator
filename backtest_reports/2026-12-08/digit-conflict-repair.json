@@ -1,0 +1,828 @@
+{
+  "chartSha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "results": {
+    "open": {
+      "candidate": "keep-present-picks",
+      "selectionNetHitsAcrossModes": {
+        "keep-present-picks": -1,
+        "keep-absent-pair": -13,
+        "expected-hits/change-cost-0": -13,
+        "expected-hits/change-cost-0.02": -13,
+        "expected-hits/change-cost-0.05": -13
+      },
+      "periods": {
+        "selection": {
+          "absent": {
+            "events": 1447,
+            "baselineHits": 737,
+            "challengerHits": 736,
+            "wins": 72,
+            "losses": 73,
+            "interval": [
+              -0.015804739675616738,
+              0.014567682172499595
+            ]
+          },
+          "present": {
+            "events": 1447,
+            "baselineHits": 88,
+            "challengerHits": 88,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 1447,
+            "baselineHits": 384,
+            "challengerHits": 384,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 1447,
+            "baselineHits": 16,
+            "challengerHits": 21,
+            "wins": 5,
+            "losses": 0,
+            "interval": [
+              0.0006775067750677507,
+              0.006994114260124096
+            ]
+          }
+        },
+        "validation": {
+          "absent": {
+            "events": 1491,
+            "baselineHits": 766,
+            "challengerHits": 772,
+            "wins": 80,
+            "losses": 74,
+            "interval": [
+              -0.009174763714783112,
+              0.017318868883220463
+            ]
+          },
+          "present": {
+            "events": 1491,
+            "baselineHits": 94,
+            "challengerHits": 94,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 1491,
+            "baselineHits": 413,
+            "challengerHits": 413,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 1491,
+            "baselineHits": 26,
+            "challengerHits": 35,
+            "wins": 9,
+            "losses": 0,
+            "interval": [
+              0.002549313379574579,
+              0.010050251256281407
+            ]
+          }
+        },
+        "holdout": {
+          "absent": {
+            "events": 995,
+            "baselineHits": 526,
+            "challengerHits": 520,
+            "wins": 50,
+            "losses": 56,
+            "interval": [
+              -0.02783191112590101,
+              0.012658227848101266
+            ]
+          },
+          "present": {
+            "events": 995,
+            "baselineHits": 52,
+            "challengerHits": 52,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 995,
+            "baselineHits": 262,
+            "challengerHits": 262,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 995,
+            "baselineHits": 9,
+            "challengerHits": 13,
+            "wins": 4,
+            "losses": 0,
+            "interval": [
+              0.0010131455890134502,
+              0.007213775761575859
+            ]
+          }
+        },
+        "recent": {
+          "absent": {
+            "events": 130,
+            "baselineHits": 58,
+            "challengerHits": 56,
+            "wins": 2,
+            "losses": 4,
+            "interval": [
+              -0.06666666666666667,
+              0.0
+            ]
+          },
+          "present": {
+            "events": 130,
+            "baselineHits": 5,
+            "challengerHits": 5,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 130,
+            "baselineHits": 39,
+            "challengerHits": 39,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 130,
+            "baselineHits": 1,
+            "challengerHits": 1,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "rolling": {
+        "7": {
+          "absent": {
+            "events": 86,
+            "baselineHits": 38,
+            "challengerHits": 39,
+            "wins": 2,
+            "losses": 1,
+            "interval": [
+              0.0,
+              0.013888888888888888
+            ]
+          },
+          "present": {
+            "events": 86,
+            "baselineHits": 4,
+            "challengerHits": 4,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 86,
+            "baselineHits": 22,
+            "challengerHits": 22,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 86,
+            "baselineHits": 1,
+            "challengerHits": 1,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "30": {
+          "absent": {
+            "events": 304,
+            "baselineHits": 158,
+            "challengerHits": 154,
+            "wins": 11,
+            "losses": 15,
+            "interval": [
+              -0.024390243902439025,
+              -0.0033333333333333335
+            ]
+          },
+          "present": {
+            "events": 304,
+            "baselineHits": 20,
+            "challengerHits": 20,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 304,
+            "baselineHits": 92,
+            "challengerHits": 92,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 304,
+            "baselineHits": 4,
+            "challengerHits": 5,
+            "wins": 1,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.009009009009009009
+            ]
+          }
+        },
+        "90": {
+          "absent": {
+            "events": 1025,
+            "baselineHits": 527,
+            "challengerHits": 522,
+            "wins": 47,
+            "losses": 52,
+            "interval": [
+              -0.02561576354679803,
+              0.012621665864681513
+            ]
+          },
+          "present": {
+            "events": 1025,
+            "baselineHits": 53,
+            "challengerHits": 53,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 1025,
+            "baselineHits": 280,
+            "challengerHits": 280,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 1025,
+            "baselineHits": 10,
+            "challengerHits": 14,
+            "wins": 4,
+            "losses": 0,
+            "interval": [
+              0.000985173237233048,
+              0.007035197977574769
+            ]
+          }
+        },
+        "180": {
+          "absent": {
+            "events": 2115,
+            "baselineHits": 1095,
+            "challengerHits": 1093,
+            "wins": 111,
+            "losses": 113,
+            "interval": [
+              -0.013673285402479089,
+              0.011033183523699697
+            ]
+          },
+          "present": {
+            "events": 2115,
+            "baselineHits": 120,
+            "challengerHits": 120,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 2115,
+            "baselineHits": 596,
+            "challengerHits": 596,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 2115,
+            "baselineHits": 29,
+            "challengerHits": 39,
+            "wins": 10,
+            "losses": 0,
+            "interval": [
+              0.0022925263640531865,
+              0.0074314909428704135
+            ]
+          }
+        }
+      },
+      "conflictCoverage": {
+        "7": 21,
+        "30": 78,
+        "90": 264,
+        "180": 586
+      },
+      "lateReplayVsReleasedFits": {
+        "absent": {
+          "events": 130,
+          "baselineHits": 59,
+          "challengerHits": 60,
+          "wins": 5,
+          "losses": 4,
+          "interval": [
+            -0.06666666666666667,
+            0.07142857142857142
+          ]
+        },
+        "present": {
+          "events": 130,
+          "baselineHits": 5,
+          "challengerHits": 5,
+          "wins": 0,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "single": {
+          "events": 130,
+          "baselineHits": 42,
+          "challengerHits": 42,
+          "wins": 0,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        },
+        "allThree": {
+          "events": 130,
+          "baselineHits": 3,
+          "challengerHits": 3,
+          "wins": 0,
+          "losses": 0,
+          "interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "lateReleasedConflicts": 35
+    },
+    "confirmedOpenClose": {
+      "candidate": "expected-hits/change-cost-0",
+      "selectionNetHitsAcrossModes": {
+        "keep-present-picks": 30,
+        "keep-absent-pair": -41,
+        "expected-hits/change-cost-0": 34,
+        "expected-hits/change-cost-0.02": 34,
+        "expected-hits/change-cost-0.05": 34
+      },
+      "periods": {
+        "selection": {
+          "absent": {
+            "events": 1447,
+            "baselineHits": 704,
+            "challengerHits": 735,
+            "wins": 91,
+            "losses": 60,
+            "interval": [
+              0.006770366183143794,
+              0.03593281417421682
+            ]
+          },
+          "present": {
+            "events": 1447,
+            "baselineHits": 60,
+            "challengerHits": 60,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 1447,
+            "baselineHits": 433,
+            "challengerHits": 436,
+            "wins": 7,
+            "losses": 4,
+            "interval": [
+              -0.001978891820580475,
+              0.006032171581769437
+            ]
+          },
+          "allThree": {
+            "events": 1447,
+            "baselineHits": 15,
+            "challengerHits": 18,
+            "wins": 3,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.004491102065531856
+            ]
+          }
+        },
+        "validation": {
+          "absent": {
+            "events": 1491,
+            "baselineHits": 762,
+            "challengerHits": 767,
+            "wins": 71,
+            "losses": 66,
+            "interval": [
+              -0.01187738846243934,
+              0.018145466353558796
+            ]
+          },
+          "present": {
+            "events": 1491,
+            "baselineHits": 99,
+            "challengerHits": 99,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 1491,
+            "baselineHits": 450,
+            "challengerHits": 447,
+            "wins": 6,
+            "losses": 9,
+            "interval": [
+              -0.005844250778461305,
+              0.002556115343655277
+            ]
+          },
+          "allThree": {
+            "events": 1491,
+            "baselineHits": 17,
+            "challengerHits": 17,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "holdout": {
+          "absent": {
+            "events": 995,
+            "baselineHits": 526,
+            "challengerHits": 526,
+            "wins": 48,
+            "losses": 48,
+            "interval": [
+              -0.021436157439436474,
+              0.019455252918287938
+            ]
+          },
+          "present": {
+            "events": 995,
+            "baselineHits": 67,
+            "challengerHits": 67,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 995,
+            "baselineHits": 290,
+            "challengerHits": 289,
+            "wins": 4,
+            "losses": 5,
+            "interval": [
+              -0.005692734772431167,
+              0.004775663326521554
+            ]
+          },
+          "allThree": {
+            "events": 995,
+            "baselineHits": 15,
+            "challengerHits": 16,
+            "wins": 1,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.003195058663875257
+            ]
+          }
+        },
+        "recent": {
+          "absent": {
+            "events": 130,
+            "baselineHits": 68,
+            "challengerHits": 70,
+            "wins": 4,
+            "losses": 2,
+            "interval": [
+              0.0,
+              0.023255813953488372
+            ]
+          },
+          "present": {
+            "events": 130,
+            "baselineHits": 7,
+            "challengerHits": 7,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 130,
+            "baselineHits": 39,
+            "challengerHits": 38,
+            "wins": 0,
+            "losses": 1,
+            "interval": [
+              -0.011627906976744186,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 130,
+            "baselineHits": 2,
+            "challengerHits": 2,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "rolling": {
+        "7": {
+          "absent": {
+            "events": 86,
+            "baselineHits": 46,
+            "challengerHits": 46,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "present": {
+            "events": 86,
+            "baselineHits": 2,
+            "challengerHits": 2,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 86,
+            "baselineHits": 22,
+            "challengerHits": 21,
+            "wins": 0,
+            "losses": 1,
+            "interval": [
+              -0.013888888888888888,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 86,
+            "baselineHits": 0,
+            "challengerHits": 0,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "30": {
+          "absent": {
+            "events": 304,
+            "baselineHits": 156,
+            "challengerHits": 159,
+            "wins": 10,
+            "losses": 7,
+            "interval": [
+              0.0,
+              0.018617021276595744
+            ]
+          },
+          "present": {
+            "events": 304,
+            "baselineHits": 16,
+            "challengerHits": 16,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 304,
+            "baselineHits": 82,
+            "challengerHits": 81,
+            "wins": 1,
+            "losses": 2,
+            "interval": [
+              -0.009009009009009009,
+              0.0
+            ]
+          },
+          "allThree": {
+            "events": 304,
+            "baselineHits": 2,
+            "challengerHits": 2,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "90": {
+          "absent": {
+            "events": 1025,
+            "baselineHits": 542,
+            "challengerHits": 551,
+            "wins": 48,
+            "losses": 39,
+            "interval": [
+              -0.006481782106782107,
+              0.022965844230040187
+            ]
+          },
+          "present": {
+            "events": 1025,
+            "baselineHits": 64,
+            "challengerHits": 64,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 1025,
+            "baselineHits": 300,
+            "challengerHits": 299,
+            "wins": 4,
+            "losses": 5,
+            "interval": [
+              -0.0053285968028419185,
+              0.004578833251513663
+            ]
+          },
+          "allThree": {
+            "events": 1025,
+            "baselineHits": 14,
+            "challengerHits": 14,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "180": {
+          "absent": {
+            "events": 2115,
+            "baselineHits": 1107,
+            "challengerHits": 1107,
+            "wins": 91,
+            "losses": 91,
+            "interval": [
+              -0.012930398205634035,
+              0.01218305063761297
+            ]
+          },
+          "present": {
+            "events": 2115,
+            "baselineHits": 142,
+            "challengerHits": 142,
+            "wins": 0,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "single": {
+            "events": 2115,
+            "baselineHits": 621,
+            "challengerHits": 618,
+            "wins": 8,
+            "losses": 11,
+            "interval": [
+              -0.0046994139761167624,
+              0.0024108585614130446
+            ]
+          },
+          "allThree": {
+            "events": 2115,
+            "baselineHits": 30,
+            "challengerHits": 31,
+            "wins": 1,
+            "losses": 0,
+            "interval": [
+              0.0,
+              0.0014771230653928152
+            ]
+          }
+        }
+      },
+      "conflictCoverage": {
+        "7": 10,
+        "30": 69,
+        "90": 252,
+        "180": 557
+      }
+    }
+  }
+}
