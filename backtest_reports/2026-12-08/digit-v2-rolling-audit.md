@@ -303,6 +303,8 @@ The existing two-record forum archive does not retain digit frequencies. The new
 
 The December 10 capture finished at 09:16 IST. Nine of 28 eligible market-sides had a usable post. Three had at least three posts. Every included side was unpublished in both chart checks, and capture finished before each app cutoff. This records a prospective input and supplies no accuracy result yet. [First anonymous capture](../2026-12-10/forum-digit-early.json)
 
+At 09:18 IST, the research registry froze the three V2 picks and corresponding public-vote picks for all nine market-sides. A unique vote leader replaces the V2 choice, and a tie keeps V2. Both sides were registered before each market's Open cutoff, so Close uses the pre-Open control. There were two changed one-digit Open picks, one changed two-present Open pick, and no other changes. All nine outcomes were pending at the first score. [Public-vote comparison registry](../2026-12-10/forum-digit-forward.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
