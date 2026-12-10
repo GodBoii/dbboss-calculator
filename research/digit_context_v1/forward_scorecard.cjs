@@ -5,6 +5,7 @@ const { liveInput } = require('../../scripts/sutta-top5-live-input.cjs')
 const { score: scorePairs } = require('../../scripts/forward-digit-picks.cjs')
 const { score: scoreOpenDigit } = require('./forward_open_single.cjs')
 const { score: scoreCloseAbsence } = require('./forward_close_absence.cjs')
+const { comparison: closePresentOffset } = require('./forward_close_present_offset.cjs')
 const { score: scoreForum } = require('./forward_forum_digits.cjs')
 
 const windows = [7, 30, 90, 180]
@@ -39,8 +40,10 @@ function phaseTotals(entries, charts, type) {
     return { 'open/single': totals(scoreOpenDigit(entries, charts), rows.length,
       rows.filter(row => differs(row.old, row.live)).length) }
   }
-  if (type === 'close-absence') {
-    return { 'close/absent': totals(scoreCloseAbsence(entries, charts), rows.length,
+  if (type === 'close-absence' || type === 'close-present-offset') {
+    const mode = type === 'close-present-offset' ? 'present' : 'absent'
+    const comparison = mode === 'present' ? closePresentOffset : undefined
+    return { [`close_known/${mode}`]: totals(scoreCloseAbsence(entries, charts, comparison), rows.length,
       rows.filter(row => differs(row.baseline, row.challenger)).length) }
   }
   const mode = type === 'open-absence' ? 'absent' : 'present'
@@ -76,6 +79,7 @@ function chartCoverage(charts, end) {
 function classify(entry) {
   if (typeof entry.policy === 'string') return [entry.policy, 'forum']
   if (entry.policy?.id === 'v2-panel-one-digit-open') return [entry.policy.id, 'single']
+  if (entry.policy?.id === closePresentOffset.policy.id) return [entry.policy.id, 'close-present-offset']
   if (entry.policy?.fitSha256) return [entry.policy.id, 'close-absence']
   if (entry.rule?.id === 'v2-open-absence-residual-v1') return [entry.rule.id, 'open-absence']
   assert.equal(entry.rule?.id, 'v2-production-pool-present-pair')
