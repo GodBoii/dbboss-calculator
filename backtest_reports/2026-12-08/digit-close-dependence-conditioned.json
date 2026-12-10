@@ -1,0 +1,240 @@
+{
+  "chartSha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "panels": 5129,
+  "closeAfterOpen": true,
+  "conditionOpen": true,
+  "results": {
+    "present": {
+      "candidate": "pooled-known-open-180d/log-odds-1",
+      "selectionDeltas": {
+        "pooled-known-open-180d/log-odds-0.25": 3,
+        "pooled-known-open-180d/log-odds-0.5": 17,
+        "pooled-known-open-180d/log-odds-1": 29,
+        "market-known-open-180d/log-odds-0.25": 9,
+        "market-known-open-180d/log-odds-0.5": 17,
+        "market-known-open-180d/log-odds-1": 19,
+        "pooled-known-open-365d/log-odds-0.25": 2,
+        "pooled-known-open-365d/log-odds-0.5": 14,
+        "pooled-known-open-365d/log-odds-1": 27,
+        "market-known-open-365d/log-odds-0.25": 11,
+        "market-known-open-365d/log-odds-0.5": 17,
+        "market-known-open-365d/log-odds-1": 24,
+        "pooled-known-open-730d/log-odds-0.25": 2,
+        "pooled-known-open-730d/log-odds-0.5": 14,
+        "pooled-known-open-730d/log-odds-1": 27,
+        "market-known-open-730d/log-odds-0.25": 11,
+        "market-known-open-730d/log-odds-0.5": 17,
+        "market-known-open-730d/log-odds-1": 24
+      },
+      "periods": {
+        "selection": {
+          "events": 1447,
+          "baselineHits": 60,
+          "challengerHits": 89,
+          "wins": 74,
+          "losses": 45,
+          "interval": [
+            0.005247376311844078,
+            0.03633725820839463
+          ]
+        },
+        "validation": {
+          "events": 1491,
+          "baselineHits": 99,
+          "challengerHits": 85,
+          "wins": 61,
+          "losses": 75,
+          "interval": [
+            -0.023627086445195285,
+            0.00512470938264133
+          ]
+        },
+        "holdout": {
+          "events": 995,
+          "baselineHits": 67,
+          "challengerHits": 54,
+          "wins": 36,
+          "losses": 49,
+          "interval": [
+            -0.03193644659562664,
+            0.003948667324777887
+          ]
+        },
+        "recent": {
+          "events": 130,
+          "baselineHits": 7,
+          "challengerHits": 9,
+          "wins": 6,
+          "losses": 4,
+          "interval": [
+            0.0,
+            0.03333333333333333
+          ]
+        }
+      },
+      "rolling": {
+        "7": {
+          "events": 86,
+          "baselineHits": 2,
+          "challengerHits": 4,
+          "wins": 4,
+          "losses": 2,
+          "interval": [
+            0.0,
+            0.027777777777777776
+          ]
+        },
+        "30": {
+          "events": 304,
+          "baselineHits": 16,
+          "challengerHits": 18,
+          "wins": 14,
+          "losses": 12,
+          "interval": [
+            -0.013812154696132596,
+            0.024390243902439025
+          ]
+        },
+        "90": {
+          "events": 1025,
+          "baselineHits": 64,
+          "challengerHits": 56,
+          "wins": 39,
+          "losses": 47,
+          "interval": [
+            -0.021760633036597428,
+            0.005300681929982009
+          ]
+        },
+        "180": {
+          "events": 2115,
+          "baselineHits": 142,
+          "challengerHits": 120,
+          "wins": 82,
+          "losses": 104,
+          "interval": [
+            -0.023138832997987926,
+            0.0019832417989070037
+          ]
+        }
+      },
+      "rollingNonRegression": false
+    },
+    "absent": {
+      "candidate": "market-known-open-365d/log-odds-1",
+      "selectionDeltas": {
+        "pooled-known-open-180d/log-odds-0.25": 2,
+        "pooled-known-open-180d/log-odds-0.5": 3,
+        "pooled-known-open-180d/log-odds-1": 4,
+        "market-known-open-180d/log-odds-0.25": -9,
+        "market-known-open-180d/log-odds-0.5": -10,
+        "market-known-open-180d/log-odds-1": 12,
+        "pooled-known-open-365d/log-odds-0.25": 2,
+        "pooled-known-open-365d/log-odds-0.5": 4,
+        "pooled-known-open-365d/log-odds-1": -4,
+        "market-known-open-365d/log-odds-0.25": -8,
+        "market-known-open-365d/log-odds-0.5": -15,
+        "market-known-open-365d/log-odds-1": 18,
+        "pooled-known-open-730d/log-odds-0.25": 2,
+        "pooled-known-open-730d/log-odds-0.5": 4,
+        "pooled-known-open-730d/log-odds-1": -4,
+        "market-known-open-730d/log-odds-0.25": -8,
+        "market-known-open-730d/log-odds-0.5": -15,
+        "market-known-open-730d/log-odds-1": 18
+      },
+      "periods": {
+        "selection": {
+          "events": 1447,
+          "baselineHits": 704,
+          "challengerHits": 722,
+          "wins": 214,
+          "losses": 196,
+          "interval": [
+            -0.007220347029486029,
+            0.03382755164508912
+          ]
+        },
+        "validation": {
+          "events": 1491,
+          "baselineHits": 762,
+          "challengerHits": 763,
+          "wins": 197,
+          "losses": 196,
+          "interval": [
+            -0.02217302583156242,
+            0.02556823090092354
+          ]
+        },
+        "holdout": {
+          "events": 995,
+          "baselineHits": 526,
+          "challengerHits": 547,
+          "wins": 145,
+          "losses": 124,
+          "interval": [
+            -0.013800996474992484,
+            0.061203319502074686
+          ]
+        },
+        "recent": {
+          "events": 130,
+          "baselineHits": 68,
+          "challengerHits": 61,
+          "wins": 15,
+          "losses": 22,
+          "interval": [
+            -0.16666666666666666,
+            0.07142857142857142
+          ]
+        }
+      },
+      "rolling": {
+        "7": {
+          "events": 86,
+          "baselineHits": 46,
+          "challengerHits": 43,
+          "wins": 10,
+          "losses": 13,
+          "interval": [
+            -0.05555555555555555,
+            0.07142857142857142
+          ]
+        },
+        "30": {
+          "events": 304,
+          "baselineHits": 156,
+          "challengerHits": 163,
+          "wins": 44,
+          "losses": 37,
+          "interval": [
+            -0.022727272727272728,
+            0.12195121951219512
+          ]
+        },
+        "90": {
+          "events": 1025,
+          "baselineHits": 542,
+          "challengerHits": 548,
+          "wins": 143,
+          "losses": 137,
+          "interval": [
+            -0.02479378272664185,
+            0.03934757830067537
+          ]
+        },
+        "180": {
+          "events": 2115,
+          "baselineHits": 1107,
+          "challengerHits": 1119,
+          "wins": 288,
+          "losses": 276,
+          "interval": [
+            -0.014597003082879456,
+            0.027923454912398723
+          ]
+        }
+      },
+      "rollingNonRegression": false
+    }
+  }
+}
