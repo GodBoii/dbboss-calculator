@@ -8,6 +8,7 @@ const absenceFit = require('../src/lib/combined-open-absence-fit.json')
 
 const rule = { id: 'pooled-present-pair-v1', days: 365 }
 const productionRule = { id: 'v2-production-pool-present-pair', days: 365 }
+const frequencyAbsenceRule = { id: 'v2-open-absence-frequency-benchmark-v1', days: 365, pooledWeight: 100 }
 const channels = { open: 1, close_pre: 2 }
 const choices = Array.from({ length: 10 }, (_, left) => Array.from({ length: 9 - left }, (_, i) => [left, left + i + 1])).flat()
 const sha256 = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -33,8 +34,9 @@ function score(registries, charts) {
     new Map(rows.map(row => [row[0], row]))]))
   for (const entry of registries) {
     assert.deepEqual(entry.rule, registries[0].rule)
-    const absent = entry.rule.id === absenceRule.id
-    assert.deepEqual(entry.rule, absent ? absenceRule : entry.rule.id === productionRule.id ? productionRule : rule)
+    const frequency = entry.rule.id === frequencyAbsenceRule.id
+    const absent = entry.rule.id === absenceRule.id || frequency
+    assert.deepEqual(entry.rule, frequency ? frequencyAbsenceRule : absent ? absenceRule : entry.rule.id === productionRule.id ? productionRule : rule)
     for (const row of entry.forecasts) {
       const key = `${row.date}|${row.market}|${row.channel}`
       assert(validDate(row.date) && Object.hasOwn(channels, row.channel) && !seen.has(key), key)
@@ -126,4 +128,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
-module.exports = { pooledPair, score }
+module.exports = { frequencyAbsenceRule, pooledPair, score }
