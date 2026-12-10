@@ -54,12 +54,23 @@ def confidence_screen(events, panels, current, distributions, mode, available):
     return compare(events, labels, baseline, gated)["close"]
 
 
+def score_frozen(events, panels, reference, distributions, mode, available, selection):
+    labels, base, candidates = candidate_picks(events, panels, reference, distributions, mode, available)
+    rows = np.arange(len(events))
+    old = labels[rows, base]
+    new = labels[rows, candidates[selection]]
+    return {"candidate": selection, "panels": len(events), "baselineHits": int(old.sum()),
+            "challengerHits": int(new.sum()), "wins": int((new & ~old).sum()),
+            "losses": int((old & ~new).sum())}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", required=True, type=Path)
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--schedule", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--frozen-selection", type=Path, help="Score earlier-selected raw challengers on a new period")
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     header, after = read_ledgers(args.known)
@@ -82,19 +93,31 @@ def main() -> None:
     previous = np.stack([pre[row.market, row.day].distribution for row in after])
     target = np.asarray([row.panel for row in train])
     available = np.ones(len(after), dtype=bool)
+    single = [replace(row, baseline={**row.baseline, "single": pre[row.market, row.day].baseline["single"]})
+              for row in after]
+    evaluations = (("absent", after, current), ("present", after, current), ("single", single, previous))
     with threadpool_limits(limits=4):
         distributions, diagnostics = transfer_probabilities(features[:len(train)], target, features[len(train):], basis)
-        results = {mode: evaluate(after, panels, current, distributions, mode, available)["close"]
-                   for mode in ("absent", "present")}
-        single = [replace(row, baseline={**row.baseline, "single": pre[row.market, row.day].baseline["single"]})
-                  for row in after]
-        results["single"] = evaluate(single, panels, previous, distributions, "single", available)["close"]
-        gated = {mode: confidence_screen(events, panels, reference, distributions, mode, available)
-                 for mode, events, reference in (("absent", after, current), ("present", after, current),
-                                                 ("single", single, previous))}
+        if args.frozen_selection:
+            frozen = json.loads(args.frozen_selection.read_text(encoding="utf-8"))
+            if (before_header["start"] <= "2026-12-07" or frozen["archive"] != audit
+                    or frozen["trainingPanels"] != len(train) or frozen["fits"] != diagnostics):
+                raise ValueError("Extension must follow the previous replay and reproduce its training fit")
+            results = {mode: score_frozen(events, panels, reference, distributions, mode, available,
+                                         frozen["results"][mode]["candidate"])
+                       for mode, events, reference in evaluations}
+            gated = None
+        else:
+            results = {mode: evaluate(events, panels, reference, distributions, mode, available)["close"]
+                       for mode, events, reference in evaluations}
+            gated = {mode: confidence_screen(events, panels, reference, distributions, mode, available)
+                     for mode, events, reference in evaluations}
     output = {"chartSha256": header["sha256"], "trainingPanels": len(train), "testedPanels": len(after),
               "fitFrom": FIT_FROM, "fitBefore": FIT_BEFORE, "archive": audit, "fits": diagnostics, "results": results,
               "confidenceGates": gated}
+    if args.frozen_selection:
+        output["extension"] = {"start": before_header["start"], "end": before_header["end"],
+                               "selectedFrom": str(args.frozen_selection)}
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
 
 
