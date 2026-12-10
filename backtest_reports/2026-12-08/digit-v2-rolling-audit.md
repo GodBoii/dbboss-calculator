@@ -333,6 +333,17 @@ This research replay required the absent and present pairs to be disjoint and th
 
 The nesting constraint makes a two-present hit satisfy the one-present pick automatically. It concentrates hits on the same panel at the cost of freedom to choose the best independent digit. Against the released Open fits on 130 late panels, all-three hits increased from three to five, while one-present fell from 42 to 40. The coordinated picks did not improve all three individual modes and remain a research result. [Full paired bundle replay](digit-joint-three.json)
 
+### Repairing conflicts between V2 digit picks
+
+Five follow-up rules intervened only when an absent digit also appeared in either present prediction. They retained all compatible picks and compared preserving the absent pair, preserving both present picks, or choosing by expected hits with different costs for replacing a pick. The same chronological comparison selected the rules in January–April. A synthetic check verified that all five rules kept every compatible forecast and resolved each conflict at the original pick sizes.
+
+| Phase, last 180 days | Conflicts / panels | Two-absent change | Two-present change | One-present change | All-three change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Open | 586 / 2,115 | −2 | 0 | 0 | +10 |
+| Confirmed-Open Close | 557 / 2,115 | 0 | 0 | −3 | +1 |
+
+On the 130 late Open panels, the released fits conflicted 35 times. The selected repair added one absence hit and tied both present modes and the combined score. It lost six absence hits on the separate holdout against the original V2 forecast. The Close repair lost three single-digit hits over 180 days. [Conflict-only results](digit-conflict-repair.json)
+
 The confirmed-Open present rule changed 56 of 2,115 picks over 180 days, with five challenger-only hits and three V2-only hits. It changed zero of 86 picks over seven days. A research collector now freezes this rule separately from the absence study and uses the confirmed-Open V2 present pair as its control. The port matched all 130 late-replay Python forecasts. Its initial December 10 check found no eligible Close windows. [Frozen fit and coverage](../../research/digit_context_v1/close-present-offset-fit.json)
 
 ```powershell
