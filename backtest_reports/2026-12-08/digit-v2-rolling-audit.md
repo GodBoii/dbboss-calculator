@@ -237,6 +237,15 @@ This replay kept each V2 digit's appearance probability fixed and adjusted the o
 
 The confirmed-Open absence variant used a 25% historical odds blend over 180 prior days. Its one-hit gain over 180 days and loss on the chronological holdout leave it behind the existing forward candidate. [Pre-Open results](digit-close-dependence-before.json) · [Confirmed-Open results](digit-close-dependence-after.json)
 
+The follow-up grouped each candidate pair's earlier Close outcomes by whether zero, one or both digits appeared in the confirmed Open panel. It held V2's individual Close digit probabilities fixed and compared 18 settings on the same 5,129 outcomes. Each historical count excluded the entire target date.
+
+| Selected confirmed-Open rule | 7-day change | 30-day change | 90-day change | 180-day change | September–November holdout |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two absent, local 365-day dependence | −3 | +7 | +6 | +12 | +21 |
+| Two present, pooled 180-day dependence | +2 | +2 | −8 | −22 | −13 |
+
+The absence rule also lost seven hits in the November 27–December 7 block. Both variants stay out of the forward cohort and the live app. [Confirmed-Open overlap results](digit-close-dependence-conditioned.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
