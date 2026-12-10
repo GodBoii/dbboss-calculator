@@ -1,0 +1,239 @@
+{
+  "chartSha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "panels": 5129,
+  "closeAfterOpen": false,
+  "results": {
+    "present": {
+      "candidate": "market-365d/log-odds-1",
+      "selectionDeltas": {
+        "pooled-180d/log-odds-0.25": 5,
+        "pooled-180d/log-odds-0.5": 7,
+        "pooled-180d/log-odds-1": 12,
+        "market-180d/log-odds-0.25": 9,
+        "market-180d/log-odds-0.5": 8,
+        "market-180d/log-odds-1": 15,
+        "pooled-365d/log-odds-0.25": 4,
+        "pooled-365d/log-odds-0.5": 6,
+        "pooled-365d/log-odds-1": 12,
+        "market-365d/log-odds-0.25": 8,
+        "market-365d/log-odds-0.5": 10,
+        "market-365d/log-odds-1": 16,
+        "pooled-730d/log-odds-0.25": 4,
+        "pooled-730d/log-odds-0.5": 6,
+        "pooled-730d/log-odds-1": 12,
+        "market-730d/log-odds-0.25": 8,
+        "market-730d/log-odds-0.5": 10,
+        "market-730d/log-odds-1": 16
+      },
+      "periods": {
+        "selection": {
+          "events": 1447,
+          "baselineHits": 97,
+          "challengerHits": 113,
+          "wins": 46,
+          "losses": 30,
+          "interval": [
+            0.001343183344526528,
+            0.021045374823584213
+          ]
+        },
+        "validation": {
+          "events": 1491,
+          "baselineHits": 95,
+          "challengerHits": 101,
+          "wins": 36,
+          "losses": 30,
+          "interval": [
+            -0.01019122197429034,
+            0.0195569270449521
+          ]
+        },
+        "holdout": {
+          "events": 995,
+          "baselineHits": 63,
+          "challengerHits": 62,
+          "wins": 23,
+          "losses": 24,
+          "interval": [
+            -0.010406811731315043,
+            0.008412197686645636
+          ]
+        },
+        "recent": {
+          "events": 130,
+          "baselineHits": 8,
+          "challengerHits": 5,
+          "wins": 2,
+          "losses": 5,
+          "interval": [
+            -0.046511627906976744,
+            0.03333333333333333
+          ]
+        }
+      },
+      "rolling": {
+        "7": {
+          "events": 86,
+          "baselineHits": 5,
+          "challengerHits": 2,
+          "wins": 0,
+          "losses": 3,
+          "interval": [
+            -0.041666666666666664,
+            0.0
+          ]
+        },
+        "30": {
+          "events": 304,
+          "baselineHits": 19,
+          "challengerHits": 17,
+          "wins": 7,
+          "losses": 9,
+          "interval": [
+            -0.03618421052631579,
+            0.03214285714285714
+          ]
+        },
+        "90": {
+          "events": 1025,
+          "baselineHits": 66,
+          "challengerHits": 63,
+          "wins": 23,
+          "losses": 26,
+          "interval": [
+            -0.01534365391269152,
+            0.009221311475409836
+          ]
+        },
+        "180": {
+          "events": 2115,
+          "baselineHits": 127,
+          "challengerHits": 129,
+          "wins": 48,
+          "losses": 46,
+          "interval": [
+            -0.009170105456212746,
+            0.011981787841616106
+          ]
+        }
+      },
+      "rollingNonRegression": false
+    },
+    "absent": {
+      "candidate": "pooled-365d/log-odds-0.5",
+      "selectionDeltas": {
+        "pooled-180d/log-odds-0.25": -4,
+        "pooled-180d/log-odds-0.5": 2,
+        "pooled-180d/log-odds-1": -16,
+        "market-180d/log-odds-0.25": -4,
+        "market-180d/log-odds-0.5": 1,
+        "market-180d/log-odds-1": -10,
+        "pooled-365d/log-odds-0.25": -3,
+        "pooled-365d/log-odds-0.5": 3,
+        "pooled-365d/log-odds-1": -15,
+        "market-365d/log-odds-0.25": -2,
+        "market-365d/log-odds-0.5": 3,
+        "market-365d/log-odds-1": -11,
+        "pooled-730d/log-odds-0.25": -3,
+        "pooled-730d/log-odds-0.5": 3,
+        "pooled-730d/log-odds-1": -15,
+        "market-730d/log-odds-0.25": -2,
+        "market-730d/log-odds-0.5": 3,
+        "market-730d/log-odds-1": -11
+      },
+      "periods": {
+        "selection": {
+          "events": 1447,
+          "baselineHits": 740,
+          "challengerHits": 743,
+          "wins": 40,
+          "losses": 37,
+          "interval": [
+            -0.00796812749003984,
+            0.012113259105183733
+          ]
+        },
+        "validation": {
+          "events": 1491,
+          "baselineHits": 752,
+          "challengerHits": 764,
+          "wins": 42,
+          "losses": 30,
+          "interval": [
+            0.0013577732518669382,
+            0.01533127772999188
+          ]
+        },
+        "holdout": {
+          "events": 995,
+          "baselineHits": 505,
+          "challengerHits": 508,
+          "wins": 36,
+          "losses": 33,
+          "interval": [
+            -0.009259259259259259,
+            0.013685239491691105
+          ]
+        },
+        "recent": {
+          "events": 130,
+          "baselineHits": 69,
+          "challengerHits": 67,
+          "wins": 0,
+          "losses": 2,
+          "interval": [
+            -0.07142857142857142,
+            0.0
+          ]
+        }
+      },
+      "rolling": {
+        "7": {
+          "events": 86,
+          "baselineHits": 47,
+          "challengerHits": 46,
+          "wins": 0,
+          "losses": 1,
+          "interval": [
+            -0.07142857142857142,
+            0.0
+          ]
+        },
+        "30": {
+          "events": 304,
+          "baselineHits": 159,
+          "challengerHits": 155,
+          "wins": 4,
+          "losses": 8,
+          "interval": [
+            -0.04891304347826087,
+            0.007407407407407408
+          ]
+        },
+        "90": {
+          "events": 1025,
+          "baselineHits": 519,
+          "challengerHits": 518,
+          "wins": 31,
+          "losses": 32,
+          "interval": [
+            -0.013755767418687519,
+            0.009786694732905946
+          ]
+        },
+        "180": {
+          "events": 2115,
+          "baselineHits": 1057,
+          "challengerHits": 1066,
+          "wins": 66,
+          "losses": 57,
+          "interval": [
+            -0.00294843918737724,
+            0.01102485276245972
+          ]
+        }
+      },
+      "rollingNonRegression": false
+    }
+  }
+}
