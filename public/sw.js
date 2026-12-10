@@ -1,4 +1,4 @@
-const APP_VERSION = "1.0.56";
+const APP_VERSION = "1.0.57";
 const CACHE_PREFIX = "lakshmi-boss";
 const LEGACY_CACHE_PREFIXES = ["dbboss"];
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${APP_VERSION}`;
