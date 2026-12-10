@@ -305,6 +305,8 @@ The December 10 capture finished at 09:16 IST. Nine of 28 eligible market-sides 
 
 At 09:18 IST, the research registry froze the three V2 picks and corresponding public-vote picks for all nine market-sides. A unique vote leader replaces the V2 choice, and a tie keeps V2. Both sides were registered before each market's Open cutoff, so Close uses the pre-Open control. There were two changed one-digit Open picks, one changed two-present Open pick, and no other changes. All nine outcomes were pending at the first score. [Public-vote comparison registry](../2026-12-10/forum-digit-forward.json)
 
+A second snapshot gave each post one unit of weight divided evenly among the distinct panels it named. The frozen research rule blended 15% of this public panel distribution into V2 before recalculating the three digit scores. It retained V2's pick on ties and when the raw V2 score leader stayed in first place. At 09:20 IST it registered seven Open and one pre-Open Close comparisons. The Open rule changed three single-digit, seven two-present and four two-absent picks. All three picks changed on the one Close panel. All eight market-sides overlap the first registry and the V2 controls matched exactly. Compare both rules against the same paired outcomes. [Weighted snapshot](../2026-12-10/forum-digit-weighted.json) · [Blend registry](../2026-12-10/forum-digit-blend-forward.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
