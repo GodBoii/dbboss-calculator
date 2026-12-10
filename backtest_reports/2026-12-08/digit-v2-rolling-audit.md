@@ -272,6 +272,20 @@ This replay estimated the net hit rate of switching between V2's two phases on p
 
 Earlier apparent advantages did not repeat over the 180-day window. This rules out the tested historical switch policies and leaves the confirmed-Open absence forward comparison as a separate experiment. [Disagreement and switch results](digit-close-phase-switch.json)
 
+### Fixed historical Close digit priors
+
+Eighteen settings blended V2 with fixed historical panel frequencies using charts dated before October 1, 2025. The frequencies were global, market-specific, or backed off by weekday and declared Open kind. January–April selected the blend. Its inputs remained frozen throughout the 5,129-panel replay. The December 8–9 extension reused those settings to score another 28 Close panels.
+
+| Close rule | 7-day change | 30-day change | 90-day change | 180-day change | Later 28-panel change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pre-Open two absent | +2 | 0 | +7 | +2 | −1 |
+| Pre-Open two present | 0 | 0 | 0 | 0 | 0 |
+| Confirmed-Open two absent | −8 | +2 | +1 | −8 | −3 |
+| Confirmed-Open two present | +3 | +3 | +2 | −15 | −1 |
+| One present | +1 | +2 | +2 | −2 | 0 |
+
+The pre-Open absence finalist used half V2 and half the local prior from the final training year. It tied V2 in both May–August validation and the September–November holdout, then went from 14 to 13 hits on the later 28 panels. [Main replay](digit-close-frozen-prior.json) · [Extension](digit-close-frozen-prior-extension.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
