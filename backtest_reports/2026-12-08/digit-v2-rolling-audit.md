@@ -297,6 +297,19 @@ Eighteen settings blended V2 with fixed historical panel frequencies using chart
 
 The pre-Open absence finalist used half V2 and half the local prior from the final training year. It tied V2 in both May–August validation and the September–November holdout, then went from 14 to 13 hits on the later 28 panels. [Main replay](digit-close-frozen-prior.json) · [Extension](digit-close-frozen-prior-extension.json)
 
+### Historical digit offsets for Close
+
+Six settings adjusted the V2 panel distribution using the modulo-ten distance between digits. The fit compared observed offsets with the frequencies expected from the same training marginals and froze all estimates before October 2025. Before Open, it used the previous Close panel as the reference. After Open, it used the confirmed Open. January–April selected each rule, and the December 8–9 extension reused those settings.
+
+| Selected rule | 7-day change | 30-day change | 90-day change | 180-day change | Later 28-panel change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pre-Open two present | 0 | 0 | +2 | +2 | 0 |
+| Confirmed-Open two present | 0 | 0 | 0 | +2 | +1 |
+| Confirmed-Open two absent | 0 | −3 | −9 | −5 | −1 |
+| Confirmed-Open one present | +2 | +4 | +2 | −1 | 0 |
+
+Both two-present settings avoided losses in validation and holdout. The confirmed-Open setting gained three hits in validation and tied the holdout. On the later replay it went from two to three hits. Pre-Open absence and one-present each lost one over 180 days. [Offset replay](digit-close-offsets.json) · [Later replay](digit-close-offsets-extension.json)
+
 ### First timestamped public-guess digit snapshot
 
 The existing two-record forum archive does not retain digit frequencies. The new research parser reads visible dated posts and counts explicit canonical panel tokens in the main post body. It excludes quoted links, unsupported market tags and posts from outside the target date. Each post contributes at most one vote per digit or pair. Only aggregated counts and page hashes are saved. The page provides a displayed posting timestamp, so edit history and coverage outside the fetched pages remain unknown. [Public forum](https://dpboss.direct/matka-guessing-forum)
