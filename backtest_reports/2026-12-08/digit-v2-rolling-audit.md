@@ -322,6 +322,17 @@ On 5,129 Open panels, twelve settings used a pooled or market-specific offset fr
 
 The absence variant changed five of the 130 late picks. Its one extra hit there and its May–August decline leave the rule in research. The single-digit variant tied the released fit on the late replay and lost one hit in the seven-day window against the original control. [Open offset results](digit-open-offsets.json)
 
+### Coordinated picks across all three digit modes
+
+This research replay required the absent and present pairs to be disjoint and the one-present digit to be one of the two present digits. Four settings used V2 probabilities to reward individual hits and optionally reward all three predictions succeeding. January–April selected one setting per phase by total individual hits. Both selected the largest joint bonus. The hit counts use the same individual and late-release V2 controls as the Open offset replay and the confirmed-Open V2 pair controls for Close.
+
+| Phase, last 180 days | Two absent | Two present | One present | All three on the same panel |
+| --- | ---: | ---: | ---: | ---: |
+| Open, 2,115 panels | 1,095 → 1,099 | 120 → 116 | 596 → 594 | 29 → 88 |
+| Confirmed-Open Close, 2,115 panels | 1,107 → 1,104 | 142 → 144 | 621 → 631 | 30 → 116 |
+
+The nesting constraint makes a two-present hit satisfy the one-present pick automatically. It concentrates hits on the same panel at the cost of freedom to choose the best independent digit. Against the released Open fits on 130 late panels, all-three hits increased from three to five, while one-present fell from 42 to 40. The coordinated picks did not improve all three individual modes and remain a research result. [Full paired bundle replay](digit-joint-three.json)
+
 The confirmed-Open present rule changed 56 of 2,115 picks over 180 days, with five challenger-only hits and three V2-only hits. It changed zero of 86 picks over seven days. A research collector now freezes this rule separately from the absence study and uses the confirmed-Open V2 present pair as its control. The port matched all 130 late-replay Python forecasts. Its initial December 10 check found no eligible Close windows. [Frozen fit and coverage](../../research/digit_context_v1/close-present-offset-fit.json)
 
 ```powershell
