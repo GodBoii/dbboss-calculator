@@ -58,16 +58,20 @@ def offset_lift(source: np.ndarray, target: np.ndarray) -> tuple[np.ndarray, np.
     return actual, expected
 
 
-def fit_offsets(charts: dict[str, Chart], presence: np.ndarray, known: bool) -> tuple[np.ndarray, dict]:
+def fit_offsets(
+    charts: dict[str, Chart], presence: np.ndarray, known: bool, *, side: int = 1, reference_side: int | None = None,
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     cutoff, start = ordinal(FIT_BEFORE), ordinal(FIT_FROM)
     last = {}
     sources, targets = [], []
+    reference_side = side if reference_side is None else reference_side
     for market, chart in charts.items():
         in_training = (chart.days >= start) & (chart.days < cutoff)
         if known:
             source, target = chart.panels[in_training].T
         else:
-            source, target = chart.panels[:-1, 1][in_training[1:]], chart.panels[1:, 1][in_training[1:]]
+            source = chart.panels[:-1, reference_side][in_training[1:]]
+            target = chart.panels[1:, side][in_training[1:]]
         sources.append(presence[source])
         targets.append(presence[target])
         last[market] = offset_lift(sources[-1], targets[-1])
