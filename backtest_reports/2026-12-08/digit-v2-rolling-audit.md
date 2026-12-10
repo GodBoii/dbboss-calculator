@@ -462,6 +462,19 @@ The 180-day calendar test reassigned each day's full slate of picks to dates in 
 
 Both confirmed-Open pair scores exceeded all 4,000 draws under this shuffle, with one-sided p values of 0.00225 after adjusting for the nine phase and mode checks. This measures alignment within the recorded archive under the assumed calendar exchangeability. The shuffle can assign a later forecast to an earlier result, and nearby forecasts can reflect earlier panels within the same group. The shuffled Open scores therefore cannot be used as forecasts or claimed as a new accuracy level. [Calendar test results](digit-calendar-null.json)
 
+A chronological follow-up reused V2's pick from one to four weeks earlier in the same market. A fifth rule reused a choice only when at least three of the four earlier weeks agreed. Missing dates kept the current pick. January–April selected the settings, with no subsequent access to the target result.
+
+| Forecast | 7-day hit change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: |
+| Open, two absent | −4 | −7 | +16 | +24 |
+| Open, two present | −1 | −1 | +2 | +2 |
+| Open, one present | −5 | −4 | +2 | +8 |
+| Pre-Open Close, two absent | +4 | +2 | +10 | +9 |
+| Confirmed-Open Close, two absent | −1 | +12 | −8 | 0 |
+| Confirmed-Open Close, two present | +2 | −1 | 0 | −11 |
+
+The pre-Open Close absence consensus passed the four rolling comparisons and had already lost three hits in January–April. The Open absence lag lost in both short windows. The practical earlier-pick rules do not reproduce the advantage of the date shuffle. [Chronological lag results](digit-earlier-week.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
