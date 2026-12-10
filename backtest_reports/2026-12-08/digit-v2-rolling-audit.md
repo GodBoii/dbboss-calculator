@@ -212,6 +212,18 @@ The frozen Close rule changed 1,033 of 2,115 picks over 180 days (48.8%). On tho
 
 The 30-day loss prevents this rule from passing all four rolling checks. The changed-pick totals explain the paired differences and the amount of agreement a prospective test might see. [Frozen rule coverage](digit-close-forward-coverage.json)
 
+### Pre-Open Close calibration with fixed panel kind and Sutta
+
+This separate research replay adjusted digit appearance using earlier V2 forecast errors while preserving probability mass in every panel-kind and Sutta group. It evaluated 18 settings per mode on 5,129 matched Close panels. The present-pair control used V2's current production market pool. The recalibration excluded the entire target date, so it needed no same-day result or publication-time assumption.
+
+| Selected setting by mode | 7-day change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: |
+| Two absent | −5 | −13 | −11 | −7 |
+| Two present | +1 | −3 | −8 | −1 |
+| One present | 0 | +2 | −4 | −2 |
+
+January–April selected each rule. All three lost hits in the 180-day comparison and the separate September–November holdout. The current V2 picks remain the controls. [Fixed-group calibration results](digit-close-group-calibration.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
