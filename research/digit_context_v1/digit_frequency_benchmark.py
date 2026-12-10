@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -109,6 +110,7 @@ def main():
     parser.add_argument("--extension", required=True, type=Path)
     parser.add_argument("--extension-charts", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--open-absence-fixtures", type=Path)
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     header, events = read_ledgers([args.before])
@@ -123,6 +125,12 @@ def main():
              for row in after]
     pool = set(json.loads(args.pool.read_text(encoding="utf-8-sig")))
     charts, panels = load_chart(header), header["panels"]
+    if args.open_absence_fixtures:
+        _, membership = pick_arrays(panels, "absent")
+        fixtures = [{"market": row.market, "date": date.fromordinal(row.day).isoformat(),
+                     "pair": MODES["absent"][frequency_pick(row, charts, pool, membership)]}
+                    for row in events if row.side == 0 and row.day >= ordinal("2026-11-27")]
+        args.open_absence_fixtures.write_text(json.dumps(fixtures) + "\n", encoding="utf-8")
     output = {"chartSha256": header["sha256"], "benchmark": "own-market 365 days plus 100 pooled pseudo-observations",
               "open": historical_results([row for row in events if row.side == 0], panels, charts, pool,
                                          {"single": fixture_index(args.single_fixtures), "absent": fixture_index(args.absence_fixtures)}),
