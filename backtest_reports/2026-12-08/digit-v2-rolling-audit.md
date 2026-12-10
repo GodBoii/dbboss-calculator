@@ -149,6 +149,19 @@ A chart-only model used 14,950 Close panels dated January 2021 through September
 
 The one-present challenger passed all four rolling windows and fell short in separate May–August validation. The screen also tried switching only when V2's top two choices were close. Every selected switch lost hits in at least one rolling window. The result stays in research. [Archived transfer results](digit-close-transfer.json)
 
+### October–December 2025 transfer check
+
+The first 1,066 matched Close events were after the September 2025 training cutoff and before January–April 2026 rule selection. The check reproduced the original fit and applied the already selected settings. The rows are a retrospective check from the existing replay archive. The margin gates were still set using January–April, so their application to the earlier months is backward validation, rather than a forecast that could have been issued in 2025.
+
+| Confirmed-Open Close rule | V2 hits | Challenger hits | October / November / December net hits |
+| --- | ---: | ---: | ---: |
+| Two absent, raw transfer | 508 | 552 | +32 / +21 / −9 |
+| Two absent, frozen forward rule | 508 | 512 | +8 / +11 / −15 |
+| Two present, raw transfer | 54 | 87 | +14 / +9 / +10 |
+| One present, raw transfer | 278 | 288 | +4 / +4 / +2 |
+
+The one-present rule changed 67 picks and added ten hits across the three months, but its later May–August validation loss remains. The two-present rule also lost in later validation and holdout. The variation in the frozen absence rule reinforces the need to score its registered forward cohort. [Preselection-period results](digit-close-preselection.json)
+
 ### December 8–9 transfer extension
 
 The December 10 capture added two complete days with all 14 markets. The extension kept the original chart rows through December 7, reproduced the old training fit on 14,950 panels, and scored the three previously selected settings on 28 later Close panels. The confirmed-Open V2 pair forecasts and pre-Open one-digit forecast were the controls.
