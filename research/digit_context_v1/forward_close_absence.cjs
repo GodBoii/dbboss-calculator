@@ -104,27 +104,35 @@ async function main() {
 }
 
 async function register(date, entries, comparison = null) {
-  score(entries, {}, comparison ?? undefined)
-  const prior = entries.flatMap(entry => entry.forecasts)
-  const input = await liveInput('known', date, false, false, false, true, !!comparison, false, true)
-  const forecasts = input.forecasts.filter(row => !prior.some(old => old.date === date && old.market === row.market)).map(row => {
-    const { market, openPanel: open, cutoff, evidence, closeAbsence } = row
-    const baseline = comparison ? row.presentDigits.close_known : closeAbsence.baseline
-    const proposal = { market, date, open, distribution: closeAbsence.distribution, baseline }
-    const challenger = comparison ? comparison.predict(proposal) : predict(proposal, input.charts[market])
-    return { market, date, open, cutoff, evidence, baseline, challenger }
-  })
+  return (await registerTogether(date, [{ entries, comparison }]))[0]
+}
+
+async function registerTogether(date, cohorts) {
+  for (const { entries, comparison } of cohorts) score(entries, {}, comparison ?? undefined)
+  const input = await liveInput('known', date, false, false, false, true, cohorts.some(group => group.comparison), false, true)
   const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const now = new Date()
-  const ready = forecasts.filter(row => entryWindow(row.market, date, 'known', now, { openPanel: row.open }, board))
-  if (!ready.length) return null
-  const entry = { policy: comparison?.policy ?? policy, revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    capturedAt: input.capturedAt, recordedAt: now.toISOString(), forecasts: ready,
-    chartDigests: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
-      digest(rows.filter(([iso]) => iso < date))])) }
-  score([entry], {}, comparison ?? undefined)
-  return entry
+  const ready = input.forecasts.filter(row => entryWindow(row.market, date, 'known', now, { openPanel: row.openPanel }, board))
+  if (!ready.length) return cohorts.map(() => null)
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  const chartDigests = Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
+    digest(rows.filter(([iso]) => iso < date))]))
+  return cohorts.map(({ entries, comparison }) => {
+    const previous = new Set(entries.flatMap(entry => entry.forecasts.filter(row => row.date === date).map(row => row.market)))
+    const forecasts = ready.filter(row => !previous.has(row.market)).map(row => {
+      const { market, openPanel: open, cutoff, evidence, closeAbsence } = row
+      const baseline = comparison ? row.presentDigits.close_known : closeAbsence.baseline
+      const proposal = { market, date, open, distribution: closeAbsence.distribution, baseline }
+      const challenger = comparison ? comparison.predict(proposal) : predict(proposal, input.charts[market])
+      return { market, date, open, cutoff, evidence, baseline, challenger }
+    }).filter(row => Date.now() < Date.parse(row.cutoff))
+    if (!forecasts.length) return null
+    const entry = { policy: comparison?.policy ?? policy, revision, capturedAt: input.capturedAt,
+      recordedAt: new Date().toISOString(), forecasts, chartDigests }
+    score([entry], {}, comparison ?? undefined)
+    return entry
+  })
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
-module.exports = { predict, register, score }
+module.exports = { predict, register, registerTogether, score }
