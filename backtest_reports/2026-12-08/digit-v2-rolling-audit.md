@@ -310,6 +310,13 @@ Six settings adjusted the V2 panel distribution using the modulo-ten distance be
 
 Both two-present settings avoided losses in validation and holdout. The confirmed-Open setting gained three hits in validation and tied the holdout. On the later replay it went from two to three hits. Pre-Open absence and one-present each lost one over 180 days. [Offset replay](digit-close-offsets.json) · [Later replay](digit-close-offsets-extension.json)
 
+The confirmed-Open present rule changed 56 of 2,115 picks over 180 days, with five challenger-only hits and three V2-only hits. It changed zero of 86 picks over seven days. A research collector now freezes this rule separately from the absence study and uses the confirmed-Open V2 present pair as its control. The port matched all 130 late-replay Python forecasts. Its initial December 10 check found no eligible Close windows. [Frozen fit and coverage](../../research/digit_context_v1/close-present-offset-fit.json)
+
+```powershell
+node research/digit_context_v1/forward_close_present_offset.cjs register YYYY-MM-DD NEW_BATCH.json
+node research/digit_context_v1/forward_close_present_offset.cjs score NEW_BATCH.json
+```
+
 ### First timestamped public-guess digit snapshot
 
 The existing two-record forum archive does not retain digit frequencies. The new research parser reads visible dated posts and counts explicit canonical panel tokens in the main post body. It excludes quoted links, unsupported market tags and posts from outside the target date. Each post contributes at most one vote per digit or pair. Only aggregated counts and page hashes are saved. The page provides a displayed posting timestamp, so edit history and coverage outside the fetched pages remain unknown. [Public forum](https://dpboss.direct/matka-guessing-forum)
