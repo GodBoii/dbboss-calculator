@@ -443,6 +443,8 @@ The broad comparison uses the original V2 Open absence and single-digit controls
 
 At 10:07 IST on December 10, the fixed Open absence benchmark was registered for all 14 markets against the released V2 rule. Eight pairs differed, and all 14 controls agreed with the earlier V2 registry for that day. The collector reproduced 130 Python replay picks and the first score showed all outcomes pending. [Frozen Open benchmark registry](../2026-12-10/digit-open-frequency-forward.json)
 
+The same-day scorecard now joins the original V2, released V2, and fixed frequency forecasts on market and date. It requires matching prior-chart digests for the app's market pool and an identical released control. All 14 December 10 forecasts qualified at 10:08 IST. The frequency rule differed from original V2 in 12 markets and from released V2 in eight. Three-way scoring uses the same published outcome for every rule and counts the cohort once. [Three-way comparison](../2026-12-10/digit-open-absence-matched-early.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
