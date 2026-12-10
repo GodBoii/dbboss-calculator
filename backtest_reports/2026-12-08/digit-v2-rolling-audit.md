@@ -149,6 +149,18 @@ A chart-only model used 14,950 Close panels dated January 2021 through September
 
 The one-present challenger passed all four rolling windows and fell short in separate May–August validation. The screen also tried switching only when V2's top two choices were close. Every selected switch lost hits in at least one rolling window. The result stays in research. [Archived transfer results](digit-close-transfer.json)
 
+### December 8–9 transfer extension
+
+The December 10 capture added two complete days with all 14 markets. The extension kept the original chart rows through December 7, reproduced the old training fit on 14,950 panels, and scored the three previously selected settings on 28 later Close panels. The confirmed-Open V2 pair forecasts and pre-Open one-digit forecast were the controls.
+
+| Close mode | Current V2 | Frozen selection | Challenger-only / V2-only hits |
+| --- | ---: | ---: | ---: |
+| Two absent | 19/28 | 17/28 | 6 / 8 |
+| Two present | 2/28 | 2/28 | 2 / 2 |
+| One present | 8/28 | 8/28 | 0 / 0 |
+
+This later replay supplies no additional hit-rate gain. The December 10 absence registry remained pending at the extension capture. [Extension results](../2026-12-10-digit-close-extension.json) · [Frozen extension charts](../2026-12-10-digit-extension-charts.json.gz)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
