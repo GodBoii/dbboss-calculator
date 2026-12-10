@@ -1,14 +1,16 @@
 """Compare V2 Close with digit priors frozen before October 2025."""
 
 import argparse
+import hashlib
 import json
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 from threadpoolctl import threadpool_limits
 
 from close_group_calibration import pooled_present
-from study import MODES, Chart, Event, compare, load_chart, ordinal, pick_arrays, read_ledgers
+from study import MODES, Chart, Event, compare, load_chart, ordinal, paired_summary, pick_arrays, read_ledgers
 from transfer import FIT_BEFORE, FIT_FROM, extend_charts
 
 
@@ -56,12 +58,7 @@ def offset_lift(source: np.ndarray, target: np.ndarray) -> tuple[np.ndarray, np.
     return actual, expected
 
 
-def offset_candidates(
-    events: list[Event], charts: dict[str, Chart], panels: list[str], known: bool,
-) -> dict[str, np.ndarray]:
-    _, presence = pick_arrays(panels, "single")
-    presence = presence.astype(float)
-    presence /= presence.sum(axis=1, keepdims=True)
+def fit_offsets(charts: dict[str, Chart], presence: np.ndarray, known: bool) -> tuple[np.ndarray, dict]:
     cutoff, start = ordinal(FIT_BEFORE), ordinal(FIT_FROM)
     last = {}
     sources, targets = [], []
@@ -77,6 +74,16 @@ def offset_candidates(
     actual, expected = offset_lift(np.concatenate(sources), np.concatenate(targets))
     pooled = (actual + 30) / (expected + 30)
     local = {market: (a + 60 * pooled) / (b + 60) for market, (a, b) in last.items()}
+    return pooled, local
+
+
+def offset_candidates(
+    events: list[Event], charts: dict[str, Chart], panels: list[str], known: bool,
+) -> dict[str, np.ndarray]:
+    _, presence = pick_arrays(panels, "single")
+    presence = presence.astype(float)
+    presence /= presence.sum(axis=1, keepdims=True)
+    pooled, local = fit_offsets(charts, presence, known)
     candidates = {f"offset-{scope}/tilt-{strength:g}": [] for scope in ("pool", "local") for strength in (0.5, 1, 2)}
     for row in events:
         chart = charts[row.market]
@@ -91,6 +98,48 @@ def offset_candidates(
                 weighted = row.distribution * np.exp(strength * adjustment)
                 candidates[f"offset-{scope}/tilt-{strength:g}"].append(weighted / weighted.sum())
     return {key: np.stack(values) for key, values in candidates.items()}
+
+
+def export_confirmed_present(events, charts, panels, report, header, archive_sha):
+    rule = "offset-pool/tilt-0.5"
+    if report["confirmedOpen"]["present"]["candidate"] != rule:
+        raise ValueError("The replay did not reproduce the selected confirmed-Open setting")
+    _, present = pick_arrays(panels, "single")
+    fractions = present / present.sum(axis=1, keepdims=True)
+    lift, _ = fit_offsets(charts, fractions, True)
+    _, membership = pick_arrays(panels, "present")
+    pairs = MODES["present"]
+    pair_index = {pair: i for i, pair in enumerate(pairs)}
+    prior = np.stack([row.distribution for row in events])
+    estimate = offset_candidates(events, charts, panels, True)[rule]
+    raw = (prior @ membership).argmax(axis=1)
+    choice = (estimate @ membership).argmax(axis=1)
+    baseline = np.asarray([pair_index[tuple(sorted(row.baseline["present"]))] for row in events])
+    proposed = np.where(choice == raw, baseline, choice)
+    days = np.asarray([row.day for row in events])
+    labels = membership[[row.panel for row in events]]
+    index = np.arange(len(events))
+    old, new = labels[index, baseline], labels[index, proposed]
+    coverage = {}
+    for width in (7, 30, 90, 180):
+        window = days >= days.max() - width + 1
+        coverage[width] = {**paired_summary(days[window], old[window], new[window]),
+                           "changedPicks": int((window & (baseline != proposed)).sum())}
+    panel_sha = hashlib.sha256(json.dumps(panels, separators=(",", ":")).encode()).hexdigest()
+    model = {"rule": rule, "trainedBefore": FIT_BEFORE, "calibrationChartSha256": header["sha256"],
+             "archiveSha256": archive_sha, "panelOrderSha256": panel_sha, "lift": lift.tolist(),
+             "strength": 0.5, "coverage": coverage}
+    # Retain only the late replay fixtures for independent port verification.
+    fixtures = []
+    for i, row in enumerate(events):
+        if row.day < ordinal("2026-11-27"):
+            continue
+        chart = charts[row.market]
+        opened = chart.panels[chart.days.searchsorted(row.day), 0]
+        fixtures.append({"date": date.fromordinal(row.day).isoformat(), "market": row.market,
+                         "open": panels[opened], "baseline": pairs[baseline[i]], "challenger": pairs[proposed[i]],
+                         "distribution": row.distribution.tolist()})
+    return model, fixtures
 
 
 def score_phase(events, before, charts, panels, pool, known, frozen=None, offsets=False):
@@ -144,8 +193,13 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--frozen-selection", type=Path)
     parser.add_argument("--offsets", action="store_true")
+    parser.add_argument("--export-offset-fit", type=Path)
+    parser.add_argument("--export-offset-fixtures", type=Path)
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
+    if bool(args.export_offset_fit) != bool(args.export_offset_fixtures) or (
+            args.export_offset_fit and (not args.offsets or args.frozen_selection)):
+        parser.error("Export requires both output paths and the full --offsets replay")
     header, after = read_ledgers(args.known)
     before_header, prior = read_ledgers([args.before])
     before = {(row.market, row.day): row for row in prior if row.side == 1}
@@ -167,6 +221,10 @@ def main() -> None:
                                              frozen["beforeOpen"] if frozen else None, args.offsets),
                    "confirmedOpen": score_phase(after, before, charts, panels, pool, True,
                                                  frozen["confirmedOpen"] if frozen else None, args.offsets)}
+        if args.export_offset_fit:
+            model, fixtures = export_confirmed_present(after, charts, panels, results, header, audit["sha256"])
+            for output, value in ((args.export_offset_fit, model), (args.export_offset_fixtures, fixtures)):
+                output.write_text(json.dumps(value, separators=(",", ":")) + "\n", encoding="utf-8")
     args.output.write_text(json.dumps({"chartSha256": header["sha256"], "panels": len(after), "fitBefore": FIT_BEFORE,
                                       "archive": audit, "variantsPerMode": 6 if args.offsets else 18,
                                       **results}, indent=2) + "\n", encoding="utf-8")
