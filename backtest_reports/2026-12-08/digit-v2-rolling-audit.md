@@ -124,6 +124,31 @@ The two-present Close challenger gained 7, 9, and 16 hits over 7, 30, and 90 day
 
 At 17:25 IST, five frozen Open outcomes were scorable. The released absence rule had four hits versus five for its control. The released present-pair rule had zero versus one on Open and tied at one on Close. The seven evening one-digit comparisons were still pending.
 
+## December 10 forward scoring
+
+All December 8 frozen comparisons settled. The table compares each released rule with its previous V2 control. The one-digit cohort only covers the seven evening Opens eligible at registration.
+
+| Forecast | Panels | Previous V2 | Released rule |
+| --- | ---: | ---: | ---: |
+| Two absent, Open | 14 | 8 | 7 |
+| Two present, Open | 14 | 1 | 0 |
+| Two present, pre-Open Close | 14 | 1 | 1 |
+| One present, evening Open | 7 | 2 | 0 |
+
+These are first-cohort results. On December 10, another 14 Open absence comparisons were frozen at 08:49 IST, before the first cutoff. Six pairs differ between the rules. [Settled scores](digit-forward-settled.json) · [December 10 registry](digit-absence-forward-dec10.json)
+
+## Close model trained on older charts
+
+A chart-only model used 14,950 Close panels dated January 2021 through September 2025 and scored 5,129 later Close outcomes. The archive agreed on 4,668 of 4,670 overlapping dates. The app chart supplied the overlapping rows. The fit uses the confirmed Open panel, local draw history, market and weekday. The feature set excludes same-day peer results and therefore needs no assumptions about when peer charts posted. Model weights were frozen before the October 2025 replay began. January through April 2026 selected the blend, and May onward checked it.
+
+| Confirmed-Open Close challenger | 7-day change | 30-day change | 90-day change | 180-day change | May–August change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two absent | −3 | −4 | +1 | +25 | +23 |
+| Two present | +2 | 0 | −8 | −16 | −4 |
+| One present | 0 | +2 | +3 | +5 | −4 |
+
+The one-present challenger passed all four rolling windows and fell short in separate May–August validation. The screen also tried switching only when V2's top two choices were close. Every selected switch lost hits in at least one rolling window. The result stays in research. [Archived transfer results](digit-close-transfer.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
