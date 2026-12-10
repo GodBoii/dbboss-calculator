@@ -173,6 +173,18 @@ Removing one calendar week or one market at a time tested whether the 180-day re
 
 The long-window gains persisted under this check. Two-absent still lost hits in both short windows and the later replay. One-present still lost hits in May–August validation and tied in the later replay. Removing blocks measures concentration within the archive, and the observations still come from the same replay. [Block-by-block results](digit-close-transfer-stability.json)
 
+### Allowing for the number of Close rules tested
+
+The transfer screen considered 108 rules across all three digit modes, counting each blend and confidence gate. In each comparison period, the audit assigned one random sign to each calendar week and applied it to the paired hit differences of every rule. It repeated this 20,000 times and compared each observed gain against the largest simulated gain across the full screen. This preserves within-week dependence and dependence between the rules. The calculation is a retrospective diagnostic under a symmetric weekly null and does not include model families from earlier studies.
+
+| Period | Weeks | Best observed gain | Unadjusted p | Adjusted p across 108 rules |
+| --- | ---: | ---: | ---: | ---: |
+| May–August validation | 19 | +39 | <0.001 | 0.246 |
+| September–November holdout | 13 | +19 | 0.112 | 0.711 |
+| Last 180 days | 27 | +47 | 0.006 | 0.183 |
+
+The same two-absent rule topped all three columns when ranked by gain. It blended half of the old-history model into V2 only below the median V2 probability margin estimated in January–April. The rule is a diagnostic lead because these evaluation periods were used to identify it. The earlier-selected two-absent rule had a 180-day gain of 25 and an adjusted p of 0.722. The audit does not justify changing the live picks. [Search-adjusted results](digit-close-transfer-search-audit.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
