@@ -1,0 +1,120 @@
+{
+  "chartSha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "null": "shuffle full dates within year, month, weekday and matching market set",
+  "start": "2026-06-11",
+  "end": "2026-12-07",
+  "replicates": 4000,
+  "results": {
+    "open": {
+      "panels": 2115,
+      "movablePanels": 1949,
+      "movableDates": 163,
+      "results": {
+        "absent": {
+          "observedHits": 1096,
+          "shuffledMeanHits": 1185.37475,
+          "shuffled95": [
+            1159.0,
+            1212.0
+          ],
+          "pOneSided": 1.0,
+          "pBonferroniNine": 1
+        },
+        "present": {
+          "observedHits": 120,
+          "shuffledMeanHits": 128.33625,
+          "shuffled95": [
+            118.0,
+            138.0
+          ],
+          "pOneSided": 0.9567608097975506,
+          "pBonferroniNine": 1
+        },
+        "single": {
+          "observedHits": 599,
+          "shuffledMeanHits": 654.95125,
+          "shuffled95": [
+            628.0,
+            681.0
+          ],
+          "pOneSided": 1.0,
+          "pBonferroniNine": 1
+        }
+      }
+    },
+    "closeBeforeOpen": {
+      "panels": 2115,
+      "movablePanels": 1949,
+      "movableDates": 163,
+      "results": {
+        "absent": {
+          "observedHits": 1057,
+          "shuffledMeanHits": 1064.41175,
+          "shuffled95": [
+            1033.0,
+            1096.0
+          ],
+          "pOneSided": 0.6938265433641589,
+          "pBonferroniNine": 1
+        },
+        "present": {
+          "observedHits": 127,
+          "shuffledMeanHits": 126.018,
+          "shuffled95": [
+            125.0,
+            127.0
+          ],
+          "pOneSided": 0.50912271932017,
+          "pBonferroniNine": 1
+        },
+        "single": {
+          "observedHits": 621,
+          "shuffledMeanHits": 588.5555,
+          "shuffled95": [
+            560.0,
+            618.0
+          ],
+          "pOneSided": 0.017745563609097726,
+          "pBonferroniNine": 0.15971007248187954
+        }
+      }
+    },
+    "closeAfterOpen": {
+      "panels": 2115,
+      "movablePanels": 1949,
+      "movableDates": 163,
+      "results": {
+        "absent": {
+          "observedHits": 1107,
+          "shuffledMeanHits": 995.622,
+          "shuffled95": [
+            962.0,
+            1030.0
+          ],
+          "pOneSided": 0.00024993751562109475,
+          "pBonferroniNine": 0.002249437640589853
+        },
+        "present": {
+          "observedHits": 142,
+          "shuffledMeanHits": 105.27775,
+          "shuffled95": [
+            90.0,
+            121.0
+          ],
+          "pOneSided": 0.00024993751562109475,
+          "pBonferroniNine": 0.002249437640589853
+        },
+        "single": {
+          "observedHits": 621,
+          "shuffledMeanHits": 588.5555,
+          "shuffled95": [
+            560.0,
+            618.0
+          ],
+          "pOneSided": 0.017745563609097726,
+          "pBonferroniNine": 0.15971007248187954
+        }
+      }
+    }
+  }
+}
