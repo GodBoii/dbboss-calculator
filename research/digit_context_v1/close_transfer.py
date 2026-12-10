@@ -10,6 +10,8 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import minimize
 from scipy.special import softmax
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 from forward_precision import weekly_precision
@@ -188,6 +190,47 @@ def preselection_check(evaluations, panels, distributions, available, frozen):
     return results
 
 
+def select_on_disagreement(
+    features: np.ndarray, days: np.ndarray, baseline: np.ndarray, alternative: np.ndarray, delta: np.ndarray,
+) -> tuple[np.ndarray, int]:
+    selected = baseline.copy()
+    cutoff = ordinal("2026-05-01")
+    changes = baseline != alternative
+    training = changes & (days >= ordinal("2026-01-01")) & (days < cutoff)
+    testing = changes & (days >= cutoff)
+    fit_count = int(training.sum())
+    if not fit_count or not testing.any():
+        return selected, fit_count
+    scale = StandardScaler().fit(features[training])
+    # The fixed penalty shrinks the expected net hit difference toward the training average.
+    model = Ridge(alpha=100).fit(scale.transform(features[training]), delta[training])
+    take = model.predict(scale.transform(features[testing])) > 0
+    selected[np.flatnonzero(testing)[take]] = alternative[testing][take]
+    return selected, fit_count
+
+
+def disagreement_replay(evaluations, panels, distributions, available, context, frozen):
+    results = {}
+    for mode, events, reference in evaluations:
+        source_rule = frozen["results"][mode]["candidate"]
+        labels, baseline, picks = candidate_picks(events, panels, reference, distributions, mode, available)
+        alternative = picks[source_rule]
+        model_id = source_rule.split("/", 1)[0]
+        days = np.asarray([event.day for event in events])
+        row = np.arange(len(events))
+        _, membership = pick_arrays(panels, mode)
+        raw, learned = reference @ membership, distributions[model_id] @ membership
+        margin = lambda mass: np.diff(np.sort(np.partition(mass, -2, axis=1)[:, -2:], axis=1), axis=1).ravel()
+        predictors = np.column_stack((context, raw[row, baseline], raw[row, alternative], margin(raw),
+                                      learned[row, baseline], learned[row, alternative], margin(learned)))
+        delta = labels[row, alternative].astype(np.int8) - labels[row, baseline].astype(np.int8)
+        selected, fit_count = select_on_disagreement(predictors, days, baseline, alternative, delta)
+        result = compare(events, labels, baseline, {"frozen-paired-ridge": selected})["close"]
+        results[mode] = {"sourceRule": source_rule, "fitDisagreements": fit_count,
+                         "evaluationSwitches": int((selected != baseline).sum()), **result}
+    return results
+
+
 def score_frozen(events, panels, reference, distributions, mode, available, selection):
     labels, base, candidates = candidate_picks(events, panels, reference, distributions, mode, available)
     rows = np.arange(len(events))
@@ -245,14 +288,15 @@ def main() -> None:
     parser.add_argument("--forward-coverage", type=Path)
     parser.add_argument("--forward-precision", action="store_true")
     parser.add_argument("--preselection-check", type=Path, help="Read prior 2026 selections and check them on Oct–Dec 2025")
+    parser.add_argument("--disagreement-study", type=Path, help="Learn when to use previously selected transfer rules")
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     if args.search_audit and args.frozen_selection:
         parser.error("The search audit requires the full development and evaluation windows")
     if args.forward_precision and not args.forward_coverage:
         parser.error("The precision analysis requires --forward-coverage")
-    if args.preselection_check and args.frozen_selection:
-        parser.error("The earlier check requires the complete original replay")
+    if sum(map(bool, (args.preselection_check, args.disagreement_study, args.frozen_selection))) > 1:
+        parser.error("Choose one frozen-rule analysis")
     if bool(args.forward_fit) != bool(args.forward_fixtures) or ((args.forward_fit or args.forward_coverage) and args.frozen_selection):
         parser.error("Export requires both paths and the development ledger")
     header, after = read_ledgers(args.known)
@@ -288,6 +332,16 @@ def main() -> None:
             output = {"chartSha256": header["sha256"], "selectionSource": args.preselection_check.name,
                       "fitBefore": FIT_BEFORE, "evaluation": [FIT_BEFORE, "2025-12-31"],
                       "results": preselection_check(evaluations, panels, distributions, available, earlier)}
+            args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+            return
+        if args.disagreement_study:
+            frozen = json.loads(args.disagreement_study.read_text(encoding="utf-8"))
+            if (frozen["chartSha256"] != header["sha256"] or frozen["archive"] != audit
+                    or frozen["trainingPanels"] != len(train) or frozen["fits"] != diagnostics):
+                raise ValueError("Disagreement study did not reproduce the original transfer fit")
+            result = disagreement_replay(evaluations, panels, distributions, available, features[len(train):], frozen)
+            output = {"chartSha256": header["sha256"], "transferSource": args.disagreement_study.name,
+                      "gateTrainedBefore": "2026-05-01", "ridgePenalty": 100, "results": result}
             args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
             return
         if args.forward_coverage:
