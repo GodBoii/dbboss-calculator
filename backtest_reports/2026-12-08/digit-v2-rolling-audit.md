@@ -260,6 +260,18 @@ This test estimated whether earlier V2 picks at ranks one through five over- or 
 
 All five selected rules also lost hits in the separate September–November holdout. [Rank calibration results](digit-close-rank-bias.json)
 
+### Switching between before-Open and confirmed-Open picks
+
+This replay estimated the net hit rate of switching between V2's two phases on past disagreements. The 18 settings used pooled history, declared Open kind and relative confidence, or market-level corrections. Each comparison retained the normal pick size. The pair controls used confirmed-Open picks, while one-present used the app's pre-Open pick. A perturbation test verified that changing same-day and future outcomes could not affect that date's switches.
+
+| Selected switch | 7-day change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: |
+| Two absent | 0 | 0 | 0 | −26 |
+| Two present | −1 | −1 | −1 | −7 |
+| One present | 0 | 0 | 0 | −2 |
+
+Earlier apparent advantages did not repeat over the 180-day window. This rules out the tested historical switch policies and leaves the confirmed-Open absence forward comparison as a separate experiment. [Disagreement and switch results](digit-close-phase-switch.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
