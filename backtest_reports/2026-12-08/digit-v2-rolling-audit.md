@@ -310,6 +310,18 @@ Six settings adjusted the V2 panel distribution using the modulo-ten distance be
 
 Both two-present settings avoided losses in validation and holdout. The confirmed-Open setting gained three hits in validation and tied the holdout. On the later replay it went from two to three hits. Pre-Open absence and one-present each lost one over 180 days. [Offset replay](digit-close-offsets.json) · [Later replay](digit-close-offsets-extension.json)
 
+### Historical digit offsets for Open
+
+On 5,129 Open panels, twelve settings used a pooled or market-specific offset from either the previous Open or previous Close panel. The estimates were fixed before October 2025. The full replay uses the original V2 absence and single-digit controls and the pooled V2 present rule. The November 27–December 7 comparison substitutes the two released fits' held-out picks, using the same January–April-selected offset settings.
+
+| Open mode | 7-day change | 30-day change | 90-day change | 180-day change | May–August change | Late 130-panel result vs. released fits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two absent | +1 | +3 | +2 | +1 | −2 | 59 → 60 |
+| Two present | 0 | −4 | −2 | −13 | −9 | 5 → 5 |
+| One present | −1 | +1 | +1 | +5 | +5 | 42 → 42 |
+
+The absence variant changed five of the 130 late picks. Its one extra hit there and its May–August decline leave the rule in research. The single-digit variant tied the released fit on the late replay and lost one hit in the seven-day window against the original control. [Open offset results](digit-open-offsets.json)
+
 The confirmed-Open present rule changed 56 of 2,115 picks over 180 days, with five challenger-only hits and three V2-only hits. It changed zero of 86 picks over seven days. A research collector now freezes this rule separately from the absence study and uses the confirmed-Open V2 present pair as its control. The port matched all 130 late-replay Python forecasts. Its initial December 10 check found no eligible Close windows. [Frozen fit and coverage](../../research/digit_context_v1/close-present-offset-fit.json)
 
 ```powershell
