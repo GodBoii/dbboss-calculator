@@ -195,6 +195,12 @@ node research/digit_context_v1/forward_close_absence.cjs register YYYY-MM-DD NEX
 node research/digit_context_v1/forward_close_absence.cjs score NEW_BATCH.json NEXT_BATCH.json
 ```
 
+The one-day watcher polls verified Open results during Close windows, preserves each forecast batch, and scores after the final Close with bounded chart retries. With `--publish`, it commits one research file at a time and records whether that batch reached the remote before its cutoff. A locally captured batch remains visible even if publication fails.
+
+```powershell
+node research/digit_context_v1/watch_close_absence.cjs 2026-12-10 backtest_reports/2026-12-10 --publish
+```
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
