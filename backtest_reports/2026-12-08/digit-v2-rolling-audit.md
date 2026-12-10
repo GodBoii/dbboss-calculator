@@ -162,6 +162,16 @@ The first 1,066 matched Close events were after the September 2025 training cuto
 
 The one-present rule changed 67 picks and added ten hits across the three months, but its later May–August validation loss remains. The two-present rule also lost in later validation and holdout. The variation in the frozen absence rule reinforces the need to score its registered forward cohort. [Preselection-period results](digit-close-preselection.json)
 
+A fixed ridge regression used the January–April disagreements to estimate whether each transfer rule would beat V2. It used the confirmed Open context and both models' probabilities and margins. The fit and scaling froze on May 1. The rule switched only when the fitted paired hit difference was positive.
+
+| Close mode | Later switches | 7-day change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Two absent | 1,669 | −6 | −12 | −10 | +2 |
+| Two present | 1,855 | +1 | +2 | −1 | −7 |
+| One present | 113 | 0 | +1 | −1 | −2 |
+
+Every switch rule lost hits in at least one requested window. The separate prospective watcher uses the earlier frozen rules. [Paired ridge results](digit-close-paired-ridge.json)
+
 ### December 8–9 transfer extension
 
 The December 10 capture added two complete days with all 14 markets. The extension kept the original chart rows through December 7, reproduced the old training fit on 14,950 panels, and scored the three previously selected settings on 28 later Close panels. The confirmed-Open V2 pair forecasts and pre-Open one-digit forecast were the controls.
