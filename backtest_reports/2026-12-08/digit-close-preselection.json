@@ -1,0 +1,388 @@
+{
+  "chartSha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "selectionSource": "digit-close-transfer.json",
+  "fitBefore": "2025-10-01",
+  "evaluation": [
+    "2025-10-01",
+    "2025-12-31"
+  ],
+  "results": {
+    "absent": {
+      "transfer": {
+        "candidate": "chart-only-ridge-0.08/blend-1",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 508,
+            "challengerHits": 552,
+            "wins": 288,
+            "losses": 244,
+            "interval": [
+              -0.0009025270758122744,
+              0.08350212314960408
+            ],
+            "changedPicks": 1047
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 141,
+            "challengerHits": 173,
+            "wins": 97,
+            "losses": 65,
+            "interval": [
+              0.05588235294117647,
+              0.1590909090909091
+            ],
+            "changedPicks": 312
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 165,
+            "challengerHits": 186,
+            "wins": 99,
+            "losses": 78,
+            "interval": [
+              -0.004651162790697674,
+              0.13333333333333333
+            ],
+            "changedPicks": 356
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 202,
+            "challengerHits": 193,
+            "wins": 92,
+            "losses": 101,
+            "interval": [
+              -0.07253886010362694,
+              0.03488372093023256
+            ],
+            "changedPicks": 379
+          }
+        }
+      },
+      "confidenceGate": {
+        "candidate": "chart-only-ridge-0.08/blend-1/margin-0.75",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 508,
+            "challengerHits": 545,
+            "wins": 217,
+            "losses": 180,
+            "interval": [
+              -0.008395522388059701,
+              0.08009200728219781
+            ],
+            "changedPicks": 790
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 141,
+            "challengerHits": 160,
+            "wins": 66,
+            "losses": 47,
+            "interval": [
+              0.002564102564102564,
+              0.14545454545454545
+            ],
+            "changedPicks": 230
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 165,
+            "challengerHits": 186,
+            "wins": 80,
+            "losses": 59,
+            "interval": [
+              0.004651162790697674,
+              0.1310344827586207
+            ],
+            "changedPicks": 277
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 202,
+            "challengerHits": 199,
+            "wins": 71,
+            "losses": 74,
+            "interval": [
+              -0.08290155440414508,
+              0.07441860465116279
+            ],
+            "changedPicks": 283
+          }
+        }
+      },
+      "forwardRule": {
+        "candidate": "chart-only-ridge-0.02/blend-0.5/margin-0.5",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 508,
+            "challengerHits": 512,
+            "wins": 110,
+            "losses": 106,
+            "interval": [
+              -0.021662611834876784,
+              0.031483918128654934
+            ],
+            "changedPicks": 481
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 141,
+            "challengerHits": 149,
+            "wins": 38,
+            "losses": 30,
+            "interval": [
+              -0.025,
+              0.08743169398907104
+            ],
+            "changedPicks": 144
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 165,
+            "challengerHits": 176,
+            "wins": 38,
+            "losses": 27,
+            "interval": [
+              0.0,
+              0.06666666666666667
+            ],
+            "changedPicks": 172
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 202,
+            "challengerHits": 187,
+            "wins": 34,
+            "losses": 49,
+            "interval": [
+              -0.05699481865284974,
+              -0.018134715025906734
+            ],
+            "changedPicks": 165
+          }
+        }
+      }
+    },
+    "present": {
+      "transfer": {
+        "candidate": "chart-only-ridge-0.25/blend-1",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 54,
+            "challengerHits": 87,
+            "wins": 86,
+            "losses": 53,
+            "interval": [
+              0.00945179584120983,
+              0.05019947440548801
+            ],
+            "changedPicks": 1044
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 17,
+            "challengerHits": 31,
+            "wins": 30,
+            "losses": 16,
+            "interval": [
+              0.022598870056497175,
+              0.07547169811320754
+            ],
+            "changedPicks": 315
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 17,
+            "challengerHits": 26,
+            "wins": 26,
+            "losses": 17,
+            "interval": [
+              -0.025,
+              0.06551724137931035
+            ],
+            "changedPicks": 356
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 20,
+            "challengerHits": 30,
+            "wins": 30,
+            "losses": 20,
+            "interval": [
+              -0.0029239766081871343,
+              0.05181347150259067
+            ],
+            "changedPicks": 373
+          }
+        }
+      },
+      "confidenceGate": {
+        "candidate": "chart-only-ridge-0.25/blend-1/margin-0.75",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 54,
+            "challengerHits": 77,
+            "wins": 66,
+            "losses": 43,
+            "interval": [
+              0.002772260995433294,
+              0.041666666666666664
+            ],
+            "changedPicks": 800
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 17,
+            "challengerHits": 36,
+            "wins": 29,
+            "losses": 10,
+            "interval": [
+              0.03672316384180791,
+              0.09166666666666666
+            ],
+            "changedPicks": 249
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 17,
+            "challengerHits": 21,
+            "wins": 19,
+            "losses": 15,
+            "interval": [
+              -0.023255813953488372,
+              0.041379310344827586
+            ],
+            "changedPicks": 259
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 20,
+            "challengerHits": 20,
+            "wins": 18,
+            "losses": 18,
+            "interval": [
+              -0.015544041450777202,
+              0.015544041450777202
+            ],
+            "changedPicks": 292
+          }
+        }
+      }
+    },
+    "single": {
+      "transfer": {
+        "candidate": "chart-only-ridge-0.02/blend-0.25",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 278,
+            "challengerHits": 288,
+            "wins": 20,
+            "losses": 10,
+            "interval": [
+              0.0009090496617719849,
+              0.017307900432900432
+            ],
+            "changedPicks": 67
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 78,
+            "challengerHits": 82,
+            "wins": 6,
+            "losses": 2,
+            "interval": [
+              0.002617801047120419,
+              0.027131782945736434
+            ],
+            "changedPicks": 21
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 108,
+            "challengerHits": 112,
+            "wins": 8,
+            "losses": 4,
+            "interval": [
+              -0.008333333333333333,
+              0.027586206896551724
+            ],
+            "changedPicks": 19
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 92,
+            "challengerHits": 94,
+            "wins": 6,
+            "losses": 4,
+            "interval": [
+              -0.005847953216374269,
+              0.01627906976744186
+            ],
+            "changedPicks": 27
+          }
+        }
+      },
+      "confidenceGate": {
+        "candidate": "chart-only-ridge-0.25/blend-1/margin-0.25",
+        "blocks": {
+          "all": {
+            "events": 1066,
+            "baselineHits": 278,
+            "challengerHits": 304,
+            "wins": 62,
+            "losses": 36,
+            "interval": [
+              0.009056746964355662,
+              0.04048964218455744
+            ],
+            "changedPicks": 234
+          },
+          "october": {
+            "events": 320,
+            "baselineHits": 78,
+            "challengerHits": 93,
+            "wins": 25,
+            "losses": 10,
+            "interval": [
+              0.03076923076923077,
+              0.06985294117647059
+            ],
+            "changedPicks": 77
+          },
+          "november": {
+            "events": 360,
+            "baselineHits": 108,
+            "challengerHits": 113,
+            "wins": 21,
+            "losses": 16,
+            "interval": [
+              -0.0069767441860465115,
+              0.04090909090909091
+            ],
+            "changedPicks": 70
+          },
+          "december": {
+            "events": 386,
+            "baselineHits": 92,
+            "challengerHits": 98,
+            "wins": 16,
+            "losses": 10,
+            "interval": [
+              -0.012953367875647668,
+              0.04404145077720207
+            ],
+            "changedPicks": 87
+          }
+        }
+      }
+    }
+  }
+}
