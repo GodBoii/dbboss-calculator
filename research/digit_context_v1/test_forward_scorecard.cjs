@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const { test } = require('node:test')
-const { buildScorecard } = require('./forward_scorecard.cjs')
+const { buildScorecard, compareOpenAbsence } = require('./forward_scorecard.cjs')
 const { comparison: present } = require('./forward_close_present_offset.cjs')
 const absentFit = require('./close-forward-fit.json')
 
@@ -37,4 +37,24 @@ test('repeated registrations and a mismatched fit digest are rejected', () => {
   const entry = registry(present.policy)
   assert.throws(() => buildScorecard([entry, entry], {}, date), /Duplicate forecast/)
   assert.throws(() => buildScorecard([registry({ ...present.policy, fitSha256: 'different' })], {}, date))
+})
+
+test('absence comparisons use three-way overlap and verify the common chart and control', () => {
+  const release = require('../../backtest_reports/2026-12-08/digit-absence-forward-dec10.json')
+  const benchmark = require('../../backtest_reports/2026-12-10/digit-open-frequency-forward.json')
+  const matched = benchmark.forecasts[0]
+  const name = matched.market
+  const outcome = String(matched.v2[0]) + '00'
+  const charts = { [name]: [[date, outcome, '']] }
+  const report = compareOpenAbsence([release, benchmark], charts, date).daily[date]
+  assert.equal(report.registeredOverlap, 14)
+  assert.equal(report.excluded, 0)
+  assert.equal(report.matched, 1)
+  assert.equal(report.pending, 13)
+  assert.equal(report.hits.released, 0)
+  assert.equal(report.paired.frequencyVsReleased.changedPicks, 8)
+  const changed = { ...benchmark, chartDigests: { ...benchmark.chartDigests, Kalyan: 'different' } }
+  const excluded = compareOpenAbsence([release, changed], charts, date).daily[date]
+  assert.equal(excluded.excluded, 14)
+  assert.equal(excluded.matched, 0)
 })
