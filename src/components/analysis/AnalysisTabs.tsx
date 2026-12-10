@@ -52,6 +52,7 @@ interface AnalysisTabsProps {
   updatingCombined?: boolean
   result: PredictionResult
   jodiResult: JodiAnalysis | null
+  jodiPrediction: PredictionResult | null
   backtestReport: BacktestReport | null
   panelAccuracy?: CombinedSuttaAccuracy["panelShortlist40"]
   specialistAccuracy?: CombinedSuttaAccuracy["specialistAccuracy"]
@@ -71,6 +72,7 @@ export function AnalysisTabs({
   updatingCombined = false,
   result,
   jodiResult,
+  jodiPrediction,
   backtestReport,
   panelAccuracy,
   specialistAccuracy,
@@ -85,12 +87,11 @@ export function AnalysisTabs({
   pct,
   dpPrecision,
 }: AnalysisTabsProps) {
-  const spSection = (side: "open" | "close") => {
-    const additional = result.additionalPanelPicks?.[side].sp
-    const picks = additional ?? result.spPanelPicks?.[side]
+  const spSection = (side: "open" | "close", prediction = result, label = side === "open" ? "Open" : "Close") => {
+    const additional = prediction.additionalPanelPicks?.[side].sp
+    const picks = additional ?? prediction.spPanelPicks?.[side]
     if (!picks?.length) return null
-    const label = side === "open" ? "Open" : "Close"
-    const copyKey = `sp-${side}`
+    const copyKey = `sp-${label}`
     return (
       <details className="combined-sp-section">
         <summary>{additional ? `30 additional ${label} SP panels` : `Top 30 ${label} SP panels`}</summary>
@@ -104,8 +105,9 @@ export function AnalysisTabs({
   }
   const openDpPicks = result.additionalPanelPicks?.open.dp ?? result.openDpPicks
   const closeDpPicks = result.additionalPanelPicks?.close.dp ?? result.closeDpPicks
-  const copyShortlist = (side: "open" | "close") => {
-    const panels = result.panelShortlist40?.[side]
+  const jodiCloseDpPicks = jodiPrediction?.additionalPanelPicks?.close.dp
+  const copyShortlist = (side: "open" | "close", prediction = result) => {
+    const panels = prediction.panelShortlist40?.[side]
     if (analysisVersion !== "v2" || panels?.length !== COMBINED_PANEL_SHORTLIST_COUNT) return null
     const key = `shortlist-${effectivePicksSubTab}`
     return <CopyButton label={`Copy ${activePickLabel} Top ${COMBINED_PANEL_SHORTLIST_COUNT}`} isCopied={copyingKey === key}
@@ -297,7 +299,7 @@ export function AnalysisTabs({
                       <>
                         <KindForecastCard label="Jodi Close Kind Forecast" prediction={jodiResult.kindPrediction} />
                         <p className="picks-hint">
-                          Close predictions adjusted by empirical Open-to-Close history for Open Sutta = <strong>{jodiResult.openSutta}</strong>
+                          Close picks using Open {jodiResult.openPanel && <strong>{jodiResult.openPanel}</strong>} Sutta <strong>{jodiResult.openSutta}</strong>
                         </p>
                         {analysisVersion === "v1" && <p className="picks-hint picks-hint-calibration">
                           Panel {jodiResult.calibration.panel30.toFixed(1)}% / Sutta {jodiResult.calibration.sutta30.toFixed(1)}% / Strength {(jodiResult.jodiStrength * 100).toFixed(0)}%
@@ -384,13 +386,13 @@ export function AnalysisTabs({
                           />
                         </div>
                         <PicksList picks={jodiResult.adjustedClosePanelPicks} getScoreColor={getScoreColor} />
-                        {copyShortlist("close")}
-                        {analysisVersion === "v2" && spSection("close")}
-                        {result.additionalPanelPicks && (
+                        {jodiPrediction && copyShortlist("close", jodiPrediction)}
+                        {jodiPrediction && spSection("close", jodiPrediction, "Jodi Close")}
+                        {jodiCloseDpPicks && (
                           <DpFocusSection title="20 additional Jodi Close DP panels" copyLabel="Copy Jodi Close DP 20"
-                            copyKey="jodi-close-dp-panels" picks={closeDpPicks}
+                            copyKey="jodi-close-dp-panels" picks={jodiCloseDpPicks}
                             isCopied={copyingKey === "jodi-close-dp-panels"} getScoreColor={getScoreColor}
-                            onCopy={() => handleCopy("jodi-close-dp-panels", formatPicksForCopy(closeDpPicks, "Jodi Close DP"))} />
+                            onCopy={() => handleCopy("jodi-close-dp-panels", formatPicksForCopy(jodiCloseDpPicks, "Jodi Close DP"))} />
                         )}
                         <DpDigitFocusSection
                           title="Jodi Close DP Numbers"
