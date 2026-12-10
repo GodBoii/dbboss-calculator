@@ -12,6 +12,7 @@ from scipy.optimize import minimize
 from scipy.special import softmax
 from threadpoolctl import threadpool_limits
 
+from forward_precision import weekly_precision
 from panel_likelihood import candidate_picks, evaluate, make_context, objective, panel_basis
 from study import PAIRS, PERIODS, Event, chart_tables, compare, load_chart, ordinal, paired_summary, pick_arrays, read_ledgers, read_schedule
 from transfer import FIT_BEFORE, FIT_FROM, extend_charts, training_events
@@ -131,7 +132,7 @@ def search_audit(evaluations, panels, distributions, available):
     return {"rules": len(names), "simulations": 20000, "periods": output}
 
 
-def forward_coverage(events, panels, reference, distributions, available):
+def forward_coverage(events, panels, reference, distributions, available, include_precision=False):
     labels, baseline, candidates = confidence_candidates(events, panels, reference, distributions, "absent", available)
     proposed = candidates[FORWARD_RULE]
     changed = proposed != baseline
@@ -149,9 +150,13 @@ def forward_coverage(events, panels, reference, distributions, available):
 
     rolling = {length: days >= days.max() - length + 1 for length in (7, 30, 90, 180)}
     periods = {name: (days >= ordinal(start)) & (days < ordinal(end)) for name, (start, end) in PERIODS.items()}
-    return {"rule": FORWARD_RULE, "rolling": {length: summarize(mask) for length, mask in rolling.items()},
-            "periods": {name: summarize(mask) for name, mask in periods.items()},
-            "market180": {name: summarize(rolling[180] & (market == name)) for name in sorted(set(market))}}
+    report = {"rule": FORWARD_RULE, "rolling": {length: summarize(mask) for length, mask in rolling.items()},
+              "periods": {name: summarize(mask) for name, mask in periods.items()},
+              "market180": {name: summarize(rolling[180] & (market == name)) for name in sorted(set(market))}}
+    if include_precision:
+        mask = rolling[180]
+        report["forwardPrecision180"] = weekly_precision(days[mask], new[mask].astype(np.int8) - old[mask])
+    return report
 
 
 def score_frozen(events, panels, reference, distributions, mode, available, selection):
@@ -209,10 +214,13 @@ def main() -> None:
     parser.add_argument("--forward-fit", type=Path)
     parser.add_argument("--forward-fixtures", type=Path)
     parser.add_argument("--forward-coverage", type=Path)
+    parser.add_argument("--forward-precision", action="store_true")
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     if args.search_audit and args.frozen_selection:
         parser.error("The search audit requires the full development and evaluation windows")
+    if args.forward_precision and not args.forward_coverage:
+        parser.error("The precision analysis requires --forward-coverage")
     if bool(args.forward_fit) != bool(args.forward_fixtures) or ((args.forward_fit or args.forward_coverage) and args.frozen_selection):
         parser.error("Export requires both paths and the development ledger")
     header, after = read_ledgers(args.known)
@@ -241,7 +249,7 @@ def main() -> None:
     with threadpool_limits(limits=4):
         distributions, diagnostics, coefficients = transfer_probabilities(features[:len(train)], target, features[len(train):], basis)
         if args.forward_coverage:
-            coverage = forward_coverage(after, panels, current, distributions, available)
+            coverage = forward_coverage(after, panels, current, distributions, available, args.forward_precision)
             args.forward_coverage.write_text(json.dumps({"chartSha256": header["sha256"], **coverage}, indent=2) + "\n",
                                              encoding="utf-8")
         if args.forward_fit:
