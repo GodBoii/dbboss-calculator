@@ -13,7 +13,7 @@ export interface CombinedRequest {
   records: PanelRecord[]
   allMarkets: Record<string, PanelRecord[]>
   analysisDateISO: string
-  replay?: boolean
+  useMarketCalendar?: boolean
   knownOpenSutta: number | null
   knownOpenPanel: string | null
   copyCount: number
@@ -53,7 +53,8 @@ async function reportSlot(request: CombinedRequest, mode: "panel" | "sutta") {
 function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
   const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets,
     new Date(request.analysisDateISO), request.knownOpenSutta, request.knownOpenPanel, {
-      includeDigitProbabilities: request.digitOnly, includePanelTypeForecast: !request.digitOnly, useMarketCalendar: !request.replay,
+      includeDigitProbabilities: request.digitOnly, includePanelTypeForecast: !request.digitOnly,
+      useMarketCalendar: request.useMarketCalendar ?? true,
       suttaCount: request.digitOnly ? undefined : IMPROVED_SUTTA_COUNT,
     })
   if (!request.digitOnly) self.postMessage({ kind: "live", analysis: live } satisfies CombinedResponse)
