@@ -95,16 +95,19 @@ def capture(pages: int) -> dict:
             continue
         if not all(is_unposted(charts[market], day.isoformat(), side) for charts in (before, after)):
             continue
-        digits, joint, absent = Counter(), Counter(), Counter()
+        digits, joint, absent, panel_mass = Counter(), Counter(), Counter(), Counter()
         all_pairs = set(combinations("0123456789", 2))
         for panel_choices in by_market[market, side]:
+            for panel in sorted(panel_choices):
+                panel_mass[panel] += 1 / len(panel_choices)
             present = [set(panel) for panel in panel_choices]
             digits.update({digit for panel in present for digit in panel})
             joint.update("".join(pair) for pair in all_pairs if any(set(pair) <= panel for panel in present))
             # An absence vote means at least one explicitly guessed panel excludes both digits.
             absent.update("".join(pair) for pair in all_pairs if any(set(pair).isdisjoint(panel) for panel in present))
         output.append({"market": market, "side": side, "cutoff": cutoff.isoformat(), "posts": len(by_market[market, side]),
-                       "digitVotes": dict(digits), "bothPresentVotes": dict(joint), "bothAbsentVotes": dict(absent)})
+                       "digitVotes": dict(digits), "bothPresentVotes": dict(joint), "bothAbsentVotes": dict(absent),
+                       "postWeightedPanels": dict(panel_mass)})
     return {"source": SOURCE, "targetDateIST": day.isoformat(), "startedAt": started.isoformat(),
             "finishedAt": finished.isoformat(), "pageSha256": hashes, "rows": output}
 
