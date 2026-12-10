@@ -37,8 +37,34 @@ def bundle_candidates(panels: list[str], distribution: np.ndarray) -> dict[str, 
     return output
 
 
+def conflict_repair(scores: list[np.ndarray], baseline: np.ndarray) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    masks = np.asarray([sum(1 << digit for digit in pair) for pair in PAIRS])
+    rows = np.arange(len(baseline))
+    left, right, single = baseline.T
+    conflict = (masks[left] & (masks[right] | (1 << single))) != 0
+    legal_absent = (masks[None, :] & (masks[right] | (1 << single))[:, None]) == 0
+    legal_present = (masks[None, :] & masks[left, None]) == 0
+    legal_single = ((1 << np.arange(10))[None, :] & masks[left, None]) == 0
+
+    def best(score, legal, keep):
+        leader = np.where(legal, score, -np.inf).argmax(axis=1)
+        return np.where(legal[rows, keep], keep, leader)
+
+    fixed_absence = np.column_stack((best(scores[0], legal_absent, left), right, single))
+    fixed_presence = np.column_stack((left, best(scores[1], legal_present, right), best(scores[2], legal_single, single)))
+    candidates = {"keep-present-picks": fixed_absence, "keep-absent-pair": fixed_presence}
+    options = np.stack((fixed_absence, fixed_presence), axis=1)
+    reward = sum(score[rows[:, None], options[:, :, i]] for i, score in enumerate(scores))
+    changes = (options != baseline[:, None, :]).sum(axis=2)
+    for cost in (0, 0.02, 0.05):
+        winner = (reward - cost * changes).argmax(axis=1)
+        candidates[f"expected-hits/change-cost-{cost:g}"] = options[rows, winner]
+    return {name: np.where(conflict[:, None], picks, baseline) for name, picks in candidates.items()}, conflict
+
+
 def score_phase(
     events: list[Event], panels: list[str], previous: dict, charts: dict, pool: set[str], open_phase: bool, fixtures: dict,
+    repair: bool = False,
 ) -> dict:
     distribution = np.stack([row.distribution for row in events])
     hits = [pick_arrays(panels, mode)[1] for mode in MODES_IN_ORDER]
@@ -52,7 +78,13 @@ def score_phase(
         [lookups[1][tuple(sorted(row.baseline["present"]))] for row in events],
         [row.baseline["single"] if open_phase else previous[row.market, row.day].baseline["single"] for row in events],
     ))
-    candidates = bundle_candidates(panels, distribution)
+    if repair:
+        scores = [distribution @ membership for membership in hits]
+        if not open_phase:
+            scores[2] = np.stack([previous[row.market, row.day].distribution for row in events]) @ hits[2]
+        candidates, conflict = conflict_repair(scores, base)
+    else:
+        candidates = bundle_candidates(panels, distribution)
 
     def hit_columns(picks):
         return np.column_stack([outcomes[i][rows, picks[:, i]] for i in range(3)])
@@ -64,8 +96,8 @@ def score_phase(
     chosen = max(gains, key=gains.get)
     hits_selected = hit_columns(candidates[chosen])
 
-    def summary(mask, original):
-        old, new = original[mask], hits_selected[mask]
+    def summary(mask, original, selected=hits_selected):
+        old, new = original[mask], selected[mask]
         return {mode: paired_summary(days[mask], old[:, i], new[:, i]) for i, mode in enumerate(MODES_IN_ORDER)} | {
             "allThree": paired_summary(days[mask], old.all(axis=1), new.all(axis=1))}
 
@@ -73,6 +105,9 @@ def score_phase(
                "periods": {name: summary((days >= ordinal(start)) & (days < ordinal(end)), base_hits)
                            for name, (start, end) in PERIODS.items()},
                "rolling": {width: summary(days >= days.max() - width + 1, base_hits) for width in (7, 30, 90, 180)}}
+    if repair:
+        results["conflictCoverage"] = {width: int((conflict & (days >= days.max() - width + 1)).sum())
+                                       for width in (7, 30, 90, 180)}
     if open_phase:
         late = days >= ordinal("2026-11-27")
         released = base.copy()
@@ -84,7 +119,13 @@ def score_phase(
                 raise ValueError(f"Replay and release fixtures disagree at {key}")
             released[i, 0] = lookups[0][tuple(sorted(absence["expected"]))]
             released[i, 2] = single["expected"]
-        results["lateReplayVsReleasedFits"] = summary(late, hit_columns(released))
+        released_hits = hit_columns(released)
+        if repair:
+            released_rules, released_conflict = conflict_repair(scores, released)
+            results["lateReplayVsReleasedFits"] = summary(late, released_hits, hit_columns(released_rules[chosen]))
+            results["lateReleasedConflicts"] = int((late & released_conflict).sum())
+        else:
+            results["lateReplayVsReleasedFits"] = summary(late, released_hits)
     return results
 
 
@@ -95,6 +136,7 @@ def main() -> None:
     parser.add_argument("--single-fixtures", required=True, type=Path)
     parser.add_argument("--absence-fixtures", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--repair-conflicts", action="store_true")
     parser.add_argument("confirmed", nargs="+", type=Path)
     args = parser.parse_args()
     header, before = read_ledgers([args.before])
@@ -110,7 +152,7 @@ def main() -> None:
     pool = set(json.loads(args.pool.read_text(encoding="utf-8-sig")))
     fixtures = {"absent": fixture_index(args.absence_fixtures), "single": fixture_index(args.single_fixtures)}
     with threadpool_limits(limits=4):
-        results = {name: score_phase(events, panels, previous, charts, pool, is_open, fixtures)
+        results = {name: score_phase(events, panels, previous, charts, pool, is_open, fixtures, args.repair_conflicts)
                    for name, events, is_open in (("open", [row for row in before if row.side == 0], True),
                                                  ("confirmedOpenClose", after, False))}
     args.output.write_text(json.dumps({"chartSha256": header["sha256"], "results": results}, indent=2) + "\n",
