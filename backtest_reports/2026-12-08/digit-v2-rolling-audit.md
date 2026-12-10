@@ -319,6 +319,8 @@ node research/digit_context_v1/forward_close_present_offset.cjs score NEW_BATCH.
 
 The one-day watcher can collect the two-absent and two-present rules together using `--include-present`. Both rules receive the same verified Open and V2 panel probabilities from one capture. Each keeps its own forecast files, matched controls, and settlement counts. The two-absent policy and its existing registry format are unchanged.
 
+The forward scorecard accepts both batch types alongside the existing Open and public-vote registries. It reports each rule's daily and rolling matched counts. If the final chart changes the declared Open, both eligible Close comparisons are excluded from their hit-rate denominators. Tests cover the separate present and absent hit definitions, exclusions, and duplicate or mismatched model records.
+
 ```powershell
 node research/digit_context_v1/watch_close_absence.cjs 2026-12-10 backtest_reports/2026-12-10 --include-present --publish
 ```
