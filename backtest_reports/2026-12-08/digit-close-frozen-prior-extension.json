@@ -1,0 +1,148 @@
+{
+  "chartSha256": "f1c406de19554428f42d7f7a98a9d67991f8e5a2f9f4e0f129634420252bd29f",
+  "panels": 28,
+  "fitBefore": "2025-10-01",
+  "archive": {
+    "sha256": "386c7d21fc6b37f4bfb4567ccb7192b91a62487ec2c47eaf4d6039a524577de9",
+    "marketOverlap": {
+      "Sridevi": {
+        "agreed": 509,
+        "compared": 509,
+        "olderRows": 632,
+        "incompleteRows": 10
+      },
+      "Time Bazar": {
+        "agreed": 421,
+        "compared": 421,
+        "olderRows": 1429,
+        "incompleteRows": 279
+      },
+      "Madhur Day": {
+        "agreed": 488,
+        "compared": 489,
+        "olderRows": 1600,
+        "incompleteRows": 102
+      },
+      "Milan Day": {
+        "agreed": 421,
+        "compared": 421,
+        "olderRows": 1429,
+        "incompleteRows": 279
+      },
+      "Rajdhani Day": {
+        "agreed": 0,
+        "compared": 0,
+        "olderRows": 0,
+        "incompleteRows": 0
+      },
+      "Supreme Day": {
+        "agreed": 0,
+        "compared": 0,
+        "olderRows": 0,
+        "incompleteRows": 0
+      },
+      "Kalyan": {
+        "agreed": 423,
+        "compared": 423,
+        "olderRows": 1351,
+        "incompleteRows": 63
+      },
+      "Sridevi Night": {
+        "agreed": 510,
+        "compared": 510,
+        "olderRows": 631,
+        "incompleteRows": 10
+      },
+      "Kalyan Night": {
+        "agreed": 351,
+        "compared": 351,
+        "olderRows": 1125,
+        "incompleteRows": 60
+      },
+      "Madhur Night": {
+        "agreed": 420,
+        "compared": 421,
+        "olderRows": 1378,
+        "incompleteRows": 79
+      },
+      "Supreme Night": {
+        "agreed": 0,
+        "compared": 0,
+        "olderRows": 0,
+        "incompleteRows": 0
+      },
+      "Milan Night": {
+        "agreed": 419,
+        "compared": 419,
+        "olderRows": 1341,
+        "incompleteRows": 65
+      },
+      "Rajdhani Night": {
+        "agreed": 353,
+        "compared": 353,
+        "olderRows": 1164,
+        "incompleteRows": 49
+      },
+      "Main Bazar": {
+        "agreed": 353,
+        "compared": 353,
+        "olderRows": 1125,
+        "incompleteRows": 63
+      }
+    },
+    "ignoredMarkets": []
+  },
+  "variantsPerMode": 18,
+  "beforeOpen": {
+    "absent": {
+      "candidate": "local/recent-year/weight-0.5",
+      "panels": 28,
+      "baselineHits": 14,
+      "challengerHits": 13,
+      "wins": 0,
+      "losses": 1
+    },
+    "present": {
+      "candidate": "global/full/weight-0.5",
+      "panels": 28,
+      "baselineHits": 1,
+      "challengerHits": 1,
+      "wins": 0,
+      "losses": 0
+    },
+    "single": {
+      "candidate": "global/recent-year/weight-0.25",
+      "panels": 28,
+      "baselineHits": 8,
+      "challengerHits": 8,
+      "wins": 0,
+      "losses": 0
+    }
+  },
+  "confirmedOpen": {
+    "absent": {
+      "candidate": "conditional/full/weight-1",
+      "panels": 28,
+      "baselineHits": 19,
+      "challengerHits": 16,
+      "wins": 3,
+      "losses": 6
+    },
+    "present": {
+      "candidate": "global/full/weight-1",
+      "panels": 28,
+      "baselineHits": 2,
+      "challengerHits": 1,
+      "wins": 1,
+      "losses": 2
+    },
+    "single": {
+      "candidate": "global/recent-year/weight-0.25",
+      "panels": 28,
+      "baselineHits": 8,
+      "challengerHits": 8,
+      "wins": 0,
+      "losses": 0
+    }
+  }
+}
