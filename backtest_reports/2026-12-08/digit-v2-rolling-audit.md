@@ -307,6 +307,8 @@ At 09:18 IST, the research registry froze the three V2 picks and corresponding p
 
 A second snapshot gave each post one unit of weight divided evenly among the distinct panels it named. The frozen research rule blended 15% of this public panel distribution into V2 before recalculating the three digit scores. It retained V2's pick on ties and when the raw V2 score leader stayed in first place. At 09:20 IST it registered seven Open and one pre-Open Close comparisons. The Open rule changed three single-digit, seven two-present and four two-absent picks. All three picks changed on the one Close panel. All eight market-sides overlap the first registry and the V2 controls matched exactly. Compare both rules against the same paired outcomes. [Weighted snapshot](../2026-12-10/forum-digit-weighted.json) · [Blend registry](../2026-12-10/forum-digit-blend-forward.json)
 
+The December 10 scorecard uses one chart capture for the five frozen policies. It reports the daily records and 7-, 30-, 90-, and 180-day windows per policy and forecast phase. Each window shows how many dates had registered forecasts and how many pairs are still pending. It also records completed Open and Close panels across all available charts. The capture at 09:22 IST contained 28 completed panels for December 9 and zero for December 10. The longer forward windows currently include the same registrations as the seven-day window, so they provide no extra evidence yet. [Forward scorecard](../2026-12-10/digit-forward-scorecard-early.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
