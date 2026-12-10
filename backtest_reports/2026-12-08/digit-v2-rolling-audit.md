@@ -212,6 +212,17 @@ The frozen Close rule changed 1,033 of 2,115 picks over 180 days (48.8%). On tho
 
 The 30-day loss prevents this rule from passing all four rolling checks. The changed-pick totals explain the paired differences and the amount of agreement a prospective test might see. [Frozen rule coverage](digit-close-forward-coverage.json)
 
+The paired replay has 25 complete calendar weeks in the 180-day window, averaging about 82 Close panels a week. Resampling those weeks after removing their mean gain estimates how large a forward result could appear under the null. The simulation assumes independent weeks with historical market coverage and variability. It illustrates study precision and does not establish a future gain.
+
+| Prospective horizon | Expected matched Close panels | Central 95% null range | Estimated detection of a true +2 pp gain |
+| --- | ---: | ---: | ---: |
+| 4 weeks | 329 | −3.75 to +4.22 pp | 14% |
+| 16 weeks | 1,316 | −2.01 to +2.04 pp | 49% |
+| 32 weeks | 2,633 | −1.43 to +1.45 pp | 78% |
+| 48 weeks | 3,949 | −1.15 to +1.17 pp | 92% |
+
+One forward day can verify collection and scoring. It cannot distinguish a two-point gain from the variation observed in the replay. Coverage below the historical average would generally widen these ranges. [Prospective precision simulation](digit-close-forward-precision.json)
+
 ### Pre-Open Close calibration with fixed panel kind and Sutta
 
 This separate research replay adjusted digit appearance using earlier V2 forecast errors while preserving probability mass in every panel-kind and Sutta group. It evaluated 18 settings per mode on 5,129 matched Close panels. The present-pair control used V2's current production market pool. The recalibration excluded the entire target date, so it needed no same-day result or publication-time assumption.
