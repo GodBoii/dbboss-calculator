@@ -201,6 +201,17 @@ The one-day watcher polls verified Open results during Close windows, preserves 
 node research/digit_context_v1/watch_close_absence.cjs 2026-12-10 backtest_reports/2026-12-10 --publish
 ```
 
+The frozen Close rule changed 1,033 of 2,115 picks over 180 days (48.8%). On those panels it hit 564 times, versus 517 for V2. Across all 2,115 panels it went from 1,107 to 1,154 hits, a gain of 2.22 percentage points. The 180-day net was positive in nine markets, negative in four and tied in one.
+
+| Window | Close panels | Changed picks | V2 hits | Challenger hits |
+| --- | ---: | ---: | ---: | ---: |
+| 7 days | 86 | 38 | 46 | 48 |
+| 30 days | 304 | 136 | 156 | 153 |
+| 90 days | 1,025 | 505 | 542 | 557 |
+| 180 days | 2,115 | 1,033 | 1,107 | 1,154 |
+
+The 30-day loss prevents this rule from passing all four rolling checks. The changed-pick totals explain the paired differences and the amount of agreement a prospective test might see. [Frozen rule coverage](digit-close-forward-coverage.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
