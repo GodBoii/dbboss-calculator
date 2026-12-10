@@ -49,11 +49,12 @@ async function verifyViewport(browser, viewport) {
       assert(panels.every(panel => legal.has(panel)))
       return panels
     }
-    async function verifySeparate(prefix, group) {
+    async function verifySeparate(prefix) {
       const top = await copy(`Copy ${prefix} 10`, 10)
-      await page.locator(".combined-sp-section summary").click()
-      const sp = await copy(`Copy ${group} SP 30`, 30)
-      const dpButton = page.getByRole("button", { name: new RegExp(`Copy ${prefix} DP 20$`) })
+      const spSection = picks.locator(".combined-sp-section:visible")
+      if (!(await spSection.evaluate(section => section.open))) await spSection.locator("summary").click()
+      const sp = await copy(`Copy ${prefix} SP 30`, 30)
+      const dpButton = page.getByRole("button", { name: new RegExp(`Copy ${prefix} DP 20$`), includeHidden: true })
       if (!(await dpButton.isVisible())) await dpButton.locator("xpath=ancestor::details[1]").locator("summary").click()
       const dp = await copy(`Copy ${prefix} DP 20`, 20)
       assert(sp.every(panel => new Set(panel).size === 3))
@@ -61,15 +62,15 @@ async function verifyViewport(browser, viewport) {
       assert.equal(new Set([...top, ...sp, ...dp]).size, 60)
     }
     await copy("Copy Open Top 40")
-    await verifySeparate("Open", "Open")
+    await verifySeparate("Open")
     await picks.getByRole("button", { name: "Close", exact: true }).click()
     const before = await copy("Copy Close Top 40")
-    await verifySeparate("Close", "Close")
+    await verifySeparate("Close")
     await page.locator(".analysis-open-result summary").click()
     await page.getByPlaceholder("e.g. 368").fill("550")
     await picks.getByRole("button", { name: "Jodi Close", exact: true }).click({ timeout: 120000 })
     const after = await copy("Copy Jodi Close Top 40")
-    await verifySeparate("Jodi Close", "Close")
+    await verifySeparate("Jodi Close")
     assert.notDeepEqual(after, before, "Declared Open did not affect the Close shortlist")
     await page.getByRole("button", { name: "Stats", exact: true }).click()
     await page.getByRole("heading", { name: "7-day Top 40 panel backtest" }).waitFor({ timeout: 120000 })
