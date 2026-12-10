@@ -1,0 +1,97 @@
+{
+  "chartSha256": "d6377d7644a338b738fc2c165bb707090ace6c5c0b3d5098fbe6a2e6eb989b3a",
+  "rules": 108,
+  "simulations": 20000,
+  "periods": {
+    "validation": {
+      "panels": 1491,
+      "weeks": 19,
+      "diagnosticBest": {
+        "rule": "absent/chart-only-ridge-0.02/blend-0.5/margin-0.5",
+        "gain": 39,
+        "pAdjusted": 0.24578771061446927,
+        "pUnadjusted": 0.00039998000099995
+      },
+      "developmentSelected": {
+        "absent": {
+          "rule": "absent/chart-only-ridge-0.08/blend-1",
+          "gain": 23,
+          "pAdjusted": 0.7081645917704115,
+          "pUnadjusted": 0.18049097545122744
+        },
+        "present": {
+          "rule": "present/chart-only-ridge-0.25/blend-1",
+          "gain": -4,
+          "pAdjusted": 1.0,
+          "pUnadjusted": 0.640317984100795
+        },
+        "single": {
+          "rule": "single/chart-only-ridge-0.25/blend-1/margin-0.25",
+          "gain": -10,
+          "pAdjusted": 1.0,
+          "pUnadjusted": 0.7070646467676616
+        }
+      }
+    },
+    "holdout": {
+      "panels": 995,
+      "weeks": 13,
+      "diagnosticBest": {
+        "rule": "absent/chart-only-ridge-0.02/blend-0.5/margin-0.5",
+        "gain": 19,
+        "pAdjusted": 0.7113644317784111,
+        "pUnadjusted": 0.11249437528123594
+      },
+      "developmentSelected": {
+        "absent": {
+          "rule": "absent/chart-only-ridge-0.08/blend-1",
+          "gain": 4,
+          "pAdjusted": 0.9985500724963752,
+          "pUnadjusted": 0.42377881105944704
+        },
+        "present": {
+          "rule": "present/chart-only-ridge-0.25/blend-1",
+          "gain": -12,
+          "pAdjusted": 1.0,
+          "pUnadjusted": 0.9257537123143843
+        },
+        "single": {
+          "rule": "single/chart-only-ridge-0.25/blend-1/margin-0.25",
+          "gain": -4,
+          "pAdjusted": 1.0,
+          "pUnadjusted": 0.671416429178541
+        }
+      }
+    },
+    "rolling180": {
+      "panels": 2115,
+      "weeks": 27,
+      "diagnosticBest": {
+        "rule": "absent/chart-only-ridge-0.02/blend-0.5/margin-0.5",
+        "gain": 47,
+        "pAdjusted": 0.18259087045647718,
+        "pUnadjusted": 0.0063996800159992
+      },
+      "developmentSelected": {
+        "absent": {
+          "rule": "absent/chart-only-ridge-0.08/blend-1",
+          "gain": 25,
+          "pAdjusted": 0.7223138843057847,
+          "pUnadjusted": 0.19094045297735113
+        },
+        "present": {
+          "rule": "present/chart-only-ridge-0.25/blend-1",
+          "gain": -16,
+          "pAdjusted": 1.0,
+          "pUnadjusted": 0.8579571021448927
+        },
+        "single": {
+          "rule": "single/chart-only-ridge-0.25/blend-1/margin-0.25",
+          "gain": 1,
+          "pAdjusted": 0.999750012499375,
+          "pUnadjusted": 0.49817509124543774
+        }
+      }
+    }
+  }
+}
