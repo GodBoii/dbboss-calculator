@@ -150,6 +150,21 @@ The frozen extension charts have 28 completed panels on each day across all 14 m
 
 December 8 matched all 42 frozen pair picks. The scheduled-availability replay matched only one of seven evening one-digit picks frozen at 17:21 IST. The replay can use eligible earlier-market results that appeared after that earlier registration. Use the frozen registry to evaluate the picks available at registration. [Released daily replay and picks](../2026-12-10/digit-released-dec08-09.json)
 
+### Open one-digit sensitivity to earlier-market availability
+
+The replay removed same-day peer panels to simulate additional scheduling delays beyond the existing 45-minute buffer. It held the archived adaptive fallback fixed to isolate changes in the panel model. With no extra delay, it reproduced all 130 held-out forecasts and scored 42 hits versus 39 for the fallback.
+
+| Peer availability scenario | Picks changed vs. full availability | Hits / 130 |
+| --- | ---: | ---: |
+| Existing schedule assumption | 0 | 42 |
+| 15 extra minutes | 27 | 45 |
+| 30 extra minutes | 46 | 38 |
+| 60 extra minutes | 63 | 40 |
+| 120 extra minutes | 67 | 50 |
+| Latest eligible peer missing | 60 | 44 |
+
+Thinning the peer inputs changed many picks and moved the score in both directions. The result for a two-hour delay came from the same 130 panels used to compare all six scenarios. It can guide a later study based on publication timestamps, but does not establish a better delay setting. [Availability replay](digit-open-peer-availability.json)
+
 ## Close model trained on older charts
 
 A chart-only model used 14,950 Close panels dated January 2021 through September 2025 and scored 5,129 later Close outcomes. The archive agreed on 4,668 of 4,670 overlapping dates. The app chart supplied the overlapping rows. The fit uses the confirmed Open panel, local draw history, market and weekday. The feature set excludes same-day peer results and therefore needs no assumptions about when peer charts posted. Model weights were frozen before the October 2025 replay began. January through April 2026 selected the blend, and May onward checked it.
