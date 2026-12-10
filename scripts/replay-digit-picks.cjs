@@ -13,11 +13,12 @@ const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
 
 const [source, start, end, ...flags] = process.argv.slice(2)
 const closeAfterOpen = flags.includes('--close-after-open')
+const closeOnly = flags.includes('--close-only')
 const legacyPresent = flags.includes('--legacy-present')
 const includeStandalone = !flags.includes('--v2-only') && !closeAfterOpen
 assert(source && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end &&
-  flags.every(flag => ['--close-after-open', '--v2-only', '--legacy-present'].includes(flag)),
-  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open] [--legacy-present]')
+  flags.every(flag => ['--close-after-open', '--close-only', '--v2-only', '--legacy-present'].includes(flag)),
+  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open|--close-only] [--legacy-present]')
 const bytes = readFileSync(source)
 const snapshot = JSON.parse(gunzipSync(bytes))
 const legal = new Set(ALL_PANELS)
@@ -77,7 +78,7 @@ function replayOpen(market, target, available, extraMarket) {
 
 console.log(JSON.stringify({ source, sha256: createHash('sha256').update(bytes).digest('hex'),
   capturedAt: snapshot.capturedAt, start, end, panels: ALL_PANELS, ...(closeAfterOpen ? { closeAfterOpen } : {}),
-  presentPolicy: legacyPresent || closeAfterOpen ? 'panel-distribution' : 'production-pool' }))
+  ...(closeOnly ? { closeOnly } : {}), presentPolicy: legacyPresent || closeAfterOpen ? 'panel-distribution' : 'production-pool' }))
 const dates = [...new Set(Object.values(charts).flatMap(rows => rows.map(([date]) => date)))].sort()
 const recordsByDate = Object.fromEntries(Object.entries(charts).map(([market, rows]) => [market, new Map(rows)]))
 for (const iso of dates) {
@@ -103,7 +104,7 @@ for (const iso of dates) {
     const before = forecast(market, iso, prior)
     const absent = includeStandalone ? buildAbsentDigitsPredictionFromPanels(market, histories[market], date) : null
     const present = includeStandalone ? buildPresentDigitsPredictionFromPanels(market, histories[market], date) : null
-    const openDigit = predictAdaptiveOpenDigit(market, iso, before.open.appearanceProbabilities, sameDay,
+    const openDigit = closeOnly ? null : predictAdaptiveOpenDigit(market, iso, before.open.appearanceProbabilities, sameDay,
       (name, target) => replayOpen(name, target, sameDay, extraMarket))
     const closeDigit = bestAppearanceDigit(before.close.appearanceProbabilities)
     const endpoints = [
@@ -111,6 +112,7 @@ for (const iso of dates) {
       ['close', actual.closePanel, before.close, closeDigit],
     ]
     for (const [side, panel, model, single] of endpoints) {
+      if (side === 'open' && closeOnly) continue
       const scores = legacyPresent ? pairPanels.map(indices => indices.reduce((sum, index) => sum + model.panelProbabilities[index], 0)) : null
       console.log(JSON.stringify({ date: iso, market, side, panel,
         baseline: { present: scores ? pairs[scores.indexOf(Math.max(...scores))] : model.presentDigits, absent: model.absentDigits, single },
