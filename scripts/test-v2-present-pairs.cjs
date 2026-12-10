@@ -73,8 +73,9 @@ test('combined V2 uses the audited pair before Open and its adjusted model after
     const date = new Date(`${target}T12:00:00+05:30`)
     const known = histories[market].find(row => row.dateRangeEnd === target).openPanel
     const activePool = Object.fromEntries([...new Set([...POOLED_ANALYSIS_MARKETS, market])].map(name => [name, charts[name]]))
-    const pre = buildCombinedAnalysis(market, prior, histories, date, null, null, { includePanelProbabilities: true })
-    const post = buildCombinedAnalysis(market, prior, histories, date, null, known, { includePanelProbabilities: true })
+    const options = { includePanelProbabilities: true, closePresentPolicy: 'baseline' }
+    const pre = buildCombinedAnalysis(market, prior, histories, date, null, null, options)
+    const post = buildCombinedAnalysis(market, prior, histories, date, null, known, options)
     assert.equal(pre.status, 'ready')
     assert.equal(post.status, 'ready')
     assert.deepEqual(pre.open.presentDigits, pooledPair(activePool, target, 'open'))
@@ -84,6 +85,29 @@ test('combined V2 uses the audited pair before Open and its adjusted model after
     const scores = pairs.map(pair => ALL_PANELS.reduce((sum, panel, index) =>
       sum + (pair.every(digit => panel.includes(String(digit))) ? post.close.panelProbabilities[index] : 0), 0))
     assert.deepEqual(post.close.presentDigits, pairs[scores.indexOf(Math.max(...scores))])
+  }
+})
+
+test('V2 Close present pairs match changed Python picks and preserve other forecast output', () => {
+  for (const [market, iso, open, control, expected] of [
+    ['Kalyan Night', '2026-12-04', null, [1, 6], [0, 7]],
+    ['Kalyan', '2026-11-03', '678', [4, 8], [5, 9]],
+  ]) {
+    const date = new Date(`${iso}T12:00:00+05:30`)
+    const prior = histories[market].filter(row => row.dateRangeEnd < iso)
+    const options = { includeDigitProbabilities: true, includePanelProbabilities: true, suttaCount: 5 }
+    const baseline = buildCombinedAnalysis(market, prior, histories, date, null, open, { ...options, closePresentPolicy: 'baseline' })
+    const updated = buildCombinedAnalysis(market, prior, histories, date, null, open, options)
+    assert.equal(baseline.status, 'ready')
+    assert.equal(updated.status, 'ready')
+    assert.deepEqual(baseline.close.presentDigits, control)
+    assert.deepEqual(updated.close.presentDigits, expected)
+    assert.deepEqual(updated, { ...baseline, close: { ...baseline.close, presentDigits: expected } })
+    if (open) {
+      const sutta = calculateSutta(open)
+      assert.deepEqual(buildCombinedAnalysis(market, prior, histories, date, sutta, null, options),
+        buildCombinedAnalysis(market, prior, histories, date, sutta, null, { ...options, closePresentPolicy: 'baseline' }))
+    }
   }
 })
 
