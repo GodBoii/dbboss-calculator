@@ -91,3 +91,9 @@ Run `node scripts/verify-one-digit-open.cjs` to check the runtime against
 the research replay.
 
 To regenerate the fitted artifact, run the timing and edge replays from the timing study, then pass their output directory to the Open digit fit exporter in the same research folder.
+
+## V2 Close present pairs
+
+V2 adjusts the Close **May appear** pair using the previous Close panel before Open and the declared panel after full Open. The fixed offsets were fitted on charts before October 1, 2025. Before Open, the pooled present pair remains the pick when the offset leaves the raw probability leader in first place. Sutta-only input keeps its existing pair rule. Earlier saved pre-Open picks retain their recorded values.
+
+The two offset rules each added two Close hits over 180 days on their own matched controls. On the separate 28-panel December 8–9 replay, the pre-Open rule tied and the confirmed-Open rule added one hit. [Historical replay](../backtest_reports/2026-12-08/digit-close-offsets.json) · [Later replay](../backtest_reports/2026-12-08/digit-close-offsets-extension.json)
