@@ -165,6 +165,8 @@ The replay removed same-day peer panels to simulate additional scheduling delays
 
 Thinning the peer inputs changed many picks and moved the score in both directions. The result for a two-hour delay came from the same 130 panels used to compare all six scenarios. It can guide a later study based on publication timestamps, but does not establish a better delay setting. [Availability replay](digit-open-peer-availability.json)
 
+A fixed follow-up changed the released digit only when at least three of four restricted input sets selected the same digit. It used the 15-, 30-, and 60-minute scenarios plus removal of the latest eligible result. It lost four hits on the original 130 panels (42 → 38, 31 changed picks) and two on the separate December 8–9 replay (15 → 13, five changed picks). The experiment discarded the switch rule. [Held-out comparison](digit-open-availability-consensus.json) · [Later daily comparison](../2026-12-10/digit-open-availability-consensus-extension.json)
+
 ## Close model trained on older charts
 
 A chart-only model used 14,950 Close panels dated January 2021 through September 2025 and scored 5,129 later Close outcomes. The archive agreed on 4,668 of 4,670 overlapping dates. The app chart supplied the overlapping rows. The fit uses the confirmed Open panel, local draw history, market and weekday. The feature set excludes same-day peer results and therefore needs no assumptions about when peer charts posted. Model weights were frozen before the October 2025 replay began. January through April 2026 selected the blend, and May onward checked it.
