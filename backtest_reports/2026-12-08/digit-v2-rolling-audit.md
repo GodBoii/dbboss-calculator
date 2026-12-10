@@ -246,6 +246,20 @@ The follow-up grouped each candidate pair's earlier Close outcomes by whether ze
 
 The absence rule also lost seven hits in the November 27–December 7 block. Both variants stay out of the forward cohort and the live app. [Confirmed-Open overlap results](digit-close-dependence-conditioned.json)
 
+### Close rank calibration
+
+This test estimated whether earlier V2 picks at ranks one through five over- or underperformed their forecast probabilities. It shrank local corrections toward the pooled history and froze the probability-margin bands on pre-2026 data. Each correction used only completed earlier dates. In a perturbation check, flipping all target-day and later outcomes left the current forecasts identical for all 18 settings. Both phases used the V2 pre-Open pick as the one-digit control.
+
+| Selected rule | 7-day change | 30-day change | 90-day change | 180-day change |
+| --- | ---: | ---: | ---: | ---: |
+| Pre-Open Close, two absent | −3 | +2 | −12 | −11 |
+| Pre-Open Close, two present | −5 | −9 | −24 | −23 |
+| Confirmed-Open Close, two absent | +3 | 0 | −12 | −15 |
+| Confirmed-Open Close, two present | +1 | +6 | −3 | −13 |
+| Close, one present | −3 | −5 | −23 | −39 |
+
+All five selected rules also lost hits in the separate September–November holdout. [Rank calibration results](digit-close-rank-bias.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
