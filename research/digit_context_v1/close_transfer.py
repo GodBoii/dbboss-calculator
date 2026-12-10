@@ -42,7 +42,7 @@ def transfer_probabilities(x, y, test, basis):
     return distributions, diagnostics
 
 
-def confidence_screen(events, panels, current, distributions, mode, available):
+def confidence_candidates(events, panels, current, distributions, mode, available):
     labels, baseline, picks = candidate_picks(events, panels, current, distributions, mode, available)
     _, membership = pick_arrays(panels, mode)
     raw = current @ membership
@@ -52,7 +52,60 @@ def confidence_screen(events, panels, current, distributions, mode, available):
     lower_margin = {fraction: margin <= np.quantile(margin[development], fraction) for fraction in (0.25, 0.5, 0.75)}
     gated = {f"{name}/margin-{fraction:g}": np.where(use, pick, baseline)
              for name, pick in picks.items() for fraction, use in lower_margin.items()}
+    return labels, baseline, picks | gated
+
+
+def confidence_screen(events, panels, current, distributions, mode, available):
+    labels, baseline, rules = confidence_candidates(events, panels, current, distributions, mode, available)
+    gated = {name: pick for name, pick in rules.items() if "/margin-" in name}
     return compare(events, labels, baseline, gated)["close"]
+
+
+def weekly_maximum(differences: np.ndarray, days: np.ndarray) -> dict:
+    """Compare the largest paired gain against sign flips shared by all rules in each week."""
+    _, weeks = np.unique((days - 1) // 7, return_inverse=True)
+    count = int(weeks.max()) + 1
+    totals = np.zeros((count, differences.shape[1]), dtype=np.int32)
+    np.add.at(totals, weeks, differences)
+    observed = totals.sum(axis=0)
+    rng = np.random.default_rng(20261210)
+    signs = 2 * rng.integers(0, 2, (20000, count), dtype=np.int32) - 1
+    simulations = signs @ totals
+    maximum = simulations.max(axis=1)
+    p_adjusted = (1 + (maximum[:, None] >= observed).sum(axis=0)) / (len(signs) + 1)
+    p_one_sided = (1 + (simulations >= observed).sum(axis=0)) / (len(signs) + 1)
+    return {"weeks": count, "gain": observed.tolist(), "pAdjusted": p_adjusted.tolist(),
+            "pUnadjusted": p_one_sided.tolist()}
+
+
+def search_audit(evaluations, panels, distributions, available):
+    days = np.asarray([event.day for event in evaluations[0][1]])
+    differences, names = [], []
+    for mode, events, reference in evaluations:
+        labels, base, rules = confidence_candidates(events, panels, reference, distributions, mode, available)
+        rows = np.arange(len(events))
+        old = labels[rows, base].astype(np.int8)
+        for name, pick in rules.items():
+            differences.append(labels[rows, pick].astype(np.int8) - old)
+            names.append(f"{mode}/{name}")
+    differences = np.column_stack(differences)
+    development = (days >= ordinal("2026-01-01")) & (days < ordinal("2026-05-01"))
+    period_masks = {"validation": (days >= ordinal("2026-05-01")) & (days < ordinal("2026-09-01")),
+                    "holdout": (days >= ordinal("2026-09-01")) & (days < ordinal("2026-11-27")),
+                    "rolling180": days >= days.max() - 179}
+    selected = {mode: max((index for index, name in enumerate(names) if name.startswith(mode + "/")),
+                          key=lambda index: differences[development, index].sum())
+                for mode, _, _ in evaluations}
+    output = {}
+    for period, mask in period_masks.items():
+        scores = weekly_maximum(differences[mask], days[mask])
+        rows = [{"rule": name, "gain": gain, "pAdjusted": adjusted, "pUnadjusted": raw}
+                for name, gain, adjusted, raw in zip(names, scores["gain"], scores["pAdjusted"],
+                                                      scores["pUnadjusted"], strict=True)]
+        output[period] = {"panels": int(mask.sum()), "weeks": scores["weeks"],
+                          "diagnosticBest": max(rows, key=lambda row: row["gain"]),
+                          "developmentSelected": {mode: rows[index] for mode, index in selected.items()}}
+    return {"rules": len(names), "simulations": 20000, "periods": output}
 
 
 def score_frozen(events, panels, reference, distributions, mode, available, selection):
@@ -106,8 +159,11 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--frozen-selection", type=Path, help="Score earlier-selected raw challengers on a new period")
     parser.add_argument("--stability", action="store_true", help="Report the effect of removing individual weeks or markets")
+    parser.add_argument("--search-audit", type=Path, help="Write weekly multiple-comparison diagnostics")
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.search_audit and args.frozen_selection:
+        parser.error("The search audit requires the full development and evaluation windows")
     header, after = read_ledgers(args.known)
     before_header, before = read_ledgers([args.before])
     pre = {(row.market, row.day): row for row in before if row.side == 1}
@@ -150,6 +206,10 @@ def main() -> None:
         stability = {mode: stability_blocks(events, panels, reference, distributions, mode, available,
                                             results[mode]["candidate"])
                      for mode, events, reference in evaluations} if args.stability else None
+        if args.search_audit:
+            audit_results = search_audit(evaluations, panels, distributions, available)
+            args.search_audit.write_text(json.dumps({"chartSha256": header["sha256"], **audit_results}, indent=2) + "\n",
+                                         encoding="utf-8")
     output = {"chartSha256": header["sha256"], "trainingPanels": len(train), "testedPanels": len(after),
               "fitFrom": FIT_FROM, "fitBefore": FIT_BEFORE, "archive": audit, "fits": diagnostics, "results": results,
               "confidenceGates": gated}
