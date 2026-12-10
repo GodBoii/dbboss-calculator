@@ -16,12 +16,13 @@ const [source, start, end, ...flags] = process.argv.slice(2)
 const closeAfterOpen = flags.includes('--close-after-open')
 const closeOnly = flags.includes('--close-only')
 const legacyPresent = flags.includes('--legacy-present')
+const baselineClosePresent = flags.includes('--baseline-close-present')
 const releasedOpenSingle = flags.includes('--released-open-single')
 const includeStandalone = !flags.includes('--v2-only') && !closeAfterOpen
 assert(source && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end &&
-  flags.every(flag => ['--close-after-open', '--close-only', '--v2-only', '--legacy-present', '--released-open-single'].includes(flag)) &&
+  flags.every(flag => ['--close-after-open', '--close-only', '--v2-only', '--legacy-present', '--released-open-single', '--baseline-close-present'].includes(flag)) &&
   (!releasedOpenSingle || !(closeOnly || closeAfterOpen)),
-  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open|--close-only] [--legacy-present] [--released-open-single]')
+  'Usage: node scripts/replay-digit-picks.cjs CHARTS.json.gz START END [--v2-only] [--close-after-open|--close-only] [--legacy-present] [--released-open-single] [--baseline-close-present]')
 const bytes = readFileSync(source)
 const snapshot = JSON.parse(gunzipSync(bytes))
 const legal = new Set(ALL_PANELS)
@@ -61,6 +62,7 @@ function forecast(market, iso, histories, knownOpenPanel = null, replay = false)
   const result = buildCombinedAnalysis(market, histories[market], histories, date, null, knownOpenPanel, {
     includeDigitProbabilities: true, includePanelProbabilities: !replay,
     panelPolicy: replay ? 'baseline' : undefined,
+    closePresentPolicy: baselineClosePresent || legacyPresent ? 'baseline' : undefined,
   })
   assert.equal(result.status, 'ready', `${market} ${iso}: ${result.reason ?? ''}`)
   assert.equal(result.targetDate, iso)
@@ -82,6 +84,7 @@ function replayOpen(market, target, available, extraMarket, anchor = '') {
 console.log(JSON.stringify({ source, sha256: createHash('sha256').update(bytes).digest('hex'),
   capturedAt: snapshot.capturedAt, start, end, panels: ALL_PANELS, ...(closeAfterOpen ? { closeAfterOpen } : {}),
   ...(closeOnly ? { closeOnly } : {}), ...(releasedOpenSingle ? { releasedOpenSingle } : {}),
+  ...(baselineClosePresent ? { baselineClosePresent } : {}),
   presentPolicy: legacyPresent || closeAfterOpen ? 'panel-distribution' : 'production-pool' }))
 const dates = [...new Set(Object.values(charts).flatMap(rows => rows.map(([date]) => date)))].sort()
 const recordsByDate = Object.fromEntries(Object.entries(charts).map(([market, rows]) => [market, new Map(rows)]))
