@@ -297,6 +297,12 @@ Eighteen settings blended V2 with fixed historical panel frequencies using chart
 
 The pre-Open absence finalist used half V2 and half the local prior from the final training year. It tied V2 in both May–August validation and the September–November holdout, then went from 14 to 13 hits on the later 28 panels. [Main replay](digit-close-frozen-prior.json) · [Extension](digit-close-frozen-prior-extension.json)
 
+### First timestamped public-guess digit snapshot
+
+The existing two-record forum archive does not retain digit frequencies. The new research parser reads visible dated posts and counts explicit canonical panel tokens in the main post body. It excludes quoted links, unsupported market tags and posts from outside the target date. Each post contributes at most one vote per digit or pair. Only aggregated counts and page hashes are saved. The page provides a displayed posting timestamp, so edit history and coverage outside the fetched pages remain unknown. [Public forum](https://dpboss.direct/matka-guessing-forum)
+
+The December 10 capture finished at 09:16 IST. Nine of 28 eligible market-sides had a usable post. Three had at least three posts. Every included side was unpublished in both chart checks, and capture finished before each app cutoff. This records a prospective input and supplies no accuracy result yet. [First anonymous capture](../2026-12-10/forum-digit-early.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
