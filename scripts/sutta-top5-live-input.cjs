@@ -112,7 +112,8 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     }
     const openPanel = mode === "known" ? row.openPanel : null
     const date = new Date(`${target}T12:00:00+05:30`)
-    const options = { includeLegacyPanelShortlists: panelStudy, includePanelProbabilities: panelStudy || includeCloseAbsence }
+    const options = { includeLegacyPanelShortlists: panelStudy, includePanelProbabilities: panelStudy || includeCloseAbsence,
+      ...(includeCloseAbsence && { closePresentPolicy: 'baseline' }) }
     const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel, options)
     if (result.status !== "ready" || result.targetDate !== target) {
       skipped[market] = "Production ranking unavailable for target date"
