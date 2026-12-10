@@ -161,6 +161,18 @@ The December 10 capture added two complete days with all 14 markets. The extensi
 
 This later replay supplies no additional hit-rate gain. The December 10 absence registry remained pending at the extension capture. [Extension results](../2026-12-10-digit-close-extension.json) · [Frozen extension charts](../2026-12-10-digit-extension-charts.json.gz)
 
+### Transfer stability across weeks and markets
+
+Removing one calendar week or one market at a time tested whether the 180-day result depended on a single unusually good block. The model settings and forecasts came from the original transfer replay. The ranges show the smallest and largest net hit counts after dropping one block.
+
+| Close mode | Net hits, 180 days | After removing one week | After removing one market | Improving / declining markets |
+| --- | ---: | ---: | ---: | ---: |
+| Two absent | +25 | +13 to +37 | +4 to +38 | 8 / 6 |
+| Two present | −16 | −22 to −11 | −22 to −11 | 3 / 11 |
+| One present | +5 | +2 to +9 | +1 to +8 | 5 / 3 |
+
+The long-window gains persisted under this check. Two-absent still lost hits in both short windows and the later replay. One-present still lost hits in May–August validation and tied in the later replay. Removing blocks measures concentration within the archive, and the observations still come from the same replay. [Block-by-block results](digit-close-transfer-stability.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
