@@ -224,6 +224,19 @@ This separate research replay adjusted digit appearance using earlier V2 forecas
 
 January–April selected each rule. All three lost hits in the 180-day comparison and the separate September–November holdout. The current V2 picks remain the controls. [Fixed-group calibration results](digit-close-group-calibration.json)
 
+### Close digit-pair dependence
+
+This replay kept each V2 digit's appearance probability fixed and adjusted the odds ratio for co-appearance. The estimate used only earlier dates and could pool markets or shrink each market toward that pool. Each phase compared 18 settings and selected on January–April. The probability reconstruction reproduced the independent case and recovered known joint probabilities in 2,000 simulated tables.
+
+| Selected rule | 7-day change | 30-day change | 90-day change | 180-day change | September–November holdout |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pre-Open Close, two absent | −1 | −4 | −1 | +9 | +3 |
+| Pre-Open Close, two present | −3 | −2 | −3 | +2 | −1 |
+| Confirmed-Open Close, two absent | +3 | +1 | +2 | +1 | −2 |
+| Confirmed-Open Close, two present | 0 | 0 | +7 | −7 | +7 |
+
+The confirmed-Open absence variant used a 25% historical odds blend over 180 prior days. Its one-hit gain over 180 days and loss on the chronological holdout leave it behind the existing forward candidate. [Pre-Open results](digit-close-dependence-before.json) · [Confirmed-Open results](digit-close-dependence-after.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
