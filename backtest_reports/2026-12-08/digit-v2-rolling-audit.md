@@ -441,6 +441,8 @@ Each benchmark chooses the highest empirical hit probability from the market's p
 
 The broad comparison uses the original V2 Open absence and single-digit controls, and the release fixtures give a separate 130-panel comparison. The Open absence benchmark gained 6, 2, 12 and 15 hits over the four rolling windows, three in May–August and two in the September–November holdout. Against the released absence fit it gained five hits on 130 late panels. The paired interval includes zero. The December 8–9 replay added one hit overall, losing two on December 8 and gaining three on December 9. [Frequency benchmark results](digit-frequency-benchmark.json)
 
+At 10:07 IST on December 10, the fixed Open absence benchmark was registered for all 14 markets against the released V2 rule. Eight pairs differed, and all 14 controls agreed with the earlier V2 registry for that day. The collector reproduced 130 Python replay picks and the first score showed all outcomes pending. [Frozen Open benchmark registry](../2026-12-10/digit-open-frequency-forward.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
