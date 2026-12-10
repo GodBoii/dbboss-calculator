@@ -23,14 +23,14 @@ def grouped_distribution(prior: np.ndarray, adjustment: np.ndarray, groups: np.n
     return adjusted
 
 
-def pooled_present(events, charts, pool, membership):
+def pooled_present(events, charts, pool, membership, side=1):
     result = []
     for event in events:
         inputs = []
         for name in sorted(pool | {event.market}):
             chart = charts[name]
             start, end = chart.days.searchsorted([event.day - 365, event.day])
-            inputs.append(chart.panels[start:end, 1])
+            inputs.append(chart.panels[start:end, side])
         result.append(membership[np.concatenate(inputs)].sum(axis=0).argmax())
     return np.asarray(result)
 
