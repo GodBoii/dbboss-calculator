@@ -10,6 +10,7 @@ const { MARKET_TIMINGS } = require('../src/lib/market-schedule.ts')
 const { predictPanelOpenDigit } = require('../src/lib/one-digit-open-panel.ts')
 const { bestAppearanceDigit } = require('../src/lib/one-digit-open.ts')
 const { calculateSutta } = require('../src/lib/predictor/panel-utils.ts')
+const { record } = require('../research/digit_context_v1/forward_open_single.cjs')
 
 const target = '2026-12-01'
 const market = 'Kalyan'
@@ -138,12 +139,59 @@ async function checkNewAbsence(browser) {
   }
 }
 
+async function checkCloseOffsets(browser) {
+  const archive = JSON.parse(gunzipSync(readFileSync('backtest_reports/2026-12-10-digit-extension-charts.json.gz'))).charts
+  for (const fixture of [
+    { date: '2026-12-04', market: 'kalyan-night', group: 'Night', open: null, expected: [0, 7] },
+    { date: '2026-12-09', market: 'kalyan', group: 'Day', open: '280', expected: [6, 9] },
+  ]) {
+    const soon = new Date(`${fixture.date}T10:00:00+05:30`)
+    const payload = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, archive[name]
+      .filter(([date]) => date < fixture.date).map(row => record(name, row))]))
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })
+    try {
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.clock.install({ time: soon })
+      await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({ json: { data: [] } }))
+      await page.route('**/api/scrape?**', route => {
+        const name = new URL(route.request().url()).searchParams.get('market')
+        assert(payload[name], `Unexpected chart for ${name}`)
+        return route.fulfill({ json: { panels: payload[name], scrapedAt: soon.toISOString() } })
+      })
+      await page.goto(process.env.TEST_URL || 'http://localhost:3128')
+      await page.locator('#tab-analysis').click()
+      await page.getByRole('button', { name: fixture.group, exact: true }).click()
+      await page.locator(`#market-${fixture.market}`).click()
+      await page.locator('#btn-analyze').click()
+      await page.getByText('Top 10 Open panels - V2 combined', { exact: true }).waitFor({ timeout: 60000 }).catch(async error => {
+        const status = await page.locator('[role="alert"], [role="status"], .analysis-status').allTextContents()
+        throw new Error(`${fixture.market} ${fixture.date} ${status.join(' | ')}`, { cause: error })
+      })
+      await page.getByLabel('Choose digit prediction').selectOption('present')
+      if (fixture.open) {
+        await page.locator('.analysis-open-result summary').click()
+        await page.getByPlaceholder('e.g. 368').fill(fixture.open)
+      }
+      const close = page.locator('.avoid-digit-column').nth(1)
+      await close.getByText(String(fixture.expected[0]), { exact: true }).waitFor({ timeout: 60000 })
+      await close.getByText(String(fixture.expected[1]), { exact: true }).waitFor({ timeout: 60000 })
+      assert.deepEqual((await close.locator('.avoid-digit-number').allTextContents()).map(Number), fixture.expected)
+      assert.deepEqual(errors, [])
+    } finally {
+      await context.close()
+    }
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL || 'chrome' })
   try {
     await check(browser, { width: 390, height: 844 })
     await check(browser, { width: 1366, height: 900 })
     await checkNewAbsence(browser)
+    await checkCloseOffsets(browser)
     console.log('V2 panel type, digit pairs, single-digit and calibrated Open absence forecasts verified in Chrome')
   } finally {
     await browser.close()
