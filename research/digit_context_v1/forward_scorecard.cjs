@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const { readFileSync, writeFileSync } = require('node:fs')
 const { liveInput } = require('../../scripts/sutta-top5-live-input.cjs')
-const { score: scorePairs } = require('../../scripts/forward-digit-picks.cjs')
+const { frequencyAbsenceRule, score: scorePairs } = require('../../scripts/forward-digit-picks.cjs')
 const { score: scoreOpenDigit } = require('./forward_open_single.cjs')
 const { score: scoreCloseAbsence } = require('./forward_close_absence.cjs')
 const { comparison: closePresentOffset } = require('./forward_close_present_offset.cjs')
@@ -81,7 +81,7 @@ function classify(entry) {
   if (entry.policy?.id === 'v2-panel-one-digit-open') return [entry.policy.id, 'single']
   if (entry.policy?.id === closePresentOffset.policy.id) return [entry.policy.id, 'close-present-offset']
   if (entry.policy?.fitSha256) return [entry.policy.id, 'close-absence']
-  if (entry.rule?.id === 'v2-open-absence-residual-v1') return [entry.rule.id, 'open-absence']
+  if (['v2-open-absence-residual-v1', frequencyAbsenceRule.id].includes(entry.rule?.id)) return [entry.rule.id, 'open-absence']
   assert.equal(entry.rule?.id, 'v2-production-pool-present-pair')
   return [entry.rule.id, 'present']
 }
