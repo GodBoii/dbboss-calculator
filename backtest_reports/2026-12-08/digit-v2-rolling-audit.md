@@ -445,6 +445,23 @@ At 10:07 IST on December 10, the fixed Open absence benchmark was registered for
 
 The same-day scorecard now joins the original V2, released V2, and fixed frequency forecasts on market and date. It requires matching prior-chart digests for the app's market pool and an identical released control. All 14 December 10 forecasts qualified at 10:08 IST. The frequency rule differed from original V2 in 12 markets and from released V2 in eight. Three-way scoring uses the same published outcome for every rule and counts the cohort once. [Three-way comparison](../2026-12-10/digit-open-absence-matched-early.json)
 
+## Date-specific V2 digit signal
+
+The 180-day calendar test reassigned each day's full slate of picks to dates in the same month and weekday with an identical market set. It held the observed panels fixed. A total of 1,949 panels across 163 dates could move in each phase. The Open calculation uses released absence and one-digit fixtures on the last 130 panels and the original picks earlier. The Close one-digit pick is the same in both phases.
+
+| Phase and mode | V2 hits / 2,115 | Mean shuffled hits | Central 95% shuffled range |
+| --- | ---: | ---: | ---: |
+| Open, two absent | 1,096 | 1,185.4 | 1,159–1,212 |
+| Open, two present | 120 | 128.3 | 118–138 |
+| Open, one present | 599 | 655.0 | 628–681 |
+| Pre-Open Close, two absent | 1,057 | 1,064.4 | 1,033–1,096 |
+| Pre-Open Close, two present | 127 | 126.0 | 125–127 |
+| Confirmed-Open Close, two absent | 1,107 | 995.6 | 962–1,030 |
+| Confirmed-Open Close, two present | 142 | 105.3 | 90–121 |
+| Close, one present in either phase | 621 | 588.6 | 560–618 |
+
+Both confirmed-Open pair scores exceeded all 4,000 draws under this shuffle, with one-sided p values of 0.00225 after adjusting for the nine phase and mode checks. This measures alignment within the recorded archive under the assumed calendar exchangeability. The shuffle can assign a later forecast to an earlier result, and nearby forecasts can reflect earlier panels within the same group. The shuffled Open scores therefore cannot be used as forecasts or claimed as a new accuracy level. [Calendar test results](digit-calendar-null.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
