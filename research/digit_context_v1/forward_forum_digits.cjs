@@ -11,6 +11,8 @@ const { predictPanelOpenDigit } = require('../../src/lib/one-digit-open-panel.ts
 const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
 
 const policy = 'public-panel-vote-plurality-v1'
+const blendPolicy = 'public-panel-v2-blend-15pct-v1'
+const panelWeight = 0.15
 const digits = Array.from({ length: 10 }, (_, digit) => [digit])
 const pairs = digits.flatMap(([a]) => digits.filter(([b]) => b > a).map(([b]) => [a, b]))
 const modes = { single: digits, present: pairs, absent: pairs }
@@ -28,13 +30,34 @@ function plurality(votes, picks, baseline, postCount) {
   return best > 0 && leaders.length === 1 ? leaders[0] : baseline
 }
 
+function blend(sample, probabilities, baseline) {
+  const weights = sample.postWeightedPanels
+  assert(weights && Object.entries(weights).every(([panel, count]) => legal.has(panel) && Number.isFinite(count) && count > 0))
+  const total = Object.values(weights).reduce((sum, value) => sum + value, 0)
+  assert(Number.isInteger(sample.posts) && sample.posts > 0 && Math.abs(total - sample.posts) < 1e-9)
+  assert(probabilities?.length === ALL_PANELS.length && probabilities.every(value => Number.isFinite(value) && value >= 0) &&
+    Math.abs(probabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-9)
+  const pooled = ALL_PANELS.map((panel, index) => (1 - panelWeight) * probabilities[index] + panelWeight * (weights[panel] ?? 0) / total)
+  return Object.fromEntries(Object.entries(modes).map(([mode, choices]) => {
+    const masses = distribution => choices.map(pick => ALL_PANELS.reduce((sum, panel, index) =>
+      sum + (pick.every(digit => panel.includes(String(digit)) === (mode !== 'absent')) ? distribution[index] : 0), 0))
+    const raw = masses(probabilities), combined = masses(pooled)
+    const best = Math.max(...combined)
+    const contenders = choices.filter((_, index) => best - combined[index] <= 1e-12)
+    const selected = contenders[0]
+    const rawLeader = choices[raw.indexOf(Math.max(...raw))]
+    return [mode, contenders.length === 1 && selected !== rawLeader ? selected : baseline[mode]]
+  }))
+}
+
 function score(entries, charts) {
   const seen = new Set()
   const total = () => ({ matched: 0, pending: 0, changed: 0, baselineHits: 0, challengerHits: 0, wins: 0, losses: 0 })
   const results = Object.fromEntries(Object.keys(sideIndex).map(side => [side,
     Object.fromEntries(Object.keys(modes).map(mode => [mode, total()]))]))
   for (const entry of entries) {
-    assert.equal(entry.policy, policy)
+    assert([policy, blendPolicy].includes(entry.policy))
+    assert.equal(entry.policy, entries[0].policy, 'Score each frozen rule separately')
     for (const row of entry.forecasts) {
       const key = `${row.date}|${row.market}|${row.side}`
       assert(!seen.has(key) && Object.hasOwn(sideIndex, row.side), key)
@@ -62,7 +85,7 @@ function score(entries, charts) {
   return results
 }
 
-async function register(snapshotPath, output) {
+async function register(snapshotPath, output, useBlend) {
   const bytes = readFileSync(snapshotPath)
   const snapshot = JSON.parse(bytes)
   const date = snapshot.targetDateIST
@@ -81,7 +104,7 @@ async function register(snapshotPath, output) {
       if (!cache.has(key)) {
         const own = view[market].filter(value => value.dateRangeEnd < day)
         const value = buildCombinedAnalysis(market, own, view, new Date(`${day}T12:00:00+05:30`), null, null,
-          { panelPolicy: 'baseline', includeDigitProbabilities: true })
+          { panelPolicy: 'baseline', includeDigitProbabilities: true, includePanelProbabilities: useBlend && day === date })
         cache.set(key, value.status === 'ready' ? value : null)
       }
       return cache.get(key)
@@ -96,8 +119,9 @@ async function register(snapshotPath, output) {
         : predictPanelOpenDigit(row.market, date, view, marginal)
           ?? predictAdaptiveOpenDigit(row.market, date, marginal, view, (market, day) => forecast(market, day)?.open.appearanceProbabilities ?? null)
       const baseline = { single: [single], present: result.presentDigits, absent: result.absentDigits }
+      const blended = useBlend ? blend(sample, result.panelProbabilities, baseline) : null
       const picks = Object.fromEntries(Object.entries(modes).map(([mode, choices]) => [mode, { baseline: baseline[mode],
-        challenger: plurality(sample[voteFields[mode]], choices, baseline[mode], sample.posts) }]))
+        challenger: blended?.[mode] ?? plurality(sample[voteFields[mode]], choices, baseline[mode], sample.posts) }]))
       forecasts.push({ date, market: row.market, side: sample.side, cutoff: row.cutoff, posts: sample.posts, picks })
     }
   }
@@ -105,7 +129,7 @@ async function register(snapshotPath, output) {
   const now = new Date()
   const ready = forecasts.filter(row => entryWindow(row.market, date, 'pre', now, null, board))
   assert(ready.length, 'No eligible forecasts with usable public guesses')
-  const entry = { policy, snapshotSha256: sha256(bytes), snapshotFinishedAt: snapshot.finishedAt, chartCapturedAt: capture.capturedAt,
+  const entry = { policy: useBlend ? blendPolicy : policy, snapshotSha256: sha256(bytes), snapshotFinishedAt: snapshot.finishedAt, chartCapturedAt: capture.capturedAt,
     recordedAt: now.toISOString(), forecasts: ready, chartHashes: Object.fromEntries(Object.entries(capture.charts)
       .map(([market, draws]) => [market, sha256(JSON.stringify(draws.filter(([day]) => day <= date)))])) }
   score([entry], {})
@@ -115,16 +139,16 @@ async function register(snapshotPath, output) {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2)
-  if (command === 'register') {
+  if (command === 'register' || command === 'register-blend') {
     assert.equal(args.length, 2)
-    await register(...args)
+    await register(args[0], args[1], command === 'register-blend')
     return
   }
-  assert(command === 'score' && args.length, 'Use register SNAPSHOT OUTPUT or score REGISTRY [REGISTRY...]')
+  assert(command === 'score' && args.length, 'Use register or register-blend SNAPSHOT OUTPUT, or score REGISTRY [REGISTRY...]')
   const data = await liveInput('outcomes-partial')
   const entries = args.map(path => JSON.parse(readFileSync(path, 'utf8')))
   console.log(JSON.stringify({ capturedAt: data.capturedAt, results: score(entries, data.charts) }, null, 2))
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
-module.exports = { plurality, score }
+module.exports = { blend, plurality, score }
