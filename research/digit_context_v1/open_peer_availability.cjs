@@ -75,14 +75,74 @@ function study(charts) {
     .map(day => [day, byScenario(rows.filter(row => row.date === day))])) }
 }
 
+function consensusPick(votes, baseline) {
+  const counts = new Map()
+  for (const vote of votes) if (vote !== null) counts.set(vote, (counts.get(vote) ?? 0) + 1)
+  return [...counts].find(([, count]) => count >= 3)?.[0] ?? baseline
+}
+
+function consensusStudy(charts, rows) {
+  const histories = Object.fromEntries(Object.entries(charts).map(([market, draws]) => [market, draws.map(row => record(market, row))]))
+  const seen = new Set()
+  const daily = {}
+  for (const row of rows) {
+    const { market, date, probabilities, panel, baseline } = row
+    const key = `${market}|${date}`
+    assert(!seen.has(key))
+    seen.add(key)
+    assert.equal(panel, charts[market].find(([day]) => day === date)?.[1], key)
+    assert(probabilities.length === 10 && probabilities.every(p => Number.isFinite(p) && p >= 0 && p <= 1))
+    const views = [15, 30, 60].map(minutes => restrict(histories, market, date, minutes))
+    views.push(restrict(histories, market, date, 0, true))
+    const votes = views.map(view => predictPanelOpenDigit(market, date, view.histories, probabilities))
+    const choice = consensusPick(votes, baseline)
+    const old = panel.includes(String(baseline)), next = panel.includes(String(choice))
+    const count = daily[date] ?? { panels: 0, changed: 0, baselineHits: 0, challengerHits: 0, wins: 0, losses: 0 }
+    count.panels++
+    count.changed += Number(choice !== baseline)
+    count.baselineHits += Number(old)
+    count.challengerHits += Number(next)
+    count.wins += Number(next && !old)
+    count.losses += Number(old && !next)
+    daily[date] = count
+  }
+  const totals = Object.values(daily).reduce((all, row) => Object.fromEntries(Object.entries(row)
+    .map(([key, value]) => [key, (all[key] ?? 0) + value])), {})
+  return { totals, daily }
+}
+
+function extensionRows(path, chartSha256) {
+  const [header, ...ledger] = readFileSync(path, 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/).map(JSON.parse)
+  assert.equal(header.sha256, chartSha256)
+  assert(header.releasedOpenSingle && !header.closeOnly && !header.closeAfterOpen)
+  assert(header.start > '2026-12-07')
+  return ledger.filter(row => row.side === 'open').map(row => {
+    assert.equal(row.distribution.length, header.panels.length)
+    const probabilities = Array.from({ length: 10 }, (_, digit) => header.panels.reduce((sum, panel, index) =>
+      sum + (panel.includes(String(digit)) ? row.distribution[index] : 0), 0))
+    return { ...row, probabilities, baseline: row.baseline.single }
+  })
+}
+
 if (require.main === module) {
   const path = process.argv[2]
   assert(path, 'Use FROZEN_CHARTS.json.gz')
   const bytes = readFileSync(path)
   const chartSha256 = createHash('sha256').update(bytes).digest('hex')
-  assert.equal(chartSha256, model.chartSha256)
   const { charts } = JSON.parse(gunzipSync(bytes))
-  console.log(JSON.stringify({ chartSha256, fallback: 'fixed archived adaptive V2 pick', ...study(charts) }, null, 2))
+  const [mode, ledger] = process.argv.slice(3)
+  if (mode === 'consensus') {
+    const rows = ledger ? extensionRows(ledger, chartSha256) : fixtures.map(row => ({ ...row,
+      panel: charts[row.market].find(([day]) => day === row.date)?.[1], baseline: row.expected }))
+    if (!ledger) assert.equal(chartSha256, model.chartSha256)
+    assert(rows.length > 0)
+    console.log(JSON.stringify({ chartSha256, policy: 'at least three of four censored views agree; otherwise released V2',
+      views: ['15 additional minutes', '30 additional minutes', '60 additional minutes', 'latest eligible peer removed'],
+      ...consensusStudy(charts, rows) }, null, 2))
+  } else {
+    assert.equal(chartSha256, model.chartSha256)
+    console.log(JSON.stringify({ chartSha256, fallback: 'fixed archived adaptive V2 pick', ...study(charts) }, null, 2))
+  }
 }
 
-module.exports = { restrict, study }
+module.exports = { consensusPick, restrict, study }
