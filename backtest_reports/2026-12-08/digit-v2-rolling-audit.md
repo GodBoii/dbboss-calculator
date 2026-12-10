@@ -424,6 +424,23 @@ A second snapshot gave each post one unit of weight divided evenly among the dis
 
 The December 10 scorecard uses one chart capture for the five frozen policies. It reports the daily records and 7-, 30-, 90-, and 180-day windows per policy and forecast phase. Each window shows how many dates had registered forecasts and how many pairs are still pending. It also records completed Open and Close panels across all available charts. The capture at 09:22 IST contained 28 completed panels for December 9 and zero for December 10. The longer forward windows currently include the same registrations as the seven-day window, so they provide no extra evidence yet. [Forward scorecard](../2026-12-10/digit-forward-scorecard-early.json)
 
+## Fixed chart-frequency benchmark
+
+Each benchmark chooses the highest empirical hit probability from the market's preceding 365 days, with 100 pooled pseudo-observations. It uses the app's fixed market pool and adds the selected market when needed. The whole target date is excluded. An exact uniform-pick reference averages the fraction of legal choices that hit each recorded panel, so the expected count reflects the panel sizes in the cohort.
+
+| Phase and mode, 180 days | Uniform expected hits | V2 hits | Frequency hits |
+| --- | ---: | ---: | ---: |
+| Open, two absent | 1,074.1 | 1,095 | 1,110 |
+| Open, two present | 116.3 | 120 | 111 |
+| Open, one present | 578.6 | 596 | 575 |
+| Pre-Open Close, two absent | 1,068.5 | 1,057 | 1,030 |
+| Pre-Open Close, two present | 117.9 | 127 | 107 |
+| Confirmed-Open Close, two absent | 1,068.5 | 1,107 | 1,030 |
+| Confirmed-Open Close, two present | 117.9 | 142 | 107 |
+| Close, one present in either phase | 582.2 | 621 | 588 |
+
+The broad comparison uses the original V2 Open absence and single-digit controls, and the release fixtures give a separate 130-panel comparison. The Open absence benchmark gained 6, 2, 12 and 15 hits over the four rolling windows, three in May–August and two in the September–November holdout. Against the released absence fit it gained five hits on 130 late panels. The paired interval includes zero. The December 8–9 replay added one hit overall, losing two on December 8 and gaining three on December 9. [Frequency benchmark results](digit-frequency-benchmark.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
