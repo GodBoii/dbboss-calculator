@@ -185,6 +185,16 @@ The transfer screen considered 108 rules across all three digit modes, counting 
 
 The same two-absent rule topped all three columns when ranked by gain. It blended half of the old-history model into V2 only below the median V2 probability margin estimated in January–April. The rule is a diagnostic lead because these evaluation periods were used to identify it. The earlier-selected two-absent rule had a 180-day gain of 25 and an adjusted p of 0.722. The audit does not justify changing the live picks. [Search-adjusted results](digit-close-transfer-search-audit.json)
 
+### Prospective Close absence rule
+
+The research collector freezes the diagnostic leader's model, median margin, and 50% blend. It records both forecasts after the dated board and chart agree on Open and while Close is pending. Each registry identifies the frozen model, source inputs and cutoff. Scoring leaves a result pending when Close is unavailable and excludes the comparison if the final chart corrects the Open panel. The JavaScript port matched all 130 November 27–December 7 Python predictions; cutoff, duplicate and corrected-Open behavior passed separate checks. The initial December 10 capture found zero eligible Close windows.
+
+```powershell
+node research/digit_context_v1/forward_close_absence.cjs register YYYY-MM-DD NEW_BATCH.json
+node research/digit_context_v1/forward_close_absence.cjs register YYYY-MM-DD NEXT_BATCH.json NEW_BATCH.json
+node research/digit_context_v1/forward_close_absence.cjs score NEW_BATCH.json NEXT_BATCH.json
+```
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
