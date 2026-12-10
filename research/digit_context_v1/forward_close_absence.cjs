@@ -48,11 +48,11 @@ function predict({ market, date, open, baseline, distribution }, chart) {
   return best === raw.indexOf(first) ? baseline : pairs[best]
 }
 
-function score(entries, charts) {
+function score(entries, charts, comparison = { policy, hit }) {
   const seen = new Set()
   const results = { pending: 0, correctedOpen: 0, matched: 0, baselineHits: 0, challengerHits: 0, wins: 0, losses: 0 }
   for (const entry of entries) {
-    assert.deepEqual(entry.policy, policy)
+    assert.deepEqual(entry.policy, comparison.policy)
     for (const row of entry.forecasts) {
       const key = `${row.date}|${row.market}`
       assert(!seen.has(key), `Duplicate forecast: ${key}`)
@@ -63,7 +63,7 @@ function score(entries, charts) {
       const actual = charts[row.market]?.find(([iso]) => iso === row.date)
       if (!presence.has(actual?.[2])) { results.pending++; continue }
       if (actual[1] !== row.open) { results.correctedOpen++; continue }
-      const old = hit(actual[2], row.baseline), next = hit(actual[2], row.challenger)
+      const old = comparison.hit(actual[2], row.baseline), next = comparison.hit(actual[2], row.challenger)
       results.matched++
       results.baselineHits += Number(old)
       results.challengerHits += Number(next)
@@ -103,24 +103,26 @@ async function main() {
   console.log(`Froze ${entry.forecasts.length} confirmed-Open Close comparisons`)
 }
 
-async function register(date, entries) {
-  score(entries, {})
+async function register(date, entries, comparison = null) {
+  score(entries, {}, comparison ?? undefined)
   const prior = entries.flatMap(entry => entry.forecasts)
-  const input = await liveInput('known', date, false, false, false, true, false, false, true)
+  const input = await liveInput('known', date, false, false, false, true, !!comparison, false, true)
   const forecasts = input.forecasts.filter(row => !prior.some(old => old.date === date && old.market === row.market)).map(row => {
     const { market, openPanel: open, cutoff, evidence, closeAbsence } = row
-    return { market, date, open, cutoff, evidence, baseline: closeAbsence.baseline,
-      challenger: predict({ market, date, open, ...closeAbsence }, input.charts[market]) }
+    const baseline = comparison ? row.presentDigits.close_known : closeAbsence.baseline
+    const proposal = { market, date, open, distribution: closeAbsence.distribution, baseline }
+    const challenger = comparison ? comparison.predict(proposal) : predict(proposal, input.charts[market])
+    return { market, date, open, cutoff, evidence, baseline, challenger }
   })
   const board = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const now = new Date()
   const ready = forecasts.filter(row => entryWindow(row.market, date, 'known', now, { openPanel: row.open }, board))
   if (!ready.length) return null
-  const entry = { policy, revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  const entry = { policy: comparison?.policy ?? policy, revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     capturedAt: input.capturedAt, recordedAt: now.toISOString(), forecasts: ready,
     chartDigests: Object.fromEntries(Object.entries(input.charts).map(([market, rows]) => [market,
       digest(rows.filter(([iso]) => iso < date))])) }
-  score([entry], {})
+  score([entry], {}, comparison ?? undefined)
   return entry
 }
 
