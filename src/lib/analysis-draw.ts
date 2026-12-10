@@ -35,14 +35,21 @@ export function isPreOpenRun(market: string, date: string, requestedAt: Date) {
     requestedAt.getTime() < Date.parse(`${date}T00:00:00+05:30`) + timing.openMinutes * 60_000
 }
 
-function storageKey(market: string, version: SavedPicks["version"]) {
-  // Keep one daily snapshot per market and model on this device.
-  return `dbboss:daily-picks:v1:${market}:${version}`
+export function offsetDrawDate(date: string, days: number) {
+  const midnight = Date.parse(`${date}T00:00:00Z`)
+  return new Date(midnight + days * 86_400_000).toISOString().slice(0, 10)
+}
+
+function storageKey(market: string, version: SavedPicks["version"], date: string) {
+  // Two alternating slots keep today and yesterday without accumulating old forecasts.
+  const day = Date.parse(`${date}T00:00:00Z`) / 86_400_000
+  return `dbboss:daily-picks:v2:${market}:${version}:${day % 2}`
 }
 
 export async function readDailyPicks(market: string, date: string, version: SavedPicks["version"]): Promise<SavedPicks | null> {
   try {
-    const entry = await getDailyPrediction(storageKey(market, version))
+    const entry = await getDailyPrediction(storageKey(market, version, date)) ??
+      await getDailyPrediction(`dbboss:daily-picks:v1:${market}:${version}`)
     if (!entry || typeof entry !== "object" || !("date" in entry) || entry.date !== date ||
       !("picks" in entry) || !entry.picks || typeof entry.picks !== "object") return null
     const picks = entry.picks as SavedPicks
@@ -60,7 +67,7 @@ export async function readDailyPicks(market: string, date: string, version: Save
 
 export async function saveDailyPicks(market: string, date: string, requestedAt: string, picks: SavedPicks) {
   try {
-    await putDailyPrediction(storageKey(market, picks.version), { date, requestedAt, picks })
+    await putDailyPrediction(storageKey(market, picks.version, date), { date, requestedAt, picks })
   } catch {
     // Storage can be unavailable. A completed draw can still be replayed.
   }
