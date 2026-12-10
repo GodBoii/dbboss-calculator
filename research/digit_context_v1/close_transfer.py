@@ -1,6 +1,7 @@
 """Freeze a chart-only confirmed-Open Close model on pre-October 2025 outcomes."""
 
 import argparse
+import hashlib
 import json
 from dataclasses import replace
 from datetime import date
@@ -12,9 +13,10 @@ from scipy.special import softmax
 from threadpoolctl import threadpool_limits
 
 from panel_likelihood import candidate_picks, evaluate, make_context, objective, panel_basis
-from study import Event, chart_tables, compare, load_chart, ordinal, pick_arrays, read_ledgers, read_schedule
+from study import PAIRS, Event, chart_tables, compare, load_chart, ordinal, pick_arrays, read_ledgers, read_schedule
 from transfer import FIT_BEFORE, FIT_FROM, extend_charts, training_events
 
+FORWARD_RULE = "chart-only-ridge-0.02/blend-0.5/margin-0.5"
 
 def confirmed_open_features(events, charts, timing, panels):
     present, basis = panel_basis(panels)
@@ -29,7 +31,7 @@ def confirmed_open_features(events, charts, timing, panels):
 
 
 def transfer_probabilities(x, y, test, basis):
-    distributions, diagnostics = {}, {}
+    distributions, diagnostics, coefficients = {}, {}, {}
     for ridge in (0.02, 0.08, 0.25):
         fit = minimize(objective, np.zeros(x.shape[1] * basis.shape[1]), jac=True, method="L-BFGS-B",
                        args=(x, basis, 0., y, ridge), options={"maxiter": 150, "ftol": 1e-8})
@@ -37,9 +39,30 @@ def transfer_probabilities(x, y, test, basis):
             raise RuntimeError(f"Ridge {ridge}: {fit.message}")
         key = f"chart-only-ridge-{ridge:g}"
         weights = fit.x.reshape(x.shape[1], basis.shape[1])
+        coefficients[key] = weights
         distributions[key] = softmax((test @ weights) @ basis.T, axis=1)
         diagnostics[key] = {"iterations": int(fit.nit), "penalizedLoss": float(fit.fun)}
-    return distributions, diagnostics
+    return distributions, diagnostics, coefficients
+
+
+def export_forward(path, header, charts, basis, coefficients, events, panels, reference, distributions, available):
+    development = np.asarray([ordinal("2026-01-01") <= row.day < ordinal("2026-05-01") for row in events])
+    _, membership = pick_arrays(panels, "absent")
+    mass = reference @ membership
+    top = np.sort(np.partition(mass, -2, axis=1)[:, -2:], axis=1)
+    margin = float(np.median((top[:, 1] - top[:, 0])[development]))
+    _, baseline, candidates = confidence_candidates(events, panels, reference, distributions, "absent", available)
+    selected = candidates[FORWARD_RULE]
+    expected = [{"date": date.fromordinal(row.day).isoformat(), "market": row.market,
+                 "baseline": PAIRS[baseline[i]], "challenger": PAIRS[selected[i]],
+                 "distribution": reference[i].tolist(),
+                 "open": panels[charts[row.market].panels[charts[row.market].days.searchsorted(row.day), 0]]}
+                for i, row in enumerate(events) if row.day >= ordinal("2026-11-27")]
+    payload = {"rule": FORWARD_RULE, "chartSha256": header["sha256"], "markets": sorted(charts),
+               "panelOrderSha256": hashlib.sha256(json.dumps(panels, separators=(",", ":")).encode()).hexdigest(),
+               "margin": margin, "panelCoefficients": (coefficients["chart-only-ridge-0.02"] @ basis.T).round(12).tolist()}
+    path.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
+    return expected
 
 
 def confidence_candidates(events, panels, current, distributions, mode, available):
@@ -160,10 +183,14 @@ def main() -> None:
     parser.add_argument("--frozen-selection", type=Path, help="Score earlier-selected raw challengers on a new period")
     parser.add_argument("--stability", action="store_true", help="Report the effect of removing individual weeks or markets")
     parser.add_argument("--search-audit", type=Path, help="Write weekly multiple-comparison diagnostics")
+    parser.add_argument("--forward-fit", type=Path)
+    parser.add_argument("--forward-fixtures", type=Path)
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     if args.search_audit and args.frozen_selection:
         parser.error("The search audit requires the full development and evaluation windows")
+    if bool(args.forward_fit) != bool(args.forward_fixtures) or (args.forward_fit and args.frozen_selection):
+        parser.error("Export requires both paths and the development ledger")
     header, after = read_ledgers(args.known)
     before_header, before = read_ledgers([args.before])
     pre = {(row.market, row.day): row for row in before if row.side == 1}
@@ -188,7 +215,11 @@ def main() -> None:
               for row in after]
     evaluations = (("absent", after, current), ("present", after, current), ("single", single, previous))
     with threadpool_limits(limits=4):
-        distributions, diagnostics = transfer_probabilities(features[:len(train)], target, features[len(train):], basis)
+        distributions, diagnostics, coefficients = transfer_probabilities(features[:len(train)], target, features[len(train):], basis)
+        if args.forward_fit:
+            fixtures = export_forward(args.forward_fit, header, charts, basis, coefficients, after, panels, current,
+                                      distributions, available)
+            args.forward_fixtures.write_text(json.dumps(fixtures, separators=(",", ":")) + "\n", encoding="utf-8")
         if args.frozen_selection:
             frozen = json.loads(args.frozen_selection.read_text(encoding="utf-8"))
             if (before_header["start"] <= "2026-12-07" or frozen["archive"] != audit
