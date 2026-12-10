@@ -137,6 +137,19 @@ All December 8 frozen comparisons settled. The table compares each released rule
 
 These are first-cohort results. On December 10, another 14 Open absence comparisons were frozen at 08:49 IST, before the first cutoff. Six pairs differ between the rules. [Settled scores](digit-forward-settled.json) · [December 10 registry](digit-absence-forward-dec10.json)
 
+### Released V2 daily replay for December 8–9
+
+The frozen extension charts have 28 completed panels on each day across all 14 markets. The replay uses the released V2 Open one-digit route and its existing fallback, the released pair rules, and the same pre-Open single digit for both Close phases. Each row below counts the 14 Open panels and the same 14 Close panels under one forecast phase.
+
+| Date and Close phase | Panels | Two absent | Two present | One present | All three |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dec 8, before Open | 28 | 14 | 1 | 13 | 1 |
+| Dec 8, after confirmed Open | 28 | 15 | 1 | 13 | 0 |
+| Dec 9, before Open | 28 | 12 | 0 | 10 | 0 |
+| Dec 9, after confirmed Open | 28 | 16 | 1 | 10 | 0 |
+
+December 8 matched all 42 frozen pair picks. The scheduled-availability replay matched only one of seven evening one-digit picks frozen at 17:21 IST. The replay can use eligible earlier-market results that appeared after that earlier registration. Use the frozen registry to evaluate the picks available at registration. [Released daily replay and picks](../2026-12-10/digit-released-dec08-09.json)
+
 ## Close model trained on older charts
 
 A chart-only model used 14,950 Close panels dated January 2021 through September 2025 and scored 5,129 later Close outcomes. The archive agreed on 4,668 of 4,670 overlapping dates. The app chart supplied the overlapping rows. The fit uses the confirmed Open panel, local draw history, market and weekday. The feature set excludes same-day peer results and therefore needs no assumptions about when peer charts posted. Model weights were frozen before the October 2025 replay began. January through April 2026 selected the blend, and May onward checked it.
