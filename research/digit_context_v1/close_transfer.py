@@ -3,6 +3,7 @@
 import argparse
 import json
 from dataclasses import replace
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +12,7 @@ from scipy.special import softmax
 from threadpoolctl import threadpool_limits
 
 from panel_likelihood import candidate_picks, evaluate, make_context, objective, panel_basis
-from study import chart_tables, compare, load_chart, ordinal, pick_arrays, read_ledgers, read_schedule
+from study import Event, chart_tables, compare, load_chart, ordinal, pick_arrays, read_ledgers, read_schedule
 from transfer import FIT_BEFORE, FIT_FROM, extend_charts, training_events
 
 
@@ -64,6 +65,39 @@ def score_frozen(events, panels, reference, distributions, mode, available, sele
             "losses": int((old & ~new).sum())}
 
 
+def stability_blocks(
+    events: list[Event], panels: list[str], reference: np.ndarray, distributions: dict[str, np.ndarray],
+    mode: str, available: np.ndarray, selection: str,
+) -> dict:
+    labels, baseline, candidates = candidate_picks(events, panels, reference, distributions, mode, available)
+    indices = np.arange(len(events))
+    old, new = labels[indices, baseline], labels[indices, candidates[selection]]
+    days = np.asarray([event.day for event in events])
+    markets = np.asarray([event.market for event in events])
+    week = days - (days - 1) % 7
+    delta = new.astype(np.int8) - old
+
+    def summarize(blocks, mask, label):
+        total = int(delta[mask].sum())
+        details = {}
+        for block in np.unique(blocks[mask]):
+            include = mask & (blocks == block)
+            gain = int(delta[include].sum())
+            details[label(block)] = {"panels": int(include.sum()), "baselineHits": int(old[include].sum()),
+                                     "challengerHits": int(new[include].sum()), "delta": gain,
+                                     "netWithoutBlock": total - gain}
+        assert sum(row["delta"] for row in details.values()) == total
+        return details
+
+    result = {}
+    for length in (7, 30, 90, 180):
+        mask = days >= days.max() - length + 1
+        result[length] = {"net": int(delta[mask].sum()),
+                          "weeks": summarize(week, mask, lambda value: date.fromordinal(int(value)).isoformat()),
+                          "markets": summarize(markets, mask, str)}
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", required=True, type=Path)
@@ -71,6 +105,7 @@ def main() -> None:
     parser.add_argument("--schedule", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--frozen-selection", type=Path, help="Score earlier-selected raw challengers on a new period")
+    parser.add_argument("--stability", action="store_true", help="Report the effect of removing individual weeks or markets")
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     header, after = read_ledgers(args.known)
@@ -112,12 +147,17 @@ def main() -> None:
                        for mode, events, reference in evaluations}
             gated = {mode: confidence_screen(events, panels, reference, distributions, mode, available)
                      for mode, events, reference in evaluations}
+        stability = {mode: stability_blocks(events, panels, reference, distributions, mode, available,
+                                            results[mode]["candidate"])
+                     for mode, events, reference in evaluations} if args.stability else None
     output = {"chartSha256": header["sha256"], "trainingPanels": len(train), "testedPanels": len(after),
               "fitFrom": FIT_FROM, "fitBefore": FIT_BEFORE, "archive": audit, "fits": diagnostics, "results": results,
               "confidenceGates": gated}
     if args.frozen_selection:
         output["extension"] = {"start": before_header["start"], "end": before_header["end"],
                                "selectedFrom": str(args.frozen_selection)}
+    if stability is not None:
+        output["stability"] = stability
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
 
 
