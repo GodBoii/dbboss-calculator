@@ -159,6 +159,35 @@ def forward_coverage(events, panels, reference, distributions, available, includ
     return report
 
 
+def preselection_check(evaluations, panels, distributions, available, frozen):
+    """Evaluate fixed 2026 selections on the earlier period excluded from fitting and selection."""
+    results = {}
+    for mode, events, reference in evaluations:
+        days = np.asarray([row.day for row in events])
+        labels, baseline, rules = confidence_candidates(events, panels, reference, distributions, mode, available)
+        rows = np.arange(len(events))
+        names = {"transfer": frozen["results"][mode]["candidate"],
+                 "confidenceGate": frozen["confidenceGates"][mode]["candidate"]}
+        if mode == "absent":
+            names["forwardRule"] = FORWARD_RULE
+        intervals = {"all": (FIT_BEFORE, "2026-01-01"), "october": (FIT_BEFORE, "2025-11-01"),
+                     "november": ("2025-11-01", "2025-12-01"), "december": ("2025-12-01", "2026-01-01")}
+        old = labels[rows, baseline]
+        results[mode] = {}
+        for label, name in names.items():
+            pick = rules[name]
+            new = labels[rows, pick]
+            blocks = {}
+            for key, (start, end) in intervals.items():
+                mask = (days >= ordinal(start)) & (days < ordinal(end))
+                if not mask.any():
+                    raise ValueError(f"No outcomes for {key} in the preselection check")
+                blocks[key] = {**paired_summary(days[mask], old[mask], new[mask]),
+                               "changedPicks": int((mask & (pick != baseline)).sum())}
+            results[mode][label] = {"candidate": name, "blocks": blocks}
+    return results
+
+
 def score_frozen(events, panels, reference, distributions, mode, available, selection):
     labels, base, candidates = candidate_picks(events, panels, reference, distributions, mode, available)
     rows = np.arange(len(events))
@@ -215,12 +244,15 @@ def main() -> None:
     parser.add_argument("--forward-fixtures", type=Path)
     parser.add_argument("--forward-coverage", type=Path)
     parser.add_argument("--forward-precision", action="store_true")
+    parser.add_argument("--preselection-check", type=Path, help="Read prior 2026 selections and check them on Oct–Dec 2025")
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     if args.search_audit and args.frozen_selection:
         parser.error("The search audit requires the full development and evaluation windows")
     if args.forward_precision and not args.forward_coverage:
         parser.error("The precision analysis requires --forward-coverage")
+    if args.preselection_check and args.frozen_selection:
+        parser.error("The earlier check requires the complete original replay")
     if bool(args.forward_fit) != bool(args.forward_fixtures) or ((args.forward_fit or args.forward_coverage) and args.frozen_selection):
         parser.error("Export requires both paths and the development ledger")
     header, after = read_ledgers(args.known)
@@ -248,6 +280,16 @@ def main() -> None:
     evaluations = (("absent", after, current), ("present", after, current), ("single", single, previous))
     with threadpool_limits(limits=4):
         distributions, diagnostics, coefficients = transfer_probabilities(features[:len(train)], target, features[len(train):], basis)
+        if args.preselection_check:
+            earlier = json.loads(args.preselection_check.read_text(encoding="utf-8"))
+            if (earlier["chartSha256"] != header["sha256"] or earlier["archive"] != audit
+                    or earlier["trainingPanels"] != len(train) or earlier["fits"] != diagnostics):
+                raise ValueError("Preselection check did not reproduce the original fit and chart")
+            output = {"chartSha256": header["sha256"], "selectionSource": args.preselection_check.name,
+                      "fitBefore": FIT_BEFORE, "evaluation": [FIT_BEFORE, "2025-12-31"],
+                      "results": preselection_check(evaluations, panels, distributions, available, earlier)}
+            args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+            return
         if args.forward_coverage:
             coverage = forward_coverage(after, panels, current, distributions, available, args.forward_precision)
             args.forward_coverage.write_text(json.dumps({"chartSha256": header["sha256"], **coverage}, indent=2) + "\n",
