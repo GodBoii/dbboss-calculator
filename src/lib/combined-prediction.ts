@@ -13,6 +13,7 @@ import { applyRankProbabilities } from "./sutta-model/shared"
 import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
 import { buildPresentDigitsPredictionFromPanels } from "./present-digits"
 import { buildPooledPresentDigits } from "./combined-present-digits"
+import { closePresentOffsetWeights, CLOSE_PRESENT_OFFSET_START } from "./combined-close-present"
 import { calibrateOpenAbsence, OPEN_ABSENCE_CALIBRATION_START } from "./combined-open-absence"
 import { COMBINED_POLICY, type CombinedChannel, type CombinedEndpoint, type CombinationWeights } from "./combined-policy"
 import { buildSelectiveCombinedOutputs } from "./combined-selective"
@@ -132,7 +133,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -285,13 +286,24 @@ export function buildCombinedAnalysis(
         digits, probability: absent.reduce((sum, index) => sum + full[index], 0),
       })), absentBaseline)
       : absentBaseline
+    const rawPresent = pair(false)
+    let presentDigits = (channel === "close_known" ? null : pooledPresent?.[side]) ?? rawPresent
+    if (side === "close" && target >= CLOSE_PRESENT_OFFSET_START && options.closePresentPolicy !== "baseline" &&
+      (declaredPanel || declaredSutta === null)) {
+      const adjusted = closePresentOffsetWeights({ market, declaredPanel,
+        previousClose: prior[prior.length - 1].closePanel, panelDigits: DIGITS, distribution: full })
+      if (adjusted) {
+        const candidate = pair(false, adjusted)
+        if (candidate.some((digit, index) => digit !== rawPresent[index])) presentDigits = candidate
+      }
+    }
     return {
       panelPicks,
       spPicks: selective ? ranked(selective.sp, "SP", true).slice(0, 30) : ranked(full, "SP").slice(0, 30),
       dpPicks,
       rankedPanels,
       suttas,
-      presentDigits: (channel === "close_known" ? null : pooledPresent?.[side]) ?? pair(false),
+      presentDigits,
       ...(options.includePanelProbabilities ? { panelProbabilities: full } : {}),
       ...(options.includeDigitProbabilities ? {
         appearanceProbabilities: Array.from({ length: 10 }, (_, digit) =>
