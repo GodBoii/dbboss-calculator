@@ -10,6 +10,7 @@ type Request = Omit<CombinedRequest, "copyCount" | "digitOnly" | "metricsOnly">
 interface State {
   request: Request
   analysis: CombinedAnalysis | null
+  replayAfterOpen: CombinedAnalysis | null
   backtest: BacktestReport | null
   accuracy: CombinedSuttaAccuracy | null
   metricsCount: number
@@ -17,11 +18,12 @@ interface State {
 }
 
 export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<PredictionResult, "market" | "analysisDateISO" | "analysisAsOfISO"> & { useMarketCalendar?: boolean }) | null, records: PanelRecord[],
-  allMarkets: Record<string, PanelRecord[]>, knownOpenSutta: number | null, knownOpenPanel: string | null, copyCount: number, showOneDigit = false) {
+  allMarkets: Record<string, PanelRecord[]>, knownOpenSutta: number | null, knownOpenPanel: string | null, copyCount: number, showOneDigit = false,
+  replayOpenPanel: string | null = null) {
   const request = useMemo<Request | null>(() => version === "v2" && base ? {
     market: base.market, records, allMarkets, analysisDateISO: base.analysisAsOfISO ?? base.analysisDateISO,
-    useMarketCalendar: base.useMarketCalendar, knownOpenSutta, knownOpenPanel,
-  } : null, [version, base, records, allMarkets, knownOpenSutta, knownOpenPanel])
+    useMarketCalendar: base.useMarketCalendar, knownOpenSutta, knownOpenPanel, replayOpenPanel,
+  } : null, [version, base, records, allMarkets, knownOpenSutta, knownOpenPanel, replayOpenPanel])
   const [state, setState] = useState<State | null>(null)
   const lastLive = useRef<{
     request: Request
@@ -44,7 +46,7 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<Predic
       return () => { active = false }
     }
     let worker: Worker
-    const initial = (): State => ({ request, analysis: null, backtest: null, accuracy: null, metricsCount: copyCount, error: null })
+    const initial = (): State => ({ request, analysis: null, replayAfterOpen: null, backtest: null, accuracy: null, metricsCount: copyCount, error: null })
     const fail = (message: string) => {
       if (active) setState(previous => ({ ...(previous?.request === request ? previous : initial()), error: message }))
     }
@@ -66,7 +68,7 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<Predic
       if (response.kind !== "live" || response.analysis.status !== "ready") worker.terminate()
       setState((previous) => {
         const current = previous?.request === request ? previous : initial()
-        if (response.kind === "live") return { ...current, analysis: response.analysis, error: null }
+        if (response.kind === "live") return { ...current, analysis: response.analysis, replayAfterOpen: response.replayAfterOpen, error: null }
         if (response.kind === "metrics") return { ...current, backtest: response.backtest, accuracy: response.accuracy, metricsCount: copyCount, error: null }
         return response.kind === "error" ? { ...current, error: response.message } : current
       })
@@ -103,9 +105,10 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<Predic
   const digitState = digitResult?.request === request ? digitResult : null
   const compatible = request && state && state.request.market === request.market && state.request.records === request.records
     && state.request.allMarkets === request.allMarkets && state.request.analysisDateISO === request.analysisDateISO
-    && state.request.useMarketCalendar === request.useMarketCalendar
+    && state.request.useMarketCalendar === request.useMarketCalendar && state.request.replayOpenPanel === request.replayOpenPanel
   const current = compatible ? state : null
   const pending = request !== null && current?.request !== request
   return { digits: digitState?.picks ?? null, digitError: digitState?.error ?? null, analysis: current?.analysis ?? null, backtest: current?.backtest ?? null,
+    replayAfterOpen: current?.replayAfterOpen ?? null,
     accuracy: !pending && current?.metricsCount === copyCount ? current.accuracy : null, error: pending ? null : current?.error ?? null, pending }
 }
