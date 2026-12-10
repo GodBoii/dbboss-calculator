@@ -16,11 +16,11 @@ interface State {
   error: string | null
 }
 
-export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<PredictionResult, "market" | "analysisDateISO" | "analysisAsOfISO"> & { replay?: boolean }) | null, records: PanelRecord[],
+export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<PredictionResult, "market" | "analysisDateISO" | "analysisAsOfISO"> & { useMarketCalendar?: boolean }) | null, records: PanelRecord[],
   allMarkets: Record<string, PanelRecord[]>, knownOpenSutta: number | null, knownOpenPanel: string | null, copyCount: number, showOneDigit = false) {
   const request = useMemo<Request | null>(() => version === "v2" && base ? {
     market: base.market, records, allMarkets, analysisDateISO: base.analysisAsOfISO ?? base.analysisDateISO,
-    replay: base.replay, knownOpenSutta, knownOpenPanel,
+    useMarketCalendar: base.useMarketCalendar, knownOpenSutta, knownOpenPanel,
   } : null, [version, base, records, allMarkets, knownOpenSutta, knownOpenPanel])
   const [state, setState] = useState<State | null>(null)
   const lastLive = useRef<{
@@ -103,7 +103,7 @@ export function useCombinedAnalysis(version: AnalysisVersion, base: (Pick<Predic
   const digitState = digitResult?.request === request ? digitResult : null
   const compatible = request && state && state.request.market === request.market && state.request.records === request.records
     && state.request.allMarkets === request.allMarkets && state.request.analysisDateISO === request.analysisDateISO
-    && state.request.replay === request.replay
+    && state.request.useMarketCalendar === request.useMarketCalendar
   const current = compatible ? state : null
   const pending = request !== null && current?.request !== request
   return { digits: digitState?.picks ?? null, digitError: digitState?.error ?? null, analysis: current?.analysis ?? null, backtest: current?.backtest ?? null,
