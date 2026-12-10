@@ -76,7 +76,7 @@ async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_
 }
 
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
-  useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false) {
+  useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false, includeCloseAbsence = false) {
   const { sources, unavailable } = await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
@@ -112,7 +112,7 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     }
     const openPanel = mode === "known" ? row.openPanel : null
     const date = new Date(`${target}T12:00:00+05:30`)
-    const options = { includeLegacyPanelShortlists: panelStudy, includePanelProbabilities: panelStudy }
+    const options = { includeLegacyPanelShortlists: panelStudy, includePanelProbabilities: panelStudy || includeCloseAbsence }
     const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel, options)
     if (result.status !== "ready" || result.targetDate !== target) {
       skipped[market] = "Production ranking unavailable for target date"
@@ -165,7 +165,10 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
       }
       absenceComparison = { v2: original.open.absentDigits, challenger: result.open.absentDigits }
     }
-    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence, presentDigits, absenceComparison })
+    const closeAbsence = includeCloseAbsence && mode === 'known'
+      ? { baseline: result.close.absentDigits, distribution: result.close.panelProbabilities } : undefined
+    forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence,
+      presentDigits, absenceComparison, closeAbsence })
   }
   const latestBoard = await readResultBoard(new Date(), AbortSignal.timeout(5000))
   const capturedAt = new Date().toISOString()
