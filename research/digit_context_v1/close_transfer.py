@@ -13,7 +13,7 @@ from scipy.special import softmax
 from threadpoolctl import threadpool_limits
 
 from panel_likelihood import candidate_picks, evaluate, make_context, objective, panel_basis
-from study import PAIRS, Event, chart_tables, compare, load_chart, ordinal, pick_arrays, read_ledgers, read_schedule
+from study import PAIRS, PERIODS, Event, chart_tables, compare, load_chart, ordinal, paired_summary, pick_arrays, read_ledgers, read_schedule
 from transfer import FIT_BEFORE, FIT_FROM, extend_charts, training_events
 
 FORWARD_RULE = "chart-only-ridge-0.02/blend-0.5/margin-0.5"
@@ -131,6 +131,29 @@ def search_audit(evaluations, panels, distributions, available):
     return {"rules": len(names), "simulations": 20000, "periods": output}
 
 
+def forward_coverage(events, panels, reference, distributions, available):
+    labels, baseline, candidates = confidence_candidates(events, panels, reference, distributions, "absent", available)
+    proposed = candidates[FORWARD_RULE]
+    changed = proposed != baseline
+    rows = np.arange(len(events))
+    old, new = labels[rows, baseline], labels[rows, proposed]
+    days = np.asarray([event.day for event in events])
+    market = np.asarray([event.market for event in events])
+
+    def summarize(mask):
+        switched = mask & changed
+        paired = paired_summary(days[mask], old[mask], new[mask])
+        return {**paired, "changedPicks": int(switched.sum()), "changedBaselineHits": int(old[switched].sum()),
+                "changedChallengerHits": int(new[switched].sum()),
+                "changedCoverage": float(switched.sum() / mask.sum())}
+
+    rolling = {length: days >= days.max() - length + 1 for length in (7, 30, 90, 180)}
+    periods = {name: (days >= ordinal(start)) & (days < ordinal(end)) for name, (start, end) in PERIODS.items()}
+    return {"rule": FORWARD_RULE, "rolling": {length: summarize(mask) for length, mask in rolling.items()},
+            "periods": {name: summarize(mask) for name, mask in periods.items()},
+            "market180": {name: summarize(rolling[180] & (market == name)) for name in sorted(set(market))}}
+
+
 def score_frozen(events, panels, reference, distributions, mode, available, selection):
     labels, base, candidates = candidate_picks(events, panels, reference, distributions, mode, available)
     rows = np.arange(len(events))
@@ -185,11 +208,12 @@ def main() -> None:
     parser.add_argument("--search-audit", type=Path, help="Write weekly multiple-comparison diagnostics")
     parser.add_argument("--forward-fit", type=Path)
     parser.add_argument("--forward-fixtures", type=Path)
+    parser.add_argument("--forward-coverage", type=Path)
     parser.add_argument("known", nargs="+", type=Path)
     args = parser.parse_args()
     if args.search_audit and args.frozen_selection:
         parser.error("The search audit requires the full development and evaluation windows")
-    if bool(args.forward_fit) != bool(args.forward_fixtures) or (args.forward_fit and args.frozen_selection):
+    if bool(args.forward_fit) != bool(args.forward_fixtures) or ((args.forward_fit or args.forward_coverage) and args.frozen_selection):
         parser.error("Export requires both paths and the development ledger")
     header, after = read_ledgers(args.known)
     before_header, before = read_ledgers([args.before])
@@ -216,6 +240,10 @@ def main() -> None:
     evaluations = (("absent", after, current), ("present", after, current), ("single", single, previous))
     with threadpool_limits(limits=4):
         distributions, diagnostics, coefficients = transfer_probabilities(features[:len(train)], target, features[len(train):], basis)
+        if args.forward_coverage:
+            coverage = forward_coverage(after, panels, current, distributions, available)
+            args.forward_coverage.write_text(json.dumps({"chartSha256": header["sha256"], **coverage}, indent=2) + "\n",
+                                             encoding="utf-8")
         if args.forward_fit:
             fixtures = export_forward(args.forward_fit, header, charts, basis, coefficients, after, panels, current,
                                       distributions, available)
