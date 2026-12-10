@@ -18,7 +18,7 @@ require.extensions['.ts'] = function registerTs(module, filename) {
 
 const { analysisMarketDate, getMarketHistoryStatus, isMarketHistoryFresh, nextExpectedMarketDate } = require(path.join(__dirname, '..', 'src', 'lib', 'market-history-freshness.ts'))
 const { boardReportsChange, parseResultBoard } = require(path.join(__dirname, '..', 'src', 'lib', 'result-availability.ts'))
-const { completedDrawOn, historyBeforeDraw, isPreOpenRun } = require(path.join(__dirname, '..', 'src', 'lib', 'analysis-draw.ts'))
+const { completedDrawOn, historyBeforeDraw, isPreOpenRun, offsetDrawDate } = require(path.join(__dirname, '..', 'src', 'lib', 'analysis-draw.ts'))
 
 function record(date, market, openPanel, closePanel, savedAt) {
   const [year, month, day] = date.split('-')
@@ -106,6 +106,8 @@ assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', midnight), true)
 assert.equal(isMarketHistoryFresh(mainBazar, 'Main Bazar', new Date('2026-09-28T20:00:00Z')), true)
 
 const drawDate = '2026-12-09'
+assert.equal(offsetDrawDate('2026-12-10', -1), drawDate)
+assert.equal(offsetDrawDate('2027-01-01', -1), '2026-12-31')
 const previousMadhur = record('2026-12-08', 'Madhur Day', '123', '124', savedAt)
 const madhurOpen = record(drawDate, 'Madhur Day', '789', '', savedAt)
 const madhurComplete = { ...madhurOpen, closePanel: '145' }
