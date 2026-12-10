@@ -7,6 +7,8 @@ const { score: scoreOpenDigit } = require('./forward_open_single.cjs')
 const { score: scoreCloseAbsence } = require('./forward_close_absence.cjs')
 const { comparison: closePresentOffset } = require('./forward_close_present_offset.cjs')
 const { score: scoreForum } = require('./forward_forum_digits.cjs')
+const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
+const { POOLED_ANALYSIS_MARKETS } = require('../../src/lib/analysis-markets.ts')
 
 const windows = [7, 30, 90, 180]
 const ordinal = day => Date.parse(`${day}T00:00:00Z`) / 86400000
@@ -25,6 +27,7 @@ function totals(value, count, changed) {
 }
 
 const differs = (oldPick, newPick) => String(oldPick) !== String(newPick)
+const legalPanels = new Set(ALL_PANELS)
 
 function phaseTotals(entries, charts, type) {
   const rows = entries.flatMap(entry => entry.forecasts)
@@ -115,6 +118,52 @@ function buildScorecard(sources, charts, end) {
   }))
 }
 
+function compareOpenAbsence(sources, charts, end) {
+  const entriesFor = id => sources.filter(entry => entry.rule?.id === id)
+  const releases = entriesFor('v2-open-absence-residual-v1')
+  const benchmarks = entriesFor(frequencyAbsenceRule.id)
+  if (!releases.length || !benchmarks.length) return null
+  scorePairs(releases, {})
+  scorePairs(benchmarks, {})
+  const key = row => `${row.date}|${row.market}`
+  const indexed = new Map(releases.flatMap(entry => entry.forecasts.map(row => [key(row), { entry, row }])))
+  const rows = benchmarks.flatMap(entry => entry.forecasts.flatMap(row => {
+    const paired = indexed.get(key(row))
+    if (!paired) return []
+    const pool = new Set([...POOLED_ANALYSIS_MARKETS, row.market])
+    const sameInputs = [...pool].every(market => entry.chartDigests?.[market] &&
+      entry.chartDigests[market] === paired.entry.chartDigests?.[market])
+    const sameControl = !differs(row.v2, paired.row.challenger)
+    const outcome = charts[row.market]?.find(([date]) => date === row.date)?.[1]
+    return [{ date: row.date, comparable: sameControl && sameInputs, outcome,
+      original: paired.row.v2, released: row.v2, frequency: row.challenger }]
+  }))
+  const count = part => {
+    const compared = part.filter(row => row.comparable)
+    const matched = compared.filter(row => legalPanels.has(row.outcome))
+    const hit = (row, name) => row[name].every(digit => !row.outcome.includes(String(digit)))
+    const policies = ['original', 'released', 'frequency']
+    const hits = Object.fromEntries(policies.map(name => [name, matched.filter(row => hit(row, name)).length]))
+    const pairings = [['released', 'original'], ['frequency', 'released'], ['frequency', 'original']]
+    const paired = Object.fromEntries(pairings.map(([challenger, baseline]) => {
+      const wins = matched.filter(row => hit(row, challenger) && !hit(row, baseline)).length
+      const losses = matched.filter(row => hit(row, baseline) && !hit(row, challenger)).length
+      const changedPicks = compared.filter(row => differs(row[challenger], row[baseline])).length
+      assert.equal(wins - losses, hits[challenger] - hits[baseline])
+      return [`${challenger}Vs${baseline[0].toUpperCase() + baseline.slice(1)}`, { changedPicks, wins, losses }]
+    }))
+    return { registeredOverlap: part.length, excluded: part.length - compared.length, matched: matched.length,
+      pending: compared.length - matched.length, hits, paired }
+  }
+  const dates = [...new Set(rows.map(row => row.date))].sort()
+  assert(dates.every(day => day <= end))
+  return { daily: Object.fromEntries(dates.map(day => [day, count(rows.filter(row => row.date === day))])),
+    rolling: Object.fromEntries(windows.map(width => {
+      const start = dateKey(ordinal(end) - width + 1)
+      return [width, { start, end, ...count(rows.filter(row => row.date >= start)) }]
+    })) }
+}
+
 async function main() {
   const [end, output, ...files] = process.argv.slice(2)
   assert(/^\d{4}-\d{2}-\d{2}$/.test(end ?? '') && output && files.length,
@@ -127,10 +176,11 @@ async function main() {
   }
   const { charts, unavailable, capturedAt } = await liveInput('outcomes-partial')
   const policies = buildScorecard(entries, charts, end)
+  const openAbsenceMatched = compareOpenAbsence(entries, charts, end)
   writeFileSync(output, `${JSON.stringify({ capturedAt, unavailable, end, registries: digests,
-    chartCoverage: chartCoverage(charts, end), policies }, null, 2)}\n`, { flag: 'wx' })
+    chartCoverage: chartCoverage(charts, end), policies, ...(openAbsenceMatched ? { openAbsenceMatched } : {}) }, null, 2)}\n`, { flag: 'wx' })
   console.log(`Scored ${Object.keys(policies).length} policy ledgers on one chart capture`)
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1 })
-module.exports = { buildScorecard, chartCoverage }
+module.exports = { buildScorecard, chartCoverage, compareOpenAbsence }
