@@ -475,6 +475,19 @@ A chronological follow-up reused V2's pick from one to four weeks earlier in the
 
 The pre-Open Close absence consensus passed the four rolling comparisons and had already lost three hits in January–April. The Open absence lag lost in both short windows. The practical earlier-pick rules do not reproduce the advantage of the date shuffle. [Chronological lag results](digit-earlier-week.json)
 
+### Which Open input helps the Close pairs
+
+The input ablation used one rotating weekday per calendar week over the 180-day archive. Ten panels lacked an Open result exactly seven days earlier and were excluded from all four conditions. The former Open panel differed from the confirmed panel on 295 of the 298 matched outcomes. The pre-Open present comparison used the released V2 pool. The other conditions used the same V2 engine and historical charts with a different declaration.
+
+| Close pair input | Two absent / 298 | Two present / 298 |
+| --- | ---: | ---: |
+| Before Open | 141 | 21 |
+| Prior week's Open panel | 153 | 20 |
+| Confirmed Open Sutta only | 146 | 17 |
+| Confirmed full Open panel | 145 | 20 |
+
+The older Open panel had 50 absence wins and 42 losses relative to the correct full Open. The result does not establish that the older panel forecasts better. The comparison is a limited rotating-weekday sample, and it isolates the Open declaration rather than moving the entire dated V2 forecast vector as in the shuffle. [Matched Open input ablation](digit-close-open-ablation.json)
+
 ## Reproduce
 
 Run from the repository root. The direct models use NumPy and scikit-learn. The archived run used NumPy 2.4.5 and scikit-learn 1.8.0.
