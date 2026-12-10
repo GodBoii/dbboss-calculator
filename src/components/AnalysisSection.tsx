@@ -170,7 +170,6 @@ export default function AnalysisSection() {
   const [copyCount, setCopyCount] = useState(IMPROVED_SUTTA_COUNT)
   const [openSuttaInput, setOpenSuttaInput] = useState<number | null>(null)
   const [openPanelInput, setOpenPanelInput] = useState("")
-  const [baseJodiResult, setJodiResult] = useState<JodiAnalysis | null>(null)
   const [loadedHistories, setLoadedHistories] = useState<Record<string, PanelRecord[]>>({})
   const [today, setToday] = useState(() => indiaISODate())
   const [drawSelection, setDrawSelection] = useState<{ today: string; target: string } | null>(null)
@@ -183,7 +182,6 @@ export default function AnalysisSection() {
       setToday(indiaISODate())
       setOpenSuttaInput(null)
       setOpenPanelInput("")
-      setJodiResult(null)
     }, Math.max(0, nextMidnight - Date.now()))
     return () => window.clearTimeout(timer)
   }, [today])
@@ -194,6 +192,9 @@ export default function AnalysisSection() {
   const target = drawSelection?.today === today ? drawSelection.target : today
   const targetResult = target === today ? todayResult : completedDrawOn(marketHistory, target)
   const replayDate = analysisInput && (target === yesterday || (target === today && todayResult)) ? target : null
+  const publishedOpenPanel = canonicalPanel(marketHistory.findLast(row => getRecordISODate(row) === target)?.openPanel ?? null)
+  const knownOpenPanel = !replayDate && openSuttaInput !== null ? canonicalPanel(openPanelInput) : publishedOpenPanel
+  const knownOpenSutta = !replayDate && openSuttaInput !== null ? openSuttaInput : knownOpenPanel ? calculateSutta(knownOpenPanel) : null
   const loadedPicks = dailyPicks?.market === selectedMarket && dailyPicks.date === replayDate && dailyPicks.version === analysisVersion
     ? dailyPicks : null
   const loadingSavedPicks = replayDate !== null && loadedPicks === null
@@ -218,15 +219,16 @@ export default function AnalysisSection() {
       ? analysisInput.analysisDateISO : indiaNoon(target).toISOString()
     return { market: analysisInput.market, analysisDateISO, useMarketCalendar: false }
   }, [analysisInput, loadingSavedPicks, replayDate, target])
-  const getBaseResult = useCallback(() => savedV1?.prediction ?? (predictionInput
-    ? analyzeMarket(predictionInput.market, cachedRecords, allMarketsRecords, new Date(predictionInput.analysisDateISO), {
-        useMarketCalendar: predictionInput.useMarketCalendar,
-      })
-    : null), [savedV1, predictionInput, cachedRecords, allMarketsRecords])
-  const baseResult = useMemo(() => analysisVersion === "v1" ? getBaseResult() : null, [analysisVersion, getBaseResult])
+  const baseResult = useMemo(() => analysisVersion === "v1"
+    ? savedV1?.prediction ?? (predictionInput
+      ? analyzeMarket(predictionInput.market, cachedRecords, allMarketsRecords, new Date(predictionInput.analysisDateISO), {
+          useMarketCalendar: predictionInput.useMarketCalendar,
+        })
+      : null)
+    : null, [analysisVersion, savedV1, predictionInput, cachedRecords, allMarketsRecords])
   const combinedState = useCombinedAnalysis(analysisVersion, predictionInput, cachedRecords, allMarketsRecords,
-    replayDate ? null : openSuttaInput, !replayDate && openPanelInput.length === 3 ? openPanelInput : null, copyCount,
-    digitPanelMode === "single" && !savedV2?.digits)
+    replayDate ? null : knownOpenSutta, replayDate ? null : knownOpenPanel, copyCount,
+    digitPanelMode === "single" && !savedV2?.digits, replayDate ? publishedOpenPanel : null)
   const combined = savedV2?.analysis ?? (combinedState.analysis?.status === "ready" ? combinedState.analysis : null)
   const updatingCombined = combinedState.pending && !savedV2
   const digitPicks = savedV2?.digits ?? combinedState.digits
@@ -237,19 +239,33 @@ export default function AnalysisSection() {
   const [historyNotice, setHistoryNotice] = useState("")
   const [marketAvailability, setMarketAvailability] = useState<MarketResultAvailability[]>([])
   useEffect(() => () => requestRef.current?.abort(), [])
-  const jodiResult = useMemo(() => {
-    if (!baseJodiResult) return null
+  const afterOpen = replayDate ? combinedState.replayAfterOpen : combined
+  const jodiPrediction = knownOpenSutta !== null && afterOpen?.status === "ready" && afterOpen.knownOpenSutta === knownOpenSutta &&
+    afterOpen.prediction.declaredOpenPanel === knownOpenPanel ? afterOpen.prediction : null
+  const jodiResult = useMemo<JodiAnalysis | null>(() => {
+    if (knownOpenSutta === null) return null
+    const base = analysisVersion === "v2" ? jodiPrediction : baseResult
+    if (!base) return null
+    const prior = cachedRecords.filter(row => {
+      const date = getRecordISODate(row)
+      return date !== null && date < target
+    })
+    const date = indiaNoon(target)
+    const contextResult = base.analysisAsOfISO
+      ? analyzeMarket(base.market, prior, allMarketsRecords, date, { knownOpenPanel: null })
+      : base
+    if (!contextResult) return null
+    const analysis = computeJodiAnalysis(knownOpenSutta, knownOpenPanel, prior,
+      buildContextFromResult(contextResult), contextResult.closeDpKindContext, { includeFullPanelOrder: analysisVersion === "v1" })
     if (analysisVersion === "v1") {
-      if (!baseResult) return null
-      return improveJodiClosePicks(baseJodiResult, baseResult.market, cachedRecords, allMarketsRecords,
-        new Date(baseResult.analysisAsOfISO ?? baseResult.analysisDateISO))
+      return improveJodiClosePicks(analysis, base.market, prior, allMarketsRecords, date)
     }
-    return combined ? {
-      ...baseJodiResult, adjustedClosePicks: combined.close.rankedPanels, adjustedClosePanelPicks: combined.close.panelPicks,
-      adjustedCloseDpPicks: combined.close.dpPicks, adjustedCloseDpDigitFocus: combined.prediction.closeDpDigitFocus,
-      kindPrediction: combined.prediction.closeKindPrediction,
-    } : baseJodiResult
-  }, [analysisVersion, combined, baseJodiResult, baseResult, cachedRecords, allMarketsRecords])
+    return {
+      ...analysis, adjustedClosePicks: base.closePicks, adjustedClosePanelPicks: base.closePanelPicks,
+      adjustedCloseDpPicks: base.closeDpPicks, adjustedCloseDpDigitFocus: base.closeDpDigitFocus,
+      kindPrediction: base.closeKindPrediction,
+    }
+  }, [analysisVersion, baseResult, cachedRecords, allMarketsRecords, jodiPrediction, knownOpenPanel, knownOpenSutta, target])
 
   // ── Copy helpers ─────────────────────────────────────────────────────────
   const [copyingKey, setCopyingKey] = useState<string | null>(null)
@@ -263,29 +279,6 @@ export default function AnalysisSection() {
       /* silently fail on insecure contexts */
     })
   }, [setCopyingKey])
-
-  // ── Jodi Model: compute when user enters Open Sutta ──────────────────────
-  const runJodiModel = useCallback((sutta: number, panelStr: string | null) => {
-    const base = baseResult ?? getBaseResult()
-    if (!base) return
-    const requestedTime = Date.parse(base.analysisAsOfISO ?? base.analysisDateISO)
-    const targetTime = Date.parse(base.analysisDateISO)
-    const target = new Date(Math.min(requestedTime, targetTime))
-    const iso = indiaISODate(target)
-    const prior = cachedRecords.filter(row => {
-      const date = getRecordISODate(row)
-      return date !== null && date < iso
-    })
-    const contextResult = base.analysisAsOfISO
-      ? analyzeMarket(base.market, prior, allMarketsRecords, target, { knownOpenPanel: null })
-      : base
-    if (!contextResult) return
-    const ctx = buildContextFromResult(contextResult)
-    const analysis = computeJodiAnalysis(sutta, canonicalPanel(panelStr), prior, ctx, contextResult.closeDpKindContext,
-      { includeFullPanelOrder: true })
-    setJodiResult(analysis)
-    setPicksSubTab("jodi")
-  }, [baseResult, getBaseResult, cachedRecords, allMarketsRecords])
 
   const fetchAndAnalyze = useCallback(
     async (forceRefresh = false) => {
@@ -301,7 +294,6 @@ export default function AnalysisSection() {
       setAnalysisInput(null)
       setDrawSelection(null)
       setDailyPicks(null)
-      setJodiResult(null)
       setLoadedHistories({})
       setActiveTab("picks")
       setPicksSubTab("open")
@@ -368,7 +360,6 @@ export default function AnalysisSection() {
     setAnalysisInput(null)
     setLoadedHistories({})
     setDrawSelection(null)
-    setJodiResult(null)
     setActiveTab("picks")
     setPicksSubTab("open")
     setLoadingState("idle")
@@ -394,16 +385,16 @@ export default function AnalysisSection() {
   const closeSuttaRanking = useMemo(
     () => savedV1?.closeSuttas ?? (analysisVersion === "v2" ? combined ? suttaRanking(combined.close, copyCount) : [] : result
       ? buildCloseSuttaRanking(
-          jodiResult?.adjustedClosePicks ?? result.closePicks,
+          !replayDate && jodiResult ? jodiResult.adjustedClosePicks : result.closePicks,
           result.closeSuttaDroughts,
           cachedRecords,
           selectedMarket,
-          openSuttaInput,
+          replayDate ? null : knownOpenSutta,
           allMarketsRecords,
-          new Date(openSuttaInput === null ? result.analysisDateISO : result.analysisAsOfISO ?? result.analysisDateISO),
+          new Date(replayDate || knownOpenSutta === null ? result.analysisDateISO : result.analysisAsOfISO ?? result.analysisDateISO),
         )
       : []),
-    [savedV1, analysisVersion, combined, copyCount, result, jodiResult, cachedRecords, selectedMarket, openSuttaInput, allMarketsRecords],
+    [savedV1, analysisVersion, combined, copyCount, result, replayDate, jodiResult, cachedRecords, selectedMarket, knownOpenSutta, allMarketsRecords],
   )
   const openCopySuttas = useMemo(() => openSuttaRanking.slice(0, copyCount), [openSuttaRanking, copyCount])
   const closeCopySuttas = useMemo(() => closeSuttaRanking.slice(0, copyCount), [closeSuttaRanking, copyCount])
@@ -447,7 +438,7 @@ export default function AnalysisSection() {
     ? (copyCount === IMPROVED_SUTTA_COUNT && combined?.open.topFiveSuttas ? "V2 Top 5 blend" : "V2 combined")
     : `Production v${SUTTA_MODEL_VERSION}`
   const suttaAccuracyReport = analysisVersion === "v2" ? combinedState.accuracy : v1Metrics.accuracy
-  const hasKnownOpen = analysisVersion === "v2" ? combined?.knownOpenSutta != null : openSuttaInput !== null
+  const hasKnownOpen = analysisVersion === "v2" ? combined?.knownOpenSutta != null : !replayDate && knownOpenSutta !== null
   const displayedCloseAccuracy = !hasKnownOpen
     ? suttaAccuracyReport?.close
     : suttaAccuracyReport?.adjustedClose
@@ -517,7 +508,6 @@ export default function AnalysisSection() {
                   setAnalysisInput(null)
                   setLoadedHistories({})
                   setDrawSelection(null)
-                  setJodiResult(null)
                   setActiveTab("picks")
                   setPicksSubTab("open")
                   setLoadingState("idle")
@@ -537,7 +527,6 @@ export default function AnalysisSection() {
                 setDrawSelection({ today, target: event.target.value })
                 setOpenSuttaInput(null)
                 setOpenPanelInput("")
-                setJodiResult(null)
                 setCopyingKey(null)
                 setActiveTab("picks")
                 setPicksSubTab("open")
@@ -836,7 +825,7 @@ export default function AnalysisSection() {
           </div>
 
           {!replayDate && <details className="glass-panel analysis-disclosure analysis-open-result">
-            <summary>Enter Open result{openSuttaInput !== null && <span> Sutta {openSuttaInput}</span>}</summary>
+            <summary>Enter Open result{knownOpenSutta !== null && <span> Sutta {knownOpenSutta}</span>}</summary>
 
             <div style={{ marginBottom: "12px" }}>
               <label htmlFor="analysis-open-panel" className="text-sm" style={{ color: "rgba(255,255,255,0.6)", display: "block", marginBottom: "6px" }}>
@@ -855,10 +844,9 @@ export default function AnalysisSection() {
                   if (val.length === 3) {
                     const sutta = calculateSutta(val)
                     setOpenSuttaInput(sutta)
-                    runJodiModel(sutta, val)
+                    setPicksSubTab("jodi")
                   } else {
                     setOpenSuttaInput(null)
-                    setJodiResult(null)
                   }
                 }}
               />
@@ -881,12 +869,11 @@ export default function AnalysisSection() {
                   onClick={() => {
                     if (openSuttaInput === s) {
                       setOpenSuttaInput(null)
-                      setJodiResult(null)
                       setOpenPanelInput("")
                     } else {
                       setOpenSuttaInput(s)
                       setOpenPanelInput("")
-                      runJodiModel(s, null)
+                      setPicksSubTab("jodi")
                     }
                   }}
                 >
@@ -1059,6 +1046,7 @@ export default function AnalysisSection() {
             updatingCombined={analysisVersion === "v2" && updatingCombined}
             result={result}
             jodiResult={jodiResult}
+            jodiPrediction={jodiPrediction}
             backtestReport={backtestReport}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
