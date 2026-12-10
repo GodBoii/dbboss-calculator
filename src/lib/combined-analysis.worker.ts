@@ -16,12 +16,13 @@ export interface CombinedRequest {
   useMarketCalendar?: boolean
   knownOpenSutta: number | null
   knownOpenPanel: string | null
+  replayOpenPanel?: string | null
   copyCount: number
   digitOnly?: boolean
   metricsOnly?: "panel" | "sutta"
 }
 
-export type CombinedResponse = { kind: "live"; analysis: CombinedAnalysis }
+export type CombinedResponse = { kind: "live"; analysis: CombinedAnalysis; replayAfterOpen: CombinedAnalysis | null }
   | { kind: "digits"; picks: { open: number; close: number } }
   | { kind: "metrics"; backtest: BacktestReport | null; accuracy: CombinedSuttaAccuracy | null }
   | { kind: "error"; message: string }
@@ -51,13 +52,20 @@ async function reportSlot(request: CombinedRequest, mode: "panel" | "sutta") {
 }
 
 function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
+  const date = new Date(request.analysisDateISO)
+  const options = {
+    includeDigitProbabilities: request.digitOnly, includePanelTypeForecast: !request.digitOnly,
+    useMarketCalendar: request.useMarketCalendar ?? true,
+    suttaCount: request.digitOnly ? undefined : IMPROVED_SUTTA_COUNT,
+  }
   const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets,
-    new Date(request.analysisDateISO), request.knownOpenSutta, request.knownOpenPanel, {
-      includeDigitProbabilities: request.digitOnly, includePanelTypeForecast: !request.digitOnly,
-      useMarketCalendar: request.useMarketCalendar ?? true,
-      suttaCount: request.digitOnly ? undefined : IMPROVED_SUTTA_COUNT,
-    })
-  if (!request.digitOnly) self.postMessage({ kind: "live", analysis: live } satisfies CombinedResponse)
+    date, request.knownOpenSutta, request.knownOpenPanel, options)
+  if (!request.digitOnly) {
+    const replayAfterOpen = live.status === "ready" && request.replayOpenPanel
+      ? buildCombinedAnalysis(request.market, request.records, request.allMarkets, date, null, request.replayOpenPanel, options)
+      : null
+    self.postMessage({ kind: "live", analysis: live, replayAfterOpen } satisfies CombinedResponse)
+  }
   if (live.status !== "ready") {
     if (request.digitOnly) self.postMessage({ kind: "error", message: live.reason } satisfies CombinedResponse)
     return null
