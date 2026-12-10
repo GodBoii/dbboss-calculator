@@ -1,0 +1,143 @@
+{
+  "chartSha256": "f1c406de19554428f42d7f7a98a9d67991f8e5a2f9f4e0f129634420252bd29f",
+  "trainingPanels": 14950,
+  "testedPanels": 28,
+  "fitFrom": "2021-01-01",
+  "fitBefore": "2025-10-01",
+  "archive": {
+    "sha256": "386c7d21fc6b37f4bfb4567ccb7192b91a62487ec2c47eaf4d6039a524577de9",
+    "marketOverlap": {
+      "Sridevi": {
+        "agreed": 509,
+        "compared": 509,
+        "olderRows": 632,
+        "incompleteRows": 10
+      },
+      "Time Bazar": {
+        "agreed": 421,
+        "compared": 421,
+        "olderRows": 1429,
+        "incompleteRows": 279
+      },
+      "Madhur Day": {
+        "agreed": 488,
+        "compared": 489,
+        "olderRows": 1600,
+        "incompleteRows": 102
+      },
+      "Milan Day": {
+        "agreed": 421,
+        "compared": 421,
+        "olderRows": 1429,
+        "incompleteRows": 279
+      },
+      "Rajdhani Day": {
+        "agreed": 0,
+        "compared": 0,
+        "olderRows": 0,
+        "incompleteRows": 0
+      },
+      "Supreme Day": {
+        "agreed": 0,
+        "compared": 0,
+        "olderRows": 0,
+        "incompleteRows": 0
+      },
+      "Kalyan": {
+        "agreed": 423,
+        "compared": 423,
+        "olderRows": 1351,
+        "incompleteRows": 63
+      },
+      "Sridevi Night": {
+        "agreed": 510,
+        "compared": 510,
+        "olderRows": 631,
+        "incompleteRows": 10
+      },
+      "Kalyan Night": {
+        "agreed": 351,
+        "compared": 351,
+        "olderRows": 1125,
+        "incompleteRows": 60
+      },
+      "Madhur Night": {
+        "agreed": 420,
+        "compared": 421,
+        "olderRows": 1378,
+        "incompleteRows": 79
+      },
+      "Supreme Night": {
+        "agreed": 0,
+        "compared": 0,
+        "olderRows": 0,
+        "incompleteRows": 0
+      },
+      "Milan Night": {
+        "agreed": 419,
+        "compared": 419,
+        "olderRows": 1341,
+        "incompleteRows": 65
+      },
+      "Rajdhani Night": {
+        "agreed": 353,
+        "compared": 353,
+        "olderRows": 1164,
+        "incompleteRows": 49
+      },
+      "Main Bazar": {
+        "agreed": 353,
+        "compared": 353,
+        "olderRows": 1125,
+        "incompleteRows": 63
+      }
+    },
+    "ignoredMarkets": []
+  },
+  "fits": {
+    "chart-only-ridge-0.02": {
+      "iterations": 38,
+      "penalizedLoss": 5.234966455911925
+    },
+    "chart-only-ridge-0.08": {
+      "iterations": 21,
+      "penalizedLoss": 5.270011110151213
+    },
+    "chart-only-ridge-0.25": {
+      "iterations": 11,
+      "penalizedLoss": 5.293586224127218
+    }
+  },
+  "results": {
+    "absent": {
+      "candidate": "chart-only-ridge-0.08/blend-1",
+      "panels": 28,
+      "baselineHits": 19,
+      "challengerHits": 17,
+      "wins": 6,
+      "losses": 8
+    },
+    "present": {
+      "candidate": "chart-only-ridge-0.25/blend-1",
+      "panels": 28,
+      "baselineHits": 2,
+      "challengerHits": 2,
+      "wins": 2,
+      "losses": 2
+    },
+    "single": {
+      "candidate": "chart-only-ridge-0.02/blend-0.25",
+      "panels": 28,
+      "baselineHits": 8,
+      "challengerHits": 8,
+      "wins": 0,
+      "losses": 0
+    }
+  },
+  "confidenceGates": null,
+  "extension": {
+    "start": "2026-12-08",
+    "end": "2026-12-09",
+    "selectedFrom": "backtest_reports\\2026-12-08\\digit-close-transfer.json"
+  }
+}
