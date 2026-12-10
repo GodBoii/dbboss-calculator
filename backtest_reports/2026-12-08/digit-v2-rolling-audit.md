@@ -317,6 +317,12 @@ node research/digit_context_v1/forward_close_present_offset.cjs register YYYY-MM
 node research/digit_context_v1/forward_close_present_offset.cjs score NEW_BATCH.json
 ```
 
+The one-day watcher can collect the two-absent and two-present rules together using `--include-present`. Both rules receive the same verified Open and V2 panel probabilities from one capture. Each keeps its own forecast files, matched controls, and settlement counts. The two-absent policy and its existing registry format are unchanged.
+
+```powershell
+node research/digit_context_v1/watch_close_absence.cjs 2026-12-10 backtest_reports/2026-12-10 --include-present --publish
+```
+
 ### First timestamped public-guess digit snapshot
 
 The existing two-record forum archive does not retain digit frequencies. The new research parser reads visible dated posts and counts explicit canonical panel tokens in the main post body. It excludes quoted links, unsupported market tags and posts from outside the target date. Each post contributes at most one vote per digit or pair. Only aggregated counts and page hashes are saved. The page provides a displayed posting timestamp, so edit history and coverage outside the fetched pages remain unknown. [Public forum](https://dpboss.direct/matka-guessing-forum)
