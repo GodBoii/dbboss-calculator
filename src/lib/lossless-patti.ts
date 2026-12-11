@@ -116,7 +116,9 @@ export function buildPattiSlips(
 export function formatPattiSlip(slip: PattiSlip, market: string, side: string, date: string) {
   return [
     `${market} ${side}\n${date}`,
-    ...slip.lines.map(line => `${formatRandomBetForCopy(line.panels.join("-"))} - ₹${line.stake}`),
+    ...slip.lines.map(({ panels, stake }) =>
+      `${formatRandomBetForCopy(panels.join("-"), 4)} - ₹${stake} se ${panels.length} pana`,
+    ),
     `Total - ₹${slip.total}`,
   ].join("\n\n")
 }
