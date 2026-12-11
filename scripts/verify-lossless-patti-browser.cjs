@@ -13,7 +13,7 @@ const url = process.env.TEST_URL || "http://localhost:3108"
 const date = "2026-12-01"
 const market = "Sridevi"
 
-async function verifyDraw(browser, side, now, width) {
+async function verifyDraw(browser, side, now, width, publishOpen = side === "close") {
   const context = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" })
   try {
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
@@ -24,7 +24,7 @@ async function verifyDraw(browser, side, now, width) {
     const panels = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name =>
       [name, source.markets[name].filter(row => row.id.split("|").at(-1) < date)]))
     let knownOpen = null
-    if (side === "close") {
+    if (publishOpen) {
       const openRow = source.markets[market].find(row => row.id === `${market}|${date}`)
       knownOpen = openRow.openPanel
       panels[market].push({ ...openRow, closePanel: "", closeSutta: -1, jodi: "" })
@@ -49,6 +49,14 @@ async function verifyDraw(browser, side, now, width) {
     assert.equal(await bookies.inputValue(), "5")
     await amount.fill("33000")
     await page.getByText("₹300 above entered amount").waitFor()
+    assert.equal(await page.getByRole("rowheader", { name: "Triple Panna" }).count(), 0)
+    const generate = page.getByRole("button", { name: "Generate slips" })
+    if (side === "close" && !publishOpen) {
+      await page.getByText("Waiting for the published Open panel", { exact: false }).waitFor()
+      assert(await generate.isDisabled())
+      assert.equal(await page.getByRole("group", { name: "Ranked Top-5 Suttas" }).count(), 0)
+      return
+    }
     const digits = page.getByRole("group", { name: "Ranked Top-5 Suttas" }).locator("span")
     try {
       await digits.first().waitFor({ timeout: 55_000 })
@@ -56,19 +64,22 @@ async function verifyDraw(browser, side, now, width) {
       throw new Error(await page.locator("main").innerText(), { cause: error })
     }
     assert.deepEqual(await digits.allTextContents(), suttaRanking(expected[side], 5).slice(0, 5).map(pick => String(pick.sutta)))
-    if (knownOpen) await page.getByText(`Using Open panel ${knownOpen}`).waitFor()
+    if (knownOpen) await page.getByText(`Jodi-adjusted Close · Open panel ${knownOpen}`).waitFor()
 
-    const generate = page.getByRole("button", { name: "Generate slips" })
     await generate.click()
     const summaries = page.locator("details summary")
     assert.equal(await summaries.count(), 5)
     assert((await summaries.allTextContents()).every(text => text.includes("42 panels · ₹6,660")))
     await summaries.first().focus()
     await page.keyboard.press("Enter")
+    const visiblePanels = await summaries.first().locator("..").locator("p").allTextContents()
+    await page.evaluate(() => { Math.random = () => 0.35 })
     await page.getByRole("button", { name: "Copy Bookie 1" }).click()
-    const copied = await page.evaluate(() => navigator.clipboard.readText())
-    assert.match(copied, /SP @ ₹205 × 12:/)
+    const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n")
+    assert.match(copied, /SP @ ₹205 × 12\n\*\d{3}\/\d{3}/)
     assert.match(copied, /Total ₹6660 · 42 panels/)
+    const copiedPanels = [...copied.matchAll(/\n\*(\d{3}(?:\/\d{3})+)\*/g)].map(match => match[1].split("/"))
+    assert.deepEqual(copiedPanels, visiblePanels.map(row => row.split("-")))
     await page.getByRole("button", { name: "Copy all" }).click()
     const all = await page.evaluate(() => navigator.clipboard.readText())
     assert.equal([...all.matchAll(/· Bookie \d+/g)].length, 5)
@@ -90,6 +101,7 @@ async function main() {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL || "chrome" })
   try {
     await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 320)
+    await verifyDraw(browser, "close", new Date(`${date}T09:00:00+05:30`), 390, false)
     await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390)
   } finally {
     await browser.close()
