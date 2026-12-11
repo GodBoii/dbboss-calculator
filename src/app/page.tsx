@@ -26,7 +26,12 @@ const LiveResultsSection = dynamic(() => import("@/components/LiveResultsSection
   ),
 });
 
-type Tab = "calculator" | "analysis" | "live-results";
+const GameSection = dynamic(() => import("@/components/GameSection"), {
+  ssr: false,
+  loading: () => <div className="loading-placeholder" role="status">Loading game…</div>,
+});
+
+type Tab = "calculator" | "analysis" | "live-results" | "game";
 type CalcMode = "SP" | "DP" | "TP" | "MPSP" | "MPDP";
 type PanelKind = "SP" | "DP" | "TP";
 
@@ -126,6 +131,7 @@ export default function LakshmiBossApp() {
           {activeTab === "calculator" && <CalculatorSection />}
           {activeTab === "analysis" && <AnalysisSection />}
           {activeTab === "live-results" && <LiveResultsSection />}
+          {activeTab === "game" && <GameSection />}
         </div>
       </main>
 
@@ -167,6 +173,18 @@ export default function LakshmiBossApp() {
             <circle cx="5" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="7" cy="11.5" r="1.4" fill="currentColor"/>
           </svg>
           Results
+        </button>
+        <button
+          id="tab-game"
+          aria-current={activeTab === "game" ? "page" : undefined}
+          className={`app-tab-btn ${activeTab === "game" ? "app-tab-btn--active" : ""}`}
+          onClick={() => { haptic(); setActiveTab("game"); }}
+        >
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
+            <rect x="3" y="2" width="10" height="12" rx="2" stroke="currentColor" strokeWidth="1.4"/>
+            <path d="M6 6h4M6 9h4M6 12h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+          </svg>
+          Game
         </button>
       </nav>
 
