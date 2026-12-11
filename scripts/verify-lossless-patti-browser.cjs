@@ -1,0 +1,99 @@
+const assert = require("node:assert/strict")
+const { readFileSync } = require("node:fs")
+const { gunzipSync } = require("node:zlib")
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright")
+require("../research/dp_panel_v3/ts-loader.cjs")
+const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
+const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { normalizeRecords } = require("../src/lib/db.ts")
+const { suttaRanking } = require("../src/lib/sutta-model/top5.ts")
+
+const source = JSON.parse(gunzipSync(readFileSync("backtest_reports/2026-12-02/market-sync-source.json.gz")))
+const url = process.env.TEST_URL || "http://localhost:3108"
+const date = "2026-12-01"
+const market = "Sridevi"
+
+async function verifyDraw(browser, side, now, width) {
+  const context = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" })
+  try {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
+    const page = await context.newPage()
+    const errors = []
+    page.on("pageerror", error => errors.push(error.message))
+    await page.clock.install({ time: now })
+    const panels = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name =>
+      [name, source.markets[name].filter(row => row.id.split("|").at(-1) < date)]))
+    let knownOpen = null
+    if (side === "close") {
+      const openRow = source.markets[market].find(row => row.id === `${market}|${date}`)
+      knownOpen = openRow.openPanel
+      panels[market].push({ ...openRow, closePanel: "", closeSutta: -1, jodi: "" })
+    }
+    const histories = Object.fromEntries(Object.entries(panels).map(([name, rows]) => [name, normalizeRecords(rows, name, now.getTime())]))
+    const expected = buildCombinedAnalysis(market, histories[market], histories, new Date(`${date}T12:00:00+05:30`),
+      null, knownOpen, { useMarketCalendar: false, suttaCount: 5 })
+    assert.equal(expected.status, "ready")
+    await page.route("https://sattamatkaapi.live/api/results/board", route => route.fulfill({ json: { data: [] } }))
+    await page.route("**/api/scrape?**", route => {
+      const name = new URL(route.request().url()).searchParams.get("market")
+      return route.fulfill({ json: { panels: panels[name], scrapedAt: now.toISOString() } })
+    })
+
+    await page.goto(url)
+    await page.getByRole("button", { name: "Game", exact: true }).click()
+    await page.getByLabel("Game name").selectOption("lossless-patti")
+    await page.getByLabel("Market", { exact: true }).selectOption(market)
+    await page.getByLabel("Open or Close").selectOption(side)
+    const amount = page.getByLabel("Amount (₹)")
+    const bookies = page.getByLabel("Number of bookies")
+    assert.equal(await bookies.inputValue(), "5")
+    await amount.fill("33000")
+    await page.getByText("₹300 above entered amount").waitFor()
+    const digits = page.getByRole("group", { name: "Ranked Top-5 Suttas" }).locator("span")
+    try {
+      await digits.first().waitFor({ timeout: 55_000 })
+    } catch (error) {
+      throw new Error(await page.locator("main").innerText(), { cause: error })
+    }
+    assert.deepEqual(await digits.allTextContents(), suttaRanking(expected[side], 5).slice(0, 5).map(pick => String(pick.sutta)))
+    if (knownOpen) await page.getByText(`Using Open panel ${knownOpen}`).waitFor()
+
+    const generate = page.getByRole("button", { name: "Generate slips" })
+    await generate.click()
+    const summaries = page.locator("details summary")
+    assert.equal(await summaries.count(), 5)
+    assert((await summaries.allTextContents()).every(text => text.includes("42 panels · ₹6,660")))
+    await summaries.first().focus()
+    await page.keyboard.press("Enter")
+    await page.getByRole("button", { name: "Copy Bookie 1" }).click()
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    assert.match(copied, /SP @ ₹205 × 12:/)
+    assert.match(copied, /Total ₹6660 · 42 panels/)
+    await page.getByRole("button", { name: "Copy all" }).click()
+    const all = await page.evaluate(() => navigator.clipboard.readText())
+    assert.equal([...all.matchAll(/· Bookie \d+/g)].length, 5)
+    await bookies.fill("6")
+    assert.equal(await summaries.count(), 0)
+    await generate.click()
+    assert.equal(await summaries.count(), 6)
+    assert((await summaries.allTextContents()).every(text => text.includes("35 panels · ₹5,550")))
+    const fits = await page.locator(".app-content").evaluate(element => element.scrollWidth <= element.clientWidth)
+    assert(fits)
+    assert.deepEqual(errors, [])
+    console.log(`Verified ${market} ${side} ranking, stake adjustment, splits, and clipboard at ${width}px.`)
+  } finally {
+    await context.close()
+  }
+}
+
+async function main() {
+  const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL || "chrome" })
+  try {
+    await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 320)
+    await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390)
+  } finally {
+    await browser.close()
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1 })
