@@ -46,7 +46,9 @@ V1 calibration figures are hidden in V2. V2 derived digit pairs do not inherit V
 
 The type model uses smoothed per-panel weekday rates from the preceding 365 days across the 12 core markets. For Open and for Close after a full Open panel, it also uses the DP share of the V2 SP/DP panel distribution. A full Open panel adds the observed relationship between Open and Close types. A digit-only Open uses the pre-Open type model. The model uses completed dates before the draw and can include a declared same-market Open panel for Close.
 
-Coefficients were fitted on chronological replays from October 2025 through April 2026. The May 1–December 1, 2026 replay scored the 13 markets in the December 2 chart snapshot. Five Open triples and seven Close triples were outside the binary score. Brier score is mean squared error for the DP probability. Lower scores are better.
+Starting in PWA 1.0.58, V2 also adjusts the Open probability using the market's historical frequencies for its most recent Open panel, Close Sutta and Jodi. After a full declared Open, the Close adjustment uses Open type, market, weekday, and the market's past Close DP rate after that Open type. The app favors DP above 50%. [Pattern replay and audit](../research/dp_v2_patterns/REPORT.md)
+
+The original calibration coefficients were fitted on chronological replays from October 2025 through April 2026. The table records the original model's May 1–December 1, 2026 replay for the 13 markets in the December 2 chart snapshot. Five Open triples and seven Close triples were outside the binary score. Brier score is mean squared error for the DP probability. Lower scores are better.
 
 | Forecast | SP/DP outcomes | Fixed 25% DP | Raw V2 Brier | Calibrated Brier | Correct favored type |
 | --- | ---: | ---: | ---: | ---: | ---: |
