@@ -4,7 +4,7 @@ import { getRecordISODate } from "./db"
 import { indiaISODate } from "./india-time"
 import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-freshness"
 import { RESULT_CHECK_TIMINGS, type MarketSide } from "./market-schedule"
-import { canonicalPanel } from "./predictor/panel-utils"
+import { calculateSutta, canonicalPanel } from "./predictor/panel-utils"
 import { IMPROVED_SUTTA_COUNT, suttaRanking } from "./sutta-model/top5"
 
 export function hasPattiDrawClosed(closesAt: number) {
@@ -27,6 +27,9 @@ export async function loadPattiForecast(market: string, side: MarketSide, signal
   const target = nextExpectedMarketDate(records, today, Boolean(todayPanel) || reported || asOf.getTime() >= publicationTime(today))
   const targetRecord = records.findLast(row => getRecordISODate(row) === target)
   const knownOpenPanel = side === "close" ? canonicalPanel(targetRecord?.openPanel ?? null) : null
+  if (side === "close" && !knownOpenPanel) {
+    return { kind: "waiting" as const, date: target }
+  }
 
   const analysis = await new Promise<Extract<CombinedResponse, { kind: "live" }>["analysis"]>((resolve, reject) => {
     const worker = new Worker(new URL("./combined-analysis.worker.ts", import.meta.url))
@@ -67,10 +70,13 @@ export async function loadPattiForecast(market: string, side: MarketSide, signal
   })
   if (analysis.status === "unavailable") throw new Error(analysis.reason)
   if (analysis.targetDate !== target) throw new Error("The draw changed while analysis was running. Refresh the ranking.")
+  if (knownOpenPanel && analysis.knownOpenSutta !== calculateSutta(knownOpenPanel)) {
+    throw new Error("Jodi-adjusted Close analysis did not use the published Open panel. Refresh the ranking.")
+  }
 
   const digits = suttaRanking(analysis[side], IMPROVED_SUTTA_COUNT).slice(0, IMPROVED_SUTTA_COUNT).map(pick => pick.sutta)
   if (new Set(digits).size !== IMPROVED_SUTTA_COUNT || digits.some(digit => !Number.isInteger(digit) || digit < 0 || digit > 9)) {
     throw new Error("Top-5 analysis returned an incomplete ranking. Try again.")
   }
-  return { date: target, digits, knownOpenPanel, closesAt: publicationTime(target) }
+  return { kind: "ready" as const, date: target, digits, knownOpenPanel, closesAt: publicationTime(target) }
 }
