@@ -14,7 +14,7 @@ const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "IN
 const netRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", signDisplay: "exceptZero", minimumFractionDigits: 2 })
 
 type Forecast = Awaited<ReturnType<typeof loadPattiForecast>>
-type ForecastState = { kind: "ready"; forecast: Forecast } | { kind: "error"; message: string }
+type ForecastState = Forecast | { kind: "error"; message: string }
 
 export default function GameSection() {
   const [game, setGame] = useState("")
@@ -80,7 +80,7 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
   const [state, setState] = useState<ForecastState | null>(null)
   const [slips, setSlips] = useState<PattiSlip[]>([])
   const [copyStatus, setCopyStatus] = useState("")
-  const forecast = state?.kind === "ready" ? state.forecast : null
+  const forecast = state?.kind === "ready" ? state : null
   const label = side === "open" ? "Open" : "Close"
   const stake = getPattiStake(Number(amount))
   const bookieCount = Number(bookies)
@@ -88,7 +88,7 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
   useEffect(() => {
     const controller = new AbortController()
     void loadPattiForecast(market, side, controller.signal).then(
-      result => { if (!controller.signal.aborted) setState({ kind: "ready", forecast: result }) },
+      result => { if (!controller.signal.aborted) setState(result) },
       error => {
         if (!controller.signal.aborted) {
           setState({ kind: "error", message: error instanceof Error ? error.message : "Top-5 analysis is unavailable." })
@@ -149,17 +149,18 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
           {state?.kind === "error" && <p>{state.message}</p>}
+          {state?.kind === "waiting" && <p>{market} Close · {state.date}<br />Waiting for the published Open panel to calculate Jodi-adjusted Close.</p>}
           {forecast && (
             <>
               <p><strong>{market} {label}</strong> · {forecast.date}</p>
-              {side === "close" && <p className={styles.note}>{forecast.knownOpenPanel ? `Using Open panel ${forecast.knownOpenPanel}` : "Close forecast before the Open result"}</p>}
+              {forecast.knownOpenPanel && <p className={styles.note}>Jodi-adjusted Close · Open panel {forecast.knownOpenPanel}</p>}
               <div className={styles.digits} role="group" aria-label="Ranked Top-5 Suttas">
                 {forecast.digits.map(digit => <span key={digit}>{digit}</span>)}
               </div>
             </>
           )}
           {state && <button type="button" className={styles.secondary} onClick={onRefresh}>
-            {forecast ? "Refresh ranking" : "Retry analysis"}
+            {state.kind === "waiting" ? "Check Open result" : forecast ? "Refresh ranking" : "Retry analysis"}
           </button>}
         </div>
         {stake && (
@@ -183,10 +184,9 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
           <tbody>
             <tr><th scope="row">Top-5 SP</th>{stake.outcomes.map(row => <td key={row.commission}>{netRupees.format(row.topSp / 100)}</td>)}</tr>
             <tr><th scope="row">Other SP or any DP</th>{stake.outcomes.map(row => <td key={row.commission}>{netRupees.format(row.otherPanel / 100)}</td>)}</tr>
-            <tr><th scope="row">Triple Panna</th>{stake.outcomes.map(row => <td key={row.commission}>{netRupees.format(row.triple / 100)}</td>)}</tr>
           </tbody>
         </table>
-        <p className={styles.note}>Triple Pannas are uncovered. The SP and DP break-even floor applies at 10% commission.</p>
+        <p className={styles.note}>Covers all 120 SP and 90 DP panels. The break-even floor applies at 10% commission for covered outcomes.</p>
       </section>}
       {slips.length > 0 && <section className={styles.card} aria-labelledby="patti-slips-title">
         <div className={styles.slipHeading}>
