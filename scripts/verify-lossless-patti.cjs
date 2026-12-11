@@ -57,8 +57,13 @@ assert.equal(sets, 252)
 assert(buildPattiSlips(reference, [0, 1, 2, 3, 4], 210).every(slip => slip.panelCount === 1))
 const [first] = buildPattiSlips(reference, [0, 1, 2, 3, 4], 5)
 const copied = formatPattiSlip(first, "Sridevi", "Open", "2026-12-01")
-assert.match(copied, /^Sridevi Open .*Bookie 1\nSP @ ₹205 × 12\n/)
-const copiedPanels = copied.split(/\n(?:SP|DP) @ ₹\d+ × \d+\n/).slice(1)
-copiedPanels[copiedPanels.length - 1] = copiedPanels.at(-1).split("\nTotal ")[0]
-assert.deepEqual(copiedPanels.map(group => group.match(/\d+/g)), first.lines.map(line => line.panels))
+const blocks = copied.split("\n\n")
+assert.equal(blocks[0], "Sridevi Open ·\n2026-12-01 ·")
+assert.equal(blocks.at(-1), "Total ₹6660 ·")
+assert.equal(blocks.length, first.lines.length + 2)
+for (const [index, line] of first.lines.entries()) {
+  const suffix = `-- ₹${line.stake}`
+  assert(blocks[index + 1].endsWith(suffix))
+  assert.deepEqual(blocks[index + 1].slice(0, -suffix.length).match(/\d+/g), line.panels)
+}
 console.log("Lossless Patti stakes, payouts, and slip splits passed for all 252 Top-5 sets.")
