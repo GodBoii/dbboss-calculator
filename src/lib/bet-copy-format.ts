@@ -65,13 +65,20 @@ export function formatBetForCopy(
   rawBet: string,
   format = getSavedBetCopyFormat(),
   textStyle = getSavedBetCopyTextStyle(),
+  panelsPerRow?: number,
 ): string {
   const tokens = rawBet.match(/\d+/g) ?? []
   if (tokens.length === 0) return rawBet
 
   const selected = BET_COPY_FORMATS.find((item) => item.id === format) ?? BET_COPY_FORMATS[0]
   const style = BET_COPY_TEXT_STYLES.find((item) => item.id === textStyle) ?? BET_COPY_TEXT_STYLES[0]
-  const formatted = `${style.prefix}${tokens.join(selected.separator)}${style.suffix}`
+  const separator = panelsPerRow && selected.separator === "\n" ? BET_COPY_FORMATS[0].separator : selected.separator
+  const body = panelsPerRow
+    ? tokens.map((token, index) =>
+      index > 0 && index % panelsPerRow === 0 ? `\n${token}` : token,
+    ).join(separator)
+    : tokens.join(separator)
+  const formatted = `${style.prefix}${body}${style.suffix}`
   const formattedTokens = formatted.match(/\d+/g) ?? []
 
   return tokens.join("\u0000") === formattedTokens.join("\u0000") ? formatted : rawBet
@@ -95,11 +102,12 @@ export function shuffleJodisForCopy(jodis: readonly string[]): string {
   return shuffled.join("-")
 }
 
-export function formatRandomBetForCopy(rawBet: string): string {
+export function formatRandomBetForCopy(rawBet: string, panelsPerRow?: number): string {
   if (!rawBet) return rawBet
 
   const format = BET_COPY_FORMATS[Math.floor(Math.random() * BET_COPY_FORMATS.length)]
   const style = BET_COPY_TEXT_STYLES[Math.floor(Math.random() * BET_COPY_TEXT_STYLES.length)]
+  if (panelsPerRow) return formatBetForCopy(rawBet, format.id, style.id, panelsPerRow)
   return convertStandardBetText(rawBet, format.id, style.id).output
 }
 
