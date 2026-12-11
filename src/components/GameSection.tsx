@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
 import {
   buildPattiSlips, DEFAULT_PATTI_BOOKIES, formatPattiSlip, getPattiStake, MAX_PATTI_AMOUNT,
@@ -79,7 +79,10 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
 }) {
   const [state, setState] = useState<ForecastState | null>(null)
   const [slips, setSlips] = useState<PattiSlip[]>([])
+  const [showGenerated, setShowGenerated] = useState(false)
   const [copyStatus, setCopyStatus] = useState("")
+  const slipsHeading = useRef<HTMLHeadingElement>(null)
+  const showToast = showGenerated && slips.length > 0
   const forecast = state?.kind === "ready" ? state : null
   const label = side === "open" ? "Open" : "Close"
   const stake = getPattiStake(Number(amount))
@@ -104,6 +107,16 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
     return () => window.clearTimeout(timer)
   }, [forecast, onRefresh])
 
+  useEffect(() => {
+    if (slips.length === 0 || !slipsHeading.current) return
+    const heading = slipsHeading.current
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ block: "start", behavior: reduceMotion ? "instant" : "smooth" })
+    const timer = window.setTimeout(() => setShowGenerated(false), 3_500)
+    return () => window.clearTimeout(timer)
+  }, [slips])
+
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!stake || !forecast || !Number.isInteger(bookieCount) || bookieCount < 1 || bookieCount > MAX_PATTI_BOOKIES) return
@@ -113,6 +126,7 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
     }
     setCopyStatus("")
     setSlips(buildPattiSlips(stake, forecast.digits, bookieCount))
+    setShowGenerated(true)
   }
 
   async function copySlips(selection: PattiSlip[]) {
@@ -190,7 +204,7 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
       </section>}
       {slips.length > 0 && <section className={styles.card} aria-labelledby="patti-slips-title">
         <div className={styles.slipHeading}>
-          <div><h2 id="patti-slips-title">Bookie slips</h2><p className={styles.note}>210 panels · {slips.length} bookies</p></div>
+          <div><h2 id="patti-slips-title" className={styles.slipsTitle} ref={slipsHeading} tabIndex={-1}>Bookie slips</h2><p className={styles.note}>210 panels · {slips.length} bookies</p></div>
           <button type="button" className={styles.secondary} onClick={() => void copySlips(slips)}>Copy all</button>
         </div>
         <div className={styles.slips}>
@@ -207,6 +221,8 @@ function PattiDraw({ market, side, amount, bookies, setAmount, setBookies, onRef
         </div>
         {copyStatus && <div className={styles.copyStatus} role="status">{copyStatus}</div>}
       </section>}
+      <div className={`${styles.toast} ${showToast ? styles.toastOpen : ""}`} aria-hidden="true">Slips generated</div>
+      <div className="sr-only" role="status">{showToast ? "Slips generated" : ""}</div>
     </>
   )
 }
