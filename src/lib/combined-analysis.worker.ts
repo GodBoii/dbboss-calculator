@@ -19,6 +19,7 @@ export interface CombinedRequest {
   replayOpenPanel?: string | null
   copyCount: number
   digitOnly?: boolean
+  forecastOnly?: boolean
   metricsOnly?: "panel" | "sutta"
 }
 
@@ -102,7 +103,7 @@ self.onmessage = async (event: MessageEvent<CombinedRequest>) => {
   const request = event.data
   try {
     const adjustedOpenInput = request.metricsOnly ?? publishLive(request)
-    if (!adjustedOpenInput) return
+    if (request.forecastOnly || !adjustedOpenInput) return
     const slot = await reportSlot(request, adjustedOpenInput)
     if (slot?.report?.kind === "metrics") {
       self.postMessage(slot.report)
