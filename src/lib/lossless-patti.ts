@@ -1,4 +1,5 @@
 import { ALL_PANELS, calculateSutta, isDoublePanel, isTriple } from "./predictor/panel-utils"
+import { formatRandomBetForCopy } from "./bet-copy-format"
 
 export const MIN_PATTI_AMOUNT = 30_000
 export const MAX_PATTI_AMOUNT = Math.floor(Number.MAX_SAFE_INTEGER / 200)
@@ -52,7 +53,6 @@ export function getPattiStake(amount: number) {
     commission,
     topSp: netPaise(topSp * 150, total, commission),
     otherPanel: netPaise(dp * 300, total, commission),
-    triple: netPaise(0, total, commission),
   }))
   return { total, topSp, otherSp, dp, outcomes }
 }
@@ -116,7 +116,7 @@ export function buildPattiSlips(
 export function formatPattiSlip(slip: PattiSlip, market: string, side: string, date: string) {
   return [
     `${market} ${side} · ${date} · Bookie ${slip.number}`,
-    ...slip.lines.map(line => `${line.kind} @ ₹${line.stake} × ${line.panels.length}: ${line.panels.join("-")}`),
+    ...slip.lines.map(line => `${line.kind} @ ₹${line.stake} × ${line.panels.length}\n${formatRandomBetForCopy(line.panels.join("-"))}`),
     `Total ₹${slip.total} · ${slip.panelCount} panels`,
   ].join("\n")
 }
