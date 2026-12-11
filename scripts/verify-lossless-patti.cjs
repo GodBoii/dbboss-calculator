@@ -58,11 +58,11 @@ assert(buildPattiSlips(reference, [0, 1, 2, 3, 4], 210).every(slip => slip.panel
 const [first] = buildPattiSlips(reference, [0, 1, 2, 3, 4], 5)
 const copied = formatPattiSlip(first, "Sridevi", "Open", "2026-12-01")
 const blocks = copied.split("\n\n")
-assert.equal(blocks[0], "Sridevi Open ·\n2026-12-01 ·")
-assert.equal(blocks.at(-1), "Total ₹6660 ·")
+assert.equal(blocks[0], "Sridevi Open\n2026-12-01")
+assert.equal(blocks.at(-1), "Total - ₹6660")
 assert.equal(blocks.length, first.lines.length + 2)
 for (const [index, line] of first.lines.entries()) {
-  const suffix = `-- ₹${line.stake}`
+  const suffix = ` - ₹${line.stake}`
   assert(blocks[index + 1].endsWith(suffix))
   assert.deepEqual(blocks[index + 1].slice(0, -suffix.length).match(/\d+/g), line.panels)
 }
