@@ -92,7 +92,7 @@
 
 /* ─── Tab Bar ────────────────────────────────────────────────────────── */
 .app-tab-bar {
-    --segment-count: 3;
+    --segment-count: 4;
     --segment-padding: 5px;
     --segment-gap: 4px;
     --segment-fill: rgba(255, 210, 147, 0.13);
@@ -122,6 +122,7 @@
 
 .app-tab-bar[data-active-tab="analysis"] { --segment-index: 1; }
 .app-tab-bar[data-active-tab="live-results"] { --segment-index: 2; }
+.app-tab-bar[data-active-tab="game"] { --segment-index: 3; }
 
 /* Equal grid tracks let both indicators move without measuring the buttons. */
 :is(.app-tab-bar, .calc-mode-strip)::before {
