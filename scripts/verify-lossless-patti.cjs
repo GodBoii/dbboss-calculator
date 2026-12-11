@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict")
 require("../research/dp_panel_v3/ts-loader.cjs")
 const { buildPattiSlips, formatPattiSlip, getPattiStake } = require("../src/lib/lossless-patti.ts")
+const { BET_COPY_FORMATS, formatBetForCopy } = require("../src/lib/bet-copy-format.ts")
 const { ALL_PANELS, calculateSutta, isDoublePanel, isTriple } = require("../src/lib/predictor/panel-utils.ts")
 
 const reference = getPattiStake(33_300)
@@ -62,8 +63,15 @@ assert.equal(blocks[0], "Sridevi Open\n2026-12-01")
 assert.equal(blocks.at(-1), "Total - ₹6660")
 assert.equal(blocks.length, first.lines.length + 2)
 for (const [index, line] of first.lines.entries()) {
-  const suffix = ` - ₹${line.stake}`
+  const suffix = ` - ₹${line.stake} se ${line.panels.length} pana`
   assert(blocks[index + 1].endsWith(suffix))
   assert.deepEqual(blocks[index + 1].slice(0, -suffix.length).match(/\d+/g), line.panels)
+}
+for (const format of BET_COPY_FORMATS) {
+  const panels = first.lines[0].panels
+  const rows = [panels.slice(0, 4), panels.slice(4, 8), panels.slice(8)]
+  const separator = format.separator === "\n" ? "-" : format.separator
+  const expected = rows.map(row => row.join(separator)).join(`${separator}\n`)
+  assert.equal(formatBetForCopy(panels.join("-"), format.id, "bold", 4), `*${expected}*`)
 }
 console.log("Lossless Patti stakes, payouts, and slip splits passed for all 252 Top-5 sets.")
