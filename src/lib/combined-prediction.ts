@@ -193,7 +193,7 @@ export function buildCombinedAnalysis(
     ? weekdayPanelCounts(market, priorMarkets, target)?.close : undefined
   const pooledPresent = buildPooledPresentDigits(market, priorMarkets, target)
   const panelTypeForecast = options.includePanelTypeForecast
-    ? buildPanelTypeForecaster(priorMarkets, target, baseResult.analysisDayName, declaredPanel)
+    ? buildPanelTypeForecaster(priorMarkets, target, baseResult.analysisDayName, declaredPanel, { market, rows: prior })
     : null
 
   function buildSide(channel: CombinedChannel): CombinedSide {
