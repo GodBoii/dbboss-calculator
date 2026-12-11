@@ -238,7 +238,7 @@ def samples(source: Path, ledgers: list[Path]) -> dict[str, list[Sample]]:
     return results
 
 
-def fit_offset(rows: list[Sample], training: np.ndarray, groups: tuple[str, ...], penalty: float) -> tuple[np.ndarray, int]:
+def fit_offset(rows: list[Sample], training: np.ndarray, groups: tuple[str, ...], penalty: float) -> tuple[np.ndarray, dict[str, float]]:
     baseline = logit([row.baseline for row in rows])
     y = np.array([row.outcome for row in rows])[training]
     vectorizer = DictVectorizer()
@@ -258,7 +258,8 @@ def fit_offset(rows: list[Sample], training: np.ndarray, groups: tuple[str, ...]
     result = minimize(objective, np.zeros(fit.shape[1]), jac=True, method="L-BFGS-B", options={"maxiter": 400})
     if not result.success:
         raise RuntimeError(str(result.message))
-    return expit(baseline + vectorizer.transform(features) @ result.x), fit.shape[1] - 1
+    weights = dict(zip(vectorizer.get_feature_names_out(), result.x.tolist(), strict=True))
+    return expit(baseline + vectorizer.transform(features) @ result.x), weights
 
 
 def measure(y: np.ndarray, p: np.ndarray, days: np.ndarray) -> dict[str, float | int | None]:
@@ -317,11 +318,12 @@ def evaluate(rows: list[Sample], phase: str) -> dict:
         families["market_open_kind"] = ("market", "open_kind")
         families["market_open_context"] = ("market", "open_kind", "open_context")
     fitted = {"v2": baseline, "fixed_25": np.full(len(rows), 0.25)}
-    counts = {}
+    fits = {}
     for family, groups in families.items():
         for penalty in ((12,) if not groups else (4, 12, 60)):
             name = f"{family}:{penalty}"
-            fitted[name], counts[name] = fit_offset(rows, masks["fit"], groups, penalty)
+            fitted[name], fits[name] = fit_offset(rows, masks["fit"], groups, penalty)
+    counts = {name: len(weights) - 1 for name, weights in fits.items()}
     forecasts = {name: {split: measure(y[mask], p[mask], days[mask]) for split, mask in masks.items() if split != "fit"}
                  for name, p in fitted.items()}
     controls = ("v2", "calibration:12")
@@ -347,7 +349,7 @@ def evaluate(rows: list[Sample], phase: str) -> dict:
     calls = {split: {name: threshold_scores(y[mask], fitted[name][mask]) for name in ("v2", winner) if name}
              for split, mask in masks.items() if split in {"audit", "extension"}}
     return {"training_panels": int(masks["fit"].sum()), "variants": len(counts), "null_and_feature_counts": counts,
-            "selected": winner, "passes_promotion_gate": passes,
+            "selected": winner, "selected_weights": fits.get(winner), "passes_promotion_gate": passes,
             "selected_brier_gain_95_interval": intervals, "threshold_diagnostics": calls,
             "scores": forecasts}
 
