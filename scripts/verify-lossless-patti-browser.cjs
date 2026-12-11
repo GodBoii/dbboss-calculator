@@ -14,7 +14,10 @@ const date = "2026-12-01"
 const market = "Sridevi"
 
 async function verifyDraw(browser, side, now, width, publishOpen = side === "close") {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" })
+  const context = await browser.newContext({
+    viewport: { width, height: 844 }, serviceWorkers: "block",
+    reducedMotion: side === "close" ? "reduce" : "no-preference",
+  })
   try {
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url })
     const page = await context.newPage()
@@ -51,6 +54,8 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     await page.getByText("₹300 above entered amount").waitFor()
     assert.equal(await page.getByRole("rowheader", { name: "Triple Panna" }).count(), 0)
     const generate = page.getByRole("button", { name: "Generate slips" })
+    const generatedStatus = page.getByRole("status").filter({ hasText: "Slips generated" })
+    assert.equal(await generatedStatus.count(), 0)
     if (side === "close" && !publishOpen) {
       await page.getByText("Waiting for the published Open panel", { exact: false }).waitFor()
       assert(await generate.isDisabled())
@@ -67,6 +72,21 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     if (knownOpen) await page.getByText(`Jodi-adjusted Close · Open panel ${knownOpen}`).waitFor()
 
     await generate.click()
+    await generatedStatus.waitFor({ state: "attached" })
+    const toast = page.getByText("Slips generated", { exact: true }).and(page.locator('[aria-hidden="true"]'))
+    const toastHandle = await toast.elementHandle()
+    await page.waitForFunction(element => getComputedStyle(element).opacity === "1", toastHandle)
+    await page.waitForFunction(() => {
+      const heading = document.querySelector("#patti-slips-title")
+      const content = document.querySelector(".app-content")
+      const dock = document.querySelector(".app-tab-bar").getBoundingClientRect()
+      const rect = heading.getBoundingClientRect()
+      return document.activeElement === heading && content.scrollTop > 0 &&
+        rect.top >= content.getBoundingClientRect().top && rect.bottom <= dock.top
+    })
+    if (side === "close") assert.equal(await toast.evaluate(element => getComputedStyle(element).transitionDuration), "0s")
+    await page.clock.fastForward(4_000)
+    await generatedStatus.waitFor({ state: "detached" })
     const summaries = page.locator("details summary")
     assert.equal(await summaries.count(), 5)
     assert((await summaries.allTextContents()).every(text => text.includes("42 panels · ₹6,660")))
@@ -86,6 +106,7 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     await bookies.fill("6")
     assert.equal(await summaries.count(), 0)
     await generate.click()
+    await generatedStatus.waitFor({ state: "attached" })
     assert.equal(await summaries.count(), 6)
     assert((await summaries.allTextContents()).every(text => text.includes("35 panels · ₹5,550")))
     const fits = await page.locator(".app-content").evaluate(element => element.scrollWidth <= element.clientWidth)
@@ -103,6 +124,7 @@ async function main() {
     await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 320)
     await verifyDraw(browser, "close", new Date(`${date}T09:00:00+05:30`), 390, false)
     await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390)
+    await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 1440)
   } finally {
     await browser.close()
   }
