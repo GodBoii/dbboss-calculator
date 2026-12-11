@@ -5,6 +5,7 @@ require('../research/dp_panel_v3/ts-loader.cjs')
 const { buildCombinedAnalysis } = require('../src/lib/combined-prediction.ts')
 const { buildPanelTypeForecaster, combinedDpMass } = require('../src/lib/combined-panel-type.ts')
 const { getRecordISODate } = require('../src/lib/db.ts')
+const { historicalCutoffISO } = require('../src/lib/prediction-contract.ts')
 const { ALL_PANELS, isDoublePanel, isTriple } = require('../src/lib/predictor/panel-utils.ts')
 
 const [start, end, ...ledgerPaths] = process.argv.slice(2)
@@ -54,13 +55,15 @@ function score(phase, actual, raw, forecast) {
 for (const target of dates) {
   if (target < start || target > end) continue
   const date = new Date(`${target}T12:00:00+05:30`)
+  const cutoff = historicalCutoffISO(target)
   const prior = Object.fromEntries(Object.entries(markets).map(([market, rows]) =>
-    [market, [...rows].filter(([day]) => day < target).map(([, row]) => row)]))
+    [market, [...rows].filter(([day]) => day >= cutoff && day < target).map(([, row]) => row)]))
   for (const [market, rows] of Object.entries(markets)) {
     const actual = rows.get(target)
     if (!actual || prior[market].length < 180) continue
-    const beforeOpen = buildPanelTypeForecaster(prior, target, actual.day, null)
-    const afterOpen = buildPanelTypeForecaster(prior, target, actual.day, actual.openPanel)
+    const history = { market, rows: prior[market] }
+    const beforeOpen = buildPanelTypeForecaster(prior, target, actual.day, null, history)
+    const afterOpen = buildPanelTypeForecaster(prior, target, actual.day, actual.openPanel, history)
     const openKind = kind(actual.openPanel)
     const closeKind = kind(actual.closePanel)
     let raw, forecasts
