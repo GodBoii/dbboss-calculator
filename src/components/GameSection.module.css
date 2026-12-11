@@ -1,0 +1,193 @@
+.game {
+    display: grid;
+    gap: 12px;
+    color: #fff7ed;
+}
+
+.card {
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--app-glass-rim);
+    border-radius: 18px;
+    background: var(--surface-card);
+}
+
+.card h1 {
+    font-size: 24px;
+}
+
+.card h2 {
+    font-size: 18px;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+}
+
+.field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+    color: var(--app-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.field :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 9px;
+    border: 1px solid var(--app-glass-rim);
+    border-radius: 9px;
+    background: var(--app-surface-raised);
+    color: #fff7ed;
+    font-size: 16px;
+}
+
+.field select:disabled,
+.primary:disabled {
+    opacity: .55;
+}
+
+.game :is(input, select, button, summary):focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+}
+
+.note,
+.copyStatus {
+    color: var(--app-muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.analysis {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--app-surface-raised);
+    font-size: 14px;
+}
+
+.digits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.digits span {
+    display: grid;
+    width: 32px;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid var(--gold-border);
+    border-radius: 8px;
+    background: var(--gold-dim);
+    color: var(--app-accent);
+    font-weight: 700;
+}
+
+.preview,
+.slipHeading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 10px;
+}
+
+.preview > div {
+    display: grid;
+}
+
+.preview strong {
+    color: var(--app-accent);
+    font: 650 24px/1.2 "Outfit", sans-serif;
+}
+
+.primary,
+.secondary {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.primary {
+    background: var(--app-accent);
+    color: #20160e;
+}
+
+.secondary {
+    border: 1px solid var(--app-glass-rim);
+    background: var(--app-surface-raised);
+    color: #fff7ed;
+}
+
+.payouts {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.payouts :is(th, td) {
+    padding: 8px 3px;
+    border-bottom: 1px solid var(--app-glass-rim);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.payouts th:first-child {
+    text-align: left;
+}
+
+.slips {
+    display: grid;
+    gap: 6px;
+}
+
+.slip {
+    border: 1px solid var(--app-glass-rim);
+    border-radius: 10px;
+    background: var(--app-surface-raised);
+}
+
+.slip summary {
+    min-height: 44px;
+    padding: 12px;
+    cursor: pointer;
+    color: var(--app-accent);
+    font-size: 14px;
+}
+
+.slip summary span {
+    margin-inline-start: 8px;
+    color: var(--app-muted);
+    font-size: 13px;
+}
+
+.slipBody {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    padding: 0 12px 12px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+.panelNumbers {
+    margin-top: 3px;
+    color: var(--app-muted);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.65;
+}
