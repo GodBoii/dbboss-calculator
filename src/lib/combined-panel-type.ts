@@ -1,10 +1,11 @@
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
+import { classifyPanelType, panelTypePatternOffsets, type PanelTypeHistory } from "./combined-panel-type-patterns"
 import { getRecordISODate, type PanelRecord } from "./db"
-import { ALL_PANELS, isDoublePanel, isTriple } from "./predictor/panel-utils"
+import { ALL_PANELS } from "./predictor/panel-utils"
 
 const DP_PRIOR = 0.25
 const DAY_MS = 86_400_000
-const PANEL_TYPES = new Map(ALL_PANELS.map(panel => [panel, isTriple(panel) ? "TP" : isDoublePanel(panel) ? "DP" : "SP"]))
+const PANEL_TYPES = new Map(ALL_PANELS.map(panel => [panel, classifyPanelType(panel)]))
 const PANEL_TYPES_IN_ORDER = ALL_PANELS.map(panel => PANEL_TYPES.get(panel))
 
 // Regularized fits on earlier replays. The pre-Open Close distribution adds
@@ -51,12 +52,14 @@ export function buildPanelTypeForecaster(
   target: string,
   weekday: string,
   declaredOpen: string | null,
+  history?: PanelTypeHistory,
 ) {
   const cutoff = new Date(Date.parse(target) - 365 * DAY_MS).toISOString().slice(0, 10)
   const overall = { open: { dp: 0, panels: 0 }, close: { dp: 0, panels: 0 } }
   const sameWeekday = { open: { dp: 0, panels: 0 }, close: { dp: 0, panels: 0 } }
   const sameOpenType = { dp: 0, panels: 0 }
   const openType = declaredOpen ? PANEL_TYPES.get(declaredOpen) : undefined
+  const patternOffsets = history ? panelTypePatternOffsets(history, target, openType) : null
 
   for (const market of POOLED_ANALYSIS_MARKETS) {
     for (const row of histories[market] ?? []) {
@@ -103,7 +106,8 @@ export function buildPanelTypeForecaster(
       + weights.weekday * 20 * (weekdayRate - baseRate)
       + weights.knownOpen * 20 * (knownRate - baseRate)
       + weights.sunday * Number(weekday === "Sunday")
-    const dpProbability = 1 / (1 + Math.exp(-score))
+    const adjustment = phase === "close" ? 0 : patternOffsets?.[phase] ?? 0
+    const dpProbability = 1 / (1 + Math.exp(-(score + adjustment)))
     return { favored: dpProbability > 0.5 ? "DP" : "SP", dpProbability }
   }
 
