@@ -156,6 +156,57 @@
     gap: 6px;
 }
 
+.slipsTitle {
+    scroll-margin-block-start: 16px;
+}
+
+.toast {
+    --toast-open: 350ms;
+    --toast-close: 250ms;
+    --toast-distance: 16px;
+    --toast-blur: 2px;
+    --toast-scale: .97;
+    --toast-ease: var(--app-motion-ease);
+    position: fixed;
+    z-index: 101;
+    inset-inline: 12px;
+    bottom: calc(var(--app-frame-inset) + var(--app-dock-bottom) + var(--app-dock-height) + 12px);
+    width: max-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    padding: 10px 16px;
+    border: 1px solid var(--gold-border);
+    border-radius: 999px;
+    background: var(--app-surface-raised);
+    color: var(--app-accent);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+    font-size: 14px;
+    font-weight: 650;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+    filter: blur(var(--toast-blur));
+    will-change: transform, opacity, filter;
+    transition:
+        opacity var(--toast-close) var(--toast-ease),
+        transform var(--toast-close) var(--toast-ease),
+        filter var(--toast-close) var(--toast-ease);
+}
+
+.toast.toastOpen {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    transition:
+        opacity var(--toast-open) var(--toast-ease),
+        transform var(--toast-open) var(--toast-ease),
+        filter var(--toast-open) var(--toast-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { transition: none !important; }
+}
+
 .slip {
     border: 1px solid var(--app-glass-rim);
     border-radius: 10px;
