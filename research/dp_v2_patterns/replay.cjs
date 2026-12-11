@@ -3,7 +3,7 @@ const { readFileSync } = require('node:fs')
 const { gunzipSync } = require('node:zlib')
 require('../dp_panel_v3/ts-loader.cjs')
 const { buildCombinedAnalysis } = require('../../src/lib/combined-prediction.ts')
-const { combinedDpMass } = require('../../src/lib/combined-panel-type.ts')
+const { buildPanelTypeForecaster, combinedDpMass } = require('../../src/lib/combined-panel-type.ts')
 const { POOLED_ANALYSIS_MARKETS } = require('../../src/lib/analysis-markets.ts')
 const { ALL_PANELS, calculateSutta } = require('../../src/lib/predictor/panel-utils.ts')
 
@@ -54,8 +54,12 @@ for (const iso of dates) {
     assert.equal(after.targetDate, iso)
     assert.deepEqual(before.open.panelType, after.open.panelType)
     const phases = [before.open, before.close, after.close]
+    const raw = phases.map(phase => combinedDpMass(phase.panelProbabilities))
+    const beforeBaseline = buildPanelTypeForecaster(pool, iso, actual.day, null)
+    const afterBaseline = buildPanelTypeForecaster(pool, iso, actual.day, actual.openPanel)
     console.log(JSON.stringify({ date: iso, market, open: actual.openPanel, close: actual.closePanel,
-      baseline: phases.map(phase => phase.panelType.dpProbability),
-      raw: phases.map(phase => combinedDpMass(phase.panelProbabilities)) }))
+      baseline: [beforeBaseline('open', raw[0]), beforeBaseline('close', raw[1]), afterBaseline('close', raw[2])]
+        .map(phase => phase.dpProbability),
+      production: phases.map(phase => phase.panelType.dpProbability), raw }))
   }
 }
