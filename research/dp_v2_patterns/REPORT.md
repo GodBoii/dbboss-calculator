@@ -6,6 +6,8 @@ The target is whether the panel is a double panel (DP) or a single panel (SP). T
 
 Across 5,744 market-days, the replay evaluated 132 fitted phase/model combinations. No candidate cleared the promotion criteria. Production V2 favored SP on every audit forecast. The two selection winners also made zero DP forecasts at the app's 50% cutoff.
 
+PWA 1.0.58 includes the two selected probability adjustments at the user's request. The evidence below reflects the original comparison against V2 before those adjustments. The cutoff for favoring DP remains 50%.
+
 | August-December 1 audit | True DPs / SP-or-DP draws | V2 Brier | Candidate Brier | V2 DP average precision | Candidate DP average precision | DP hits in five daily picks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Open, historical digit and panel frequency | 345 / 1,291 | 0.195250 | 0.195231 | 27.35% | 27.45% | 133 to 135 / 480 |
@@ -54,3 +56,5 @@ node research/dp_v2_patterns/replay.cjs $source 2025-07-01 2026-12-09 |
   Set-Content -Encoding utf8 $ledger
 python research/dp_v2_patterns/study.py $source $ledger --output research/dp_v2_patterns/results.json
 ```
+
+Replay rows include `baseline` for the original V2 fit and `production` for the app's current forecast. The study emits `selected_weights` for each phase so the deployed coefficients can be checked against the training replay.
