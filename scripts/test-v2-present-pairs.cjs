@@ -66,14 +66,14 @@ test('live V2 applies the Open absence correction without changing either Close 
   assert.deepEqual(adjusted.open.absentDigits, live.open.absentDigits)
 })
 
-test('combined V2 uses the audited pair before Open and its adjusted model after Open', () => {
+test('before joint selection the audited pooled and adjusted pairs remain reproducible', () => {
   for (const market of ['Kalyan', 'Supreme Day', 'Supreme Night']) {
     const target = '2026-12-07'
     const prior = histories[market].filter(row => row.dateRangeEnd < target)
     const date = new Date(`${target}T12:00:00+05:30`)
     const known = histories[market].find(row => row.dateRangeEnd === target).openPanel
     const activePool = Object.fromEntries([...new Set([...POOLED_ANALYSIS_MARKETS, market])].map(name => [name, charts[name]]))
-    const options = { includePanelProbabilities: true, closePresentPolicy: 'baseline' }
+    const options = { includePanelProbabilities: true, closePresentPolicy: 'baseline', pairPolicy: 'baseline' }
     const pre = buildCombinedAnalysis(market, prior, histories, date, null, null, options)
     const post = buildCombinedAnalysis(market, prior, histories, date, null, known, options)
     assert.equal(pre.status, 'ready')
@@ -88,14 +88,40 @@ test('combined V2 uses the audited pair before Open and its adjusted model after
   }
 })
 
-test('V2 Close present pairs match changed Python picks and preserve other forecast output', () => {
+test('V2 resolves only conflicting pairs and preserves the rest of the forecast', () => {
+  const market = 'Kalyan'
+  const date = new Date('2026-12-04T12:00:00+05:30')
+  const prior = histories[market].filter(row => row.dateRangeEnd < '2026-12-04')
+  const options = { suttaCount: 5, includePanelTypeForecast: true, includeDigitProbabilities: true }
+  const baseline = buildCombinedAnalysis(market, prior, histories, date, null, null, { ...options, pairPolicy: 'baseline' })
+  const live = buildCombinedAnalysis(market, prior, histories, date, null, null, options)
+  assert.equal(baseline.status, 'ready')
+  assert.equal(live.status, 'ready')
+  for (const side of [baseline.open, baseline.close]) {
+    assert(side.presentDigits.some(d => side.absentDigits.includes(d)))
+  }
+  // Frozen joint optima from the independent 120-day Python replay.
+  assert.deepEqual(live, {
+    ...baseline,
+    open: { ...baseline.open, presentDigits: [5, 9], absentDigits: [4, 6] },
+    close: { ...baseline.close, presentDigits: [0, 2], absentDigits: [3, 4] },
+  })
+  const known = buildCombinedAnalysis(market, prior, histories, date, null, '599', options)
+  const oldKnown = buildCombinedAnalysis(market, prior, histories, date, null, '599', { ...options, pairPolicy: 'baseline' })
+  assert.equal(known.status, 'ready')
+  assert.equal(oldKnown.status, 'ready')
+  assert.deepEqual(known.close, oldKnown.close)
+  assert.deepEqual(known.open, live.open)
+})
+
+test('V2 Close present offsets match Python before joint selection', () => {
   for (const [market, iso, open, control, expected] of [
     ['Kalyan Night', '2026-12-04', null, [1, 6], [0, 7]],
     ['Kalyan', '2026-11-03', '678', [4, 8], [5, 9]],
   ]) {
     const date = new Date(`${iso}T12:00:00+05:30`)
     const prior = histories[market].filter(row => row.dateRangeEnd < iso)
-    const options = { includeDigitProbabilities: true, includePanelProbabilities: true, suttaCount: 5 }
+    const options = { includeDigitProbabilities: true, includePanelProbabilities: true, suttaCount: 5, pairPolicy: 'baseline' }
     const baseline = buildCombinedAnalysis(market, prior, histories, date, null, open, { ...options, closePresentPolicy: 'baseline' })
     const updated = buildCombinedAnalysis(market, prior, histories, date, null, open, options)
     assert.equal(baseline.status, 'ready')
