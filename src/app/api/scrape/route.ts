@@ -4,7 +4,7 @@ import {
   supplementPanelHistory,
   type PanelHistoryRecord,
 } from '@/lib/panel-history-supplement'
-import { coversHistoricalWindow, historicalCutoffISO } from '@/lib/prediction-contract'
+import { coversHistoricalWindow, replayHistoryCutoffISO } from '@/lib/prediction-contract'
 import { normalizeRecords, getRecordISODate } from '@/lib/db'
 import madhurDayReleaseHistory from './madhur-day-release-history.json'
 
@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
       && supplemented.audit.validationMatches === supplemented.audit.validationOverlap
       && !coversHistoricalWindow(panelISODate(panels[0]), newestISO)
     ) {
-      const archiveRows = await fetchIndependentChartRows(marketName, { fromDate: historicalCutoffISO(newestISO) })
+      const archiveRows = await fetchIndependentChartRows(marketName, { fromDate: replayHistoryCutoffISO(newestISO) })
         .catch(() => null)
       const archive = supplementPanelHistory(primaryPanels, archiveRows, marketName)
       if (archive.audit.identityAccepted) {
@@ -297,7 +297,7 @@ function restoreMadhurDayHistory(primary: ParsedPanel[], newestISO: string) {
   }
   if (!matchingDraw) return null
 
-  const cutoff = historicalCutoffISO(newestISO)
+  const cutoff = replayHistoryCutoffISO(newestISO)
   const archived = madhurDayReleaseHistory
     .filter(([date]) => date >= cutoff)
     .map(([date, openPanel, closePanel]) => {
@@ -327,7 +327,7 @@ function filterRecentPanels(panels: ParsedPanel[]): ParsedPanel[] {
   if (dated.length === 0) return panels
 
   const newestISO = dated.reduce((max, item) => item.isoDate > max ? item.isoDate : max, dated[0].isoDate)
-  const cutoffISO = historicalCutoffISO(newestISO)
+  const cutoffISO = replayHistoryCutoffISO(newestISO)
   return dated
     .filter((item) => item.isoDate >= cutoffISO)
     .map((item) => item.panel)
