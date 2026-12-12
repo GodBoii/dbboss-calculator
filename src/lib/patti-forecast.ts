@@ -1,4 +1,5 @@
 import { loadAnalysisHistory } from "./analysis-history"
+import { readAvoidTwoDigits } from "./avoid-two-dp-patte"
 import type { CombinedRequest, CombinedResponse } from "./combined-analysis.worker"
 import { getRecordISODate } from "./db"
 import { indiaISODate } from "./india-time"
@@ -78,5 +79,6 @@ export async function loadPattiForecast(market: string, side: MarketSide, signal
   if (new Set(digits).size !== IMPROVED_SUTTA_COUNT || digits.some(digit => !Number.isInteger(digit) || digit < 0 || digit > 9)) {
     throw new Error("Top-5 analysis returned an incomplete ranking. Try again.")
   }
-  return { kind: "ready" as const, date: target, digits, knownOpenPanel, closesAt: publicationTime(target) }
+  const avoidDigits = readAvoidTwoDigits(analysis[side].absentDigits)
+  return { kind: "ready" as const, date: target, digits, avoidDigits, knownOpenPanel, closesAt: publicationTime(target) }
 }
