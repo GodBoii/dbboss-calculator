@@ -40,6 +40,27 @@ const PAIR_PANELS = PAIRS.map(digits => ({
 const DP_INDICES = DOUBLE_PANELS.map((panel) => PANEL_INDEX.get(panel)!)
 const SUTTAS = ALL_PANELS.map(calculateSutta)
 
+// Each of the 45 positive pairs permits 28 disjoint negative pairs.
+const JOINT_PAIRS = PAIR_PANELS.flatMap(({ digits, present }) =>
+  PAIRS.filter(avoid => !avoid.some(d => digits.includes(d))).map(avoid => ({
+    digits, avoid,
+    panels: present.filter(i => avoid.every(d => !DIGITS[i].includes(d))),
+  })))
+
+function compatiblePairs(presentDigits: number[], absentDigits: number[], distribution: number[]) {
+  if (!presentDigits.some(d => absentDigits.includes(d))) return { presentDigits, absentDigits }
+
+  // Match the research ledger's per-panel precision and numeric pair order on ties.
+  const weights = distribution.map(p => Math.round(p * 1e9))
+  let best = JOINT_PAIRS[0], maximum = -1
+  for (const candidate of JOINT_PAIRS) {
+    let mass = 0
+    for (const i of candidate.panels) mass += weights[i]
+    if (mass > maximum) { best = candidate; maximum = mass }
+  }
+  return { presentDigits: [...best.digits], absentDigits: [...best.avoid] }
+}
+
 export interface CombinedSide {
   panelPicks: PanelPick[]
   spPicks: PanelPick[]
@@ -133,7 +154,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; pairPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -303,13 +324,12 @@ export function buildCombinedAnalysis(
       dpPicks,
       rankedPanels,
       suttas,
-      presentDigits,
+      ...(options.pairPolicy === "baseline" ? { presentDigits, absentDigits } : compatiblePairs(presentDigits, absentDigits, full)),
       ...(options.includePanelProbabilities ? { panelProbabilities: full } : {}),
       ...(options.includeDigitProbabilities ? {
         appearanceProbabilities: Array.from({ length: 10 }, (_, digit) =>
           full.reduce((total, probability, index) => total + (DIGITS[index].includes(digit) ? probability : 0), 0)),
       } : {}),
-      absentDigits,
       ...(panelTypeForecast ? { panelType: panelTypeForecast(side, combinedDpMass(full)) } : {}),
     }
   }
