@@ -109,7 +109,8 @@ assert.equal(excludedMarket.panels, primary)
 const today = indiaISODate()
 const lastDraw = shift(today, -1)
 const chartStart = shift(today, -210)
-const archiveStart = historicalCutoffISO(lastDraw)
+// A pending Open may sit one day beyond the last seven completed dates.
+const archiveStart = historicalCutoffISO(shift(lastDraw, -7))
 const recentStart = shift(today, -89)
 const archiveHistory = []
 for (let date = archiveStart; date <= lastDraw; date = shift(date, 1)) {
@@ -228,7 +229,7 @@ assert.deepEqual(healthyMadhur.draws, recovered.draws)
 
 const newOpen = { ...rowForDate('2026-12-07', '123'), bracket: '', panClose: '' }
 const withLiveOpen = await scrapeMadhur([...latestWeek, newOpen])
-assert.deepEqual(withLiveOpen.draws, [...madhurRelease.slice(1), ['2026-12-07', '123', '']])
+assert.deepEqual(withLiveOpen.draws, [...madhurRelease, ['2026-12-07', '123', '']])
 
 const disagreeingDraw = rowForDate(latestWeek[0].resultDate, '123')
 const conflictingMadhur = await scrapeMadhur([disagreeingDraw, ...latestWeek.slice(1)])
