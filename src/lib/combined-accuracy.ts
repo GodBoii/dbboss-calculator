@@ -19,6 +19,7 @@ export interface CombinedSuttaAccuracy {
   jodi: { hits: number; accuracy: number; label: string }
   adjustedJodi: { hits: number; accuracy: number; label: string }
   panelShortlist40: Record<PanelPhase, HitMetric>
+  digitPairs: { present: HitMetric; absent: HitMetric; joint: HitMetric }
   specialistAccuracy: Record<PanelPhase, { sp: HitMetric; dp: HitMetric }>
 }
 
@@ -37,6 +38,7 @@ export function buildCombinedSuttaAccuracy(
   const totals = { open: 0, close: 0, adjustedClose: 0, jodi: 0, adjustedJodi: 0 }
   const correct = { ...totals }
   const panelHits = { open: 0, close: 0, adjustedClose: 0 }
+  const pairHits = { present: 0, absent: 0, joint: 0 }
   const counters = () => ({ sp: { hits: 0, draws: 0 }, dp: { hits: 0, draws: 0 } })
   const specialists = { open: counters(), close: counters(), adjustedClose: counters() }
   const keys = ["open", "close", "adjustedClose", "jodi", "adjustedJodi"] as const
@@ -55,6 +57,15 @@ export function buildCombinedSuttaAccuracy(
       ? buildCombinedAnalysis(market, prior, priorMarkets, target, actualOpen, null, options)
       : known
     if (pre.status !== "ready" || known.status !== "ready" || adjusted.status !== "ready") continue
+    // The joint-pair study counts each panel once, before Open is revealed.
+    for (const side of ["open", "close"] as const) {
+      const panel = side === "open" ? record.openPanel : record.closePanel
+      const present = pre[side].presentDigits.every(d => panel.includes(String(d)))
+      const absent = pre[side].absentDigits.every(d => !panel.includes(String(d)))
+      if (present) pairHits.present++
+      if (absent) pairHits.absent++
+      if (present && absent) pairHits.joint++
+    }
     if (pre.prediction.panelShortlist40?.open.includes(record.openPanel)) panelHits.open++
     if (pre.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.close++
     if (known.prediction.panelShortlist40?.close.includes(record.closePanel)) panelHits.adjustedClose++
@@ -91,6 +102,11 @@ export function buildCombinedSuttaAccuracy(
   return totals.open ? {
     drawsTested: totals.open, startDate, endDate, open: suttaMetric("open"), close: suttaMetric("close"),
     adjustedClose: suttaMetric("adjustedClose"), jodi: suttaMetric("jodi"), adjustedJodi: suttaMetric("adjustedJodi"),
+    digitPairs: {
+      present: metric(pairHits.present, totals.open + totals.close),
+      absent: metric(pairHits.absent, totals.open + totals.close),
+      joint: metric(pairHits.joint, totals.open + totals.close),
+    },
     panelShortlist40: {
       open: metric(panelHits.open, totals.open), close: metric(panelHits.close, totals.close),
       adjustedClose: metric(panelHits.adjustedClose, totals.adjustedClose),
