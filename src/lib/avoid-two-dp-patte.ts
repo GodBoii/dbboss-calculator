@@ -1,15 +1,14 @@
-import { netPaise, PATTI_HOUSES, type PattiStakeGroup } from "./patti-slips"
+import { buildPattiSlipsFromGroups, MAX_PATTI_AMOUNT, netPaise, PATTI_HOUSES } from "./patti-slips"
 
-export const AVOID_TWO_PANEL_COUNT = 176
+const SP_COUNT = 120
+const DP_COUNT = 56
+const DP_STAKE_STEP = 5
+
+export const AVOID_TWO_PANEL_COUNT = SP_COUNT + DP_COUNT
+export const MIN_AVOID_TWO_AMOUNT = (2 * SP_COUNT + DP_COUNT) * DP_STAKE_STEP
 export const DEFAULT_AVOID_TWO_BOOKIES = 4
 
 type AvoidDigits = readonly [number, number]
-type StakeMode = { kind: "flat" } | { kind: "boosted"; topFive: readonly number[] }
-
-const BASE_SP = 50
-const BASE_DP = 25
-const BOOSTED_SP = 60
-const BOOSTED_DP = 30
 
 function isDigit(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 9
@@ -21,48 +20,33 @@ export function readAvoidTwoDigits(value: unknown): AvoidDigits | null {
   return isDigit(first) && isDigit(second) && first !== second ? [first, second] : null
 }
 
-export function getAvoidTwoPattiStake(avoidDigits: AvoidDigits, mode: StakeMode) {
-  const [first, second] = avoidDigits.map(String)
-  const eligible = PATTI_HOUSES.map(house => ({
-    ...house,
-    dp: house.dp.filter(panel => !panel.includes(first) && !panel.includes(second)),
-  }))
+export function getAvoidTwoPattiStake(amount: number) {
+  if (!Number.isSafeInteger(amount) || amount < MIN_AVOID_TWO_AMOUNT || amount > MAX_PATTI_AMOUNT) return null
 
-  let groups: PattiStakeGroup[]
-  if (mode.kind === "flat") {
-    groups = [
-      { kind: "SP", stake: BASE_SP, houses: eligible.map(house => house.sp) },
-      { kind: "DP", stake: BASE_DP, houses: eligible.map(house => house.dp) },
-    ]
-  } else {
-    const top = new Set(mode.topFive)
-    if (mode.topFive.length !== 5 || top.size !== 5 || ![...top].every(isDigit)) {
-      throw new Error("Five distinct Sutta digits are required.")
-    }
-
-    const boosted = eligible.filter(house => top.has(house.sutta))
-    const base = eligible.filter(house => !top.has(house.sutta))
-    groups = [
-      { kind: "SP", stake: BOOSTED_SP, houses: boosted.map(house => house.sp) },
-      { kind: "SP", stake: BASE_SP, houses: base.map(house => house.sp) },
-      { kind: "DP", stake: BOOSTED_DP, houses: boosted.map(house => house.dp) },
-      { kind: "DP", stake: BASE_DP, houses: base.map(house => house.dp) },
-    ]
-  }
-
-  const total = groups.reduce((sum, group) =>
-    sum + group.stake * group.houses.reduce((count, house) => count + house.length, 0), 0)
-  const coveredOutcomes = mode.kind === "flat"
-    ? [{ label: "Covered SP or DP", payout: BASE_SP * 150 }]
-    : [
-        { label: "Top-5 covered SP or DP", payout: BOOSTED_SP * 150 },
-        { label: "Other covered SP or DP", payout: BASE_SP * 150 },
-      ]
-  const outcomes = [...coveredOutcomes, { label: "Excluded DP or TP", payout: 0 }].map(({ label, payout }) => ({
+  const lower = amount - amount % MIN_AVOID_TWO_AMOUNT
+  const upper = lower + MIN_AVOID_TWO_AMOUNT
+  const total = upper <= MAX_PATTI_AMOUNT && upper - amount < amount - lower ? upper : lower
+  const dp = total / MIN_AVOID_TWO_AMOUNT * DP_STAKE_STEP
+  const sp = 2 * dp
+  const outcomes = [{ label: "Covered SP or DP", payout: sp * 150 }, { label: "Excluded DP or TP", payout: 0 }].map(({ label, payout }) => ({
     label,
     tenPercent: netPaise(payout, total, 10),
     eightPercent: netPaise(payout, total, 8),
   }))
 
-  return { groups, total, outcomes }
+  return { total, sp, dp, outcomes }
+}
+
+export function buildAvoidTwoPattiSlips(
+  stake: NonNullable<ReturnType<typeof getAvoidTwoPattiStake>>,
+  avoidDigits: AvoidDigits,
+  bookieCount: number,
+  random = Math.random,
+) {
+  const [first, second] = avoidDigits.map(String)
+  return buildPattiSlipsFromGroups([
+    { kind: "SP", stake: stake.sp, houses: PATTI_HOUSES.map(house => house.sp) },
+    { kind: "DP", stake: stake.dp, houses: PATTI_HOUSES.map(house =>
+      house.dp.filter(panel => !panel.includes(first) && !panel.includes(second))) },
+  ], bookieCount, random)
 }
