@@ -55,6 +55,7 @@ interface AnalysisTabsProps {
   jodiPrediction: PredictionResult | null
   backtestReport: BacktestReport | null
   panelAccuracy?: CombinedSuttaAccuracy["panelShortlist40"]
+  digitPairs?: CombinedSuttaAccuracy["digitPairs"]
   specialistAccuracy?: CombinedSuttaAccuracy["specialistAccuracy"]
   activeTab: ActiveTab
   setActiveTab: Dispatch<SetStateAction<ActiveTab>>
@@ -75,6 +76,7 @@ export function AnalysisTabs({
   jodiPrediction,
   backtestReport,
   panelAccuracy,
+  digitPairs,
   specialistAccuracy,
   activeTab,
   setActiveTab,
@@ -472,6 +474,23 @@ export function AnalysisTabs({
                       </span>
                     </div>
     
+                    {digitPairs && (
+                      <>
+                        <div className="stat-divider" />
+                        <h4 className="stat-section-title">7-day digit pair backtest</h4>
+                        <p className="picks-hint">Open and Close picks made before Open. Each panel counts once.</p>
+                        {([
+                          ["Both digits present", digitPairs.present],
+                          ["Both digits absent", digitPairs.absent],
+                          ["Both pairs correct", digitPairs.joint],
+                        ] as const).map(([label, metric]) => (
+                          <div className="stat-row" key={label}>
+                            <span className="stat-label">{label}</span>
+                            <span className="stat-value">{metric.label}</span>
+                          </div>
+                        ))}
+                      </>
+                    )}
                     {panelAccuracy && (
                       <>
                         <div className="stat-divider" />
