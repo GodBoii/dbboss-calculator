@@ -7,6 +7,8 @@ type SuttaHouse = { readonly sutta: number; readonly sp: readonly string[]; read
 export type PattiSlip = { number: number; total: number; panelCount: number; lines: PanelLine[] }
 export type PattiStakeGroup = Pick<PanelLine, "kind" | "stake"> & { houses: readonly (readonly string[])[] }
 
+export const MAX_PATTI_AMOUNT = Math.floor(Number.MAX_SAFE_INTEGER / 200)
+
 const panelGroups = Array.from({ length: 10 }, (_, sutta) => ({ sutta, sp: new Array<string>(), dp: new Array<string>() }))
 for (const panel of ALL_PANELS) {
   if (isTriple(panel)) continue
