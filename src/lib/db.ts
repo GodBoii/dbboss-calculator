@@ -1,6 +1,7 @@
 import {
   HISTORICAL_LOOKBACK_MONTHS,
   historicalCutoffISO,
+  replayHistoryCutoffISO,
 } from './prediction-contract'
 import { indiaISODate } from './india-time'
 
@@ -302,7 +303,7 @@ export async function saveHistorySnapshots(
 
 export function filterRecordsByRecentHistory(
   records: PanelRecord[],
-  months = HISTORICAL_LOOKBACK_MONTHS,
+  months?: number,
 ): PanelRecord[] {
   const dated = records
     .map((record) => ({ record, isoDate: getRecordISODate(record) }))
@@ -311,7 +312,7 @@ export function filterRecordsByRecentHistory(
   if (dated.length === 0) return records
 
   const newestISO = dated.reduce((max, item) => item.isoDate > max ? item.isoDate : max, dated[0].isoDate)
-  const minISO = historicalCutoffISO(newestISO, months)
+  const minISO = months === undefined ? replayHistoryCutoffISO(newestISO) : historicalCutoffISO(newestISO, months)
   return dated
     .filter((item) => item.isoDate >= minISO)
     .map((item) => item.record)
