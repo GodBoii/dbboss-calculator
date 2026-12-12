@@ -1,9 +1,8 @@
-import { buildPattiSlipsFromGroups, netPaise, PATTI_HOUSES, type PattiSlip } from "./patti-slips"
+import { buildPattiSlipsFromGroups, MAX_PATTI_AMOUNT, netPaise, PATTI_HOUSES, type PattiSlip } from "./patti-slips"
 
-export { formatPattiSlip, type PattiSlip } from "./patti-slips"
+export { formatPattiSlip, MAX_PATTI_AMOUNT, type PattiSlip } from "./patti-slips"
 
 export const MIN_PATTI_AMOUNT = 30_000
-export const MAX_PATTI_AMOUNT = Math.floor(Number.MAX_SAFE_INTEGER / 200)
 export const DEFAULT_PATTI_BOOKIES = 5
 export const MAX_PATTI_BOOKIES = 210
 
