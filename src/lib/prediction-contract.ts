@@ -26,6 +26,14 @@ export function historicalCutoffISO(
   return anchor.toISOString().slice(0, 10)
 }
 
+// Retain the full 28 months for the first day of the seven-day replay,
+// even when the newest chart row is today's unfinished Open.
+export function replayHistoryCutoffISO(newestISO: string): string {
+  const start = new Date(`${newestISO}T00:00:00Z`)
+  start.setUTCDate(start.getUTCDate() - 7)
+  return historicalCutoffISO(start.toISOString().slice(0, 10))
+}
+
 /** Allow one week for non-draw days at the start of the lookback. */
 export function coversHistoricalWindow(
   oldestISO: string | null | undefined,
