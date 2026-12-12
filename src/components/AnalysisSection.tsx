@@ -1040,6 +1040,7 @@ export default function AnalysisSection() {
 
           {/* ── Tab Navigation ───────────────────────────────────────────── */}
           <AnalysisTabs
+            digitPairs={analysisVersion === "v2" ? combinedState.accuracy?.digitPairs : undefined}
             panelAccuracy={analysisVersion === "v2" ? combinedState.accuracy?.panelShortlist40 : undefined}
             specialistAccuracy={analysisVersion === "v2" ? combinedState.accuracy?.specialistAccuracy : undefined}
             analysisVersion={analysisVersion}
