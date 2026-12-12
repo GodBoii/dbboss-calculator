@@ -6,12 +6,83 @@ require("../research/dp_panel_v3/ts-loader.cjs")
 const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { normalizeRecords } = require("../src/lib/db.ts")
+const { ALL_PANELS, calculateSutta, isDoublePanel, isTriple } = require("../src/lib/predictor/panel-utils.ts")
 const { suttaRanking } = require("../src/lib/sutta-model/top5.ts")
 
 const source = JSON.parse(gunzipSync(readFileSync("backtest_reports/2026-12-02/market-sync-source.json.gz")))
 const url = process.env.TEST_URL || "http://localhost:3108"
 const date = "2026-12-01"
 const market = "Sridevi"
+
+async function verifyAvoidTwo(page, expected, width) {
+  await page.getByLabel("Game name").selectOption({ label: "Avoid 2 in DP Patte" })
+  const side = page.getByLabel("Open or Close")
+  assert.equal(await side.inputValue(), "close")
+  assert(await side.isDisabled())
+  assert.equal(await page.getByLabel("Number of bookies").inputValue(), "4")
+  const mode = page.getByLabel("Stake mode")
+  assert.equal(await mode.inputValue(), "flat")
+  const predicted = page.getByRole("group", { name: "Predicted DP avoid digits" }).locator("span")
+  await predicted.first().waitFor({ timeout: 55_000 })
+  assert.deepEqual(await predicted.allTextContents(), expected.close.absentDigits.map(String))
+
+  const kept = ALL_PANELS.filter(panel => !isTriple(panel) && (!isDoublePanel(panel) ||
+    !expected.close.absentDigits.some(digit => panel.includes(String(digit))))).sort()
+  const generate = page.getByRole("button", { name: "Generate slips" })
+  const summaries = page.locator("details summary")
+
+  async function verifyCopiedSlips(topFive) {
+    await generate.click()
+    await summaries.first().waitFor()
+    assert.equal(await summaries.count(), 4)
+    assert((await summaries.allTextContents()).every(text => text.includes("44 panels ·")))
+    await page.getByRole("button", { name: "Copy all" }).click()
+    const all = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n")
+    const blocks = all.split("\n\n")
+    assert.equal(blocks.filter(block => block === `${market} Close\n${date}`).length, 4)
+    const copied = []
+    let stakeTotal = 0
+    for (const [, line, price, count] of all.matchAll(/\*([\d/\n]+)\* - ₹(\d+) se (\d+) pana/g)) {
+      const panels = line.match(/\d{3}/g)
+      assert.equal(panels.length, Number(count))
+      copied.push(...panels)
+      stakeTotal += Number(price) * panels.length
+      for (const panel of panels) {
+        const isBoosted = topFive.includes(calculateSutta(panel))
+        const pricePerPanel = isDoublePanel(panel) ? (isBoosted ? 30 : 25) : (isBoosted ? 60 : 50)
+        assert.equal(Number(price), pricePerPanel)
+      }
+    }
+    assert.deepEqual(copied.sort(), kept)
+    const totals = blocks.filter(block => block.startsWith("Total - ₹")).map(block => Number(block.slice("Total - ₹".length)))
+    assert.equal(totals.length, 4)
+    assert.equal(totals.reduce((sum, total) => sum + total, 0), stakeTotal)
+    return totals
+  }
+
+  await page.getByText("₹7,400", { exact: true }).waitFor()
+  const miss = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Excluded DP or TP" }) })
+  assert.deepEqual(await miss.getByRole("cell").allTextContents(), ["-₹6,660.00", "-₹6,808.00"])
+  assert.deepEqual(await verifyCopiedSlips([]), [1850, 1850, 1850, 1850])
+
+  await mode.selectOption("boosted")
+  assert.equal(await summaries.count(), 0)
+  const topFive = suttaRanking(expected.close, 5).slice(0, 5).map(pick => pick.sutta)
+  const ranked = page.getByRole("group", { name: "Ranked Top-5 Suttas" }).locator("span")
+  assert.deepEqual(await ranked.allTextContents(), topFive.map(String))
+  const boostedDoubles = kept.filter(panel => isDoublePanel(panel) && topFive.includes(calculateSutta(panel))).length
+  const total = 8_000 + 5 * boostedDoubles
+  const formatted = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(total)
+  await page.getByText(formatted, { exact: true }).waitFor()
+  await verifyCopiedSlips(topFive)
+  const fits = await page.locator(".app-content").evaluate(element => element.scrollWidth <= element.clientWidth)
+  assert(fits)
+
+  await page.getByRole("button", { name: "Refresh analysis" }).click()
+  assert.equal(await summaries.count(), 0)
+  assert.equal(await mode.inputValue(), "boosted")
+  console.log(`Verified Avoid 2 in DP Patte Close ranking, modes, misses, splits, and clipboard at ${width}px.`)
+}
 
 async function verifyDraw(browser, side, now, width, publishOpen = side === "close") {
   const context = await browser.newContext({
@@ -60,6 +131,11 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
       await page.getByText("Waiting for the published Open panel", { exact: false }).waitFor()
       assert(await generate.isDisabled())
       assert.equal(await page.getByRole("group", { name: "Ranked Top-5 Suttas" }).count(), 0)
+      await page.getByLabel("Game name").selectOption("avoid-two-dp-patte")
+      await page.getByText("Waiting for the published Open panel", { exact: false }).waitFor()
+      assert(await generate.isDisabled())
+      assert.equal(await page.getByRole("group", { name: "Predicted DP avoid digits" }).count(), 0)
+      assert.deepEqual(errors, [])
       return
     }
     const digits = page.getByRole("group", { name: "Ranked Top-5 Suttas" }).locator("span")
@@ -126,8 +202,9 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     assert((await summaries.allTextContents()).every(text => text.includes("35 panels · ₹5,550")))
     const fits = await page.locator(".app-content").evaluate(element => element.scrollWidth <= element.clientWidth)
     assert(fits)
-    assert.deepEqual(errors, [])
     console.log(`Verified ${market} ${side} ranking, stake adjustment, splits, and clipboard at ${width}px.`)
+    if (side === "close") await verifyAvoidTwo(page, expected, width)
+    assert.deepEqual(errors, [])
   } finally {
     await context.close()
   }
@@ -140,6 +217,7 @@ async function main() {
     await verifyDraw(browser, "close", new Date(`${date}T09:00:00+05:30`), 390, false)
     await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390)
     await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 1440)
+    await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 1440)
   } finally {
     await browser.close()
   }
