@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
-import { AVOID_TWO_PANEL_COUNT, DEFAULT_AVOID_TWO_BOOKIES, getAvoidTwoPattiStake } from "@/lib/avoid-two-dp-patte"
 import {
-  buildPattiSlips, DEFAULT_PATTI_BOOKIES, getPattiStake, MAX_PATTI_AMOUNT, MAX_PATTI_BOOKIES, MIN_PATTI_AMOUNT,
+  AVOID_TWO_PANEL_COUNT, buildAvoidTwoPattiSlips, DEFAULT_AVOID_TWO_BOOKIES, getAvoidTwoPattiStake, MIN_AVOID_TWO_AMOUNT,
+} from "@/lib/avoid-two-dp-patte"
+import {
+  buildPattiSlips, DEFAULT_PATTI_BOOKIES, getPattiStake, MAX_PATTI_BOOKIES, MIN_PATTI_AMOUNT,
 } from "@/lib/lossless-patti"
 import type { MarketSide } from "@/lib/market-schedule"
 import { hasPattiDrawClosed, loadPattiForecast } from "@/lib/patti-forecast"
-import { buildPattiSlipsFromGroups, formatPattiSlip, type PattiSlip } from "@/lib/patti-slips"
+import { formatPattiSlip, MAX_PATTI_AMOUNT, type PattiSlip } from "@/lib/patti-slips"
 import styles from "./GameSection.module.css"
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: 0 })
@@ -17,15 +19,12 @@ const netRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: 
 type Forecast = Awaited<ReturnType<typeof loadPattiForecast>>
 type ForecastState = Forecast | { kind: "error"; message: string }
 type Game = "lossless-patti" | "avoid-two-dp-patte"
-type StakeMode = "flat" | "boosted"
 
 export default function GameSection() {
   const [game, setGame] = useState<Game | "">("")
   const [market, setMarket] = useState("")
   const [side, setSide] = useState<MarketSide | "">("")
   const [refresh, setRefresh] = useState(0)
-  const avoidTwo = game === "avoid-two-dp-patte"
-  const drawSide = avoidTwo ? "close" : side
 
   return (
     <section className={styles.game} aria-labelledby="game-title">
@@ -54,7 +53,7 @@ export default function GameSection() {
             </div>
             <div className={styles.field}>
               <label htmlFor="game-side">Open or Close</label>
-              <select id="game-side" value={drawSide} disabled={avoidTwo || !market} onChange={event => {
+              <select id="game-side" value={side} disabled={!market} onChange={event => {
                 const value = event.currentTarget.value
                 setSide(value === "open" || value === "close" ? value : "")
               }}>
@@ -66,8 +65,8 @@ export default function GameSection() {
           </div>
         )}
       </div>
-      {game && market && drawSide && (
-        <PattiGame key={game} game={game} market={market} side={drawSide} refresh={refresh} onRefresh={() => setRefresh(value => value + 1)} />
+      {game && market && side && (
+        <PattiGame key={game} game={game} market={market} side={side} refresh={refresh} onRefresh={() => setRefresh(value => value + 1)} />
       )}
     </section>
   )
@@ -78,16 +77,14 @@ function PattiGame({ game, market, side, refresh, onRefresh }: {
 }) {
   const [amount, setAmount] = useState("")
   const [bookies, setBookies] = useState(String(game === "avoid-two-dp-patte" ? DEFAULT_AVOID_TWO_BOOKIES : DEFAULT_PATTI_BOOKIES))
-  const [mode, setMode] = useState<StakeMode>("flat")
   return (
-    <PattiDraw key={JSON.stringify([market, side, refresh])} market={market} side={side}
-      game={game} mode={mode} setMode={setMode}
+    <PattiDraw key={JSON.stringify([market, side, refresh])} game={game} market={market} side={side}
       amount={amount} bookies={bookies} setAmount={setAmount} setBookies={setBookies} onRefresh={onRefresh} />
   )
 }
 
-function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmount, setBookies, onRefresh }: {
-  game: Game; mode: StakeMode; setMode: (value: StakeMode) => void
+function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies, onRefresh }: {
+  game: Game
   market: string; side: MarketSide; amount: string; bookies: string
   setAmount: (value: string) => void; setBookies: (value: string) => void; onRefresh: () => void
 }) {
@@ -100,27 +97,27 @@ function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmou
   const forecast = state?.kind === "ready" ? state : null
   const label = side === "open" ? "Open" : "Close"
   const avoidTwo = game === "avoid-two-dp-patte"
-  const losslessStake = avoidTwo ? null : getPattiStake(Number(amount))
-  const avoidStake = avoidTwo && forecast?.avoidDigits
-    ? getAvoidTwoPattiStake(forecast.avoidDigits, mode === "flat" ? { kind: "flat" } : { kind: "boosted", topFive: forecast.digits })
-    : null
+  const requestedAmount = Number(amount)
+  const losslessStake = avoidTwo ? null : getPattiStake(requestedAmount)
+  const avoidStake = avoidTwo ? getAvoidTwoPattiStake(requestedAmount) : null
   const total = losslessStake?.total ?? avoidStake?.total
+  const minimumAmount = avoidTwo ? MIN_AVOID_TWO_AMOUNT : MIN_PATTI_AMOUNT
   const panelCount = avoidTwo ? AVOID_TWO_PANEL_COUNT : MAX_PATTI_BOOKIES
   const bookieCount = Number(bookies)
   const validBookieCount = Number.isInteger(bookieCount) && bookieCount >= 1 && bookieCount <= panelCount
 
   useEffect(() => {
     const controller = new AbortController()
-    void loadPattiForecast(market, side, controller.signal).then(
+    void loadPattiForecast(market, side, avoidTwo ? "avoid-two" : "top-five", controller.signal).then(
       result => { if (!controller.signal.aborted) setState(result) },
       error => {
         if (!controller.signal.aborted) {
-          setState({ kind: "error", message: error instanceof Error ? error.message : "Top-5 analysis is unavailable." })
+          setState({ kind: "error", message: error instanceof Error ? error.message : "Draw analysis is unavailable." })
         }
       },
     )
     return () => controller.abort()
-  }, [market, side])
+  }, [market, side, avoidTwo])
 
   useEffect(() => {
     if (!forecast) return
@@ -145,8 +142,9 @@ function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmou
       onRefresh()
       return
     }
-    if (avoidStake) setSlips(buildPattiSlipsFromGroups(avoidStake.groups, bookieCount))
-    else if (losslessStake) setSlips(buildPattiSlips(losslessStake, forecast.digits, bookieCount))
+    if (avoidStake && forecast.selection === "avoid-two") setSlips(buildAvoidTwoPattiSlips(avoidStake, forecast.avoidDigits, bookieCount))
+    else if (losslessStake && forecast.selection === "top-five") setSlips(buildPattiSlips(losslessStake, forecast.topFive, bookieCount))
+    else return
     setCopyStatus("")
     setShowGenerated(true)
   }
@@ -174,21 +172,12 @@ function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmou
     <>
       <form className={styles.card} onSubmit={generate}>
         <div className={styles.fields}>
-          {avoidTwo ? <label className={styles.field}>
-            Stake mode
-            <select value={mode} onChange={event => {
-              setMode(event.currentTarget.value === "boosted" ? "boosted" : "flat")
-              clearSlips()
-            }}>
-              <option value="flat">Flat</option>
-              <option value="boosted">Top-5 Boost</option>
-            </select>
-          </label> : <label className={styles.field}>
+          <label className={styles.field}>
             Amount (₹)
-            <input type="number" inputMode="numeric" min={MIN_PATTI_AMOUNT} max={MAX_PATTI_AMOUNT}
-              step="1" value={amount} placeholder="33300" required aria-describedby="patti-amount-note"
+            <input type="number" inputMode="numeric" min={minimumAmount} max={MAX_PATTI_AMOUNT}
+              step="1" value={amount} placeholder={avoidTwo ? "7400" : "33300"} required aria-describedby="patti-amount-note"
               onChange={event => { setAmount(event.currentTarget.value); clearSlips() }} />
-          </label>}
+          </label>
           <label className={styles.field}>
             Number of bookies
             <input type="number" inputMode="numeric" min="1" max={panelCount}
@@ -196,26 +185,28 @@ function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmou
               onChange={event => { setBookies(event.currentTarget.value); clearSlips() }} />
           </label>
         </div>
-        {avoidTwo
-          ? <p className={styles.note}>{mode === "flat" ? "₹50 per SP · ₹25 per DP" : "Top-5 · ₹60 per SP / ₹30 per DP. Other · ₹50 per SP / ₹25 per DP."}</p>
-          : <p id="patti-amount-note" className={styles.note}>Minimum {rupees.format(MIN_PATTI_AMOUNT)}. Every panel stake is a multiple of ₹5.</p>}
+        <p id="patti-amount-note" className={styles.note}>{avoidTwo
+          ? `Minimum ${rupees.format(minimumAmount)} · ₹5 multiples per panel`
+          : `Minimum ${rupees.format(minimumAmount)}. Every panel stake is a multiple of ₹5.`}</p>
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
           {state?.kind === "error" && <p>{state.message}</p>}
-          {state?.kind === "waiting" && <p>{market} Close · {state.date}<br />Waiting for the published Open panel to calculate Jodi-adjusted Close.</p>}
+          {state?.kind === "waiting" && <p>{market} Close · {state.date}<br />{avoidTwo
+            ? "Waiting for Open result."
+            : "Waiting for the published Open panel to calculate Jodi-adjusted Close."}</p>}
           {forecast && (
             <>
               <p><strong>{market} {label}</strong> · {forecast.date}</p>
-              {forecast.knownOpenPanel && <p className={styles.note}>Jodi-adjusted Close · Open panel {forecast.knownOpenPanel}</p>}
-              {avoidTwo && (forecast.avoidDigits ? <>
-                <p id="patti-avoid-digits">Predicted DP avoid digits</p>
-                <div className={styles.digits} role="group" aria-labelledby="patti-avoid-digits">
-                  {forecast.avoidDigits.map(digit => <span key={digit}>{digit}</span>)}
-                </div>
-              </> : <p>The two predicted avoid digits are unavailable. Refresh analysis to try again.</p>)}
-              {avoidTwo && mode === "boosted" && <p className={styles.note}>Ranked Top-5 Suttas</p>}
-              {(!avoidTwo || mode === "boosted") && <div className={styles.digits} role="group" aria-label="Ranked Top-5 Suttas">
-                {forecast.digits.map(digit => <span key={digit}>{digit}</span>)}
+              {forecast.knownOpenPanel && <p className={styles.note}>{avoidTwo
+                ? `Adjusted from Open ${forecast.knownOpenPanel}`
+                : `Jodi-adjusted Close · Open panel ${forecast.knownOpenPanel}`}</p>}
+              {forecast.selection === "avoid-two" && <div className={styles.digits} role="group" aria-label="Predicted DP avoid digits">
+                <p className={styles.note}>Avoid digits</p>
+                {forecast.avoidDigits.map(digit => <span key={digit}>{digit}</span>)}
+              </div>}
+              {forecast.topFive && <div className={styles.digits} role="group" aria-label="Ranked Top-5 Suttas">
+                {avoidTwo && <p className={styles.note}>Top 5</p>}
+                {forecast.topFive.map(digit => <span key={digit}>{digit}</span>)}
               </div>}
             </>
           )}
@@ -228,9 +219,10 @@ function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmou
             <div>
               <span className={styles.note}>Actual stake</span>
               <strong>{rupees.format(total)}</strong>
+              {avoidStake && <span className={styles.note}>{rupees.format(avoidStake.sp)} per SP · {rupees.format(avoidStake.dp)} per DP</span>}
             </div>
-            {losslessStake && total !== Number(amount) && <span className={styles.note}>
-              {rupees.format(Math.abs(total - Number(amount)))} {total > Number(amount) ? "above" : "below"} entered amount
+            {total !== requestedAmount && <span className={styles.note}>
+              {rupees.format(Math.abs(total - requestedAmount))} {total > requestedAmount ? "above" : "below"} entered amount
             </span>}
           </div>
         )}
@@ -254,7 +246,7 @@ function PattiDraw({ game, market, side, amount, bookies, mode, setMode, setAmou
           </tbody>
         </table>
         <p className={styles.note}>{avoidTwo
-          ? "Covers all 120 SPs and 56 DPs. A draw on any of the 34 excluded DPs or 10 TPs has no payout."
+          ? "120 SP · 56 DP"
           : "Covers all 120 SP and 90 DP panels. The break-even floor applies at 10% commission for covered outcomes."}</p>
       </section>}
       {slips.length > 0 && <section className={styles.card} aria-labelledby="patti-slips-title">
