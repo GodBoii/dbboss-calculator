@@ -171,6 +171,32 @@ async function checkCloseOffsets(browser) {
       })
       await page.getByLabel('Choose digit prediction').selectOption('present')
       if (fixture.open) {
+        // Both original pairs conflicted in this pre-Open replay.
+        const selector = page.getByLabel('Choose digit prediction')
+        const digits = page.locator('.avoid-digit-number')
+        await digits.nth(3).waitFor()
+        assert.deepEqual((await digits.allTextContents()).map(Number), [5, 9, 0, 1])
+        await selector.selectOption('absent')
+        assert.deepEqual((await digits.allTextContents()).map(Number), [4, 6, 8, 9])
+        await selector.selectOption('present')
+        await page.locator('#tab-stats').click()
+        const heading = page.getByText('7-day digit pair backtest', { exact: true })
+        await heading.waitFor({ timeout: 60000 })
+        // Kalyan, December 2–8. Six completed dates, two panels per date.
+        for (const [label, expected] of [
+          ['Both digits present', '8.3% (1/12)'],
+          ['Both digits absent', '50.0% (6/12)'],
+          ['Both pairs correct', '8.3% (1/12)'],
+        ]) {
+          const row = page.locator('.stat-row').filter({ has: page.getByText(label, { exact: true }) })
+          assert.equal(await row.locator('.stat-value').textContent(), expected)
+          assert(await row.evaluate(node => node.scrollWidth <= node.clientWidth))
+        }
+        if (process.env.FORECAST_SCREENSHOT_DIR) {
+          await heading.evaluate(node => node.scrollIntoView({ block: 'center' }))
+          await page.screenshot({ path: `${process.env.FORECAST_SCREENSHOT_DIR}/digit-pairs.png` })
+        }
+        await page.locator('#tab-picks').click()
         await page.locator('.analysis-open-result summary').click()
         await page.getByPlaceholder('e.g. 368').fill(fixture.open)
       }
