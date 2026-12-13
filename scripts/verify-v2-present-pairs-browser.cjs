@@ -61,6 +61,17 @@ async function check(browser, viewport) {
     await page.locator('#btn-analyze').click()
     await page.getByText('Top 10 Open panels - V2 combined', { exact: true }).waitFor({ timeout: 60000 })
     const forecast = page.getByRole('region', { name: 'SP or DP forecast' })
+    const picks = page.locator('.picks-section')
+    async function checkSingleForecast() {
+      assert.equal(await forecast.count(), 1)
+      assert.equal(await forecast.locator('.kind-forecast-card').count(), 2)
+      assert.equal(await page.locator('.kind-forecast-card').count(), 2)
+      assert.equal(await page.locator('.kind-forecast-dp').count(), 0)
+    }
+    await checkSingleForecast()
+    await picks.getByRole('button', { name: 'Close', exact: true }).click()
+    await checkSingleForecast()
+    await picks.getByRole('button', { name: 'Open', exact: true }).click()
     for (const [index, side] of ['open', 'close'].entries()) {
       const card = forecast.locator('.kind-forecast-card').nth(index)
       await card.getByText(oddsText(before[side].panelType), { exact: true }).waitFor()
@@ -85,12 +96,16 @@ async function check(browser, viewport) {
     const closeForecast = forecast.locator('.kind-forecast-card').nth(1)
     await closeForecast.getByText('After Open 550', { exact: true }).waitFor()
     await closeForecast.getByText(oddsText(after.close.panelType), { exact: true }).waitFor()
+    await picks.getByRole('button', { name: 'Jodi Close', exact: true }).click()
+    await checkSingleForecast()
+    await picks.getByRole('button', { name: 'Open', exact: true }).click()
     if (process.env.FORECAST_SCREENSHOT_DIR) {
       await forecast.screenshot({ path: `${process.env.FORECAST_SCREENSHOT_DIR}/panel-type-${viewport.width}.png` })
     }
     await page.locator('.analysis-settings summary').click()
     await page.locator('#analysis-v1').click()
     await forecast.waitFor({ state: 'hidden' })
+    await page.locator('.kind-forecast-dp').first().waitFor()
     assert.deepEqual(errors, [])
   } finally {
     await context.close()
