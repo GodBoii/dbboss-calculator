@@ -180,7 +180,7 @@ export function AnalysisTabs({
                     {/* â”€â”€ Open Picks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                     {picksSubTab === "open" && (
                       <>
-                        <KindForecastCard label="Open Kind Forecast" prediction={result.openKindPrediction} />
+                        {analysisVersion === "v1" && <KindForecastCard label="Open Kind Forecast" prediction={result.openKindPrediction} />}
                         <div className="picks-hint-row">
                           <p className="picks-hint" style={{ margin: 0 }}>
                             {analysisVersion === "v2" ? "Top 10 Open panels - V2 combined" : `Top ${PANEL_PREDICTION_COUNT} Open panels - Top-10 panel model (market history only)`}
@@ -237,7 +237,7 @@ export function AnalysisTabs({
                     {/* â”€â”€ Close Picks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                     {picksSubTab === "close" && (
                       <>
-                        <KindForecastCard label="Close Kind Forecast" prediction={result.closeKindPrediction} />
+                        {analysisVersion === "v1" && <KindForecastCard label="Close Kind Forecast" prediction={result.closeKindPrediction} />}
                         <div className="picks-hint-row">
                           <p className="picks-hint" style={{ margin: 0 }}>
                             {result.closePanelModel === "pooled-pre-open"
@@ -299,7 +299,7 @@ export function AnalysisTabs({
                     {/* â”€â”€ Jodi-Adjusted Close Picks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
                     {picksSubTab === "jodi" && jodiResult && (
                       <>
-                        <KindForecastCard label="Jodi Close Kind Forecast" prediction={jodiResult.kindPrediction} />
+                        {analysisVersion === "v1" && <KindForecastCard label="Jodi Close Kind Forecast" prediction={jodiResult.kindPrediction} />}
                         <p className="picks-hint">
                           Close picks using Open {jodiResult.openPanel && <strong>{jodiResult.openPanel}</strong>} Sutta <strong>{jodiResult.openSutta}</strong>
                         </p>
