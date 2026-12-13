@@ -21,6 +21,7 @@ import { isPriorityPanelDay, rankWithPanelFrequencies, weekdayPanelCounts } from
 import { mergeRankings } from "./predictor/merge-rankings"
 import { rankFittedClosePanels } from "./combined-close-model"
 import { rankFittedOpenDp } from "./combined-open-dp-model"
+import { marketAbsence, marketClose40 } from "./combined-market"
 import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-freshness"
 import { COMBINED_PANEL_SHORTLIST_COUNT } from "./prediction-contract"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
@@ -217,6 +218,8 @@ export function buildCombinedAnalysis(
     ? buildPanelTypeForecaster(priorMarkets, target, baseResult.analysisDayName, declaredPanel, { market, rows: prior })
     : null
 
+  const useMarketFit = options.panelPolicy !== "baseline" && options.pairPolicy !== "baseline"
+  let closeMass: number[] = []
   function buildSide(channel: CombinedChannel): CombinedSide {
     const side = channel === "open" ? "open" : "close"
     const templates = new Map(fullRankings[side].map((pick) => [pick.panel, pick]))
@@ -270,6 +273,7 @@ export function buildCombinedAnalysis(
         })
     }
     const full = distribution("sp30")
+    if (side === "close") closeMass = full
     const selective = buildSelectiveCombinedOutputs(market, channel, prior, full, target)
     const suttaMass = Array<number>(10).fill(0)
     full.forEach((p, i) => { suttaMass[SUTTAS[i]] += p })
@@ -318,7 +322,7 @@ export function buildCombinedAnalysis(
         if (candidate.some((digit, index) => digit !== rawPresent[index])) presentDigits = candidate
       }
     }
-    return {
+    const picks: CombinedSide = {
       panelPicks,
       spPicks: selective ? ranked(selective.sp, "SP", true).slice(0, 30) : ranked(full, "SP").slice(0, 30),
       dpPicks,
@@ -332,10 +336,16 @@ export function buildCombinedAnalysis(
       } : {}),
       ...(panelTypeForecast ? { panelType: panelTypeForecast(side, combinedDpMass(full)) } : {}),
     }
+    if (useMarketFit && channel === "open" && options.openAbsencePolicy !== "baseline") {
+      picks.absentDigits = marketAbsence({ market, target, prior: priorMarkets, picks, mass: full })
+    }
+    return picks
   }
   const open = buildSide("open")
   const close = buildSide(declaredSutta === null ? "close_pre" : "close_known")
-  if (options.suttaCount === IMPROVED_SUTTA_COUNT &&
+  const needsCloseHouses = useMarketFit && ((market === "Time Bazar" && declaredSutta === null)
+    || (market === "Supreme Day" && declaredPanel !== null))
+  if ((options.suttaCount === IMPROVED_SUTTA_COUNT || needsCloseHouses) &&
       POOLED_ANALYSIS_MARKETS.every(name => priorMarkets[name]?.length > 0)) {
     const draws = (history: PanelRecord[]) => history.flatMap(row => {
       const drawDate = getRecordISODate(row)
@@ -357,6 +367,12 @@ export function buildCombinedAnalysis(
       open: declaredPanel ? "panel" : "unknown",
       baseOrder: [...new Set([...shortlist.close, ...close.rankedPanels.map(pick => pick.panel)])],
     }) : undefined
+  const baselineClose = (declaredSutta === null
+    ? fittedCloseShortlist ?? close.rankedPanels.map(pick => pick.panel)
+    : shortlist?.close ?? []).slice(0, COMBINED_PANEL_SHORTLIST_COUNT)
+  const close40 = useMarketFit && (declaredSutta === null || declaredPanel)
+    ? marketClose40({ market, target, prior: priorMarkets, picks: close, mass: closeMass, declared: declaredPanel, baseline: baselineClose })
+    : baselineClose
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
     ...(shortlist ? {
       spPanelPicks: { open: open.spPicks, close: close.spPicks },
@@ -366,9 +382,7 @@ export function buildCombinedAnalysis(
       panelShortlist40: {
         // The legacy order is Top 10, then 30 additional SP, then 20 DP.
         open: shortlist.open.slice(0, COMBINED_PANEL_SHORTLIST_COUNT),
-        close: declaredSutta === null
-          ? (fittedCloseShortlist ?? close.rankedPanels.map(pick => pick.panel)).slice(0, COMBINED_PANEL_SHORTLIST_COUNT)
-          : shortlist.close.slice(0, COMBINED_PANEL_SHORTLIST_COUNT),
+        close: close40,
       },
     } : {}),
     ...(options.includeLegacyPanelShortlists && shortlist ? {
