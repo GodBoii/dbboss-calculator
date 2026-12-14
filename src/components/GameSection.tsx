@@ -120,6 +120,17 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
   }, [market, side, avoidTwo])
 
   useEffect(() => {
+    if (state?.kind !== "waiting") return
+    const check = () => { if (!document.hidden) onRefresh() }
+    const timer = window.setInterval(check, 60_000)
+    document.addEventListener("visibilitychange", check)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener("visibilitychange", check)
+    }
+  }, [state, onRefresh])
+
+  useEffect(() => {
     if (!forecast) return
     const timer = window.setTimeout(onRefresh, Math.max(0, forecast.closesAt - Date.now()))
     return () => window.clearTimeout(timer)
@@ -191,7 +202,9 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
           {state?.kind === "error" && <p>{state.message}</p>}
-          {state?.kind === "waiting" && <p>{market} Close · {state.date}<br />{avoidTwo
+          {state?.kind === "waiting" && <p>{market} Close · {state.date}<br />{state.finished
+            ? "The previous Close draw has ended. Waiting for this draw’s Open result."
+            : avoidTwo
             ? "Waiting for Open result."
             : "Waiting for the published Open panel to calculate Jodi-adjusted Close."}</p>}
           {forecast && (
