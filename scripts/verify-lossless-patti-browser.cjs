@@ -50,7 +50,8 @@ async function verifyAvoidTwo(page, side, expected, knownOpen, width) {
     assert.equal(blocks.filter(block => block === `${market} ${label}\n${date}`).length, 4)
     const copied = []
     let stakeTotal = 0
-    for (const [, line, price, count] of all.matchAll(/\*([\d/\n]+)\* - ₹(\d+) se (\d+) pana/g)) {
+    for (const block of blocks.filter(block => block.endsWith(" pana"))) {
+      const [, line, price, count] = /^(.+) - ₹(\d+) se (\d+) pana$/s.exec(block)
       const panels = line.match(/\d{3}/g)
       assert.equal(panels.length, Number(count))
       copied.push(...panels)
@@ -88,7 +89,7 @@ async function verifyAvoidTwo(page, side, expected, knownOpen, width) {
   console.log(`Verified Avoid 2 in DP Patte ${side} picks, amount, flat stakes, misses, and clipboard at ${width}px.`)
 }
 
-async function verifyDraw(browser, side, now, width, publishOpen = side === "close") {
+async function verifyDraw(browser, side, now, width, sourceKind = side === "close" ? "chart" : "pending") {
   const context = await browser.newContext({
     viewport: { width, height: 844 }, serviceWorkers: "block",
     reducedMotion: side === "close" ? "reduce" : "no-preference",
@@ -101,10 +102,9 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     await page.clock.install({ time: now })
     const panels = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name =>
       [name, source.markets[name].filter(row => row.id.split("|").at(-1) < date)]))
-    let knownOpen = null
-    if (publishOpen) {
-      const openRow = source.markets[market].find(row => row.id === `${market}|${date}`)
-      knownOpen = openRow.openPanel
+    const openRow = source.markets[market].find(row => row.id === `${market}|${date}`)
+    const knownOpen = side === "close" ? openRow.openPanel : null
+    if (sourceKind === "chart") {
       panels[market].push({ ...openRow, closePanel: "", closeSutta: -1, jodi: "" })
     }
     const histories = Object.fromEntries(Object.entries(panels).map(([name, rows]) => [name, normalizeRecords(rows, name, now.getTime())]))
@@ -120,7 +120,14 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
       const topFive = analysis => suttaRanking(analysis.close, 5).slice(0, 5).map(pick => pick.sutta)
       assert.notDeepEqual(topFive(expected), topFive(beforeOpen))
     }
-    await page.route("https://sattamatkaapi.live/api/results/board", route => route.fulfill({ json: { data: [] } }))
+    const declaration = { slug: "sridevi", resultDate: date, marketDate: date, source: "dpboss-boston",
+      status: "open", verified: true, openPana: knownOpen, closePana: null, updatedAt: now.toISOString() }
+    await page.route("https://sattamatkaapi.live/api/results/board", route =>
+      route.fulfill({ json: { data: sourceKind === "board" ? [declaration] : [] } }))
+    const result = { market_id: "sridevi", result_date: date, status: "open", open_panel: knownOpen,
+      open_digit: openRow.openSutta, close_panel: null }
+    let results = [{ ...result, result_date: "2026-11-30" }]
+    await page.route("**/api/live-results", route => route.fulfill({ json: { results } }))
     await page.route("**/api/scrape?**", route => {
       const name = new URL(route.request().url()).searchParams.get("market")
       return route.fulfill({ json: { panels: panels[name], scrapedAt: now.toISOString() } })
@@ -140,7 +147,7 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     const generate = page.getByRole("button", { name: "Generate slips" })
     const generatedStatus = page.getByRole("status").filter({ hasText: "Slips generated" })
     assert.equal(await generatedStatus.count(), 0)
-    if (side === "close" && !publishOpen) {
+    if (side === "close" && sourceKind === "pending") {
       await page.getByText("Waiting for the published Open panel", { exact: false }).waitFor()
       assert(await generate.isDisabled())
       assert.equal(await page.getByRole("group", { name: "Ranked Top-5 Suttas" }).count(), 0)
@@ -149,6 +156,17 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
       await page.getByText("Waiting for Open result.", { exact: false }).waitFor()
       assert(await generate.isDisabled())
       assert.equal(await page.getByRole("group", { name: "Predicted DP avoid digits" }).count(), 0)
+      results = [result]
+      await page.clock.fastForward(61_000)
+      await page.getByText(`Adjusted from Open ${knownOpen}`).waitFor()
+      assert.equal(await amount.inputValue(), "7400")
+      assert(await generate.isEnabled())
+      await verifyAvoidTwo(page, side, expected, knownOpen, width)
+      await page.getByText(`Adjusted from Open ${knownOpen}`).waitFor()
+      results = [{ ...result, status: "closed", close_panel: openRow.closePanel }]
+      await page.getByRole("button", { name: "Refresh analysis" }).click()
+      await page.getByText("The previous Close draw has ended.", { exact: false }).waitFor()
+      assert(await generate.isDisabled())
       assert.deepEqual(errors, [])
       return
     }
@@ -218,6 +236,13 @@ async function verifyDraw(browser, side, now, width, publishOpen = side === "clo
     assert(fits)
     console.log(`Verified ${market} ${side} ranking, stake adjustment, splits, and clipboard at ${width}px.`)
     await verifyAvoidTwo(page, side, expected, knownOpen, width)
+    if (sourceKind === "board") {
+      await page.getByText(`Adjusted from Open ${knownOpen}`).waitFor()
+      results = [{ ...result, open_panel: "123", open_digit: 6 }]
+      await page.getByRole("button", { name: "Refresh analysis" }).click()
+      await page.getByText("Conflicting Open panels", { exact: false }).waitFor()
+      assert(await generate.isDisabled())
+    }
     assert.deepEqual(errors, [])
   } finally {
     await context.close()
@@ -228,7 +253,8 @@ async function main() {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL || "chrome" })
   try {
     await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 320)
-    await verifyDraw(browser, "close", new Date(`${date}T09:00:00+05:30`), 390, false)
+    await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390, "pending")
+    await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390, "board")
     await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 390)
     await verifyDraw(browser, "open", new Date(`${date}T09:00:00+05:30`), 1440)
     await verifyDraw(browser, "close", new Date(`${date}T12:00:00+05:30`), 1440)
