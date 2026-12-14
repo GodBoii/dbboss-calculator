@@ -57,7 +57,7 @@ export function parseResultBoard(payload: unknown, asOf: Date): Board {
   return board
 }
 
-/** The board is advisory. Only the dated chart supplies model inputs. */
+/** Keep live declarations separate from the dated chart and saved history. */
 export async function readResultBoard(asOf: Date, signal: AbortSignal): Promise<Board> {
   const controller = new AbortController()
   const abort = () => controller.abort(signal.reason)
