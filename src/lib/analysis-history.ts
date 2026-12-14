@@ -107,6 +107,7 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
       || boardReportsChange(board, market, snapshot) || additionalMarketHistoryIssue(snapshot, market, asOf) !== null
   })
   const result = (snapshots: Record<string, MarketHistorySnapshot>, notice: string) => ({
+    selectedDeclaration: selectedMarket ? board.get(selectedMarket) : undefined,
     histories: Object.fromEntries(markets.map(market => [market, snapshots[market].records])),
     availability: describeMarketResults(board, snapshots, asOf),
     notice,
