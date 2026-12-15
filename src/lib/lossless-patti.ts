@@ -1,64 +1,50 @@
-import { buildPattiSlipsFromGroups, MAX_PATTI_AMOUNT, netPaise, PATTI_HOUSES, type PattiSlip } from "./patti-slips"
+import { MAX_PATTI_AMOUNT, netPaise, PATTI_HOUSES, type PattiStakeGroup } from "./patti-slips"
 
-export { formatPattiSlip, MAX_PATTI_AMOUNT, type PattiSlip } from "./patti-slips"
+export const MIN_PATTI_AMOUNT = 83_325
 
-export const MIN_PATTI_AMOUNT = 30_000
-export const DEFAULT_PATTI_BOOKIES = 5
-export const MAX_PATTI_BOOKIES = 210
-
-export function getPattiStake(amount: number) {
-  if (!Number.isSafeInteger(amount) || amount < MIN_PATTI_AMOUNT || amount > MAX_PATTI_AMOUNT) return null
-
-  // DP is ₹5 × base, backup SP is twice that, and Top-5 SP adds ₹5 × boost.
-  // The backup net at 10% is ₹15 × base − ₹270 × boost, so base must be at least 18 × boost.
-  let best: { base: number; boost: number; total: number } | null = null
-  // Adding 11 boost steps and removing 2 base steps keeps the total fixed.
-  // The first 11 boost levels therefore cover every possible total.
-  for (let boost = 1; boost <= 11; boost++) {
-    const targetBase = (amount - 300 * boost) / 1650
-    for (const roundedBase of [Math.floor(targetBase), Math.ceil(targetBase)]) {
-      const base = Math.max(18 * boost, roundedBase)
-      const total = 1650 * base + 300 * boost
-      if (total > MAX_PATTI_AMOUNT) continue
-      const distance = Math.abs(total - amount)
-      const bestDistance = best ? Math.abs(best.total - amount) : Infinity
-      if (!best || distance < bestDistance || (distance === bestDistance && total < best.total)) {
-        best = { base, boost, total }
-      }
-    }
-  }
-  if (!best) return null
-
-  const { total } = best
-  const extraBoost = Math.floor((best.base - 18 * best.boost) / 200)
-  const base = best.base - 2 * extraBoost
-  const boost = best.boost + 11 * extraBoost
-  const topSp = 10 * base + 5 * boost
-  const otherSp = 10 * base
-  const dp = 5 * base
-  const outcomes = ([10, 8] as const).map(commission => ({
-    commission,
-    topSp: netPaise(topSp * 150, total, commission),
-    otherPanel: netPaise(dp * 300, total, commission),
-  }))
-  return { total, topSp, otherSp, dp, outcomes }
+export function payoutRow(label: string, payout: number, total: number) {
+  return { label, tenPercent: netPaise(payout, total, 10), eightPercent: netPaise(payout, total, 8) }
 }
 
-export function buildPattiSlips(
-  stake: NonNullable<ReturnType<typeof getPattiStake>>,
-  topFive: readonly number[],
-  bookieCount: number,
-  random = Math.random,
-): PattiSlip[] {
+export function splitHouses(topFive: readonly number[], avoid: readonly number[] = []) {
   const top = new Set(topFive)
-  if (topFive.length !== 5 || top.size !== 5 || topFive.some(digit => !Number.isInteger(digit) || digit < 0 || digit > 9)) {
+  if (top.size !== 5 || topFive.length !== 5 || topFive.some(d => !Number.isInteger(d) || d < 0 || d > 9)) {
     throw new Error("Five distinct Sutta digits are required.")
   }
-  const topHouses = PATTI_HOUSES.filter(house => top.has(house.sutta))
-  const otherHouses = PATTI_HOUSES.filter(house => !top.has(house.sutta))
-  return buildPattiSlipsFromGroups([
-    { kind: "SP", stake: stake.topSp, houses: topHouses.map(house => house.sp) },
-    { kind: "SP", stake: stake.otherSp, houses: otherHouses.map(house => house.sp) },
-    { kind: "DP", stake: stake.dp, houses: PATTI_HOUSES.map(house => house.dp) },
-  ], bookieCount, random)
+  function tier(boosted: boolean) {
+    const houses = PATTI_HOUSES.filter(h => top.has(h.sutta) === boosted)
+    const dp = houses.map(h => h.dp.filter(p => !avoid.some(d => p.includes(String(d)))))
+    return { sp: houses.map(h => h.sp), dp, count: dp.flat().length }
+  }
+  return { top: tier(true), other: tier(false) }
+}
+
+export function boostedPlan(houses: ReturnType<typeof splitHouses>, topDp: number, otherDp: number) {
+  const { top, other } = houses
+  const groups: PattiStakeGroup[] = [
+    { kind: "SP", stake: topDp * 2, houses: top.sp },
+    { kind: "DP", stake: topDp, houses: top.dp },
+    { kind: "SP", stake: otherDp * 2, houses: other.sp },
+    { kind: "DP", stake: otherDp, houses: other.dp },
+  ]
+  const total = (120 + top.count) * topDp + (120 + other.count) * otherDp
+  const filtered = top.count + other.count < 90
+  return { groups, total, topDp, otherDp, topCount: top.count, otherCount: other.count, outcomes: [
+    payoutRow("Top 5 SP or covered DP", topDp * 300, total),
+    payoutRow("Other 5 SP or covered DP", otherDp * 300, total),
+    payoutRow(filtered ? "Excluded DP or TP" : "TP", 0, total),
+  ] }
+}
+
+export function getPattiStake(amount: number, topFive: readonly number[]) {
+  if (!Number.isSafeInteger(amount) || amount < MIN_PATTI_AMOUNT || amount > MAX_PATTI_AMOUNT) return null
+  // Each tier costs 165 DP stakes. In ₹5 units, sum = top + other.
+  // The 10% floor requires 100 × (top − other) <= sum, with matching parity.
+  // Below 200 only odd sums can support a positive boost.
+  const target = amount / 825
+  const sum = target < 199.5 ? 2 * Math.ceil(target / 2) - 1
+    : Math.min(Math.round(target), Math.floor(MAX_PATTI_AMOUNT / 825))
+  const limit = Math.floor(sum / 100)
+  const boost = limit - (sum - limit) % 2
+  return boostedPlan(splitHouses(topFive), (sum + boost) / 2 * 5, (sum - boost) / 2 * 5)
 }
