@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
 import { getAvoidTwoPattiStake, MIN_AVOID_TWO_AMOUNT } from "@/lib/avoid-two-dp-patte"
-import { getPattiStake, MIN_PATTI_AMOUNT } from "@/lib/lossless-patti"
+import { FULL_BOOST_MIN, getPattiStake, MIN_PATTI_AMOUNT, SP_BOOST_MIN } from "@/lib/lossless-patti"
 import { getOneShotStake, ONE_SHOT_COUNT, ONE_SHOT_MAX, ONE_SHOT_UNIT } from "@/lib/one-shot"
 import type { MarketSide } from "@/lib/market-schedule"
 import { hasPattiDrawClosed, loadPattiForecast } from "@/lib/patti-forecast"
@@ -16,7 +16,7 @@ const netRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: 
 type Forecast = Awaited<ReturnType<typeof loadPattiForecast>>
 type ForecastState = Forecast | { kind: "error"; message: string }
 const games = {
-  "lossless-patti": { selection: "top-five", name: "Lossless Patti Game", minimum: MIN_PATTI_AMOUNT, example: 83325, count: 210, bookies: 5 },
+  "lossless-patti": { selection: "top-five", name: "Lossless Patti Game", minimum: MIN_PATTI_AMOUNT, example: MIN_PATTI_AMOUNT, count: 210, bookies: 5 },
   "avoid-two-dp-patte": { selection: "avoid-two", name: "Avoid 2 in DP Patte", minimum: MIN_AVOID_TWO_AMOUNT, example: 8140, count: 176, bookies: 4 },
   "one-shot-16": { selection: "one-shot", name: "One Shot 16", minimum: ONE_SHOT_UNIT, example: 160, count: ONE_SHOT_COUNT, bookies: 1 },
 } as const
@@ -209,7 +209,8 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
         <p id="patti-amount-note" className={styles.note}>
           V2 · {panelCount} panels · ₹5 steps per panel. {avoidTwo
             ? "One set costs ₹8,105–₹8,175 depending on retained DPs."
-            : `Minimum ${rupees.format(minimumAmount)}.`} Amount rounds to the nearest valid stake.
+            : `Minimum ${rupees.format(minimumAmount)}.`} Amount rounds to the nearest stake in its tier.
+          {selection === "top-five" && <> Top 5 boosts start at {rupees.format(SP_BOOST_MIN)} for SP and {rupees.format(FULL_BOOST_MIN)} for both SP and DP.</>}
         </p>
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
@@ -254,6 +255,15 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
                 <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topDp * 2)} · {plan.topCount} DP × {rupees.format(plan.topDp)}</span>
                 <span className={styles.note}>Other 5 · 60 SP × {rupees.format(plan.otherDp * 2)} · {plan.otherCount} DP × {rupees.format(plan.otherDp)}</span>
                 {plan.outcomes[1].eightPercent < 0 && <span className={styles.note}>At 8%, a covered Other 5 hit loses {rupees.format(-plan.outcomes[1].eightPercent / 100)}.</span>}
+              </> : "baseDp" in plan ? <>
+                {plan.topSp === plan.baseSp
+                  ? <span className={styles.note}>Equal payout · 120 SP × {rupees.format(plan.baseSp)}</span>
+                  : <>
+                    <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topSp)}</span>
+                    <span className={styles.note}>Other 5 · 60 SP × {rupees.format(plan.baseSp)}</span>
+                  </>}
+                <span className={styles.note}>All 90 DP × {rupees.format(plan.baseDp)}</span>
+                <span className={styles.note}>At 8%, a hit on {plan.topSp === plan.baseSp ? "any SP or DP" : "an Other 5 SP or any DP"} loses {rupees.format(-plan.covered.eightPercent / 100)}.</span>
               </> : <span className={styles.note}>16 SP × {rupees.format(plan.sp)}</span>}
             </div>
             {total !== requestedAmount && <span className={styles.note}>
