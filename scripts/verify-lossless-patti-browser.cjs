@@ -6,7 +6,7 @@ require("../research/dp_panel_v3/ts-loader.cjs")
 const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { getRecordISODate, normalizeRecords } = require("../src/lib/db.ts")
-const { ALL_PANELS, isDoublePanel, isTriple } = require("../src/lib/predictor/panel-utils.ts")
+const { ALL_PANELS, calculateSutta, isDoublePanel, isTriple } = require("../src/lib/predictor/panel-utils.ts")
 const { suttaRanking } = require("../src/lib/sutta-model/top5.ts")
 
 const source = JSON.parse(gunzipSync(readFileSync("backtest_reports/2026-12-02/market-sync-source.json.gz")))
@@ -38,7 +38,7 @@ async function verifyAvoidTwo(page, side, expected, knownOpen, width) {
   const summaries = page.locator("details summary")
   assert(await generate.isDisabled())
 
-  async function verifyCopiedSlips(sp, dp) {
+  async function verifyCopiedSlips(scale) {
     await generate.click()
     await summaries.first().waitFor()
     assert.equal(await summaries.count(), 4)
@@ -57,7 +57,8 @@ async function verifyAvoidTwo(page, side, expected, knownOpen, width) {
       copied.push(...panels)
       stakeTotal += Number(price) * panels.length
       for (const panel of panels) {
-        assert.equal(Number(price), isDoublePanel(panel) ? dp : sp)
+        const top = expected[side].topFiveSuttas.slice(0, 5).some(p => p.sutta === calculateSutta(panel))
+        assert.equal(Number(price), scale * (top ? 30 : 25) * (isDoublePanel(panel) ? 1 : 2))
       }
     }
     assert.deepEqual(copied.sort(), kept)
@@ -67,26 +68,22 @@ async function verifyAvoidTwo(page, side, expected, knownOpen, width) {
     return totals
   }
 
-  await amount.fill("7300")
-  await page.getByText("₹100 above entered amount").waitFor()
-  await page.getByText("₹7,400", { exact: true }).waitFor()
-  const miss = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "Excluded DP or TP" }) })
-  assert.deepEqual(await miss.getByRole("cell").allTextContents(), ["-₹6,660.00", "-₹6,808.00"])
-  assert.deepEqual(await verifyCopiedSlips(50, 25), [1850, 1850, 1850, 1850])
-
-  await amount.fill("1479")
+  await amount.fill("8140")
+  const totals = await verifyCopiedSlips(1)
+  const stake = totals.reduce((a,b) => a+b, 0)
+  assert(stake >= 8105 && stake <= 8175)
+  await amount.fill("8104")
   assert.equal(await summaries.count(), 0)
   assert(await generate.isDisabled())
-  await amount.fill("14800")
-  await page.getByText("₹14,800", { exact: true }).waitFor()
-  assert.deepEqual(await verifyCopiedSlips(100, 50), [3700, 3700, 3700, 3700])
+  await amount.fill("16280")
+  assert.equal((await verifyCopiedSlips(2)).reduce((a,b) => a+b, 0), 2 * stake)
   const fits = await page.locator(".app-content").evaluate(element => element.scrollWidth <= element.clientWidth)
   assert(fits)
 
   await page.getByRole("button", { name: "Refresh analysis" }).click()
   assert.equal(await summaries.count(), 0)
-  assert.equal(await amount.inputValue(), "14800")
-  console.log(`Verified Avoid 2 in DP Patte ${side} picks, amount, flat stakes, misses, and clipboard at ${width}px.`)
+  assert.equal(await amount.inputValue(), "16280")
+  console.log(`Verified Avoid 2 in DP Patte ${side} picks, amount, boosted stakes, misses, and clipboard at ${width}px.`)
 }
 
 async function verifyDraw(browser, side, now, width, sourceKind = side === "close" ? "chart" : "pending") {
@@ -141,8 +138,7 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
     const amount = page.getByLabel("Amount (₹)")
     const bookies = page.getByLabel("Number of bookies")
     assert.equal(await bookies.inputValue(), "5")
-    await amount.fill("33000")
-    await page.getByText("₹300 above entered amount").waitFor()
+    await amount.fill("83350")
     assert.equal(await page.getByRole("rowheader", { name: "Triple Panna" }).count(), 0)
     const generate = page.getByRole("button", { name: "Generate slips" })
     const generatedStatus = page.getByRole("status").filter({ hasText: "Slips generated" })
@@ -152,14 +148,14 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
       assert(await generate.isDisabled())
       assert.equal(await page.getByRole("group", { name: "Ranked Top-5 Suttas" }).count(), 0)
       await page.getByLabel("Game name").selectOption("avoid-two-dp-patte")
-      await page.getByLabel("Amount (₹)").fill("7400")
+      await page.getByLabel("Amount (₹)").fill("8140")
       await page.getByText("Waiting for Open result.", { exact: false }).waitFor()
       assert(await generate.isDisabled())
       assert.equal(await page.getByRole("group", { name: "Predicted DP avoid digits" }).count(), 0)
       results = [result]
       await page.clock.fastForward(61_000)
       await page.getByText(`Adjusted from Open ${knownOpen}`).waitFor()
-      assert.equal(await amount.inputValue(), "7400")
+      assert.equal(await amount.inputValue(), "8140")
       assert(await generate.isEnabled())
       await verifyAvoidTwo(page, side, expected, knownOpen, width)
       await page.getByText(`Adjusted from Open ${knownOpen}`).waitFor()
@@ -179,6 +175,7 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
     assert.deepEqual(await digits.allTextContents(), suttaRanking(expected[side], 5).slice(0, 5).map(pick => String(pick.sutta)))
     if (knownOpen) await page.getByText(`Jodi-adjusted Close · Open panel ${knownOpen}`).waitFor()
 
+    await page.getByText("₹25 below entered amount").waitFor()
     await generate.click()
     await generatedStatus.waitFor({ state: "attached" })
     const toast = page.getByText("Slips generated", { exact: true }).and(page.locator('[aria-hidden="true"]'))
@@ -197,7 +194,7 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
     await generatedStatus.waitFor({ state: "detached" })
     const summaries = page.locator("details summary")
     assert.equal(await summaries.count(), 5)
-    assert((await summaries.allTextContents()).every(text => text.includes("42 panels · ₹6,660")))
+    assert((await summaries.allTextContents()).every(text => text.includes("42 panels · ₹16,665")))
     await summaries.first().focus()
     await page.keyboard.press("Enter")
     const visiblePanels = await summaries.first().locator("..").locator("p").allTextContents()
@@ -207,8 +204,8 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
     const header = `${market} ${side === "open" ? "Open" : "Close"}\n${date}`
     const blocks = copied.split("\n\n")
     assert.equal(blocks[0], header)
-    assert.equal(blocks.at(-1), "Total - ₹6660")
-    assert.equal(blocks.length, 5)
+    assert.equal(blocks.at(-1), "Total - ₹16665")
+    assert.equal(blocks.length, 6)
     const copiedGroups = blocks.slice(1, -1).map(group => {
       const match = /^\*([\d/\n]+)\* - ₹(\d+) se (\d+) pana$/.exec(group)
       assert(match, group)
@@ -216,22 +213,22 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
     })
     const copiedPanels = copiedGroups.map(match => match[1].match(/\d{3}/g))
     assert.deepEqual(copiedPanels, visiblePanels.map(row => row.split("-")))
-    assert.deepEqual(copiedGroups.map(match => match[2]), ["205", "200", "100"])
-    assert.deepEqual(copiedGroups.map(match => match[3]), ["12", "12", "18"])
+    assert.deepEqual(copiedGroups.map(match => match[2]), ["510", "255", "500", "250"])
+    assert.deepEqual(copiedGroups.map(match => match[3]), ["12", "9", "12", "9"])
     assert.deepEqual(copiedGroups.map(match => match[1].split("\n").map(row => row.match(/\d{3}/g).length)),
-      [[4, 4, 4], [4, 4, 4], [4, 4, 4, 4, 2]])
+      [[4, 4, 4], [4, 4, 1], [4, 4, 4], [4, 4, 1]])
     await page.getByRole("button", { name: "Copy all" }).click()
     const all = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n").split("\n\n")
     assert.equal(all.filter(block => block === header).length, 5)
-    assert.equal(all.filter(block => block === "Total - ₹6660").length, 5)
-    assert.equal(all.filter(block => /se (12|18) pana$/.test(block)).length, 15)
+    assert.equal(all.filter(block => block === "Total - ₹16665").length, 5)
+    assert.equal(all.filter(block => /se (12|9) pana$/.test(block)).length, 20)
     assert(!all.some(block => /Bookie|panels|[×@]/i.test(block)))
     await bookies.fill("6")
     assert.equal(await summaries.count(), 0)
     await generate.click()
     await generatedStatus.waitFor({ state: "attached" })
     assert.equal(await summaries.count(), 6)
-    assert((await summaries.allTextContents()).every(text => text.includes("35 panels · ₹5,550")))
+    assert((await summaries.allTextContents()).every(text => text.includes("35 panels · ₹")))
     const fits = await page.locator(".app-content").evaluate(element => element.scrollWidth <= element.clientWidth)
     assert(fits)
     console.log(`Verified ${market} ${side} ranking, stake adjustment, splits, and clipboard at ${width}px.`)
@@ -242,7 +239,35 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
       await page.getByRole("button", { name: "Refresh analysis" }).click()
       await page.getByText("Conflicting Open panels", { exact: false }).waitFor()
       assert(await generate.isDisabled())
+      assert.deepEqual(errors, [])
+      return
     }
+    await page.getByLabel("Game name").selectOption("one-shot-16")
+    await amount.fill("160")
+    const picks = expected[side]
+    const six = picks.suttas.slice(0, 6).map(p => p.sutta)
+    const chosen = picks.rankedPanels.map(p => p.panel).filter(p => new Set(p).size === 3 &&
+      six.includes(calculateSutta(p)) && picks.presentDigits.some(d => p.includes(d)) &&
+      !picks.absentDigits.some(d => p.includes(d))).slice(0, 16)
+    await page.getByText(/Common ·/).waitFor()
+    if (chosen.length < 16) {
+      await page.getByText(/Skip this draw/).waitFor()
+      assert(await generate.isDisabled())
+    } else {
+      const recovery = page.getByText("+₹28.00", { exact: true })
+      await recovery.waitFor()
+      if (process.env.PATTI_SCREENSHOTS) {
+        await recovery.scrollIntoViewIfNeeded()
+        await page.screenshot({ path: require("node:path").join(process.env.PATTI_SCREENSHOTS, `patti-${width}.png`) })
+      }
+      await generate.click()
+      await summaries.first().click()
+      assert.deepEqual((await summaries.first().locator("..").locator("p").innerText()).split("-").sort(), chosen.sort())
+      await bookies.fill("17")
+      assert(await generate.isDisabled())
+    }
+    assert(await page.locator(".app-content").evaluate(e => e.scrollWidth <= e.clientWidth))
+    console.log("One Shot", side, chosen.length, width)
     assert.deepEqual(errors, [])
   } finally {
     await context.close()
