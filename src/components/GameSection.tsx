@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
 import { getAvoidTwoPattiStake, MIN_AVOID_TWO_AMOUNT } from "@/lib/avoid-two-dp-patte"
-import { FULL_BOOST_MIN, getPattiStake, MIN_PATTI_AMOUNT } from "@/lib/lossless-patti"
+import { COVERAGE_COST, getPattiStake } from "@/lib/lossless-patti"
 import { getOneShotStake, ONE_SHOT_COUNT, ONE_SHOT_MAX, ONE_SHOT_UNIT } from "@/lib/one-shot"
 import type { MarketSide } from "@/lib/market-schedule"
 import { hasPattiDrawClosed, loadPattiForecast } from "@/lib/patti-forecast"
@@ -16,7 +16,7 @@ const netRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: 
 type Forecast = Awaited<ReturnType<typeof loadPattiForecast>>
 type ForecastState = Forecast | { kind: "error"; message: string }
 const games = {
-  "lossless-patti": { selection: "top-five", name: "Lossless Patti Game", minimum: MIN_PATTI_AMOUNT, example: MIN_PATTI_AMOUNT, count: 210, bookies: 5 },
+  "lossless-patti": { selection: "top-five", name: "Lossless Patti Game", minimum: undefined, example: COVERAGE_COST, count: 210, bookies: 5 },
   "avoid-two-dp-patte": { selection: "avoid-two", name: "Avoid 2 in DP Patte", minimum: MIN_AVOID_TWO_AMOUNT, example: 8140, count: 176, bookies: 4 },
   "one-shot-16": { selection: "one-shot", name: "One Shot 16", minimum: ONE_SHOT_UNIT, example: 160, count: ONE_SHOT_COUNT, bookies: 1 },
 } as const
@@ -208,11 +208,14 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
         </div>
         <p id="patti-amount-note" className={styles.note}>
           V2 · {panelCount} panels · {selection === "top-five"
-            ? `Min ${rupees.format(minimumAmount)} · Equal Top 5 payouts from ${rupees.format(FULL_BOOST_MIN)}`
+            ? "Total budget · ₹5 steps per panel"
             : <>₹5 steps per panel. {avoidTwo
               ? "One set costs ₹8,105–₹8,175 depending on retained DPs."
               : `Minimum ${rupees.format(minimumAmount)}.`} Amount rounds to the nearest stake in its tier.</>}
         </p>
+        {selection === "top-five" && amount !== "" && requestedAmount < COVERAGE_COST && (
+          <p className={styles.note} role="status">All 210 panels cost {rupees.format(COVERAGE_COST)} at ₹10 per SP and ₹5 per DP.</p>
+        )}
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
           {state?.kind === "error" && <p>{state.message}</p>}
@@ -252,14 +255,16 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
             <div>
               <span className={styles.note}>Actual stake</span>
               <strong>{rupees.format(total)}</strong>
-              {"topDp" in plan ? <>
+              {"topDp" in plan ? plan.topDp === plan.otherDp ? (
+                <span className={styles.note}>Equal payout · 120 SP × {rupees.format(plan.topSp)} · 90 DP × {rupees.format(plan.topDp)}</span>
+              ) : <>
                 <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topSp)} · {plan.topCount} DP × {rupees.format(plan.topDp)}</span>
                 <span className={styles.note}>Other 5 · 60 SP × {rupees.format(plan.otherDp * 2)} · {plan.otherCount} DP × {rupees.format(plan.otherDp)}</span>
                 {avoidTwo && plan.outcomes[1].eightPercent < 0 && <span className={styles.note}>At 8%, a covered Other 5 hit loses {rupees.format(-plan.outcomes[1].eightPercent / 100)}.</span>}
               </> : <span className={styles.note}>16 SP × {rupees.format(plan.sp)}</span>}
             </div>
             {total !== requestedAmount && <span className={styles.note}>
-              {rupees.format(Math.abs(total - requestedAmount))} {total > requestedAmount ? "above" : "below"} entered amount
+              {rupees.format(Math.abs(total - requestedAmount))} {selection === "top-five" ? "unused" : total > requestedAmount ? "above entered amount" : "below entered amount"}
             </span>}
           </div>
         )}
