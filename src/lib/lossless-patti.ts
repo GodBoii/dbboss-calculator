@@ -1,7 +1,7 @@
 import { MAX_PATTI_AMOUNT, netPaise, PATTI_HOUSES, type PattiStakeGroup } from "./patti-slips"
 
-export const MIN_PATTI_AMOUNT = 53_325
-export const FULL_BOOST_MIN = 83_325
+// One full set at the smallest matched ₹5-step rates (SP 150×, DP 300×).
+export const COVERAGE_COST = 120 * 10 + 90 * 5
 
 export function payoutRow(label: string, payout: number, total: number) {
   return { label, tenPercent: netPaise(payout, total, 10), eightPercent: netPaise(payout, total, 8) }
@@ -22,7 +22,10 @@ export function splitHouses(topFive: readonly number[], avoid: readonly number[]
 
 export function boostedPlan(houses: ReturnType<typeof splitHouses>, topDp: number, otherDp: number, topSp = topDp * 2) {
   const { top, other } = houses
-  const groups: PattiStakeGroup[] = [
+  const groups: PattiStakeGroup[] = topDp === otherDp && topSp === otherDp * 2 ? [
+    { kind: "SP", stake: topSp, houses: PATTI_HOUSES.map(h => h.sp) },
+    { kind: "DP", stake: topDp, houses: [...top.dp, ...other.dp] },
+  ] : [
     { kind: "SP", stake: topSp, houses: top.sp },
     { kind: "DP", stake: topDp, houses: top.dp },
     { kind: "SP", stake: otherDp * 2, houses: other.sp },
@@ -44,22 +47,24 @@ export function boostedPlan(houses: ReturnType<typeof splitHouses>, topDp: numbe
 }
 
 export function getPattiStake(amount: number, topFive: readonly number[]) {
-  if (!Number.isSafeInteger(amount) || amount < MIN_PATTI_AMOUNT || amount > MAX_PATTI_AMOUNT) return null
+  if (!Number.isSafeInteger(amount) || amount < COVERAGE_COST || amount > MAX_PATTI_AMOUNT) return null
   const houses = splitHouses(topFive)
-  if (amount < FULL_BOOST_MIN) {
-    // ₹5 extra on each of 105 Top 5 panels costs ₹525. Each ₹1,650 base
-    // unit leaves ₹15 at 10%, so 32 units cover the ₹472.50 net boost.
-    const units = Math.round((amount - 525) / 1_650)
-    const otherDp = units * 5
-    return boostedPlan(houses, otherDp + 5, otherDp, otherDp * 2 + 5)
-  }
   // Each tier costs 165 DP stakes. In ₹5 units, sum = top + other.
   // The 10% floor requires 100 × (top − other) <= sum, with matching parity.
   // Below 200 only odd sums can support a positive boost.
-  const target = amount / 825
-  const sum = target < 199.5 ? 2 * Math.ceil(target / 2) - 1
-    : Math.min(Math.round(target), Math.floor(MAX_PATTI_AMOUNT / 825))
+  const available = Math.floor(amount / 825)
+  const sum = available < 200 && available % 2 === 0 ? available - 1 : available
   const limit = Math.floor(sum / 100)
   const boost = limit - (sum - limit) % 2
-  return boostedPlan(houses, (sum + boost) / 2 * 5, (sum - boost) / 2 * 5)
+  if (boost > 0) return boostedPlan(houses, (sum + boost) / 2 * 5, (sum - boost) / 2 * 5)
+
+  // Try ₹5 extra on every Top 5 panel only if a backup hit still covers the net cost.
+  const extra = 105 * 5
+  const units = Math.floor((amount - extra) / COVERAGE_COST)
+  if (netPaise(units * 1500, units * COVERAGE_COST + extra, 10) >= 0) {
+    const otherDp = units * 5
+    return boostedPlan(houses, otherDp + 5, otherDp, otherDp * 2 + 5)
+  }
+  const dp = Math.floor(amount / COVERAGE_COST) * 5
+  return boostedPlan(houses, dp, dp)
 }
