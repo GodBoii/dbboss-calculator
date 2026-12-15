@@ -10,7 +10,19 @@ const reference = getPattiStake(83_325, five)
 assert.deepEqual([reference.total, reference.topDp, reference.otherDp], [83_325, 255, 250])
 assert.deepEqual(reference.outcomes.map(r => [r.tenPercent, r.eightPercent]),
   [[150750, -15900], [750, -165900], [-7499250, -7665900]])
-assert.equal(getPattiStake(83_324, five), null)
+for (const invalid of [0, 1649, 1650.5, NaN, Infinity, MAX_PATTI_AMOUNT + 1]) {
+  assert.equal(getPattiStake(invalid, five), null)
+}
+const minimum = getPattiStake(1650, five)
+assert.deepEqual(minimum.outcomes.map(r => [r.tenPercent, r.eightPercent]), [[1500, -1800], [-148500, -151800]])
+assert.deepEqual(getPattiStake(30000, five).outcomes.map(r => r.tenPercent), [75000, 0, -2700000])
+assert.equal(getPattiStake(83324, five).total, 83100)
+for (let amount = 1650; amount < 83325; amount++) {
+  const plan = getPattiStake(amount, five)
+  assert(plan.covered.tenPercent >= 0 && plan.baseSp === plan.baseDp * 2)
+  assert.equal(plan.topSp > plan.baseSp, amount >= 30000)
+  assert(Math.abs(amount - plan.total) <= 825)
+}
 assert.equal(getPattiStake(84_150, five).total, 83_325)
 assert.equal(getPattiStake(165_000, five).outcomes[1].tenPercent, 0)
 assert.throws(() => getPattiStake(83_325, [1, 1, 2, 3, 4]))
@@ -33,6 +45,14 @@ function* chooseFive(selection = [], first = 0) {
 let sets = 0
 for (const top of chooseFive()) {
   sets++
+  for (const [amount, topSp, otherSp, dp] of [[1650,10,10,5], [30000,185,180,90], [60000,370,360,180]]) {
+    const slips = buildPattiSlipsFromGroups(getPattiStake(amount, top).groups, 5)
+    assert.deepEqual(slips.flatMap(s => s.lines.flatMap(l => l.panels)).sort(), expected)
+    assert(slips.every(s => s.total === amount / 5))
+    for (const line of slips.flatMap(s => s.lines)) for (const panel of line.panels) {
+      assert.equal(line.stake, isDoublePanel(panel) ? dp : top.includes(calculateSutta(panel)) ? topSp : otherSp)
+    }
+  }
   for (const bookieCount of [1, 4, 5, 6, 7, 20]) {
     const slips = buildPattiSlips(reference, top, bookieCount)
     const panels = slips.flatMap(slip => slip.lines.flatMap(line => line.panels)).sort()
