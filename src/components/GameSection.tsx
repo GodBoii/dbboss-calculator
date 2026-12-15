@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
 import { getAvoidTwoPattiStake, MIN_AVOID_TWO_AMOUNT } from "@/lib/avoid-two-dp-patte"
-import { FULL_BOOST_MIN, getPattiStake, MIN_PATTI_AMOUNT, SP_BOOST_MIN } from "@/lib/lossless-patti"
+import { FULL_BOOST_MIN, getPattiStake, MIN_PATTI_AMOUNT } from "@/lib/lossless-patti"
 import { getOneShotStake, ONE_SHOT_COUNT, ONE_SHOT_MAX, ONE_SHOT_UNIT } from "@/lib/one-shot"
 import type { MarketSide } from "@/lib/market-schedule"
 import { hasPattiDrawClosed, loadPattiForecast } from "@/lib/patti-forecast"
@@ -207,10 +207,11 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
           </label>
         </div>
         <p id="patti-amount-note" className={styles.note}>
-          V2 · {panelCount} panels · ₹5 steps per panel. {avoidTwo
-            ? "One set costs ₹8,105–₹8,175 depending on retained DPs."
-            : `Minimum ${rupees.format(minimumAmount)}.`} Amount rounds to the nearest stake in its tier.
-          {selection === "top-five" && <> Top 5 boosts start at {rupees.format(SP_BOOST_MIN)} for SP and {rupees.format(FULL_BOOST_MIN)} for both SP and DP.</>}
+          V2 · {panelCount} panels · {selection === "top-five"
+            ? `Min ${rupees.format(minimumAmount)} · Equal Top 5 payouts from ${rupees.format(FULL_BOOST_MIN)}`
+            : <>₹5 steps per panel. {avoidTwo
+              ? "One set costs ₹8,105–₹8,175 depending on retained DPs."
+              : `Minimum ${rupees.format(minimumAmount)}.`} Amount rounds to the nearest stake in its tier.</>}
         </p>
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
@@ -252,18 +253,9 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
               <span className={styles.note}>Actual stake</span>
               <strong>{rupees.format(total)}</strong>
               {"topDp" in plan ? <>
-                <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topDp * 2)} · {plan.topCount} DP × {rupees.format(plan.topDp)}</span>
+                <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topSp)} · {plan.topCount} DP × {rupees.format(plan.topDp)}</span>
                 <span className={styles.note}>Other 5 · 60 SP × {rupees.format(plan.otherDp * 2)} · {plan.otherCount} DP × {rupees.format(plan.otherDp)}</span>
-                {plan.outcomes[1].eightPercent < 0 && <span className={styles.note}>At 8%, a covered Other 5 hit loses {rupees.format(-plan.outcomes[1].eightPercent / 100)}.</span>}
-              </> : "baseDp" in plan ? <>
-                {plan.topSp === plan.baseSp
-                  ? <span className={styles.note}>Equal payout · 120 SP × {rupees.format(plan.baseSp)}</span>
-                  : <>
-                    <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topSp)}</span>
-                    <span className={styles.note}>Other 5 · 60 SP × {rupees.format(plan.baseSp)}</span>
-                  </>}
-                <span className={styles.note}>All 90 DP × {rupees.format(plan.baseDp)}</span>
-                <span className={styles.note}>At 8%, a hit on {plan.topSp === plan.baseSp ? "any SP or DP" : "an Other 5 SP or any DP"} loses {rupees.format(-plan.covered.eightPercent / 100)}.</span>
+                {avoidTwo && plan.outcomes[1].eightPercent < 0 && <span className={styles.note}>At 8%, a covered Other 5 hit loses {rupees.format(-plan.outcomes[1].eightPercent / 100)}.</span>}
               </> : <span className={styles.note}>16 SP × {rupees.format(plan.sp)}</span>}
             </div>
             {total !== requestedAmount && <span className={styles.note}>
@@ -274,7 +266,7 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
         <button type="submit" className={styles.primary} disabled={!plan || !validBookieCount}>Generate slips</button>
       </form>
       {plan && <section className={styles.card} aria-labelledby="patti-payout-title">
-        <h2 id="patti-payout-title">Net payout by outcome</h2>
+        <h2 id="patti-payout-title">Net payout</h2>
         <p className={styles.note}>SP 150× · {!oneShot && "DP 300× · "} Commission credited on total stake.</p>
         <table className={styles.payouts}>
           <thead><tr><th scope="col">Outcome</th><th scope="col">10%</th><th scope="col">8%</th></tr></thead>
@@ -288,7 +280,7 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
         </table>
         <p className={styles.note}>{oneShot ? "Ten draws assume the same stake each time. A hit is not guaranteed." : avoidTwo
           ? "120 SP · 56 DP. All 34 excluded DPs and all TPs lose the effective stake."
-          : "Covers all 120 SP and 90 DP panels. The break-even floor applies at 10% commission for covered outcomes."}</p>
+          : "SP and DP break even or better at 10% only."}</p>
       </section>}
       {slips.length > 0 && <section className={styles.card} aria-labelledby="patti-slips-title">
         <div className={styles.slipHeading}>
