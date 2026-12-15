@@ -2,15 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
-import {
-  AVOID_TWO_PANEL_COUNT, buildAvoidTwoPattiSlips, DEFAULT_AVOID_TWO_BOOKIES, getAvoidTwoPattiStake, MIN_AVOID_TWO_AMOUNT,
-} from "@/lib/avoid-two-dp-patte"
-import {
-  buildPattiSlips, DEFAULT_PATTI_BOOKIES, getPattiStake, MAX_PATTI_BOOKIES, MIN_PATTI_AMOUNT,
-} from "@/lib/lossless-patti"
+import { getAvoidTwoPattiStake, MIN_AVOID_TWO_AMOUNT } from "@/lib/avoid-two-dp-patte"
+import { getPattiStake, MIN_PATTI_AMOUNT } from "@/lib/lossless-patti"
+import { getOneShotStake, ONE_SHOT_COUNT, ONE_SHOT_MAX, ONE_SHOT_UNIT } from "@/lib/one-shot"
 import type { MarketSide } from "@/lib/market-schedule"
 import { hasPattiDrawClosed, loadPattiForecast } from "@/lib/patti-forecast"
-import { formatPattiSlip, MAX_PATTI_AMOUNT, type PattiSlip } from "@/lib/patti-slips"
+import { buildPattiSlipsFromGroups, formatPattiSlip, MAX_PATTI_AMOUNT, type PattiSlip } from "@/lib/patti-slips"
 import styles from "./GameSection.module.css"
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: 0 })
@@ -18,7 +15,24 @@ const netRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: 
 
 type Forecast = Awaited<ReturnType<typeof loadPattiForecast>>
 type ForecastState = Forecast | { kind: "error"; message: string }
-type Game = "lossless-patti" | "avoid-two-dp-patte"
+const games = {
+  "lossless-patti": { selection: "top-five", name: "Lossless Patti Game", minimum: MIN_PATTI_AMOUNT, example: 83325, count: 210, bookies: 5 },
+  "avoid-two-dp-patte": { selection: "avoid-two", name: "Avoid 2 in DP Patte", minimum: MIN_AVOID_TWO_AMOUNT, example: 8140, count: 176, bookies: 4 },
+  "one-shot-16": { selection: "one-shot", name: "One Shot 16", minimum: ONE_SHOT_UNIT, example: 160, count: ONE_SHOT_COUNT, bookies: 1 },
+} as const
+type Game = keyof typeof games
+
+function isGame(value: string): value is Game {
+  return Object.hasOwn(games, value)
+}
+
+function planFor(draw: Extract<Forecast, { kind: "ready" }>, amount: number) {
+  switch (draw.selection) {
+    case "top-five": return getPattiStake(amount, draw.topFive)
+    case "avoid-two": return getAvoidTwoPattiStake(amount, draw.topFive, draw.avoidDigits)
+    case "one-shot": return getOneShotStake(amount, draw.panels)
+  }
+}
 
 export default function GameSection() {
   const [game, setGame] = useState<Game | "">("")
@@ -34,11 +48,10 @@ export default function GameSection() {
           <label htmlFor="game-name">Game name</label>
           <select id="game-name" value={game} onChange={event => {
             const value = event.currentTarget.value
-            setGame(value === "lossless-patti" || value === "avoid-two-dp-patte" ? value : "")
+            setGame(isGame(value) ? value : "")
           }}>
             <option value="">Select a game</option>
-            <option value="lossless-patti">Lossless Patti Game</option>
-            <option value="avoid-two-dp-patte">Avoid 2 in DP Patte</option>
+            {Object.entries(games).map(([id, config]) => <option key={id} value={id}>{config.name}</option>)}
           </select>
         </div>
         {game && (
@@ -76,7 +89,7 @@ function PattiGame({ game, market, side, refresh, onRefresh }: {
   game: Game; market: string; side: MarketSide; refresh: number; onRefresh: () => void
 }) {
   const [amount, setAmount] = useState("")
-  const [bookies, setBookies] = useState(String(game === "avoid-two-dp-patte" ? DEFAULT_AVOID_TWO_BOOKIES : DEFAULT_PATTI_BOOKIES))
+  const [bookies, setBookies] = useState(String(games[game].bookies))
   return (
     <PattiDraw key={JSON.stringify([market, side, refresh])} game={game} market={market} side={side}
       amount={amount} bookies={bookies} setAmount={setAmount} setBookies={setBookies} onRefresh={onRefresh} />
@@ -96,19 +109,18 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
   const showToast = showGenerated && slips.length > 0
   const forecast = state?.kind === "ready" ? state : null
   const label = side === "open" ? "Open" : "Close"
-  const avoidTwo = game === "avoid-two-dp-patte"
+  const { selection, minimum: minimumAmount, example, count: panelCount } = games[game]
+  const avoidTwo = selection === "avoid-two"
+  const oneShot = selection === "one-shot"
   const requestedAmount = Number(amount)
-  const losslessStake = avoidTwo ? null : getPattiStake(requestedAmount)
-  const avoidStake = avoidTwo ? getAvoidTwoPattiStake(requestedAmount) : null
-  const total = losslessStake?.total ?? avoidStake?.total
-  const minimumAmount = avoidTwo ? MIN_AVOID_TWO_AMOUNT : MIN_PATTI_AMOUNT
-  const panelCount = avoidTwo ? AVOID_TWO_PANEL_COUNT : MAX_PATTI_BOOKIES
+  const plan = forecast ? planFor(forecast, requestedAmount) : null
+  const total = plan?.total
   const bookieCount = Number(bookies)
   const validBookieCount = Number.isInteger(bookieCount) && bookieCount >= 1 && bookieCount <= panelCount
 
   useEffect(() => {
     const controller = new AbortController()
-    void loadPattiForecast(market, side, avoidTwo ? "avoid-two" : "top-five", controller.signal).then(
+    void loadPattiForecast(market, side, selection, controller.signal).then(
       result => { if (!controller.signal.aborted) setState(result) },
       error => {
         if (!controller.signal.aborted) {
@@ -117,7 +129,7 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
       },
     )
     return () => controller.abort()
-  }, [market, side, avoidTwo])
+  }, [market, side, selection])
 
   useEffect(() => {
     if (state?.kind !== "waiting") return
@@ -148,14 +160,12 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
 
   function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!forecast || total === undefined || !validBookieCount) return
+    if (!forecast || !plan || !validBookieCount) return
     if (hasPattiDrawClosed(forecast.closesAt)) {
       onRefresh()
       return
     }
-    if (avoidStake && forecast.selection === "avoid-two") setSlips(buildAvoidTwoPattiSlips(avoidStake, forecast.avoidDigits, bookieCount))
-    else if (losslessStake && forecast.selection === "top-five") setSlips(buildPattiSlips(losslessStake, forecast.topFive, bookieCount))
-    else return
+    setSlips(buildPattiSlipsFromGroups(plan.groups, bookieCount))
     setCopyStatus("")
     setShowGenerated(true)
   }
@@ -185,8 +195,8 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
         <div className={styles.fields}>
           <label className={styles.field}>
             Amount (₹)
-            <input type="number" inputMode="numeric" min={minimumAmount} max={MAX_PATTI_AMOUNT}
-              step="1" value={amount} placeholder={avoidTwo ? "7400" : "33300"} required aria-describedby="patti-amount-note"
+            <input type="number" inputMode="numeric" min={minimumAmount} max={oneShot ? ONE_SHOT_MAX : MAX_PATTI_AMOUNT}
+              step="1" value={amount} placeholder={String(example)} required aria-describedby="patti-amount-note"
               onChange={event => { setAmount(event.currentTarget.value); clearSlips() }} />
           </label>
           <label className={styles.field}>
@@ -196,9 +206,11 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
               onChange={event => { setBookies(event.currentTarget.value); clearSlips() }} />
           </label>
         </div>
-        <p id="patti-amount-note" className={styles.note}>{avoidTwo
-          ? `Minimum ${rupees.format(minimumAmount)} · ₹5 multiples per panel`
-          : `Minimum ${rupees.format(minimumAmount)}. Every panel stake is a multiple of ₹5.`}</p>
+        <p id="patti-amount-note" className={styles.note}>
+          V2 · {panelCount} panels · ₹5 steps per panel. {avoidTwo
+            ? "One set costs ₹8,105–₹8,175 depending on retained DPs."
+            : `Minimum ${rupees.format(minimumAmount)}.`} Amount rounds to the nearest valid stake.
+        </p>
         <div className={styles.analysis} aria-live="polite">
           {state === null && <p>Analyzing {market} {label}…</p>}
           {state?.kind === "error" && <p>{state.message}</p>}
@@ -217,8 +229,14 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
                 <p className={styles.note}>Avoid digits</p>
                 {forecast.avoidDigits.map(digit => <span key={digit}>{digit}</span>)}
               </div>}
-              {forecast.topFive && <div className={styles.digits} role="group" aria-label="Ranked Top-5 Suttas">
-                {avoidTwo && <p className={styles.note}>Top 5</p>}
+              {forecast.selection === "one-shot" ? <>
+                <p>Top 6 · {forecast.six.join(" ")}</p>
+                <p>Common · {forecast.common.join(" ")} · Cut · {forecast.cut.join(" ")}</p>
+                {forecast.panels.length < ONE_SHOT_COUNT
+                  ? <p role="status">Skip this draw. Only {forecast.panels.length} of 16 SP panels qualify.</p>
+                  : <p className={styles.panelNumbers}>{forecast.panels.join("-")}</p>}
+              </> : <div className={styles.digits} role="group" aria-label="Ranked Top-5 Suttas">
+                <p className={styles.note}>Top 5</p>
                 {forecast.topFive.map(digit => <span key={digit}>{digit}</span>)}
               </div>}
             </>
@@ -227,39 +245,39 @@ function PattiDraw({ game, market, side, amount, bookies, setAmount, setBookies,
             {state.kind === "waiting" ? "Check Open result" : forecast ? (avoidTwo ? "Refresh analysis" : "Refresh ranking") : "Retry analysis"}
           </button>}
         </div>
-        {total !== undefined && (
+        {plan && total !== undefined && (
           <div className={styles.preview}>
             <div>
               <span className={styles.note}>Actual stake</span>
               <strong>{rupees.format(total)}</strong>
-              {avoidStake && <span className={styles.note}>{rupees.format(avoidStake.sp)} per SP · {rupees.format(avoidStake.dp)} per DP</span>}
+              {"topDp" in plan ? <>
+                <span className={styles.note}>Top 5 · 60 SP × {rupees.format(plan.topDp * 2)} · {plan.topCount} DP × {rupees.format(plan.topDp)}</span>
+                <span className={styles.note}>Other 5 · 60 SP × {rupees.format(plan.otherDp * 2)} · {plan.otherCount} DP × {rupees.format(plan.otherDp)}</span>
+                {plan.outcomes[1].eightPercent < 0 && <span className={styles.note}>At 8%, a covered Other 5 hit loses {rupees.format(-plan.outcomes[1].eightPercent / 100)}.</span>}
+              </> : <span className={styles.note}>16 SP × {rupees.format(plan.sp)}</span>}
             </div>
             {total !== requestedAmount && <span className={styles.note}>
               {rupees.format(Math.abs(total - requestedAmount))} {total > requestedAmount ? "above" : "below"} entered amount
             </span>}
           </div>
         )}
-        <button type="submit" className={styles.primary} disabled={!forecast || total === undefined || (avoidTwo && !validBookieCount)}>Generate slips</button>
+        <button type="submit" className={styles.primary} disabled={!plan || !validBookieCount}>Generate slips</button>
       </form>
-      {(losslessStake || avoidStake) && <section className={styles.card} aria-labelledby="patti-payout-title">
+      {plan && <section className={styles.card} aria-labelledby="patti-payout-title">
         <h2 id="patti-payout-title">Net payout by outcome</h2>
-        <p className={styles.note}>SP 150× · DP 300× · Commission credited on total stake.</p>
+        <p className={styles.note}>SP 150× · {!oneShot && "DP 300× · "} Commission credited on total stake.</p>
         <table className={styles.payouts}>
           <thead><tr><th scope="col">Outcome</th><th scope="col">10%</th><th scope="col">8%</th></tr></thead>
           <tbody>
-            {losslessStake && <>
-              <tr><th scope="row">Top-5 SP</th>{losslessStake.outcomes.map(row => <td key={row.commission}>{netRupees.format(row.topSp / 100)}</td>)}</tr>
-              <tr><th scope="row">Other SP or any DP</th>{losslessStake.outcomes.map(row => <td key={row.commission}>{netRupees.format(row.otherPanel / 100)}</td>)}</tr>
-            </>}
-            {avoidStake?.outcomes.map(row => <tr key={row.label}>
+            {plan.outcomes.map(row => <tr key={row.label}>
               <th scope="row">{row.label}</th>
               <td>{netRupees.format(row.tenPercent / 100)}</td>
               <td>{netRupees.format(row.eightPercent / 100)}</td>
             </tr>)}
           </tbody>
         </table>
-        <p className={styles.note}>{avoidTwo
-          ? "120 SP · 56 DP"
+        <p className={styles.note}>{oneShot ? "Ten draws assume the same stake each time. A hit is not guaranteed." : avoidTwo
+          ? "120 SP · 56 DP. All 34 excluded DPs and all TPs lose the effective stake."
           : "Covers all 120 SP and 90 DP panels. The break-even floor applies at 10% commission for covered outcomes."}</p>
       </section>}
       {slips.length > 0 && <section className={styles.card} aria-labelledby="patti-slips-title">
