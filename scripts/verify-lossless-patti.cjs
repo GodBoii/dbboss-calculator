@@ -10,21 +10,25 @@ const reference = getPattiStake(83_325, five)
 assert.deepEqual([reference.total, reference.topDp, reference.otherDp], [83_325, 255, 250])
 assert.deepEqual(reference.outcomes.map(r => [r.tenPercent, r.eightPercent]),
   [[150750, -15900], [150750, -15900], [750, -165900], [750, -165900], [-7499250, -7665900]])
-for (const invalid of [0, 53324, 53325.5, NaN, Infinity, MAX_PATTI_AMOUNT + 1]) {
+for (const invalid of [-1, 0, 1649, 53325.5, NaN, Infinity, MAX_PATTI_AMOUNT + 1]) {
   assert.equal(getPattiStake(invalid, five), null)
 }
-const minimum = getPattiStake(53325, five)
-assert.deepEqual(minimum.outcomes.map(r => [r.tenPercent, r.eightPercent]),
+assert.deepEqual(getPattiStake(1650, five).outcomes.map(r => [r.tenPercent, r.eightPercent]),
+  [[1500,-1800], [1500,-1800], [1500,-1800], [1500,-1800], [-148500,-151800]])
+assert.equal(getPattiStake(17025, five).total, 16500)
+assert.equal(getPattiStake(53324, five).total, 52800)
+assert.deepEqual(getPattiStake(53325, five).outcomes.map(r => [r.tenPercent, r.eightPercent]),
   [[75750, -30900], [150750, 44100], [750, -105900], [750, -105900], [-4799250, -4905900]])
 assert.equal(getPattiStake(83324, five).total, 83025)
-for (let amount = 53325; amount <= 165000; amount++) {
+for (let amount = 1650; amount <= 170000; amount++) {
   const plan = getPattiStake(amount, five)
   const [topSp, topDp, otherSp, otherDp] = plan.outcomes.map(r => r.tenPercent)
   assert(otherSp >= 0 && otherSp === otherDp)
-  assert(topSp > otherSp && topDp > otherDp)
-  assert.equal(topSp === topDp, amount >= 83325)
-  assert(Math.abs(amount - plan.total) <= 825)
-  assert.equal(plan.total, plan.groups.reduce((sum,g) => sum + g.stake * (g.kind === "SP" ? 60 : 45), 0))
+  assert.equal(topSp > otherSp, amount >= 53325)
+  assert.equal(topDp > otherDp, amount >= 53325)
+  assert.equal(topSp === topDp, amount < 53325 || amount >= 83325)
+  assert(plan.total <= amount && amount - plan.total < 1650)
+  assert.equal(plan.total, plan.groups.reduce((sum,g) => sum + g.houses.reduce((s,h) => s + g.stake*h.length, 0), 0))
 }
 assert.equal(getPattiStake(84_150, five).total, 83_325)
 assert.equal(getPattiStake(165_000, five).outcomes[2].tenPercent, 0)
@@ -48,7 +52,7 @@ function* chooseFive(selection = [], first = 0) {
 let sets = 0
 for (const top of chooseFive()) {
   sets++
-  for (const [amount, topSp, topDp, otherSp, otherDp] of [[53325,325,165,320,160], [83025,505,255,500,250]]) {
+  for (const [amount, topSp, topDp, otherSp, otherDp] of [[1650,10,5,10,5], [16500,100,50,100,50], [53325,325,165,320,160], [83025,505,255,500,250]]) {
     const slips = buildPattiSlipsFromGroups(getPattiStake(amount, top).groups, 5)
     assert.deepEqual(slips.flatMap(s => s.lines.flatMap(l => l.panels)).sort(), expected)
     assert(slips.every(s => s.total === amount / 5))
