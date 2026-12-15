@@ -175,6 +175,23 @@ async function verifyDraw(browser, side, now, width, sourceKind = side === "clos
     assert.deepEqual(await digits.allTextContents(), suttaRanking(expected[side], 5).slice(0, 5).map(pick => String(pick.sutta)))
     if (knownOpen) await page.getByText(`Jodi-adjusted Close · Open panel ${knownOpen}`).waitFor()
 
+    assert.equal(await amount.getAttribute("min"), "1650")
+    await amount.fill("1649")
+    assert(await generate.isDisabled())
+    await amount.fill("1650")
+    await page.getByText("+₹15.00", { exact: true }).waitFor()
+    await page.getByText("-₹18.00", { exact: true }).waitFor()
+    if (process.env.PATTI_SCREENSHOTS) {
+      await page.getByText("+₹15.00", { exact: true }).scrollIntoViewIfNeeded()
+      await page.screenshot({ path: require("node:path").join(process.env.PATTI_SCREENSHOTS, `minimum-${width}.png`) })
+    }
+    await generate.click()
+    await page.locator("details summary").first().waitFor()
+    assert.equal(await page.locator("details summary").filter({ hasText: "42 panels · ₹330" }).count(), 5)
+    await amount.fill("30000")
+    assert.equal(await page.locator("details summary").count(), 0)
+    await page.getByText("+₹750.00", { exact: true }).waitFor()
+    await amount.fill("83350")
     await page.getByText("₹25 below entered amount").waitFor()
     await generate.click()
     await generatedStatus.waitFor({ state: "attached" })
