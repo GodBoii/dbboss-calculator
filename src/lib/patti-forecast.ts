@@ -1,5 +1,6 @@
+import { selectOneShot } from "./one-shot"
 import { loadAnalysisHistory } from "./analysis-history"
-import { readAvoidTwoDigits } from "./avoid-two-dp-patte"
+import { readDigitPair } from "./avoid-two-dp-patte"
 import type { CombinedRequest, CombinedResponse } from "./combined-analysis.worker"
 import { getRecordISODate } from "./db"
 import { indiaISODate } from "./india-time"
@@ -37,8 +38,8 @@ export function hasPattiDrawClosed(closesAt: number) {
   return Date.now() >= closesAt
 }
 
-export async function loadPattiForecast(market: string, side: MarketSide, selection: "top-five" | "avoid-two", signal: AbortSignal) {
-  const analysisName = selection === "avoid-two" ? "Avoid-digit analysis" : "Top-5 analysis"
+export async function loadPattiForecast(market: string, side: MarketSide, selection: "top-five" | "avoid-two" | "one-shot", signal: AbortSignal) {
+  const analysisName = "V2 analysis"
   const refreshLabel = selection === "avoid-two" ? "analysis" : "ranking"
   const [{ histories, selectedDeclaration }, live] = await Promise.all([
     loadAnalysisHistory(false, signal, market), readLiveDraw(market, signal),
@@ -116,12 +117,13 @@ export async function loadPattiForecast(market: string, side: MarketSide, select
   }
 
   const draw = { kind: "ready" as const, date: target, knownOpenPanel, closesAt: publicationTime(target) }
+  if (selection === "one-shot") return { ...draw, selection, ...selectOneShot(analysis[side]) }
   const topFive = analysis[side].topFiveSuttas?.slice(0, IMPROVED_SUTTA_COUNT).map(pick => pick.sutta) ?? []
   const validTopFive = new Set(topFive).size === IMPROVED_SUTTA_COUNT &&
     topFive.every(digit => Number.isInteger(digit) && digit >= 0 && digit <= 9)
   if (!validTopFive) throw new Error("V2 returned an incomplete Top-5 ranking. Try again.")
   if (selection === "avoid-two") {
-    const avoidDigits = readAvoidTwoDigits(analysis[side].absentDigits)
+    const avoidDigits = readDigitPair(analysis[side].absentDigits)
     if (!avoidDigits) throw new Error("The two predicted avoid digits are unavailable. Try again.")
     return { ...draw, selection, avoidDigits, topFive }
   }
