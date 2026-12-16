@@ -49,19 +49,6 @@
   border-color: var(--app-accent);
 }
 
-.option {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 10px;
-}
-
-.option input[type="checkbox"] {
-  width: 18px;
-  min-height: 18px;
-  margin: 0;
-}
-
 .desk :is(button, input, summary):focus-visible {
   outline: 2px solid var(--app-accent);
   outline-offset: 2px;
