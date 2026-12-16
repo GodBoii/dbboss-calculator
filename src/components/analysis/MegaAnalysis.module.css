@@ -1,0 +1,149 @@
+.desk {
+  color: #f7f3ee;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk p, .desk small {
+  color: #c5c1bd;
+  font-size: 12px;
+}
+
+.desk summary {
+  cursor: pointer;
+  padding-block: 12px;
+  color: var(--app-accent);
+  font-weight: 600;
+}
+
+.desk button, .desk input, .desk progress {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  accent-color: var(--app-accent);
+}
+
+.desk input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff36;
+  border-radius: 10px;
+  background: #111;
+  color: inherit;
+  font: inherit;
+}
+
+.desk .copy {
+  min-height: 44px;
+  margin-block: 6px 0;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: var(--app-surface-raised);
+  font: 600 13px "Outfit", sans-serif;
+  color: var(--app-accent);
+  cursor: pointer;
+}
+
+.desk .copy:hover, .desk .copy:active {
+  border-color: var(--app-accent);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+}
+
+.option input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+
+.desk :is(button, input, summary):focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.heading h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #ffffff1c;
+  padding-block: 8px;
+  column-gap: 12px;
+}
+
+.row > div + div {
+  border-left: 1px solid #ffffff1c;
+  padding-left: 10px;
+}
+
+.label {
+  color: #cec8bf;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.row b {
+  color: var(--app-accent);
+  font-size: 12px;
+  margin-left: 5px;
+}
+
+.row strong {
+  display: block;
+  margin: 3px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  word-spacing: 3px;
+  white-space: normal;
+}
+
+.row small {
+  display: block;
+}
+
+.row span {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.row .chosen {
+  color: var(--app-accent);
+}
+
+.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.desk h4 {
+  font-weight: 600;
+  padding-block: 9px 5px;
+  color: var(--app-accent);
+}
+
+.desk [role="alert"] {
+  color: #ffb3ab;
+  margin-top: 8px;
+}
+
+.desk .conflict {
+  color: #ffcf97;
+  margin-block: 5px;
+}
