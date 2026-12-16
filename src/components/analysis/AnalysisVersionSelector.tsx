@@ -9,7 +9,7 @@ export function AnalysisVersionSelector({ version, onChange, disabled }: {
         <strong>V2</strong><span>Default model</span>
       </button>
       <button id="analysis-v1" type="button" aria-pressed={version === "v1"} disabled={disabled} onClick={() => onChange("v1")}>
-        <strong>V1</strong><span>Less accurate</span>
+        <strong>V1</strong><span>Recency model</span>
       </button>
     </div>
   </div>
