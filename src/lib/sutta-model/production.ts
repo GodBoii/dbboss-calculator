@@ -9,7 +9,8 @@ import { buildOpenTop6Model } from "./open"
 import { applyRankProbabilities } from "./shared"
 import type { SuttaPick } from "./types"
 import { buildV2CloseRanking, buildV2OpenRanking } from "./v2-recency"
-import { marketCloseFive, marketOpenFive } from "./market-top5"
+import { marketCloseFive, marketOpenFive, recoverFive } from "./market-top5"
+import { buildCombinedAnalysis } from "../combined-prediction"
 
 export type CopySuttaPick = SuttaPick
 
@@ -1075,6 +1076,26 @@ export function buildOpenSuttaRanking(
   )
 }
 
+export function v1TopFiveRanking(
+  side: "open" | "close", market: string, ranking: SuttaPick[], records: PanelRecord[],
+  histories: Record<string, PanelRecord[]>, date: Date, knownOpen: boolean,
+) {
+  const target = indiaISODate(date)
+  const picks = side === "open" ? marketOpenFive("v1", market, ranking)
+    : marketCloseFive("v1", market, ranking, records, target, knownOpen)
+  if (side === "close" && knownOpen) return picks
+  return recoverFive("v1", market, side, picks, () => {
+    const prior = records.filter(row => {
+      const iso = getRecordISODate(row)
+      return iso && iso < target
+    })
+    const peer = buildCombinedAnalysis(market, prior, histories, date, null, null, {
+      suttaCount: 5, beforeTopFiveSwap: true,
+    })
+    return peer.status === "ready" ? peer[side].topFiveSuttas : undefined
+  })
+}
+
 export function buildOpenSuttaSet(
   picks: PanelPick[], droughts: Record<string, number>, records: PanelRecord[], count: number,
   marketName = "", targetDate = new Date(), allMarketsRecords: Record<string, PanelRecord[]> = {},
@@ -1082,7 +1103,9 @@ export function buildOpenSuttaSet(
   const ranking = buildOpenSuttaRanking(
     picks, droughts, records, marketName, targetDate, allMarketsRecords,
   )
-  return (count === 5 ? marketOpenFive("v1", marketName, ranking) : ranking).slice(0, clampCopyCount(count))
+  return (count === 5
+    ? v1TopFiveRanking("open", marketName, ranking, records, allMarketsRecords, targetDate, false)
+    : ranking).slice(0, clampCopyCount(count))
 }
 
 /** One count-independent Close (or known-open adjusted Close) model ranking. */
@@ -1112,7 +1135,7 @@ export function buildCloseSuttaSet(
     picks, droughts, records, marketName, currentOpenSutta, allMarketsRecords, targetDate,
   )
   return (count === 5
-    ? marketCloseFive("v1", marketName, ranking, records, indiaISODate(targetDate), currentOpenSutta !== null)
+    ? v1TopFiveRanking("close", marketName, ranking, records, allMarketsRecords, targetDate, currentOpenSutta !== null)
     : ranking).slice(0, clampCopyCount(count))
 }
 
