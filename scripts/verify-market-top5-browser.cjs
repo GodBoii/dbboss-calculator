@@ -11,7 +11,7 @@ const panels = Object.fromEntries(Object.entries(charts).map(([market, rows]) =>
 ]))
 
 // Frozen December 9 forecasts. Accuracy uses December 2-8 outcomes only.
-async function check(browser, width) {
+async function check(browser, width, market = 'time-bazar') {
   const context = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: 'block' })
   try {
     const page = await context.newPage()
@@ -26,8 +26,8 @@ async function check(browser, width) {
     })
     await page.goto(process.env.TEST_URL || 'http://127.0.0.1:3128')
     await page.locator('#tab-analysis').click()
-    await page.getByRole('button', { name: 'Day', exact: true }).click()
-    await page.locator('#market-time-bazar').click()
+    await page.getByRole('button', { name: market === 'kalyan-night' ? 'Night' : 'Day', exact: true }).click()
+    await page.locator('#market-' + market).click()
     await page.locator('#btn-analyze').click()
     const toggle = page.getByRole('group', { name: 'Sutta ranking' })
     async function checkPicks(side, expected, accuracy) {
@@ -42,6 +42,29 @@ async function check(browser, width) {
       assert.equal(await metric.locator('.status-value').textContent(), accuracy)
     }
     await page.getByText('Model details', { exact: true }).click()
+    if (market !== 'time-bazar') {
+      if (market === 'supreme-day') {
+        await checkPicks('Open', '20176', '100.0% (7/7)')
+      } else {
+        if (market === 'kalyan-night') await checkPicks('Close', '09417', '100.0% (5/5)')
+        await page.locator('.analysis-settings summary').click()
+        await page.locator('#analysis-v1').click()
+        if (market === 'madhur-day') {
+          await checkPicks('Open', '19683', '57.1% (4/7)')
+        } else {
+          await checkPicks('Close', '53041', '100.0% (5/5)')
+          await page.locator('.analysis-open-result summary').click()
+          await page.getByPlaceholder('e.g. 368').fill('799')
+          await checkPicks('Adjusted Close', '53042', '80.0% (4/5)')
+          await page.locator('#analysis-v2').click()
+          await page.getByText('After Open 799', { exact: true }).waitFor()
+          await checkPicks('Adjusted Close', '09475', '80.0% (4/5)')
+        }
+      }
+      assert.deepEqual(errors, [])
+      console.log('Verified Top 5 swaps and seven-day scores for', market)
+      return
+    }
     await checkPicks('Open', '83549', '50.0% (3/6)')
     await checkPicks('Close', '28073', '66.7% (4/6)')
     await page.locator('.analysis-settings summary').click()
@@ -65,6 +88,7 @@ async function main() {
   const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome' })
   try {
     for (const width of [390, 1366]) await check(browser, width)
+    for (const market of ['madhur-day', 'supreme-day', 'kalyan-night']) await check(browser, 390, market)
   } finally {
     await browser.close()
   }
