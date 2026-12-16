@@ -13,6 +13,7 @@ type OneDigitPicks = { open: number; close: number }
 type SavedPicks =
   | { version: "v2"; analysis: Extract<CombinedAnalysis, { status: "ready" }>; digits: OneDigitPicks | null }
   | { version: "v1"; prediction: PredictionResult; openSuttas: SuttaPick[]; closeSuttas: SuttaPick[];
+      topFive?: { open: SuttaPick[]; close: SuttaPick[] };
       present: PresentDigitsPrediction | null; absent: AbsentDigitsPrediction | null }
 
 export function completedDrawOn(records: PanelRecord[], date: string) {
