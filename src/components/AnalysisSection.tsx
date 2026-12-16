@@ -39,7 +39,7 @@ import { improveJodiClosePicks } from "@/lib/predictor/jodi-close-picks"
 import { useAnalysisMetrics } from "@/hooks/useAnalysisMetrics"
 import { SUTTA_MODEL_VERSION } from "@/lib/app-version"
 import { IMPROVED_SUTTA_COUNT, suttaRanking } from "@/lib/sutta-model/top5"
-import { marketCloseFive, marketOpenFive } from "@/lib/sutta-model/market-top5"
+import { v1TopFiveRanking } from "@/lib/sutta-model/production"
 import { useCombinedAnalysis } from "@/hooks/useCombinedAnalysis"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
 import { AnalysisVersionSelector } from "./analysis/AnalysisVersionSelector"
@@ -400,11 +400,14 @@ export default function AnalysisSection() {
   const v1Five = useMemo(() => {
     if (analysisVersion !== "v1" || !result) return undefined
     if (savedV1) return savedV1.topFive
+    const date = indiaNoon(target)
     return {
-      open: marketOpenFive("v1", selectedMarket, openRanking),
-      close: marketCloseFive("v1", selectedMarket, closeRanking, cachedRecords, target, Boolean(knownOpenPanel)),
+      open: v1TopFiveRanking("open", selectedMarket, openRanking, cachedRecords, allMarketsRecords, date, false),
+      close: v1TopFiveRanking("close", selectedMarket, closeRanking, cachedRecords, allMarketsRecords, date,
+        !replayDate && knownOpenSutta !== null),
     }
-  }, [analysisVersion, result, savedV1, selectedMarket, openRanking, closeRanking, cachedRecords, target, knownOpenPanel])
+  }, [analysisVersion, result, savedV1, selectedMarket, openRanking, closeRanking, cachedRecords, allMarketsRecords,
+    target, replayDate, knownOpenSutta])
   const fivePicks = copyCount === IMPROVED_SUTTA_COUNT ? v1Five : undefined
   const openSuttaRanking = fivePicks?.open ?? openRanking
   const closeSuttaRanking = fivePicks?.close ?? closeRanking
