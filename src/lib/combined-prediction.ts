@@ -6,8 +6,7 @@ import { scorePanelsTop10Model } from "./predictor/panel-top10-model"
 import { predictDpPanels } from "./predictor/dp-panel-model"
 import { buildDpDigitFocus, buildKindPrediction } from "./predictor/scoring"
 import type { PanelPick, PredictionResult } from "./predictor/types"
-import { buildCloseSuttaRanking, buildOpenSuttaRanking } from "./sutta-model/production"
-import { toIstIsoDate } from "./sutta-model/v2-recency"
+import { buildV2CloseRanking, buildV2OpenRanking, toIstIsoDate } from "./sutta-model/v2-recency"
 import type { SuttaPick } from "./sutta-model/types"
 import { applyRankProbabilities } from "./sutta-model/shared"
 import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
@@ -26,7 +25,7 @@ import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-fre
 import { COMBINED_PANEL_SHORTLIST_COUNT } from "./prediction-contract"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { buildImprovedSuttas, IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
-import { marketCloseFive, marketOpenFive } from "./sutta-model/market-top5"
+import { marketCloseFive, marketOpenFive, recoverFive } from "./sutta-model/market-top5"
 import { buildPanelTypeForecaster, combinedDpMass, type PanelTypeForecast } from "./combined-panel-type"
 
 export type AnalysisVersion = "v1" | "v2"
@@ -156,7 +155,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; pairPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number } = {},
+  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; pairPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number; beforeTopFiveSwap?: boolean } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -200,9 +199,14 @@ export function buildCombinedAnalysis(
   const fullRankings = base.panelRankings
   const absentInputs = absent
   const presentInputs = present
-  const nativeOpenRanking = buildOpenSuttaRanking([], {}, prior, market, date)
+  // Read the base recency ranks directly so V1 can request the unswapped
+  // combined ranking without recursively applying the other model's swap.
+  const rawOpen = buildV2OpenRanking(prior, market, date)
+  const rawClose = buildV2CloseRanking(prior, market, date)
+  if (!rawOpen || !rawClose) return { status: "unavailable", reason: "Insufficient Sutta history." }
+  const nativeOpenRanking = applyRankProbabilities(rawOpen)
   const openSutta = suttaProbabilities(nativeOpenRanking)
-  const nativeCloseRanking = buildCloseSuttaRanking([], {}, prior, market, null, {}, date)
+  const nativeCloseRanking = applyRankProbabilities(rawClose)
   const closeSutta = suttaProbabilities(nativeCloseRanking)
   const conditionalCounts = Array.from({ length: 10 }, () => Array<number>(10).fill(0))
   const closeCounts = Array<number>(10).fill(0)
@@ -379,6 +383,14 @@ export function buildCombinedAnalysis(
     open.topFiveSuttas = marketOpenFive("v2", market, open.topFiveSuttas)
     if (declaredSutta === null || declaredPanel) {
       close.topFiveSuttas = marketCloseFive("v2", market, close.topFiveSuttas, prior, target, declaredPanel !== null)
+    }
+    if (!options.beforeTopFiveSwap) {
+      open.topFiveSuttas = recoverFive("v2", market, "open", open.topFiveSuttas,
+        () => marketOpenFive("v1", market, nativeOpenRanking))
+      if (declaredSutta === null) {
+        close.topFiveSuttas = recoverFive("v2", market, "close", close.topFiveSuttas,
+          () => marketCloseFive("v1", market, nativeCloseRanking, prior, target, false))
+      }
     }
   }
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
