@@ -1,5 +1,21 @@
 # Analysis V1 and V2
 
+## Mega Analysis
+
+Choose **Analysis → Mega Analysis → Analyze all markets**. One history sync checks all 14 markets. The existing chart endpoint supplies due charts. Browser workers run all predictions, scoring and selection. Each market uses the usual 12-market pool plus its own chart. A missing required pool chart blocks the batch. A failed extra chart only blocks its own report.
+
+Each report shows the next expected draw in India and its preceding 28 calendar days. Only completed draws count. For each replay, all charts stop before the draw date. Jodi Close additionally uses that draw's Open panel and appears when an Open is available for the target. A day without a draw contributes no hit or miss. Historical training uses the chart history available on the device, which can be shorter at the start of the window. Replays apply the current rules retrospectively. They do not prove future performance.
+
+Each list selects its own version by paired hit count. Ties use V2. No eligible draws means no selection. Both Come digits must appear in the panel and both Avoid digits must be absent. Independent choices may overlap. Top 10 panels require an exact hit. SP 30 and DP 20 use equal list sizes and only draws of the corresponding type. Type excludes triples. The 25 Jodis come from the winning version's own 5-by-5 grid, so the grid can differ from combining the two displayed Sutta winners.
+
+Top 40, single digits and the Jodi Close SP list have only V2 scores. The single-digit replay excludes same-day peer results and can differ from the live single-market result. Turn off **Include V2 single digits** to skip its nested 60-day calculations. Completed reports are cached locally by build, date, settings and chart inputs. Cancelling keeps completed reports on screen.
+
+**Copy** uses the saved number formatting and preserves rank order. **Copy market report** includes the dates, picks, versions and hit counts. **Copy results** includes completed reports matching the filter, including collapsed lists.
+
+Run `node scripts/verify-mega-analysis.cjs` for scoring and replay checks and `node scripts/verify-supreme-markets.cjs` for history sync checks.
+
+## Single market
+
 The Analysis section defaults to V2. V1 remains selectable and is labeled **Less accurate** in the model selector. Switching versions keeps the selected market, session, declared Open input, copy count, and active view. Loading another market retains the chosen version. Leaving and reopening the Analysis component resets it to V2.
 
 V1 uses the dedicated panel and DP rankers, with separate Open and Close SP-30 lists. The full-score APIs added for V2 are opt-in. V1 does not receive the added full-order/probability fields.
