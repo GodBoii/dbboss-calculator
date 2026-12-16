@@ -387,9 +387,9 @@ export function buildCombinedAnalysis(
     if (!options.beforeTopFiveSwap) {
       open.topFiveSuttas = recoverFive("v2", market, "open", open.topFiveSuttas,
         () => marketOpenFive("v1", market, nativeOpenRanking))
-      if (declaredSutta === null) {
-        close.topFiveSuttas = recoverFive("v2", market, "close", close.topFiveSuttas,
-          () => marketCloseFive("v1", market, nativeCloseRanking, prior, target, false))
+      if (declaredSutta === null || declaredPanel) {
+        close.topFiveSuttas = recoverFive("v2", market, declaredPanel ? "adjusted" : "close", close.topFiveSuttas,
+          () => marketCloseFive("v1", market, nativeCloseRanking, prior, target, declaredPanel !== null))
       }
     }
   }
