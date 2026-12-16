@@ -8,7 +8,7 @@ Each report shows the next expected draw in India and its preceding 28 calendar 
 
 Each list selects its own version by paired hit count. Ties use V2. No eligible draws means no selection. Both Come digits must appear in the panel and both Avoid digits must be absent. Independent choices may overlap. Top 10 panels require an exact hit. SP 30 and DP 20 use equal list sizes and only draws of the corresponding type. Type excludes triples. The 25 Jodis come from the winning version's own 5-by-5 grid, so the grid can differ from combining the two displayed Sutta winners.
 
-Top 40, single digits and the Jodi Close SP list have only V2 scores. The single-digit replay excludes same-day peer results and can differ from the live single-market result. Turn off **Include V2 single digits** to skip its nested 60-day calculations. Completed reports are cached locally by build, date, settings and chart inputs. Cancelling keeps completed reports on screen.
+Top 40 and the Jodi Close SP list have only V2 scores. One-digit predictions are available exclusively in single-market V2 analysis. Completed reports are cached locally by build, date and chart inputs. Cancelling keeps completed reports on screen.
 
 **Copy** uses the saved number formatting and preserves rank order. **Copy market report** includes the dates, picks, versions and hit counts. **Copy results** includes completed reports matching the filter, including collapsed lists.
 
