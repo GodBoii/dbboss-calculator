@@ -1,8 +1,7 @@
 import { getRecordISODate, type PanelRecord } from "../db"
 import type { SuttaPick } from "./types"
 
-// Positive Top 5 changes only in the Dec 1–15 replay. V1 uses the same
-// Close ranking in both phases. V2 only uses adjusted for a full Open.
+// Base market adjustments precede any comparison between the two rankings.
 const routes = {
   v1: {
     open: new Set(["Kalyan", "Madhur Night", "Milan Day", "Rajdhani Day", "Rajdhani Night", "Sridevi", "Supreme Night", "Time Bazar"]),
@@ -22,30 +21,56 @@ function reorder(picks: SuttaPick[], order: number[]) {
   return picks.map((pick, i) => ({ ...pick, sutta: order[i] }))
 }
 
-// Both models must exclude the incoming digit before either swap is applied.
-// Keep the original score and rating at each position, including ranks 6–10.
+type Phase = "open" | "close" | "adjusted"
+type Rule = {
+  version: Version
+  market: string
+  phase: Phase
+  overlap: number
+  // Rank pairs are one-based. Digit pairs refer to the actual Suttas.
+  unit: "rank" | "digit"
+  swaps: [number, number][]
+}
+
+const recoveryRules: Rule[] = [
+  { version: "v1", market: "Madhur Day", phase: "open", overlap: 0, unit: "rank", swaps: [[5, 10]] },
+  { version: "v2", market: "Supreme Day", phase: "open", overlap: 0, unit: "rank", swaps: [[5, 10]] },
+  { version: "v1", market: "Kalyan Night", phase: "close", overlap: 0, unit: "digit", swaps: [[2, 1]] },
+  { version: "v2", market: "Kalyan Night", phase: "close", overlap: 0, unit: "digit", swaps: [[6, 1]] },
+
+  { version: "v1", market: "Kalyan Night", phase: "adjusted", overlap: 1, unit: "digit", swaps: [[2, 1]] },
+  { version: "v2", market: "Kalyan Night", phase: "adjusted", overlap: 1, unit: "digit", swaps: [[5, 1]] },
+  { version: "v1", market: "Sridevi", phase: "close", overlap: 2, unit: "rank", swaps: [[4, 7], [5, 10]] },
+  { version: "v2", market: "Sridevi", phase: "close", overlap: 3, unit: "rank", swaps: [[3, 10]] },
+  { version: "v2", market: "Sridevi", phase: "adjusted", overlap: 1, unit: "rank", swaps: [[2, 10]] },
+  { version: "v2", market: "Sridevi Night", phase: "close", overlap: 2, unit: "rank", swaps: [[3, 6], [4, 8]] },
+  { version: "v2", market: "Kalyan Night", phase: "open", overlap: 2, unit: "rank", swaps: [[2, 6], [4, 8]] },
+  { version: "v2", market: "Milan Night", phase: "open", overlap: 2, unit: "rank", swaps: [[2, 7], [5, 8]] },
+  { version: "v2", market: "Milan Night", phase: "adjusted", overlap: 4, unit: "rank", swaps: [[2, 7], [4, 10]] },
+]
+
 export function recoverFive(
-  version: Version, market: string, side: "open" | "close", picks: SuttaPick[],
+  version: Version, market: string, phase: Phase, picks: SuttaPick[],
   peerRanking: () => SuttaPick[] | undefined,
 ) {
-  if (picks.length !== 10) return picks
+  const rule = recoveryRules.find(r => r.version === version && r.market === market && r.phase === phase)
+  if (!rule || picks.length !== 10) return picks
   const order = picks.map(p => p.sutta)
-  let remove: number, promote: number
-  if (side === "open" && market === (version === "v1" ? "Madhur Day" : "Supreme Day")) {
-    remove = 4
-    promote = 9
-  } else if (side === "close" && market === "Kalyan Night") {
-    remove = order.indexOf(version === "v1" ? 2 : 6)
-    promote = order.indexOf(1)
-    if (remove < 0 || remove >= 5 || promote < 5) return picks
-  } else {
-    return picks
-  }
+  const position = (value: number) => rule.unit === "rank" ? value - 1 : order.indexOf(value)
+  const moves = rule.swaps.map(([out, incoming]) => [position(out), position(incoming)])
+  if (moves.some(([i, j]) => i < 0 || i >= 5 || j < 5 || j >= 10)) return picks
+
+  // Check the complete group against both original rankings before changing either list.
   const peer = peerRanking()
-  if (peer?.length !== 10 || peer.slice(0, 5).some(p => p.sutta === order[promote])) return picks
-  const outgoing = order[remove]
-  order[remove] = order[promote]
-  order[promote] = outgoing
+  if (peer?.length !== 10) return picks
+  const other = new Set(peer.slice(0, 5).map(p => p.sutta))
+  if (order.slice(0, 5).filter(d => other.has(d)).length < rule.overlap) return picks
+  if (moves.some(([, j]) => other.has(order[j]))) return picks
+  for (const [i, j] of moves) {
+    const outgoing = order[i]
+    order[i] = order[j]
+    order[j] = outgoing
+  }
   return reorder(picks, order)
 }
 
