@@ -5,7 +5,7 @@ import { analysisMarketDate } from "./market-history-freshness"
 
 declare const __webpack_hash__: string
 
-export type MegaRequest = { markets: string[]; histories: Record<string, PanelRecord[]>; asOf: number; single: boolean }
+export type MegaRequest = { markets: string[]; histories: Record<string, PanelRecord[]>; asOf: number }
 export type MegaEvent =
   | { kind: "progress"; market: string; done: number; total: number }
   | { kind: "report"; market: string; report: MegaReport }
@@ -14,14 +14,14 @@ export type MegaEvent =
 function send(event: MegaEvent) { self.postMessage(event) }
 
 // Keep one report per market. A refreshed timestamp alone doesn't change a forecast.
-async function reportSlot(market: string, histories: MegaRequest["histories"], now: Date, single: boolean) {
+async function reportSlot(market: string, histories: MegaRequest["histories"], now: Date) {
   try {
     if (!globalThis.caches || !globalThis.crypto?.subtle) return null
     const today = analysisMarketDate(market, now, histories[market])
     const inputs = [...new Set([...POOLED_ANALYSIS_MARKETS, market])].map(name =>
       [name, histories[name].filter(row => name === market || (row.openPanel && row.closePanel))
         .map(row => [getRecordISODate(row), row.openPanel, row.closePanel])])
-    const bytes = new TextEncoder().encode(JSON.stringify([__webpack_hash__, today, single, inputs]))
+    const bytes = new TextEncoder().encode(JSON.stringify([__webpack_hash__, today, inputs]))
     const hash = await crypto.subtle.digest("SHA-256", bytes)
     const fingerprint = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("")
     const cache = await caches.open("dbboss-mega-reports")
@@ -38,12 +38,11 @@ async function reportSlot(market: string, histories: MegaRequest["histories"], n
 self.onmessage = async ({ data }: MessageEvent<MegaRequest>) => {
   const { markets, histories, asOf } = data
   const now = new Date(asOf)
-  const digitCache = data.single ? new Map<string, number[] | null>() : null
   for (const market of markets) {
     try {
-      const slot = await reportSlot(market, histories, now, data.single)
+      const slot = await reportSlot(market, histories, now)
       const report = slot?.report ?? analyzeMegaMarket(market, histories, now, (done, total) =>
-        send({ kind: "progress", market, done, total }), digitCache)
+        send({ kind: "progress", market, done, total }))
       if (slot && !slot.report) {
         await slot.cache.put(slot.url, new Response(JSON.stringify(report), {
           headers: { "x-input": slot.fingerprint },
