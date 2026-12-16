@@ -404,10 +404,10 @@ export default function AnalysisSection() {
     return {
       open: v1TopFiveRanking("open", selectedMarket, openRanking, cachedRecords, allMarketsRecords, date, false),
       close: v1TopFiveRanking("close", selectedMarket, closeRanking, cachedRecords, allMarketsRecords, date,
-        !replayDate && knownOpenSutta !== null),
+        !replayDate && knownOpenSutta !== null, replayDate ? null : knownOpenPanel),
     }
   }, [analysisVersion, result, savedV1, selectedMarket, openRanking, closeRanking, cachedRecords, allMarketsRecords,
-    target, replayDate, knownOpenSutta])
+    target, replayDate, knownOpenSutta, knownOpenPanel])
   const fivePicks = copyCount === IMPROVED_SUTTA_COUNT ? v1Five : undefined
   const openSuttaRanking = fivePicks?.open ?? openRanking
   const closeSuttaRanking = fivePicks?.close ?? closeRanking
