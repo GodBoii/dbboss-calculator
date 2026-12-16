@@ -5,7 +5,6 @@ import { buildCombinedAnalysis } from "./combined-prediction"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { indiaNoon } from "./india-time"
 import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-freshness"
-import { bestAppearanceDigit, predictAdaptiveOpenDigit } from "./one-digit-open"
 import { analyzeMarket, buildContextFromResult, computeJodiAnalysis } from "./predictor"
 import { improveJodiClosePicks } from "./predictor/jodi-close-picks"
 import { calculateSutta, getPanelKind, isTriple } from "./predictor/panel-utils"
@@ -14,7 +13,7 @@ import { buildCloseSuttaRanking, buildJodis, buildOpenSuttaRanking, v1TopFiveRan
 import { suttaRanking } from "./sutta-model/top5"
 
 type Histories = Record<string, PanelRecord[]>
-type Metric = "Sutta" | "Panels" | "Come" | "Avoid" | "Type" | "SP" | "DP" | "Jodi" | "Shortlist" | "Single"
+type Metric = "Sutta" | "Panels" | "Come" | "Avoid" | "Type" | "SP" | "DP" | "Jodi" | "Shortlist"
 type Phase = "Open" | "Close" | "Jodi Close" | "Grid"
 type Forecast = { phase: Phase; metric: Metric; v1: string[] | null; v2: string[] }
 type Score = { v1: number; v2: number; total: number }
@@ -22,7 +21,7 @@ type Score = { v1: number; v2: number; total: number }
 export function scorePick(metric: Metric, picks: string[], panel: string): boolean | null {
   if (metric === "Jodi" || metric === "Panels" || metric === "Shortlist") return picks.includes(panel)
   if (metric === "Sutta") return picks.includes(String(calculateSutta(panel)))
-  if (metric === "Come" || metric === "Single") return picks.every(digit => panel.includes(digit))
+  if (metric === "Come") return picks.every(digit => panel.includes(digit))
   if (metric === "Avoid") return picks.every(digit => !panel.includes(digit))
   if (isTriple(panel)) return null
   const kind = getPanelKind(panel)
@@ -37,30 +36,11 @@ export function winner(score: Score) {
 const panels = (picks: { panel: string }[]) => picks.map(p => p.panel)
 const digits = (picks: { sutta: number }[]) => picks.map(p => String(p.sutta))
 
-// The single-digit model replays overlapping 60-day windows. Reuse only within
-// one immutable chart batch and the same set of input markets.
-type DigitCache = Map<string, number[] | null>
-
-function singleOpen(market: string, target: string, prior: Histories, probabilities: number[], cache: DigitCache) {
-  const pool = Object.keys(prior).join("|")
-  return predictAdaptiveOpenDigit(market, target, probabilities, prior, (name, date) => {
-    const key = [pool, name, date].join(":")
-    const saved = cache.get(key)
-    if (saved !== undefined) return saved
-    const earlier = historyBeforeDraw(prior, date)
-    const replay = buildCombinedAnalysis(name, earlier[name], earlier, indiaNoon(date), null, null,
-      { panelPolicy: "baseline", includeDigitProbabilities: true })
-    const values = replay.status === "ready" ? replay.open.appearanceProbabilities ?? null : null
-    cache.set(key, values)
-    return values
-  })
-}
-
-export function forecastDraw(market: string, prior: Histories, target: string, declared: string | null, cache: DigitCache | null = null) {
+export function forecastDraw(market: string, prior: Histories, target: string, declared: string | null) {
   const date = indiaNoon(target)
   const rows = prior[market]
   const v1 = analyzeMarket(market, rows, prior, date)
-  const options = { suttaCount: 5, includePanelTypeForecast: true, includeDigitProbabilities: cache !== null }
+  const options = { suttaCount: 5, includePanelTypeForecast: true }
   const v2 = buildCombinedAnalysis(market, rows, prior, date, null, null, options)
   if (v2.status !== "ready") throw new Error(v2.reason)
   const come = buildPresentDigitsPredictionFromPanels(market, rows, date)
@@ -80,13 +60,8 @@ export function forecastDraw(market: string, prior: Histories, target: string, d
     const type = v2[side].panelType
     const additional = v2.prediction.additionalPanelPicks?.[side]
     const dp = side === "open" ? v1.openDpPicks : v1.closeDpPicks
-    const probabilities = v2[side].appearanceProbabilities
     const shortlist = v2.prediction.panelShortlist40?.[side]
     if (shortlist) forecasts.push({ phase, metric: "Shortlist", v1: null, v2: shortlist })
-    if (cache && probabilities) {
-      const digit = side === "open" ? singleOpen(market, target, prior, probabilities, cache) : bestAppearanceDigit(probabilities)
-      forecasts.push({ phase, metric: "Single", v1: null, v2: [String(digit)] })
-    }
     forecasts.push(
       { phase, metric: "Sutta", v1: digits(first[side]), v2: digits(second[side]) },
       { phase, metric: "Panels", v1: panels(side === "open" ? v1.openPanelPicks : v1.closePanelPicks), v2: panels(v2[side].panelPicks) },
@@ -124,7 +99,7 @@ export function forecastDraw(market: string, prior: Histories, target: string, d
 }
 
 export function analyzeMegaMarket(market: string, histories: Histories, now: Date,
-  progress: (done: number, total: number) => void, cache: DigitCache | null = new Map()) {
+  progress: (done: number, total: number) => void) {
   const rows = histories[market]
   const today = analysisMarketDate(market, now, rows)
   const target = nextExpectedMarketDate(rows, today, !!completedDrawOn(rows, today))
@@ -138,11 +113,11 @@ export function analyzeMegaMarket(market: string, histories: Histories, now: Dat
   })
   const scores = new Map<string, Score>()
   progress(0, draws.length)
-  const live = forecastDraw(market, historyBeforeDraw(pool, target), target, declared, cache)
+  const live = forecastDraw(market, historyBeforeDraw(pool, target), target, declared)
   for (const [index, { date, row }] of draws.entries()) {
     const prior = historyBeforeDraw(pool, date)
     if (prior[market].length >= 180) {
-      for (const pick of forecastDraw(market, prior, date, declared ? row.openPanel : null, cache)) {
+      for (const pick of forecastDraw(market, prior, date, declared ? row.openPanel : null)) {
         const actual = pick.phase === "Grid" ? row.jodi : pick.phase === "Open" ? row.openPanel : row.closePanel
         const one = pick.v1 ? scorePick(pick.metric, pick.v1, actual) : false
         const two = scorePick(pick.metric, pick.v2, actual)
