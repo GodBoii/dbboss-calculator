@@ -9,6 +9,7 @@ import { buildOpenTop6Model } from "./open"
 import { applyRankProbabilities } from "./shared"
 import type { SuttaPick } from "./types"
 import { buildV2CloseRanking, buildV2OpenRanking } from "./v2-recency"
+import { marketCloseFive, marketOpenFive } from "./market-top5"
 
 export type CopySuttaPick = SuttaPick
 
@@ -1055,7 +1056,7 @@ function canonicalizeSuttaRanking(primary: CopySuttaPick[], remainder: CopySutta
  */
 export const SUTTA_MODEL_ENGINE: "v2-recency" | "legacy" = "v2-recency"
 
-/** One count-independent Open model ranking. UI counters only slice this list. */
+/** Base Open ranking shared by all counts, before the five-pick adjustment. */
 export function buildOpenSuttaRanking(
   picks: PanelPick[],
   droughts: Record<string, number>,
@@ -1078,9 +1079,10 @@ export function buildOpenSuttaSet(
   picks: PanelPick[], droughts: Record<string, number>, records: PanelRecord[], count: number,
   marketName = "", targetDate = new Date(), allMarketsRecords: Record<string, PanelRecord[]> = {},
 ) {
-  return buildOpenSuttaRanking(
+  const ranking = buildOpenSuttaRanking(
     picks, droughts, records, marketName, targetDate, allMarketsRecords,
-  ).slice(0, clampCopyCount(count))
+  )
+  return (count === 5 ? marketOpenFive("v1", marketName, ranking) : ranking).slice(0, clampCopyCount(count))
 }
 
 /** One count-independent Close (or known-open adjusted Close) model ranking. */
@@ -1106,9 +1108,12 @@ export function buildCloseSuttaSet(
   marketName = "", currentOpenSutta: number | null = null,
   allMarketsRecords: Record<string, PanelRecord[]> = {}, targetDate = new Date(),
 ) {
-  return buildCloseSuttaRanking(
+  const ranking = buildCloseSuttaRanking(
     picks, droughts, records, marketName, currentOpenSutta, allMarketsRecords, targetDate,
-  ).slice(0, clampCopyCount(count))
+  )
+  return (count === 5
+    ? marketCloseFive("v1", marketName, ranking, records, indiaISODate(targetDate), currentOpenSutta !== null)
+    : ranking).slice(0, clampCopyCount(count))
 }
 
 export function buildJodis(openSuttas: CopySuttaPick[], closeSuttas: CopySuttaPick[]): string[] {
