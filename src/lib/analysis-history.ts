@@ -88,12 +88,12 @@ async function fetchMarketHistory(market: string, signal: AbortSignal, date: str
 }
 
 /** Reuse current device history and refresh the due markets in the fitted pool. */
-export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSignal, selectedMarket?: string, asOf = new Date()) {
+export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSignal, selectedMarket?: string, asOf = new Date(), scope: "single" | "all" = "single") {
   signal.throwIfAborted()
   if (selectedMarket && !Object.hasOwn(MARKET_URLS, selectedMarket)) throw new Error("Unknown analysis market.")
-  const markets = [...POOLED_ANALYSIS_MARKETS]
-  if (selectedMarket && !markets.includes(selectedMarket)) markets.push(selectedMarket)
   const readableMarkets = [...DAY_MARKETS, ...NIGHT_MARKETS]
+  const markets = scope === "all" ? readableMarkets : [...POOLED_ANALYSIS_MARKETS]
+  if (selectedMarket && !markets.includes(selectedMarket)) markets.push(selectedMarket)
   const [cached, board] = await Promise.all([getMarketHistorySnapshots(readableMarkets), readResultBoard(asOf, signal)])
   signal.throwIfAborted()
   const date = indiaISODate(asOf)
@@ -106,7 +106,9 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
     return forceRefresh || status.kind === "refresh" || (status.kind === "waiting" && status.shouldRetry)
       || boardReportsChange(board, market, snapshot) || additionalMarketHistoryIssue(snapshot, market, asOf) !== null
   })
+  const unavailable: Record<string, string> = {}
   const result = (snapshots: Record<string, MarketHistorySnapshot>, notice: string) => ({
+    unavailable,
     selectedDeclaration: selectedMarket ? board.get(selectedMarket) : undefined,
     histories: Object.fromEntries(markets.map(market => [market, snapshots[market].records])),
     availability: describeMarketResults(board, snapshots, asOf),
@@ -149,16 +151,18 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
   const snapshots = { ...cached, ...saved }
   const pending = historyNotice(markets, snapshots, new Date())
   const failed = markets.filter(market => failures[market])
-  const blocked = failed.find(market => {
+  for (const market of failed) {
     const snapshot = snapshots[market]
-    return forceRefresh || !isMarketHistoryFresh(snapshot.records, market, asOf, snapshot.verifiedAt ?? undefined)
-      || additionalMarketHistoryIssue(snapshot, market, asOf) !== null
-  })
+    if (forceRefresh || !isMarketHistoryFresh(snapshot.records, market, asOf, snapshot.verifiedAt ?? undefined)
+      || additionalMarketHistoryIssue(snapshot, market, asOf) !== null) unavailable[market] = failures[market]
+  }
+  const blocked = failed.find(market => unavailable[market] && (scope === "single" || POOLED_ANALYSIS_MARKETS.includes(market)))
   if (blocked) {
     const lastChecked = formatCheckedTime(snapshots[blocked].verifiedAt)
     throw new HistorySyncError(`${failures[blocked]} Last checked ${lastChecked}. ${pending}`.trim(),
       describeMarketResults(board, snapshots, asOf))
   }
-  const warning = failed.length ? `Using saved history for ${failed.join(", ")}. Source verification was unavailable.` : ""
+  const fallback = failed.filter(market => !unavailable[market])
+  const warning = fallback.length ? `Using saved history for ${fallback.join(", ")}. Source verification was unavailable.` : ""
   return result(snapshots, [warning, pending].filter(Boolean).join(" "))
 }
