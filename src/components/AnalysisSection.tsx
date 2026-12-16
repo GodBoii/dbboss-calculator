@@ -39,6 +39,7 @@ import { improveJodiClosePicks } from "@/lib/predictor/jodi-close-picks"
 import { useAnalysisMetrics } from "@/hooks/useAnalysisMetrics"
 import { SUTTA_MODEL_VERSION } from "@/lib/app-version"
 import { IMPROVED_SUTTA_COUNT, suttaRanking } from "@/lib/sutta-model/top5"
+import { marketCloseFive, marketOpenFive } from "@/lib/sutta-model/market-top5"
 import { useCombinedAnalysis } from "@/hooks/useCombinedAnalysis"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
 import { AnalysisVersionSelector } from "./analysis/AnalysisVersionSelector"
@@ -369,7 +370,7 @@ export default function AnalysisSection() {
   const isNight = session === "night"
   const isBusy = loadingState === "fetching" || loadingSavedPicks || (combinedState.pending && !combined)
   const usesSharedDefaults = !POOLED_ANALYSIS_MARKETS.includes(selectedMarket)
-  const openSuttaRanking = useMemo(
+  const openRanking = useMemo(
     () => savedV1?.openSuttas ?? (analysisVersion === "v2" ? combined ? suttaRanking(combined.open, copyCount) : [] : result
       ? buildOpenSuttaRanking(
           result.openPicks,
@@ -382,7 +383,7 @@ export default function AnalysisSection() {
       : []),
     [savedV1, analysisVersion, combined, copyCount, result, cachedRecords, selectedMarket, allMarketsRecords],
   )
-  const closeSuttaRanking = useMemo(
+  const closeRanking = useMemo(
     () => savedV1?.closeSuttas ?? (analysisVersion === "v2" ? combined ? suttaRanking(combined.close, copyCount) : [] : result
       ? buildCloseSuttaRanking(
           !replayDate && jodiResult ? jodiResult.adjustedClosePicks : result.closePicks,
@@ -396,6 +397,17 @@ export default function AnalysisSection() {
       : []),
     [savedV1, analysisVersion, combined, copyCount, result, replayDate, jodiResult, cachedRecords, selectedMarket, knownOpenSutta, allMarketsRecords],
   )
+  const v1Five = useMemo(() => {
+    if (analysisVersion !== "v1" || !result) return undefined
+    if (savedV1) return savedV1.topFive
+    return {
+      open: marketOpenFive("v1", selectedMarket, openRanking),
+      close: marketCloseFive("v1", selectedMarket, closeRanking, cachedRecords, target, Boolean(knownOpenPanel)),
+    }
+  }, [analysisVersion, result, savedV1, selectedMarket, openRanking, closeRanking, cachedRecords, target, knownOpenPanel])
+  const fivePicks = copyCount === IMPROVED_SUTTA_COUNT ? v1Five : undefined
+  const openSuttaRanking = fivePicks?.open ?? openRanking
+  const closeSuttaRanking = fivePicks?.close ?? closeRanking
   const openCopySuttas = useMemo(() => openSuttaRanking.slice(0, copyCount), [openSuttaRanking, copyCount])
   const closeCopySuttas = useMemo(() => closeSuttaRanking.slice(0, copyCount), [closeSuttaRanking, copyCount])
   const generatedJodis = useMemo(
@@ -428,11 +440,11 @@ export default function AnalysisSection() {
     if (analysisVersion === "v2" && combined?.knownOpenSutta === null) {
       void saveDailyPicks(result.market, date, analysisInput.analysisDateISO, { version: "v2", analysis: combined, digits: digitPicks })
     } else if (analysisVersion === "v1") {
-      void saveDailyPicks(result.market, date, analysisInput.analysisDateISO, { version: "v1", prediction: result, openSuttas: openSuttaRanking,
-        closeSuttas: closeSuttaRanking, present: presentDigitsPrediction, absent: absentDigitsPrediction })
+      void saveDailyPicks(result.market, date, analysisInput.analysisDateISO, { version: "v1", prediction: result, openSuttas: openRanking,
+        closeSuttas: closeRanking, topFive: v1Five, present: presentDigitsPrediction, absent: absentDigitsPrediction })
     }
   }, [analysisInput, replayDate, result, openSuttaInput, loadingState, analysisVersion, combinedState.pending,
-    combined, digitPicks, openSuttaRanking, closeSuttaRanking, presentDigitsPrediction, absentDigitsPrediction])
+    combined, digitPicks, openRanking, closeRanking, v1Five, presentDigitsPrediction, absentDigitsPrediction])
   const displayedDigitMode = analysisVersion === "v1" && digitPanelMode === "single" ? "present" : digitPanelMode
   const suttaModelLabel = analysisVersion === "v2"
     ? (copyCount === IMPROVED_SUTTA_COUNT && combined?.open.topFiveSuttas ? "V2 Top 5 blend" : "V2 combined")
@@ -575,7 +587,7 @@ export default function AnalysisSection() {
         </div>
 
         <details className="analysis-disclosure analysis-settings">
-          <summary>Analysis model <span>{analysisVersion === "v2" ? "V2 · Default" : "V1 · Less accurate"}</span></summary>
+          <summary>Analysis model <span>{analysisVersion === "v2" ? "V2 · Default" : "V1 · Recency"}</span></summary>
           <AnalysisVersionSelector version={analysisVersion} onChange={(version) => { setCopyingKey(null); setAnalysisVersion(version) }} disabled={isBusy} />
         </details>
       </div>
