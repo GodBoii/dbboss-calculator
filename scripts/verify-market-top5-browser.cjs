@@ -26,7 +26,7 @@ async function check(browser, width, market = 'time-bazar') {
     })
     await page.goto(process.env.TEST_URL || 'http://127.0.0.1:3128')
     await page.locator('#tab-analysis').click()
-    await page.getByRole('button', { name: market === 'kalyan-night' ? 'Night' : 'Day', exact: true }).click()
+    await page.getByRole('button', { name: market.endsWith('-night') ? 'Night' : 'Day', exact: true }).click()
     await page.locator('#market-' + market).click()
     await page.locator('#btn-analyze').click()
     const toggle = page.getByRole('group', { name: 'Sutta ranking' })
@@ -43,10 +43,32 @@ async function check(browser, width, market = 'time-bazar') {
     }
     await page.getByText('Model details', { exact: true }).click()
     if (market !== 'time-bazar') {
-      if (market === 'supreme-day') {
+      if (market === 'sridevi') {
+        await checkPicks('Close', '49762', '85.7% (6/7)')
+        await page.locator('.analysis-settings summary').click()
+        await page.locator('#analysis-v1').click()
+        await checkPicks('Close', '58963', '71.4% (5/7)')
+        await page.locator('.analysis-open-result summary').click()
+        await page.getByPlaceholder('e.g. 368').fill('290')
+        await checkPicks('Adjusted Close', '58963', '57.1% (4/7)')
+        await page.locator('#analysis-v2').click()
+        await page.getByText('After Open 290', { exact: true }).waitFor()
+        await checkPicks('Adjusted Close', '74369', '57.1% (4/7)')
+      } else if (market === 'milan-night') {
+        await checkPicks('Open', '78234', '83.3% (5/6)')
+        await page.locator('.analysis-open-result summary').click()
+        await page.getByPlaceholder('e.g. 368').fill('459')
+        await page.getByText('After Open 459', { exact: true }).waitFor()
+        await checkPicks('Adjusted Close', '65432', '100.0% (6/6)')
+      } else if (market === 'sridevi-night') {
+        await checkPicks('Close', '58316', '85.7% (6/7)')
+      } else if (market === 'supreme-day') {
         await checkPicks('Open', '20176', '100.0% (7/7)')
       } else {
-        if (market === 'kalyan-night') await checkPicks('Close', '09417', '100.0% (5/5)')
+        if (market === 'kalyan-night') {
+          await checkPicks('Open', '64108', '80.0% (4/5)')
+          await checkPicks('Close', '09417', '100.0% (5/5)')
+        }
         await page.locator('.analysis-settings summary').click()
         await page.locator('#analysis-v1').click()
         if (market === 'madhur-day') {
@@ -55,10 +77,10 @@ async function check(browser, width, market = 'time-bazar') {
           await checkPicks('Close', '53041', '100.0% (5/5)')
           await page.locator('.analysis-open-result summary').click()
           await page.getByPlaceholder('e.g. 368').fill('799')
-          await checkPicks('Adjusted Close', '53042', '80.0% (4/5)')
+          await checkPicks('Adjusted Close', '53041', '100.0% (5/5)')
           await page.locator('#analysis-v2').click()
           await page.getByText('After Open 799', { exact: true }).waitFor()
-          await checkPicks('Adjusted Close', '09475', '80.0% (4/5)')
+          await checkPicks('Adjusted Close', '09471', '100.0% (5/5)')
         }
       }
       assert.deepEqual(errors, [])
@@ -88,7 +110,9 @@ async function main() {
   const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome' })
   try {
     for (const width of [390, 1366]) await check(browser, width)
-    for (const market of ['madhur-day', 'supreme-day', 'kalyan-night']) await check(browser, 390, market)
+    for (const market of ['madhur-day', 'supreme-day', 'kalyan-night', 'sridevi', 'milan-night', 'sridevi-night']) {
+      await check(browser, 390, market)
+    }
   } finally {
     await browser.close()
   }
