@@ -26,6 +26,7 @@ import { analysisMarketDate, nextExpectedMarketDate } from "./market-history-fre
 import { COMBINED_PANEL_SHORTLIST_COUNT } from "./prediction-contract"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { buildImprovedSuttas, IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
+import { marketCloseFive, marketOpenFive } from "./sutta-model/market-top5"
 import { buildPanelTypeForecaster, combinedDpMass, type PanelTypeForecast } from "./combined-panel-type"
 
 export type AnalysisVersion = "v1" | "v2"
@@ -373,6 +374,13 @@ export function buildCombinedAnalysis(
   const close40 = useMarketFit && (declaredSutta === null || declaredPanel)
     ? marketClose40({ market, target, prior: priorMarkets, picks: close, mass: closeMass, declared: declaredPanel, baseline: baselineClose })
     : baselineClose
+  // The panel model above was calibrated on the original house order.
+  if (options.suttaCount === IMPROVED_SUTTA_COUNT && open.topFiveSuttas && close.topFiveSuttas) {
+    open.topFiveSuttas = marketOpenFive("v2", market, open.topFiveSuttas)
+    if (declaredSutta === null || declaredPanel) {
+      close.topFiveSuttas = marketCloseFive("v2", market, close.topFiveSuttas, prior, target, declaredPanel !== null)
+    }
+  }
   const prediction: PredictionResult = { ...base, openPanelPicks: open.panelPicks, closePanelPicks: close.panelPicks,
     ...(shortlist ? {
       spPanelPicks: { open: open.spPicks, close: close.spPicks },
