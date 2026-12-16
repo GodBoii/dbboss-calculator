@@ -1078,18 +1078,19 @@ export function buildOpenSuttaRanking(
 
 export function v1TopFiveRanking(
   side: "open" | "close", market: string, ranking: SuttaPick[], records: PanelRecord[],
-  histories: Record<string, PanelRecord[]>, date: Date, knownOpen: boolean,
+  histories: Record<string, PanelRecord[]>, date: Date, knownOpen: boolean, openPanel: string | null = null,
 ) {
   const target = indiaISODate(date)
   const picks = side === "open" ? marketOpenFive("v1", market, ranking)
     : marketCloseFive("v1", market, ranking, records, target, knownOpen)
-  if (side === "close" && knownOpen) return picks
-  return recoverFive("v1", market, side, picks, () => {
+  if (side === "close" && knownOpen && !openPanel) return picks
+  const adjusted = side === "close" && knownOpen
+  return recoverFive("v1", market, adjusted ? "adjusted" : side, picks, () => {
     const prior = records.filter(row => {
       const iso = getRecordISODate(row)
       return iso && iso < target
     })
-    const peer = buildCombinedAnalysis(market, prior, histories, date, null, null, {
+    const peer = buildCombinedAnalysis(market, prior, histories, date, null, adjusted ? openPanel : null, {
       suttaCount: 5, beforeTopFiveSwap: true,
     })
     return peer.status === "ready" ? peer[side].topFiveSuttas : undefined
@@ -1130,12 +1131,13 @@ export function buildCloseSuttaSet(
   picks: PanelPick[], droughts: Record<string, number>, records: PanelRecord[], count: number,
   marketName = "", currentOpenSutta: number | null = null,
   allMarketsRecords: Record<string, PanelRecord[]> = {}, targetDate = new Date(),
+  openPanel: string | null = null,
 ) {
   const ranking = buildCloseSuttaRanking(
     picks, droughts, records, marketName, currentOpenSutta, allMarketsRecords, targetDate,
   )
   return (count === 5
-    ? v1TopFiveRanking("close", marketName, ranking, records, allMarketsRecords, targetDate, currentOpenSutta !== null)
+    ? v1TopFiveRanking("close", marketName, ranking, records, allMarketsRecords, targetDate, currentOpenSutta !== null, openPanel)
     : ranking).slice(0, clampCopyCount(count))
 }
 
