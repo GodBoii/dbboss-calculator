@@ -34,7 +34,8 @@ assert.equal(report.target, target)
 assert.equal(report.start, start)
 assert.equal(report.declared, "127")
 assert.deepEqual(progress, [[0, 2], [1, 2], [2, 2]])
-const sizes = { Sutta: 5, Panels: 10, SP: 30, DP: 20, Type: 1, Come: 2, Avoid: 2, Jodi: 25, Shortlist: 40, Single: 1 }
+const sizes = { Sutta: 5, Panels: 10, SP: 30, DP: 20, Type: 1, Come: 2, Avoid: 2, Jodi: 25, Shortlist: 40 }
+assert.deepEqual(new Set(report.results.map(row => row.metric)), new Set(Object.keys(sizes)))
 for (const result of report.results) {
   if (result.score.total === 0) {
     assert.deepEqual(result.picks, [])
