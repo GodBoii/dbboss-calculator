@@ -9,7 +9,7 @@ import styles from "./MegaAnalysis.module.css"
 const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
 type PickRow = MegaReport["results"][number]
 const labels = { Sutta: "Top 5 Sutta", Panels: "Top 10 panels", Come: "2 to come", Avoid: "2 to avoid",
-  SP: "SP 30", DP: "DP 20", Type: "Panel type", Jodi: "Jodi 25", Shortlist: "Top 40 panels", Single: "1 to come" }
+  SP: "SP 30", DP: "DP 20", Type: "Panel type", Jodi: "Jodi 25", Shortlist: "Top 40 panels" }
 type State = "idle" | "syncing" | "running" | "cancelled" | "finished" | "error"
 
 function conflicts({ results }: MegaReport) {
@@ -104,7 +104,6 @@ const MarketReport = memo(function MarketReport({ report }: { report: MegaReport
         {pair("DP")}
         <div className={styles.row + " " + styles.wide}>{results.filter(row => row.phase === "Grid")
           .map(row => <Picks market={market} key={row.metric} row={row} />)}</div>
-        {results.some(row => row.metric === "Single") && pair("Single")}
         {pair("Shortlist")}
       </details>
     </article>
@@ -116,7 +115,6 @@ export function MegaAnalysis() {
   const [events, setEvents] = useState<Record<string, MegaEvent>>({})
   const [notice, setNotice] = useState("")
   const [query, setQuery] = useState("")
-  const [single, setSingle] = useState(true)
   const current = useRef<AbortController | null>(null)
   useEffect(() => () => current.current?.abort(), [])
 
@@ -160,7 +158,7 @@ export function MegaAnalysis() {
           }
         }
         worker.postMessage({ markets: ready.filter((_, index) => index % count === i),
-          histories: snapshot.histories, asOf: now.getTime(), single } satisfies MegaRequest)
+          histories: snapshot.histories, asOf: now.getTime() } satisfies MegaRequest)
       }
     } catch (error) {
       fail(error instanceof Error ? error.message : "Could not start Mega Analysis.")
@@ -185,13 +183,9 @@ export function MegaAnalysis() {
           <summary>How the scores work</summary>
           <p>Each draw uses earlier charts only. The window covers the 28 calendar days before the target draw in India. Jodi Close adds the published Open panel. Ties use V2.</p>
           <p>Both digits must appear for Come, and neither may appear for Avoid. Independent winners can overlap. SP and DP count only matching panel types. The Jodi grid is scored separately.</p>
-          <p>V2-only lists show their own score. Single digits use prior dates only, so they can differ from live picks using other markets’ same-day results.</p>
+          <p>V2-only lists show their own score.</p>
           <p>Scores show hits over eligible draws. Past results do not guarantee future hits.</p>
         </details>
-        <label className={styles.option}>
-          <input type="checkbox" checked={single} disabled={busy} onChange={e => setSingle(e.target.checked)} />
-          Include V2 single digits (slower)
-        </label>
         {busy ? <button className="refresh-btn" onClick={() => { current.current?.abort(); setState("cancelled") }}>Cancel analysis</button>
           : <button className="analyze-btn" onClick={() => void run()}>{state === "idle" ? "Analyze all markets" : "Run again"}</button>}
         {state === "running" && <progress aria-label="Markets checked" max={markets.length} value={finished} />}
