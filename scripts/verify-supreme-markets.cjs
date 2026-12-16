@@ -56,7 +56,9 @@ async function main() {
   const zero = buildCombinedAnalysis("Supreme Day",prior,all,target,0,"000")
   assert.equal(zero.status,"ready")
   assert.equal(zero.knownOpenSutta,0)
-  assert.deepEqual(zero.open,v2.open)
+  // Compare the same production count. Close routing can request optional Top 5 fields.
+  const topFive = panel => buildCombinedAnalysis("Supreme Day",prior,all,target,null,panel,{suttaCount:5})
+  assert.deepEqual(topFive("000").open,topFive(null).open)
   for (const side of ["open","close"]) {
     assert.equal(new Set(v2[side].panelPicks.map(p=>p.panel)).size,10)
     assert.equal(v2[side].spPicks.length,30)
@@ -132,6 +134,15 @@ async function main() {
     }
     const run = (market,force=false) => loadAnalysisHistory(force,new AbortController().signal,market)
     const reset = async () => {await new Promise(setImmediate);instant=initial;requested=[];writes=[];failMarket=null;cache={};stale=false}
+    const mega = () => loadAnalysisHistory(false,new AbortController().signal,undefined,new Date(),"all")
+    const batch = await mega()
+    assert.deepEqual(Object.keys(batch.histories).sort(),Object.keys(MARKET_URLS).sort())
+    assert.equal(new Set(requested).size,14)
+    assert.equal(requested.length,14)
+    await reset()
+    failMarket = night
+    assert.deepEqual(Object.keys((await mega()).unavailable),[night])
+    await reset()
     const original = await run("Kalyan")
     assert.deepEqual(Object.keys(original.histories).sort(),[...expectedPool].sort())
     assert.deepEqual([...requested].sort(),[...expectedPool].sort())
