@@ -43,6 +43,7 @@ import { v1TopFiveRanking } from "@/lib/sutta-model/production"
 import { useCombinedAnalysis } from "@/hooks/useCombinedAnalysis"
 import type { AnalysisVersion } from "@/lib/combined-prediction"
 import { AnalysisVersionSelector } from "./analysis/AnalysisVersionSelector"
+import { MegaAnalysis } from "./analysis/MegaAnalysis"
 
 type LoadingState = "idle" | "fetching" | "done" | "error"
 
@@ -147,6 +148,20 @@ type DigitPanelMode = "present" | "absent" | "single"
 const drawDateLabel = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })
 
 export default function AnalysisSection() {
+  const [mega, setMega] = useState(false)
+  return (
+    <section className="analysis-section">
+      <div className="analysis-version-buttons analysis-version-control" role="group" aria-label="Analysis mode">
+        <button aria-pressed={!mega} onClick={() => setMega(false)}><strong>Single market</strong></button>
+        <button aria-pressed={mega} onClick={() => setMega(true)}><strong>Mega Analysis</strong></button>
+      </div>
+      <div hidden={mega}><SingleMarketAnalysis /></div>
+      {mega && <MegaAnalysis />}
+    </section>
+  )
+}
+
+function SingleMarketAnalysis() {
   const verifiedDpCalls = getVerifiedDpCalls()
   // Auto-detect session: night if hour >= 18 (6pm IST)
   const defaultSession: Session = (() => {
@@ -479,7 +494,7 @@ export default function AnalysisSection() {
   )
 
   return (
-    <section className="analysis-section">
+    <>
       <div className="glass-panel analysis-market-panel">
         <div className="analysis-market-heading">
           <h2 className="section-title">{marketPickerExpanded ? "Market" : selectedMarket}</h2>
@@ -1078,7 +1093,7 @@ export default function AnalysisSection() {
         </>
       )}
 
-    </section>
+    </>
   )
 }
 
