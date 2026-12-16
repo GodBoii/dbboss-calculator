@@ -22,6 +22,33 @@ function reorder(picks: SuttaPick[], order: number[]) {
   return picks.map((pick, i) => ({ ...pick, sutta: order[i] }))
 }
 
+// Both models must exclude the incoming digit before either swap is applied.
+// Keep the original score and rating at each position, including ranks 6–10.
+export function recoverFive(
+  version: Version, market: string, side: "open" | "close", picks: SuttaPick[],
+  peerRanking: () => SuttaPick[] | undefined,
+) {
+  if (picks.length !== 10) return picks
+  const order = picks.map(p => p.sutta)
+  let remove: number, promote: number
+  if (side === "open" && market === (version === "v1" ? "Madhur Day" : "Supreme Day")) {
+    remove = 4
+    promote = 9
+  } else if (side === "close" && market === "Kalyan Night") {
+    remove = order.indexOf(version === "v1" ? 2 : 6)
+    promote = order.indexOf(1)
+    if (remove < 0 || remove >= 5 || promote < 5) return picks
+  } else {
+    return picks
+  }
+  const peer = peerRanking()
+  if (peer?.length !== 10 || peer.slice(0, 5).some(p => p.sutta === order[promote])) return picks
+  const outgoing = order[remove]
+  order[remove] = order[promote]
+  order[promote] = outgoing
+  return reorder(picks, order)
+}
+
 export function marketOpenFive(version: Version, market: string, picks: SuttaPick[]) {
   if (picks.length !== 10 || !routes[version].open.has(market)) return picks
   const positions = version === "v1" ? [0, 3, 4, 7, 8, 1, 2, 5, 6, 9] : [0, 1, 7, 3, 4, 5, 6, 2, 8, 9]
