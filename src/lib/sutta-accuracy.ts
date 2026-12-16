@@ -145,6 +145,7 @@ export function buildSuttaAccuracyReport(
           record.openSutta,
           eventAwareSuttaMarkets,
           targetDate,
+          record.openPanel,
         )
 
         totals.adjustedClose++
