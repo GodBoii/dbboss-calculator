@@ -144,20 +144,40 @@ export function MegaAnalysis() {
         if (!signal.aborted) setEvents(prev => ({ ...prev, [event.market]: event }))
       }
       for (const [market, message] of Object.entries(snapshot.unavailable)) update({ kind: "failed", market, message })
-      const count = navigator.hardwareConcurrency >= 4 ? 2 : 1
+      if (!remaining) {
+        setState("finished")
+        return
+      }
+      // Each worker holds its own chart copy. Leave room for the UI and other tabs.
+      const memory = "deviceMemory" in navigator && typeof navigator.deviceMemory === "number"
+        ? navigator.deviceMemory : undefined
+      const limit = memory === undefined ? 2 : memory <= 2 ? 1 : memory <= 4 ? 2 : 4
+      const count = Math.min(remaining, limit, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
+      let next = 0
       for (let i = 0; i < count; i++) {
-        const worker = new Worker(new URL("../../lib/mega-analysis.worker.ts", import.meta.url))
+        let worker: Worker
+        try {
+          worker = new Worker(new URL("../../lib/mega-analysis.worker.ts", import.meta.url))
+        } catch (error) {
+          if (i === 0) throw error
+          break // Existing workers can drain the queue.
+        }
         signal.addEventListener("abort", () => worker.terminate(), { once: true })
         worker.onerror = () => fail("The analysis worker stopped. Reload the app and try again.")
         worker.onmessage = ({ data }: MessageEvent<MegaEvent>) => {
           if (signal.aborted) return
           update(data)
-          if (data.kind !== "progress" && --remaining === 0) {
+          if (data.kind === "progress") return
+          if (--remaining === 0) {
             setState("finished")
             controller.abort()
+          } else if (next < ready.length) {
+            worker.postMessage(ready[next++])
+          } else {
+            worker.terminate()
           }
         }
-        worker.postMessage({ markets: ready.filter((_, index) => index % count === i),
+        worker.postMessage({ markets: [ready[next++]],
           histories: snapshot.histories, asOf: now.getTime() } satisfies MegaRequest)
       }
     } catch (error) {
