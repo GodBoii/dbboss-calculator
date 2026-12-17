@@ -80,36 +80,41 @@ function wilson(successes: number, total: number): [number, number] {
   return [Math.max(0, center - margin), Math.min(1, center + margin)]
 }
 
-function forecastPair(masks: number[], end: number) {
-  const start = Math.max(0, end - PRESENT_DIGITS_LOOKBACK)
-  const counts = PAIRS.map((pair) =>
-    masks.slice(start, end).reduce(
-      (hits, mask) => hits + Number(pairHit(pair, mask)),
-      0,
-    ),
-  )
+function forecastPair(counts: number[]) {
   const selectedIndex = counts.reduce(
     (best, count, index) => count > counts[best] ? index : best,
     0,
   )
   return {
     pair: PAIRS[selectedIndex],
-    probability: (counts[selectedIndex] + 0.05 * 20) / (end - start + 20),
+    probability: (counts[selectedIndex] + 0.05 * 20) / (PRESENT_DIGITS_LOOKBACK + 20),
   }
 }
 
 function buildSide(rows: SeriesRow[], side: Side): PresentDigitSidePrediction {
   const masks = rows.map((row) => maskFor(panelFor(row, side)))
   const targetIndex = rows.length
-  const forecast = forecastPair(masks, targetIndex)
   const reliabilityStart = Math.max(
     PRESENT_DIGITS_MIN_HISTORY,
     targetIndex - PRESENT_DIGITS_RELIABILITY_WINDOW,
   )
+  // Score each draw before sliding it into the next 180-draw window.
+  const counts = PAIRS.map(() => 0)
+  function update(mask: number, delta: number) {
+    for (let i = 0; i < PAIRS.length; i++) {
+      if (pairHit(PAIRS[i], mask)) counts[i] += delta
+    }
+  }
+  for (let i = reliabilityStart - PRESENT_DIGITS_LOOKBACK; i < reliabilityStart; i++) {
+    update(masks[i], 1)
+  }
   let hits = 0
   for (let index = reliabilityStart; index < targetIndex; index += 1) {
-    hits += Number(pairHit(forecastPair(masks, index).pair, masks[index]))
+    hits += Number(pairHit(forecastPair(counts).pair, masks[index]))
+    update(masks[index - PRESENT_DIGITS_LOOKBACK], -1)
+    update(masks[index], 1)
   }
+  const forecast = forecastPair(counts)
   const sample = targetIndex - reliabilityStart
   const reliability = sample ? hits / sample : 0
   const digitWindow = masks.slice(
