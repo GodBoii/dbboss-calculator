@@ -6,7 +6,7 @@ import { bestAppearanceDigit, predictAdaptiveOpenDigit } from "./one-digit-open"
 import { predictPanelOpenDigit } from "./one-digit-open-panel"
 import { toIstIsoDate } from "./sutta-model/v2-recency"
 import { IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
-import { APP_VERSION } from "./app-version"
+import { reportSlot } from "./analysis-report-cache"
 
 export interface CombinedRequest {
   market: string
@@ -29,28 +29,6 @@ export type CombinedResponse = { kind: "live"; analysis: CombinedAnalysis; repla
   | { kind: "error"; message: string }
 
 type Metrics = Extract<CombinedResponse, { kind: "metrics" }>
-declare const __webpack_hash__: string
-
-// One slot per visible report. New history replaces the previous entry.
-async function reportSlot(request: CombinedRequest, mode: "panel" | "sutta") {
-  try {
-    if (!globalThis.caches || !globalThis.crypto?.subtle) return null
-    const url = new URL("/_local/v2-report", self.location.origin)
-    url.search = new URLSearchParams({ market: request.market, count: String(request.copyCount), mode }).toString()
-    const bytes = new TextEncoder().encode(JSON.stringify([
-      APP_VERSION, typeof __webpack_hash__ === "string" ? __webpack_hash__ : self.location.href,
-      request.records, request.allMarkets,
-    ]))
-    const hash = await crypto.subtle.digest("SHA-256", bytes)
-    const fingerprint = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("")
-    const cache = await caches.open("dbboss-v2-reports")
-    const saved = await cache.match(url)
-    const report: Metrics | null = saved?.headers.get("x-input-sha256") === fingerprint ? await saved.json() : null
-    return { cache, url, fingerprint, report }
-  } catch {
-    return null // Private browsing or an evicted cache must still support replay.
-  }
-}
 
 function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
   const date = new Date(request.analysisDateISO)
@@ -105,7 +83,7 @@ self.onmessage = async (event: MessageEvent<CombinedRequest>) => {
     const adjustedOpenInput = request.metricsOnly ?? publishLive(request)
     if (request.forecastOnly || !adjustedOpenInput) return
     const slot = await reportSlot(request, adjustedOpenInput)
-    if (slot?.report?.kind === "metrics") {
+    if (slot?.report) {
       self.postMessage(slot.report)
       return
     }
@@ -129,11 +107,7 @@ self.onmessage = async (event: MessageEvent<CombinedRequest>) => {
       request.market, request.records, request.allMarkets, request.copyCount, knownCache, adjustedOpenInput,
     )
     const report: Metrics = { kind: "metrics", backtest, accuracy }
-    if (slot) {
-      await slot.cache.put(slot.url, new Response(JSON.stringify(report), {
-        headers: { "Content-Type": "application/json", "x-input-sha256": slot.fingerprint },
-      })).catch(() => {})
-    }
+    await slot?.save(report)
     self.postMessage(report)
   } catch (error) {
     self.postMessage({ kind: "error", message: error instanceof Error ? error.message : "V2 analysis could not finish." } satisfies CombinedResponse)
