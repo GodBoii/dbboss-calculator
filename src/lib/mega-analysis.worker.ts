@@ -35,8 +35,13 @@ async function reportSlot(market: string, histories: MegaRequest["histories"], n
   }
 }
 
-self.onmessage = async ({ data }: MessageEvent<MegaRequest>) => {
-  const { markets, histories, asOf } = data
+// Each worker owns one run. Subsequent jobs only send the next market name.
+let snapshot: MegaRequest | undefined
+self.onmessage = async ({ data }: MessageEvent<MegaRequest | string>) => {
+  if (typeof data !== "string") snapshot = data
+  if (!snapshot) throw new Error("Missing Mega Analysis history.")
+  const { histories, asOf } = snapshot
+  const markets = typeof data === "string" ? [data] : data.markets
   const now = new Date(asOf)
   for (const market of markets) {
     try {
