@@ -192,10 +192,16 @@ function emptyMatrix(rows: number, columns: number) {
   return Array.from({ length: rows }, () => Array(columns).fill(0) as number[])
 }
 
-function cumulative(matrix: number[][]) {
+function cumulative(matrix: number[][], selected?: number[]) {
   const columns = matrix[0]?.length ?? 0
-  const prefix = emptyMatrix(matrix.length + 1, columns)
+  const prefix: number[][] = [Array(columns).fill(0)]
   for (let row = 0; row < matrix.length; row += 1) {
+    // Prefix rows are read-only once built. Unchanged groups share their previous counts.
+    if (selected && !selected[row]) {
+      prefix.push(prefix[row])
+      continue
+    }
+    prefix.push(new Array<number>(columns))
     for (let column = 0; column < columns; column += 1) {
       prefix[row + 1][column] = prefix[row][column] + matrix[row][column]
     }
@@ -232,29 +238,30 @@ function smoothedVector(
 
 function normalizeWeights(losses: Record<string, number>) {
   const best = Math.min(...Object.values(losses))
-  const raw = Object.fromEntries(
-    Object.entries(losses).map(([name, loss]) => [
-      name,
-      Math.exp(-WEIGHT_ETA * (loss - best)),
-    ]),
-  )
-  const total = Object.values(raw).reduce((sum, value) => sum + value, 0)
-  return Object.fromEntries(
-    Object.entries(raw).map(([name, value]) => [name, value / total]),
-  )
+  const weights: Record<string, number> = {}
+  let total = 0
+  const names = Object.keys(losses)
+  for (const name of names) {
+    weights[name] = Math.exp(-WEIGHT_ETA * (losses[name] - best))
+    total += weights[name]
+  }
+  for (const name of names) weights[name] /= total
+  return weights
 }
 
 function weightedVectors(
   predictions: Record<string, number[]>,
   weights: Record<string, number>,
 ) {
-  const length = Object.values(predictions)[0].length
-  return Array.from({ length }, (_, index) =>
-    Object.entries(predictions).reduce(
-      (sum, [name, values]) => sum + weights[name] * values[index],
-      0,
-    ),
-  )
+  const names = Object.keys(predictions)
+  const sums = new Array<number>(predictions[names[0]].length).fill(0)
+  // Keep the original expert order for every component, including exact ties.
+  for (const name of names) {
+    const values = predictions[name]
+    const weight = weights[name]
+    for (let i = 0; i < sums.length; i++) sums[i] += weight * values[i]
+  }
+  return sums
 }
 
 function digitBrier(probabilities: number[], mask: number) {
@@ -392,6 +399,7 @@ function buildRouteCandidateProbability(
   masks: number[],
   digitMatrix: number[][],
   digitPrefix: number[][],
+  jodis: string[],
 ) {
   const longStart = Math.max(0, index - ABSENT_DIGITS_HISTORY_LIMIT)
   const long = smoothedVector(
@@ -431,15 +439,15 @@ function buildRouteCandidateProbability(
       return anchorDigits(long, source)
     }
     case "lag_jodi_transition_1": {
-      const sourceJodi = rowJodi(rows[index - 1])
+      const sourceJodi = jodis[index - 1]
       const selected = []
       for (let candidate = Math.max(1, longStart); candidate < index; candidate += 1) {
-        if (rowJodi(rows[candidate - 1]) === sourceJodi) selected.push(candidate)
+        if (jodis[candidate - 1] === sourceJodi) selected.push(candidate)
       }
       return appearanceFromIndices(digitMatrix, selected, long, 45)
     }
     case "position_markov": {
-      const previous = panelDigits(panelFor(rows[index - 1], side))
+      const previous = panelFor(rows[index - 1], side)
       const combined = Array(10).fill(0) as number[]
       for (let position = 0; position < 3; position += 1) {
         const selected = []
@@ -448,9 +456,7 @@ function buildRouteCandidateProbability(
           candidate < index;
           candidate += 1
         ) {
-          const candidatePrevious = panelDigits(
-            panelFor(rows[candidate - 1], side),
-          )
+          const candidatePrevious = panelFor(rows[candidate - 1], side)
           if (candidatePrevious[position] === previous[position]) {
             selected.push(candidate)
           }
@@ -515,20 +521,8 @@ function buildSidePrediction(
   for (let dayCode = 0; dayCode < 7; dayCode += 1) {
     const selected = dayCodes.map((value) => Number(value === dayCode))
     weekdayCountPrefix.push(cumulativeVector(selected))
-    weekdayDigitPrefix.push(
-      cumulative(
-        digitMatrix.map((values, index) =>
-          values.map((value) => value * selected[index]),
-        ),
-      ),
-    )
-    weekdayPairPrefix.push(
-      cumulative(
-        pairMatrix.map((values, index) =>
-          values.map((value) => value * selected[index]),
-        ),
-      ),
-    )
+    weekdayDigitPrefix.push(cumulative(digitMatrix, selected))
+    weekdayPairPrefix.push(cumulative(pairMatrix, selected))
   }
 
   const previousKind = Array(rows.length).fill(0) as number[]
@@ -541,13 +535,7 @@ function buildSidePrediction(
   for (let kind = 0; kind < 3; kind += 1) {
     const selected = previousKind.map((value) => Number(value === kind))
     kindCountPrefix.push(cumulativeVector(selected))
-    kindDigitPrefix.push(
-      cumulative(
-        digitMatrix.map((values, index) =>
-          values.map((value) => value * selected[index]),
-        ),
-      ),
-    )
+    kindDigitPrefix.push(cumulative(digitMatrix, selected))
   }
 
   const previousPairAbsent = emptyMatrix(rows.length, PAIRS.length)
@@ -581,6 +569,7 @@ function buildSidePrediction(
   const routeHistorical: RouteHistoricalForecast[] = []
   const routeSpec =
     mode === "v3" ? MARKET_SIDE_ROUTE_MODELS[market]?.[side] : undefined
+  const jodis = routeSpec?.name === "lag_jodi_transition_1" ? rows.map(rowJodi) : []
   let targetForecast: SeriesForecast | null = null
 
   for (let index = ABSENT_DIGITS_MIN_HISTORY; index <= targetIndex; index += 1) {
@@ -744,6 +733,7 @@ function buildSidePrediction(
           masks,
           digitMatrix,
           digitPrefix,
+          jodis,
         )
       : digitProbability
     const adjustedRouteProbability = digitProbability.map(
@@ -885,6 +875,10 @@ function normalizeRows(
   return [...deduplicated.values()]
 }
 
+// V1, V2 and declared-open replays often request the same forecast in succession.
+// Keep just one snapshot per worker and compare all normalized inputs by value.
+let lastForecast: { key: string; value: AbsentDigitsPrediction } | undefined
+
 function buildAbsentDigitsPredictionInternal(
   market: string,
   records: readonly AbsentDigitRecord[],
@@ -908,8 +902,10 @@ function buildAbsentDigitsPredictionInternal(
       closePanel: "",
     },
   ]
+  const key = JSON.stringify([market, mode, rows])
+  if (lastForecast?.key === key) return structuredClone(lastForecast.value)
   const isV3 = mode === "v3"
-  return {
+  const value: AbsentDigitsPrediction = {
     modelId: isV3 ? ABSENT_DIGITS_MODEL_ID : ABSENT_DIGITS_V2_MODEL_ID,
     calibrationId: isV3
       ? ABSENT_DIGITS_CALIBRATION_ID
@@ -922,6 +918,10 @@ function buildAbsentDigitsPredictionInternal(
     open: buildSidePrediction(rows, "open", market, mode),
     close: buildSidePrediction(rows, "close", market, mode),
   }
+  if (typeof structuredClone === "function") {
+    lastForecast = { key, value: structuredClone(value) }
+  }
+  return value
 }
 
 export function buildAbsentDigitsPrediction(
