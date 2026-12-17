@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- The project TypeScript loader installs CommonJS hooks before importing production modules. */
 /* Replay completed dates or produce pre-Open lists for a pending market. */
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
@@ -62,11 +63,20 @@ function forecast(charts, market, iso, panel = null) {
 }
 
 if (require.main === module) {
-  const [input, start, end, ...markets] = process.argv.slice(2)
+  const [input, start, mode, ...markets] = process.argv.slice(2)
+  const pending = mode === '--pending'
+  const end = pending ? start : mode
+  if (pending) assert(markets.length > 0, 'Specify pending markets')
+  assert.equal(new Set(markets).size, markets.length)
   for (const iso of [start, end]) assert.equal(new Date(iso).toISOString().slice(0, 10), iso)
   assert(start <= end)
   const charts = loadCharts(input)
   for (const market of markets.length ? markets : Object.keys(charts)) {
+    if (pending) {
+      assert(charts[market].at(-1).iso < start, 'Already completed: ' + market)
+      for (const result of forecast(charts, market, start)) console.log(JSON.stringify(result))
+      continue
+    }
     for (const row of charts[market]) {
       if (row.iso < start || row.iso > end) continue
       for (const result of [...forecast(charts, market, row.iso), ...forecast(charts, market, row.iso, row.openPanel)]) {
