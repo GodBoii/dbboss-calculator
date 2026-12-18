@@ -40,9 +40,10 @@ export async function deliverResultEvent(id: number, market: Market, phase: Resu
 /** Retries run even when no market is currently active. No schema migration needed. */
 export async function retryPendingResultEvents(markets: Market[]) {
   const supabase = getSupabaseAdmin();
-  const pending = await supabase.from("result_events").select("id,result_id,phase,payload")
+  const pending = await supabase.from("result_events").select("id,phase,payload,market_results!inner(market_id)")
     .is("push_completed_at",null).gte("confirmed_at",new Date(Date.now()-24*60*60*1000).toISOString())
-    .order("confirmed_at").limit(6);
+    .order("confirmed_at").limit(6)
+    .returns<{ id: number; phase: string; payload: unknown; market_results: { market_id: string } }[]>();
   if (pending.error) throw pending.error;
   const attempts = await Promise.allSettled((pending.data ?? []).map(async event => {
     if (event.phase !== "open" && event.phase !== "close") return;
@@ -50,9 +51,7 @@ export async function retryPendingResultEvents(markets: Market[]) {
     if (!payload || typeof payload !== "object" || !("rawValue" in payload) || typeof payload.rawValue !== "string") return;
     const parsed = normalizeSourceValue(payload.rawValue);
     if (!parsed || parsed.phase !== event.phase) return;
-    const result = await supabase.from("market_results").select("market_id").eq("id",event.result_id).maybeSingle();
-    if (result.error) throw result.error;
-    const market = markets.find(market => market.id === result.data?.market_id);
+    const market = markets.find(market => market.id === event.market_results.market_id);
     if (market) await deliverResultEvent(event.id,market,event.phase,parsed);
   }));
   for (const attempt of attempts) if (attempt.status === "rejected") console.error("[result-push] Pending delivery could not finish",attempt.reason);
