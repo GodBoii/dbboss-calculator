@@ -128,7 +128,9 @@ function normalizeIndependentRow(row: IndependentChartRow, market: string): {
 
 export async function fetchIndependentChartRows(
   market: string,
-  { throughDate = indiaISODate(), fromDate = shiftISODate(throughDate, -(VALIDATION_WINDOW_DAYS - 1)) } = {},
+  { throughDate = indiaISODate(), fromDate = shiftISODate(throughDate, -(VALIDATION_WINDOW_DAYS - 1)), signal }: {
+    throughDate?: string; fromDate?: string; signal?: AbortSignal
+  } = {},
 ): Promise<IndependentChartRow[] | null> {
   const slug = INDEPENDENT_MARKET_SLUGS[market]
   if (!slug) return null
@@ -143,10 +145,12 @@ export async function fetchIndependentChartRows(
   const response = await fetch(`${INDEPENDENT_CHART_API}?${query}`, {
     cache: 'no-store',
     headers: {
-      'User-Agent': 'Mozilla/5.0 Chrome/120 Safari/537.36',
+      ...(typeof window === 'undefined' ? { 'User-Agent': 'Mozilla/5.0 Chrome/120 Safari/537.36' } : {}),
       'x-host': INDEPENDENT_HOST,
     },
-    signal: AbortSignal.timeout(7000),
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(7000)]) : AbortSignal.timeout(7000),
   })
   if (!response.ok) throw new Error(`Independent chart returned ${response.status}`)
 
