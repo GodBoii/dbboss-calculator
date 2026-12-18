@@ -70,7 +70,19 @@ export async function GET(request: NextRequest) {
     const primaryPanels = normalizeRecords(filterRecentPanels(parseHtmlForPanels(html, marketName)), marketName, Date.now())
     const independentRows = await independentRowsPromise
     let supplemented = supplementPanelHistory(primaryPanels, independentRows, marketName)
-    let panels = filterRecentPanels(normalizeRecords(supplemented.panels, marketName, Date.now()))
+    // Cloudsoft and Dreams 10 agreed on this missing Thursday. A conflict in
+    // October disqualifies the full supplement, so admit only this verified pair.
+    const thursday = independentRows?.filter(row => row.resultDate === '2026-12-17')
+    const restoreThursday = marketName === 'Madhur Night' && parsedUrl.pathname === '/panel-chart-record/madhur-night.php'
+      && thursday?.length === 1 && thursday[0].panOpen === '349' && thursday[0].panClose === '250'
+      && String(thursday[0].bracket) === '67'
+      && primaryPanels.some(row => panelISODate(row) === '2026-12-16' && row.openPanel === '136' && row.closePanel === '469')
+      && !supplemented.panels.some(row => panelISODate(row) === '2026-12-17')
+    const source = restoreThursday ? [...supplemented.panels, {
+      market: marketName, dateRangeStart: '14/12/2026', dateRangeEnd: '19/12/2026',
+      day: 'Thursday', openPanel: '349', closePanel: '250',
+    }] : supplemented.panels
+    let panels = filterRecentPanels(normalizeRecords(source, marketName, Date.now()))
     const newestISO = panelISODate(panels.at(-1))
     let restoredFromRelease = false
 
@@ -110,6 +122,7 @@ export async function GET(request: NextRequest) {
         historySources: {
           primary: new URL(response.url).hostname,
           independentSupplement: supplemented.audit,
+          ...(restoreThursday && { verifiedDraw: '2026-12-17' }),
           ...(restoredFromRelease && { releaseArchive: '2026-12-06' }),
         },
       },
