@@ -10,6 +10,7 @@ import { applyRankProbabilities } from "./shared"
 import type { SuttaPick } from "./types"
 import { buildV2CloseRanking, buildV2OpenRanking } from "./v2-recency"
 import { marketCloseFive, marketOpenFive, recoverFive } from "./market-top5"
+import { expertTopFive } from "./expert-top5"
 import { buildCombinedAnalysis } from "../combined-prediction"
 
 export type CopySuttaPick = SuttaPick
@@ -1085,7 +1086,8 @@ export function v1TopFiveRanking(
     : marketCloseFive("v1", market, ranking, records, target, knownOpen)
   if (side === "close" && knownOpen && !openPanel) return picks
   const adjusted = side === "close" && knownOpen
-  return recoverFive("v1", market, adjusted ? "adjusted" : side, picks, () => {
+  const phase = adjusted ? "adjusted" : side
+  const recovered = recoverFive("v1", market, phase, picks, () => {
     const prior = records.filter(row => {
       const iso = getRecordISODate(row)
       return iso && iso < target
@@ -1095,6 +1097,7 @@ export function v1TopFiveRanking(
     })
     return peer.status === "ready" ? peer[side].topFiveSuttas : undefined
   })
+  return expertTopFive("v1", phase, market, target, recovered, { ...histories, [market]: records }, openPanel)
 }
 
 export function buildOpenSuttaSet(
