@@ -1,3 +1,5 @@
+import { assembleChart } from "./assemble-chart"
+import { fetchIndependentChartRows } from "./panel-history-supplement"
 import {
   filterRecordsByRecentHistory, getMarketHistorySnapshots, getRecordISODate, normalizeRecords, saveHistorySnapshots,
   type MarketHistorySnapshot, type VerifiedHistorySnapshot,
@@ -60,20 +62,34 @@ function historyNotice(markets: string[], snapshots: Record<string, MarketHistor
   return notices.join(" ")
 }
 
-async function fetchMarketHistory(market: string, signal: AbortSignal, date: string): Promise<VerifiedHistorySnapshot> {
-  // The unique URL also bypasses fallback entries held by older service workers.
-  const query = new URLSearchParams({ url: MARKET_URLS[market], market, fresh: String(Date.now()) })
+async function fetchMarketHistory(market: string, signal: AbortSignal, date: string, fresh: boolean): Promise<VerifiedHistorySnapshot> {
+  const url = MARKET_URLS[market]
+  const query = new URLSearchParams({ url, market, format: "source" })
+  if (fresh) query.set("fresh", String(Date.now()))
+  const independent = fetchIndependentChartRows(market, { signal }).catch(() => null)
   const response = await fetch(`/api/scrape?${query}`, { signal, cache: "no-store" })
   if (!response.ok) throw new Error(`Could not refresh ${market}. Saved history was kept. Try again.`)
-  const body: unknown = await response.json()
-  if (!body || typeof body !== "object" || !("panels" in body) || !("scrapedAt" in body) || typeof body.scrapedAt !== "string") {
-    throw new Error(`Invalid ${market} history response.`)
+
+  let panels: unknown
+  let verifiedAt: number
+  const scrapedAt = response.headers.get("X-Scraped-At")
+  if (scrapedAt) {
+    const chart = await assembleChart(await response.text(), market, new URL(url).pathname, independent, signal)
+    panels = chart.panels
+    verifiedAt = Date.parse(scrapedAt)
+  } else {
+    // A deployment rollback can still return the original assembled response.
+    const body: unknown = await response.json()
+    if (!body || typeof body !== "object" || !("panels" in body) || !("scrapedAt" in body) || typeof body.scrapedAt !== "string") {
+      throw new Error(`Invalid ${market} history response.`)
+    }
+    panels = body.panels
+    verifiedAt = Date.parse(body.scrapedAt)
   }
-  const verifiedAt = Date.parse(body.scrapedAt)
   if (!Number.isFinite(verifiedAt) || Math.abs(Date.now() - verifiedAt) > 5 * 60_000) {
     throw new Error(`${market} returned an old history snapshot. Try again.`)
   }
-  const records = filterRecordsByRecentHistory(normalizeRecords(body.panels, market, verifiedAt)
+  const records = filterRecordsByRecentHistory(normalizeRecords(panels, market, verifiedAt)
     .filter(row => (getRecordISODate(row) ?? "") <= date))
   if (records.length < 50) throw new Error(`${market} returned too little history. Saved history was kept.`)
   const oldest = getRecordISODate(records[0])
@@ -131,7 +147,7 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
       const market = due[next++]
       try {
         batch.throwIfAborted()
-        refreshed[market] = await fetchMarketHistory(market, batch, date)
+        refreshed[market] = await fetchMarketHistory(market, batch, date, forceRefresh || boardReportsChange(board, market, cached[market]))
       } catch (error) {
         failures[market] = batch.reason === deadline ? deadline.message : toMessage(error)
       }
