@@ -1,5 +1,4 @@
 import { analyzeMegaMarket, type MegaReport } from "./mega-analysis"
-import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { analysisMarketDate } from "./market-history-freshness"
 
@@ -18,7 +17,7 @@ async function reportSlot(market: string, histories: MegaRequest["histories"], n
   try {
     if (!globalThis.caches || !globalThis.crypto?.subtle) return null
     const today = analysisMarketDate(market, now, histories[market])
-    const inputs = [...new Set([...POOLED_ANALYSIS_MARKETS, market])].map(name =>
+    const inputs = Object.keys(histories).sort().map(name =>
       [name, histories[name].filter(row => name === market || (row.openPanel && row.closePanel))
         .map(row => [getRecordISODate(row), row.openPanel, row.closePanel])])
     const bytes = new TextEncoder().encode(JSON.stringify([__webpack_hash__, today, inputs]))
