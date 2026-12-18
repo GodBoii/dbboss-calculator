@@ -19,21 +19,37 @@ function authorized(request: NextRequest) {
   return Boolean(secret && request.headers.get("authorization") === `Bearer ${secret}`);
 }
 
+type Candidate = {
+  market_id: string;
+  phase: ResultPhase;
+  result_date: string;
+  source_hash: string;
+  consecutive_observations: number;
+  first_seen_at: string;
+};
+
+type SavedResult = Pick<MarketResult, "id" | "market_id" | "result_date" | "status"> & {
+  source_hash: string;
+  result_events: { phase: string; source_hash: string }[];
+};
+
 async function confirmCandidate(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  previousCandidate: Candidate | undefined,
+  existing: SavedResult | undefined,
   market: Market,
   phase: ResultPhase,
   parsed: ParsedSourceResult,
   resultDate: string,
 ) {
-  const supabase = getSupabaseAdmin();
   const hash = sourceHash(market.id, resultDate, parsed.rawValue);
-  const now = new Date().toISOString();
-  const candidateQuery = await supabase.from("monitor_candidates").select("source_hash,consecutive_observations,first_seen_at")
-    .eq("market_id", market.id).eq("result_date", resultDate).eq("phase", phase).maybeSingle();
-  if (candidateQuery.error) throw candidateQuery.error;
+  const unchanged = previousCandidate?.source_hash === hash;
+  // Pending pushes have their own retry queue. A missing event must still
+  // be repaired, and a different candidate must reset the observation streak.
+  if (unchanged && previousCandidate.consecutive_observations >= 2 && existing?.source_hash === hash
+    && existing.result_events.some(event => event.phase === phase && event.source_hash === hash)) return false;
 
-  const previousCandidate = candidateQuery.data;
-  const unchanged = previousCandidate !== null && previousCandidate.source_hash === hash;
+  const now = new Date().toISOString();
   const count = unchanged ? Math.min(previousCandidate.consecutive_observations + 1, 10) : 1;
   const firstSeen = unchanged ? previousCandidate.first_seen_at : now;
   const candidate = await supabase.from("monitor_candidates").upsert({
@@ -49,13 +65,9 @@ async function confirmCandidate(
   if (candidate.error) throw candidate.error;
   if (count < 2) return false;
 
-  const existingQuery = await supabase.from("market_results").select("*")
-    .eq("market_id",market.id).eq("result_date",resultDate).maybeSingle();
-  if(existingQuery.error) throw existingQuery.error;
-  const existing = existingQuery.data;
   if(phase === "open" && existing && existing.status !== "open") return false;
-  let result: MarketResult;
-  if(existing && existing.source_hash === hash) result = existing as MarketResult;
+  let result: Pick<MarketResult, "id">;
+  if(existing && existing.source_hash === hash) result = existing;
   else {
     const corrected = Boolean(existing && existing.status !== "open");
     const values = {status:phase === "open" ? "open" : corrected ? "corrected" : "closed",
@@ -65,10 +77,10 @@ async function confirmCandidate(
       ? supabase.from("market_results").update(values).eq("id",existing.id).eq("source_hash",existing.source_hash)
       : supabase.from("market_results").upsert({...values,market_id:market.id,result_date:resultDate,source_url:SOURCE_URL,first_detected_at:firstSeen},
           {onConflict:"market_id,result_date",ignoreDuplicates:true});
-    const saved = await write.select("*").maybeSingle();
+    const saved = await write.select("id").maybeSingle();
     if(saved.error) throw saved.error;
     if(!saved.data) return false;
-    result = saved.data as MarketResult;
+    result = saved.data;
   }
   // Re-create an event after a crash between saving the result and its event.
   const event = await supabase.from("result_events").upsert({result_id:result.id,phase,source_hash:hash,payload:parsed,detected_at:firstSeen,confirmed_at:now},
@@ -92,7 +104,7 @@ async function runMonitor(request: NextRequest) {
     const marketsQuery = await supabase.from("markets").select("*").eq("is_active", true).order("sort_order");
     if (marketsQuery.error) throw marketsQuery.error;
     const markets = (marketsQuery.data ?? []) as Market[];
-    await retryPendingResultEvents(markets);
+
     const asOf = new Date();
     const active = markets
       .map((market) => ({ market, phase: activePhase(market, asOf) }))
@@ -106,18 +118,31 @@ async function runMonitor(request: NextRequest) {
     runId = run.data.id;
 
     if (!active.length) {
+      await retryPendingResultEvents(markets);
       await supabase.from("monitor_runs").update({ status: "success", completed_at: new Date().toISOString() }).eq("id", runId);
       return NextResponse.json({ ok: true, activeMarkets: 0, confirmedEvents: 0 });
     }
 
-    const response = await fetch(SOURCE_URL, {
-      cache: "no-store",
-      headers: {
-        Accept: "text/html,application/xhtml+xml",
-        "User-Agent": "LakshmiBossResultMonitor/1.0 (+result verification)",
-      },
-      signal: AbortSignal.timeout(15_000),
-    });
+    const dates = [...new Set(active.map(({ market, phase }) => resultDateForMarket(market, phase, asOf)))];
+    const [candidates, results, response] = await Promise.all([
+      supabase.from("monitor_candidates")
+        .select("market_id,result_date,phase,source_hash,consecutive_observations,first_seen_at")
+        .in("result_date", dates).returns<Candidate[]>(),
+      supabase.from("market_results")
+        .select("id,market_id,result_date,status,source_hash,result_events(phase,source_hash)")
+        .in("result_date", dates).returns<SavedResult[]>(),
+      fetch(SOURCE_URL, {
+        cache: "no-store",
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          "User-Agent": "LakshmiBossResultMonitor/1.0 (+result verification)",
+        },
+        signal: AbortSignal.timeout(15_000),
+      }),
+      retryPendingResultEvents(markets),
+    ]);
+    if (candidates.error) throw candidates.error;
+    if (results.error) throw results.error;
     if (!response.ok) throw new Error(`Result source returned HTTP ${response.status}`);
     const html = await response.text();
     if (html.length > 3_000_000) throw new Error("Result source response exceeded the safe size limit");
@@ -133,7 +158,9 @@ async function runMonitor(request: NextRequest) {
         const resultDate = resultDateForMarket(market, phase, asOf);
         if (DATED_BOARD_MARKETS.has(market.id) &&
           (!board || !boardConfirmsLiveResult(board, market.display_name, resultDate, result))) return false;
-        return confirmCandidate(market, phase, result, resultDate);
+        const candidate = candidates.data.find(row => row.market_id === market.id && row.result_date === resultDate && row.phase === phase);
+        const existing = results.data.find(row => row.market_id === market.id && row.result_date === resultDate);
+        return confirmCandidate(supabase, candidate, existing, market, phase, result, resultDate);
       }),
     );
     const confirmedEvents = confirmations.filter(Boolean).length;
