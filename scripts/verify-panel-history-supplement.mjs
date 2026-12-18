@@ -157,6 +157,26 @@ async function scrape(primaryStart, archive, recent = recentHistory) {
     const response = await GET(request)
     const body = await response.json()
     assert.equal(response.status, 200, JSON.stringify(body.error))
+    const starts = requestedStarts.splice(0)
+    const source = new URL(request.nextUrl)
+    source.searchParams.set('format', 'source')
+    const raw = await GET({ nextUrl: source })
+    assert.equal(raw.status, 200)
+    assert.equal(raw.headers.get('content-type'), 'text/plain; charset=utf-8')
+    assert.equal(raw.headers.get('x-content-type-options'), 'nosniff')
+    assert.equal(raw.headers.get('vercel-cdn-cache-control'), 'public, max-age=30')
+    assert.ok(Number.isFinite(Date.parse(raw.headers.get('x-scraped-at'))))
+    source.searchParams.set('fresh', '1')
+    assert.equal((await GET({ nextUrl: source })).headers.get('vercel-cdn-cache-control'), 'no-store')
+    assert.deepEqual(requestedStarts, [], 'The proxy must never fetch independent history in source mode')
+    const { assembleChart } = require('../src/lib/assemble-chart.ts')
+    const { fetchIndependentChartRows } = require('../src/lib/panel-history-supplement.ts')
+    const client = await assembleChart(await raw.text(), 'Kalyan Night', new URL(primaryUrl).pathname,
+      fetchIndependentChartRows('Kalyan Night'))
+    const draws = rows => rows.map(row => [getRecordISODate(row), row.openPanel, row.closePanel])
+    assert.deepEqual(draws(client.panels), draws(body.panels))
+    assert.deepEqual(client.audit.independentSupplement, body.historySources.independentSupplement)
+    assert.deepEqual(requestedStarts, starts)
     return { history: body.panels.map(getRecordISODate), audit: body.historySources.independentSupplement, requestedStarts }
   } finally {
     globalThis.fetch = originalFetch
