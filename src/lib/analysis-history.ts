@@ -91,10 +91,10 @@ async function fetchMarketHistory(market: string, signal: AbortSignal, date: str
 export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSignal, selectedMarket?: string, asOf = new Date(), scope: "single" | "all" = "single") {
   signal.throwIfAborted()
   if (selectedMarket && !Object.hasOwn(MARKET_URLS, selectedMarket)) throw new Error("Unknown analysis market.")
-  const readableMarkets = [...DAY_MARKETS, ...NIGHT_MARKETS]
-  const markets = scope === "all" ? readableMarkets : [...POOLED_ANALYSIS_MARKETS]
-  if (selectedMarket && !markets.includes(selectedMarket)) markets.push(selectedMarket)
-  const [cached, board] = await Promise.all([getMarketHistorySnapshots(readableMarkets), readResultBoard(asOf, signal)])
+  // Top 5 uses both Supreme charts when available. Only the selected market
+  // and the original fitted pool are required for a single-market run.
+  const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
+  const [cached, board] = await Promise.all([getMarketHistorySnapshots(markets), readResultBoard(asOf, signal)])
   signal.throwIfAborted()
   const date = indiaISODate(asOf)
   for (const snapshot of Object.values(cached)) {
@@ -110,7 +110,7 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
   const result = (snapshots: Record<string, MarketHistorySnapshot>, notice: string) => ({
     unavailable,
     selectedDeclaration: selectedMarket ? board.get(selectedMarket) : undefined,
-    histories: Object.fromEntries(markets.map(market => [market, snapshots[market].records])),
+    histories: Object.fromEntries(markets.map(market => [market, unavailable[market] ? [] : snapshots[market].records])),
     availability: describeMarketResults(board, snapshots, asOf),
     notice,
   })
@@ -156,7 +156,8 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
     if (forceRefresh || !isMarketHistoryFresh(snapshot.records, market, asOf, snapshot.verifiedAt ?? undefined)
       || additionalMarketHistoryIssue(snapshot, market, asOf) !== null) unavailable[market] = failures[market]
   }
-  const blocked = failed.find(market => unavailable[market] && (scope === "single" || POOLED_ANALYSIS_MARKETS.includes(market)))
+  const blocked = failed.find(market => unavailable[market] &&
+    ((scope === "single" && market === selectedMarket) || POOLED_ANALYSIS_MARKETS.includes(market)))
   if (blocked) {
     const lastChecked = formatCheckedTime(snapshots[blocked].verifiedAt)
     throw new HistorySyncError(`${failures[blocked]} Last checked ${lastChecked}. ${pending}`.trim(),
@@ -164,5 +165,7 @@ export async function loadAnalysisHistory(forceRefresh: boolean, signal: AbortSi
   }
   const fallback = failed.filter(market => !unavailable[market])
   const warning = fallback.length ? `Using saved history for ${fallback.join(", ")}. Source verification was unavailable.` : ""
-  return result(snapshots, [warning, pending].filter(Boolean).join(" "))
+  const omitted = Object.keys(unavailable)
+  const partial = omitted.length ? `Top 5 excludes unavailable charts for ${omitted.join(", ")}.` : ""
+  return result(snapshots, [warning, partial, pending].filter(Boolean).join(" "))
 }
