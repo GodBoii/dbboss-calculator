@@ -26,6 +26,7 @@ import { COMBINED_PANEL_SHORTLIST_COUNT } from "./prediction-contract"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { buildImprovedSuttas, IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
 import { marketCloseFive, marketOpenFive, recoverFive } from "./sutta-model/market-top5"
+import { expertTopFive } from "./sutta-model/expert-top5"
 import { buildPanelTypeForecaster, combinedDpMass, type PanelTypeForecast } from "./combined-panel-type"
 
 export type AnalysisVersion = "v1" | "v2"
@@ -387,9 +388,12 @@ export function buildCombinedAnalysis(
     if (!options.beforeTopFiveSwap) {
       open.topFiveSuttas = recoverFive("v2", market, "open", open.topFiveSuttas,
         () => marketOpenFive("v1", market, nativeOpenRanking))
+      open.topFiveSuttas = expertTopFive("v2", "open", market, target, open.topFiveSuttas, priorMarkets)
       if (declaredSutta === null || declaredPanel) {
         close.topFiveSuttas = recoverFive("v2", market, declaredPanel ? "adjusted" : "close", close.topFiveSuttas,
           () => marketCloseFive("v1", market, nativeCloseRanking, prior, target, declaredPanel !== null))
+        close.topFiveSuttas = expertTopFive("v2", declaredPanel ? "adjusted" : "close", market, target,
+          close.topFiveSuttas, priorMarkets, declaredPanel)
       }
     }
   }
