@@ -146,9 +146,8 @@ def predict(frame, timing, rank, groups=GROUPS):
     return output
 
 
-def secondary(frame, timing, rank):
-    """Exploratory shape and shrinkage tests, outside the initial factorial search."""
-    target = frame.target.to_numpy()
+def panel_shape(frame):
+    """Candidate structure and digit relationships to the declared Open."""
     gap = np.minimum(abs(R - S), 10 - abs(R - S))
     static = np.column_stack(
         [
@@ -168,9 +167,15 @@ def secondary(frame, timing, rank):
         + [((s[:, None] - a) % 5) == 0 for a in (R, S, T)],
         axis=2,
     )
-    extra = np.concatenate(
+    return np.concatenate(
         [np.broadcast_to(static, (len(frame), *static.shape)), relative], axis=2
     ).astype(np.float32)
+
+
+def secondary(frame, timing, rank):
+    """Exploratory shape and shrinkage tests, outside the initial factorial search."""
+    target = frame.target.to_numpy()
+    extra = panel_shape(frame)
     f = combine(timing, "PEHT", 1)
     simple = np.column_stack(
         [pd.get_dummies(frame[["market", "weekday"]].astype(str)), frame.open_dp]
