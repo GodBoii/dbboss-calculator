@@ -2,16 +2,18 @@ import type { Market, ResultPhase } from "./types";
 
 export const RESULT_TIMEZONE = "Asia/Kolkata" as const;
 
+const indiaClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: RESULT_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 function partsAt(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: RESULT_TIMEZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
+  const parts = indiaClock.formatToParts(date);
   return Object.fromEntries(parts.map(({ type, value }) => [type, value]));
 }
 
