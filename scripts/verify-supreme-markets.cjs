@@ -126,10 +126,20 @@ async function main() {
     global.fetch = async (url, options) => {
       options.signal.throwIfAborted()
       if (url === "https://sattamatkaapi.live/api/results/board") return Response.json({data:[]})
-      const name = new URL(url,"https://test.invalid").searchParams.get("market")
+      if (url.startsWith("https://api.cloudsoft.one/")) return Response.json({results:[]})
+      const params = new URL(url,"https://test.invalid").searchParams
+      assert.equal(params.get("format"),"source")
+      const name = params.get("market")
       requested.push(name)
       if (name === failMarket || failMarket === "all") return new Response("Source unavailable",{status:502})
       const panels = stale && name === "Supreme Day" ? ready[name].filter(row => db.getRecordISODate(row) <= "2026-10-30") : ready[name]
+      if (name === night) {
+        const rows = panels.map(row => {
+          const offset = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].indexOf(row.day)
+          return week(row.dateRangeStart, [...Array(offset).fill(blank), `${row.openPanel}-${row.jodi}-${row.closePanel}`])
+        })
+        return new Response(rows.join(""), { headers: { "X-Scraped-At": new Date().toISOString() } })
+      }
       return Response.json({panels,scrapedAt:new Date().toISOString()})
     }
     const run = (market,force=false) => loadAnalysisHistory(force,new AbortController().signal,market)
@@ -143,19 +153,20 @@ async function main() {
     failMarket = night
     assert.deepEqual(Object.keys((await mega()).unavailable),[night])
     await reset()
+    const allMarkets = Object.keys(MARKET_URLS).sort()
     const original = await run("Kalyan")
-    assert.deepEqual(Object.keys(original.histories).sort(),[...expectedPool].sort())
-    assert.deepEqual([...requested].sort(),[...expectedPool].sort())
+    assert.deepEqual(Object.keys(original.histories).sort(),allMarkets)
+    assert.deepEqual([...requested].sort(),allMarkets)
     assert.equal(writes.length,1)
     await reset()
     const added = await run("Supreme Day")
     assert.equal(added.histories["Supreme Day"].length,847)
-    assert.equal(requested.length,13)
-    assert(!requested.includes("Supreme Night"))
-    assert.equal(Object.keys(writes[0]).length,13)
+    assert.equal(requested.length,14)
+    assert(requested.includes("Supreme Night"))
+    assert.equal(Object.keys(writes[0]).length,14)
     await reset()
     cache=ready
-    assert.deepEqual((await run("Supreme Day")).histories,Object.fromEntries([...expectedPool,"Supreme Day"].map(name => [name,ready[name]])))
+    assert.deepEqual((await run("Supreme Day")).histories,Object.fromEntries(allMarkets.map(name => [name,ready[name]])))
     assert.deepEqual(requested,[])
     assert.deepEqual(writes,[])
     await reset()
@@ -163,17 +174,16 @@ async function main() {
     assert.equal(requested.length,0)
     assert.equal(writes.length,0)
     assert.deepEqual((await run(night)).histories[night],db.filterRecordsByRecentHistory(ready[night]))
-    assert.deepEqual([...requested].sort(),[...expectedPool,night].sort())
-    assert(!("Supreme Day" in writes[0]))
-    await reset()
+    assert.deepEqual([...requested].sort(),allMarkets)
+    assert("Supreme Day" in writes[0])
     await reset()
     failMarket="Supreme Day"
     await assert.rejects(run("Supreme Day"),/Could not refresh Supreme Day/)
-    assert.deepEqual(Object.keys(writes[0]).sort(),[...expectedPool].sort())
+    assert.deepEqual(Object.keys(writes[0]).sort(),allMarkets.filter(name=>name!=="Supreme Day"))
     await reset()
     stale=true
     await assert.rejects(run("Supreme Day"),/history is not current.*2026-10-30/)
-    assert.deepEqual(Object.keys(writes[0]).sort(),[...expectedPool].sort())
+    assert.deepEqual(Object.keys(writes[0]).sort(),allMarkets.filter(name=>name!=="Supreme Day"))
     await reset()
     failMarket="all";cache=ready
     instant = RealDate.parse("2026-11-03T11:26:00+05:30")
@@ -202,7 +212,7 @@ async function main() {
     global.Date=RealDate;global.fetch=originals.fetch
     db.getMarketHistorySnapshots=originals.get;db.saveHistorySnapshots=originals.save
   }
-  console.log("Supreme integration passed: dated chart corrections, both markets in V1/V2, original pool/model parity, selected-only fetch, stale/cache/failure/abort boundaries and Sunday deadlines.")
+  console.log("Supreme integration passed: dated chart corrections, both markets in V1/V2, original pool/model parity, full Top 5 history fetch, stale/cache/failure/abort boundaries and Sunday deadlines.")
 }
 
 main().catch(error=>{console.error(error);process.exitCode=1})
