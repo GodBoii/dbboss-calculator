@@ -1,6 +1,5 @@
 import { buildAbsentDigitsPredictionFromPanels } from "./absent-digits"
 import { completedDrawOn, historyBeforeDraw, offsetDrawDate } from "./analysis-draw"
-import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { buildCombinedAnalysis } from "./combined-prediction"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { indiaNoon } from "./india-time"
@@ -104,8 +103,8 @@ export function analyzeMegaMarket(market: string, histories: Histories, now: Dat
   const today = analysisMarketDate(market, now, rows)
   const target = nextExpectedMarketDate(rows, today, !!completedDrawOn(rows, today))
   const declared = rows.find(row => getRecordISODate(row) === target)?.openPanel || null
-  const pool = Object.fromEntries([...new Set([...POOLED_ANALYSIS_MARKETS, market])].map(name =>
-    [name, histories[name].filter(row => row.openPanel && row.closePanel)]))
+  const pool = Object.fromEntries(Object.entries(histories).map(([name, records]) =>
+    [name, records.filter(row => row.openPanel && row.closePanel)]))
   const start = offsetDrawDate(target, -28)
   const draws = pool[market].flatMap(row => {
     const date = getRecordISODate(row)
