@@ -4,6 +4,7 @@ import { analyzeMarket } from "./predictor/analyze"
 import { ALL_PANELS, DOUBLE_PANELS, calculateSutta, canonicalPanel } from "./predictor/panel-utils"
 import { scorePanelsTop10Model } from "./predictor/panel-top10-model"
 import { predictDpPanels } from "./predictor/dp-panel-model"
+import { blendCloseDp } from "./close-dp-frequency"
 import { buildDpDigitFocus, buildKindPrediction } from "./predictor/scoring"
 import type { PanelPick, PredictionResult } from "./predictor/types"
 import { buildV2CloseRanking, buildV2OpenRanking, toIstIsoDate } from "./sutta-model/v2-recency"
@@ -379,6 +380,13 @@ export function buildCombinedAnalysis(
   const close40 = useMarketFit && (declaredSutta === null || declaredPanel)
     ? marketClose40({ market, target, prior: priorMarkets, picks: close, mass: closeMass, declared: declaredPanel, baseline: baselineClose })
     : baselineClose
+  // Keep the calibrated Top 40 and digit-only Close path independent of DP fusion.
+  if (shortlist && (declaredSutta === null || declaredPanel)) {
+    const panels = blendCloseDp(market, target, priorMarkets, shortlist.close.slice(0, 10),
+      shortlist.close.slice(40), declaredPanel !== null)
+    shortlist.close = [...shortlist.close.slice(0, 40), ...panels]
+    close.dpPicks = additionalPanelPicks(close, shortlist.close).dp
+  }
   // The panel model above was calibrated on the original house order.
   if (options.suttaCount === IMPROVED_SUTTA_COUNT && open.topFiveSuttas && close.topFiveSuttas) {
     open.topFiveSuttas = marketOpenFive("v2", market, open.topFiveSuttas)
