@@ -1,6 +1,6 @@
 # DP forecast accuracy research — complete 2026 retrospective
 
-Research checkpoint: December 22, 2026. Historical data cutoff: December 17, 2026. Documentation-only report; no forecast logic or production changes. This combines the original research ledger, its stricter validation addendum, and subsequent completed diagnostics. Quantities reflect the stated cohorts, which overlap; do not pool them as independent tests.
+Research closed December 22, 2026. Parts I–III cover the 4,191-chart-day replay through December 17. [Part IV](#part-iv-separate-2026-only-dp-occurrence-audit) covers a separate 4,189-market-day occurrence study through December 17 and its retrospective check on 20 additional market-days, December 18–20. These source selections overlap; do not add them together. No study established a reliable start-of-analysis DP call. This report changes no forecast logic or production data.
 
 ## Part I. Original investigation and pattern families
 
@@ -134,7 +134,7 @@ No repository, model, production data or schedule was changed.
 
 ## Part III. Follow-up audits, robustness and offline evaluation work
 
-The following extends Parts I and II with the later research completed by December 22, 2026. All historical outcome tests use only sessions from January 1 through December 17, 2026. Every UI test uses fictional 2026 data and isolated mocks. There is no new production implementation in this report. Reported uncertainty is retrospective and must not be interpreted as a demonstrated forecasting advantage on independently issued predictions.
+The following extends Parts I and II with the later research completed by December 22, 2026. All historical outcome tests in Part III use only sessions from January 1 through December 17, 2026. Every UI test uses fictional 2026 data and isolated mocks. There is no new production implementation in this report. Reported uncertainty is retrospective and must not be interpreted as a demonstrated forecasting advantage on independently issued predictions.
 
 ### 1. Archive eligibility, integrity and representativeness
 
@@ -243,7 +243,7 @@ All tools below were isolated research artifacts; this pull request records the 
 
 ### 7. Prospective validation gaps and requirements
 
-No independently timestamped, as-issued DP forecast pair was identified. Current historical records and even perfectly formatted declarations are insufficient evidence of live issuance. The archive was frozen through December 17; a later file name is not proof of a completed result. The last repository check before research was stopped found no newer source commit on main. No further unexamined observations were validated during this work.
+No independently timestamped, as-issued DP forecast pair was identified. Current historical records and even perfectly formatted declarations are insufficient evidence of live issuance. Parts I–III used an archive frozen through December 17; a later file name is not proof of a completed result. Those workstreams did not validate newer observations. The separate study in Part IV checked 20 later historical records against its frozen comparison. None was a forecast issued before the draw.
 
 - Require exact session date (IST), stage, probability target, model release/configuration/training-selection cutoff and same-scope comparator. Do not pool separate algorithm builds under one alias.
 - Record independent first publication and every revision with actual available time and distinguish the exact revision used from final scoring outcome. After-Open issuance must be after the exact verified full Open made available and before first Close publication. A correction timestamp is not a new initial publication boundary.
@@ -264,3 +264,89 @@ No independently timestamped, as-issued DP forecast pair was identified. Current
 | Research only | Reassess calibration or model simplification on genuinely new, independently verified evidence. | Freeze comparison before outcomes, same target/cohort, absolute scoring and uncertainty with fixed support. No adjustment promoted on reused archive alone. |
 
 **Overall conclusion:** This research improved our understanding of historical behavior, measurement, provenance and software correctness. The strongest evidence is descriptive or retrospective. It does **not** establish an accuracy improvement suitable for shipping, a reliably DP-favored call, or a tested new prediction algorithm. Preserve current production logic until a proposed improvement passes an independently verifiable comparison. No code changes, production actions, or monitoring schedules were made as part of this research.
+
+## Part IV. Separate 2026-only DP occurrence audit
+
+**Question:** Before any result for a market-day is known, does an Open or Close panel have exactly two distinct digits? The answer the study could substantiate is **no reliable positive call**. A more informative result appeared only *after* the same market's Open was declared. That improved one simple Close benchmark, not the start-of-analysis card or a forecast issued live.
+
+### Archive, target and information available
+
+This study used only the [December 4 chart archive](../../backtest_reports/2026-12-04/panel-top40-dec05-chart.json.gz) and the charts in the [December 18 input file](../../backtest_reports/2026-12-18-sutta-input.json) at revision `817db2c`. The latter's last complete session is December 17. The inputs contained 4,022 and 214 eligible rows. All 47 overlapping market/date pairs agreed, leaving **4,189** complete observations over 348 dates and 14 markets. Parts I–III reconciled six archive copies and counted 4,191. The two selections have the same aggregate DP and triple counts; the broader ledger counts two more SP observations on each side. That count comparison is not a record-by-record reconciliation or an independent replication on 4,189 new draws. Even their late cohorts differ: 882 observations here versus 884 eligible in Part III. Use each result's own denominator.
+
+- Sessions were filtered to 2026 **before** constructing histories. Inputs had to contain complete, canonical panels in the 220-panel universe; missing/partial results were not negative examples. DP has two distinct digits; SP has three and a triple has one. Open was DP on 1,135/4,189 (27.1%); Close on 988/4,189 (23.6%). The eight Open and ten Close triples count as **non-DP** here.
+- The [card](../../src/components/AnalysisSection.tsx) estimates DP **conditional on SP or DP**. The [verified alert](../../src/lib/verified-dp-call.ts) has a separate 90% *precision* requirement: the proportion of calls that turn out to be DP. A conditional ranking of exact panels is a third task. None of those definitions makes a panel 90% likely to be DP.
+- All markets' histories were advanced only after a calendar date was complete. Open and pre-Open Close had no same-day results from any market. Only the after-Open Close comparison could see its own declared Open. It and pre-Open Close score the **same** Close events. Date ordering prevents mechanical look-ahead but does not verify publication time or past revisions.
+- January–March supplied 1,075 initialization observations; April–September supplied 2,232 development observations. Each regression used strictly earlier months. October 1–December 17 supplied 882 observations from 12 calendar-week blocks, including 226 Open and 204 Close DPs. These later dates had already been studied elsewhere. The chronological split is a retrospective comparison, not a fresh prospective test.
+
+### Walk-forward probabilities, calibration drift and positive calls
+
+Controls were a fixed 25% reference (not assumed odds), the expanding phase rate, an own-market rate shrunk toward the pool, and an additive market-plus-weekday logistic model. The last won the development comparison in all phases. At the after-Open stage it could also use the declared Open type. With fixed regularization (`C=0.12`), four groups were tested separately and together: earlier types, runs, gaps and frequencies; earlier digit totals, spreads, parity and overlap; draw-count and exact-calendar-week lags; and previous-date peer-market deviations. No result ranking or pretrained production weight was an input.
+
+| Stage, 882 matched cases each | Expanding rate Brier | Market + weekday Brier | All pattern groups Brier | All groups minus calendar, 95% paired week interval |
+|---|---:|---:|---:|---|
+| Open, before results | 0.190906 | 0.190142 | 0.195942 | +0.005800 [+0.003162, +0.008723] |
+| Close, before Open | 0.177881 | 0.176967 | 0.180143 | +0.003176 [+0.000230, +0.006149] |
+| Close, after own Open | 0.177881 | 0.175332 | 0.178814 | +0.003482 [+0.000648, +0.006404] |
+
+Here a **positive difference means more error**, unlike the gain convention in Parts I–III. The all-groups model increased Brier in October, November and partial December in all three stages; aggregate log loss also increased. With 6,000 resamples of entire calendar weeks across markets and 98.33% intervals for the three primary contrasts, Open and after-Open Close still showed greater error; pre-Open Close's interval included zero. When development was allowed to choose a single family, it chose no addition for Open. Its choice of prior peer rates for both Close stages increased evaluation Brier by 0.000377 and 0.000319 respectively; neither interval excluded zero.
+
+A separate drift test used past probability errors rather than digit patterns. It compared pooled, market-specific and mixed adjustments with 7-, 28- and 84-day half-lives. The fixed blend changed evaluation Brier by +0.000080, +0.000395 and +0.000381 in phase order; all three intervals included zero. Development selected the unadjusted control for each stage. Using only the 12 markets in the app's pooling set did not change the direction of those differences.
+
+| Stage | All-groups model at ≥50%: correct / calls | Coverage; DP recall | Calendar model at its fixed development 90th-percentile cutoff: correct / calls |
+|---|---:|---:|---:|
+| Open | 3/5 | 0.57%; 1.33% | 15/52 (28.8%) |
+| Close, before Open | 2/5 | 0.57%; 0.98% | 32/120 (26.7%) |
+| Close, after own Open | 3/5 | 0.57%; 1.47% | 42/135 (31.1%) |
+
+The calendar model made **zero** ≥50% calls in every stage: recall was zero and precision undefined. Five calls per stage by the more variable model do not establish reliability. The 90th percentile is a cutoff on development scores, **not** 90% precision. The research used ≥50% for this diagnostic; the shipping badge uses strictly >50%.
+
+**What changed after a declared Open:** Close was DP on 324/1,135 days after a DP Open (28.5%), versus 664/3,054 after a non-DP Open (21.7%). On the 882 late days those counts were 71/226 versus 133/656. Adding only declared Open kind to the same calendar model lowered Brier from 0.176967 to 0.175332 (difference −0.001635; paired weekly 95% interval −0.002779 to −0.000738). The direction held in each of the three late months, the 12-market subset and all 14 leave-one-market-out checks. In partial December the model with known Open still lost to a simple expanding rate (0.166306 vs 0.164351). This is an association, not a mechanism or an incremental win over the app, which already uses Open type.
+
+### What could be compared to the V2 card?
+
+The [production pattern fit](../../src/lib/combined-panel-type-pattern-fit.json) used [training that included July 2025 through April 2026](../../research/dp_v2_patterns/REPORT.md). Resetting the input history on January 1 does not remove earlier information from the fitted parameters. Parts I–III replay fixed product settings; Part IV's strict 2026-only candidates did not use them.
+
+First, a calendar refit on SP/DP outcomes was converted to an all-panel probability using the triple rate estimated from earlier draws only. Scored on the same 882 draws in each phase, Brier was 0.190088, 0.176934 and 0.175320 versus 0.190142, 0.176967 and 0.175332 for the direct binary refits. Dropping triples instead leaves **881 Open and 880 Close outcomes**: that is a different question, regardless of the small numerical differences.
+
+The [pre-Open Close formula](../../src/lib/combined-panel-type.ts) permits a narrower comparison. Before Open the raw panel-model weight is zero and fitted pattern offsets do not apply. What remains is an intercept, a pooled weekday-minus-overall Close-rate feature and a Sunday indicator. There are [12 reference markets](../../src/lib/analysis-markets.ts) and 14 possible target markets. Basis-vector evaluations of the original TypeScript function matched the independent Python feature calculation within `1e-12` across 348 dates. Substituting 1% or 99% for the unused raw model probability did not change the feature check. This equivalence does **not** extend to Open, after-Open Close, the whole UI or the historically deployed probabilities.
+
+| Pre-Open Close model, refit monthly on earlier 2026 data | Brier: 882 all-panel outcomes | Brier: 880 non-triples only |
+|---|---:|---:|
+| Intercept only | 0.177839 | 0.178123 |
+| Card's effective feature formula | 0.176675 | 0.176958 |
+| Same formula plus a per-market intercept | 0.176955 | 0.177225 |
+| Separate market + weekday reference | 0.176934 | 0.177208 |
+
+All 882 evaluation cases had at least 180 earlier 2026 draws for their own market. The calendar-minus-formula Brier difference was +0.000259 (95% paired week interval −0.001287 to +0.001748). Adding market intercepts changed Brier by +0.000281 (−0.001256 to +0.001743). Neither difference established superiority. The formula's highest all-panel probability was **27.25%**; it made no ≥50% calls. Also requiring 180 preceding draws for every *training* row reduced the October training set from 3,299 non-triples to 785. Corresponding all-panel scores were 0.176995 for the formula, 0.179026 with market intercepts and 0.178919 for the separate calendar model, again with no ≥50% formula calls. These are research estimates, not shipped scores.
+
+### Did explicit patterns survive a second period?
+
+Interpretable single conditions and cross-family pairs were tested separately from the probability models: earlier types, digit geometry and overlap, summary digits, gaps, weekdays and prior-day peers. Each candidate needed at least 35 observations, six weeks and three markets. In April–June (1,114 market-days), up to ten distinct decision sets per stage were nominated by standardized excess DP hits over the calendar model on *the same records*. July–September (1,118) required matching support, positive excess overall and positive excess in two months; only then was one rule selected by a lower precision bound, or none. No October–December result could nominate or replace a rule.
+
+| Stage | Supported rules screened | Nominees retained | Frozen hits / calls on 882 cases | Coverage; recall | Precision, 95% weekly interval |
+|---|---:|---:|---:|---:|---|
+| Open | 2,995 | 0/10 | No calls | 0%; 0% | Undefined |
+| Close, before Open | 2,947 | 6/10 | 61/243 | 27.6%; 29.9% | 25.1% [19.8%, 30.5%] |
+| Close, after own Open | 4,011 | 8/10 | 51/238 | 27.0%; 25.0% | 21.4% [17.3%, 25.2%] |
+
+The selected pre-Open Close condition grouped previous-panel digit composition/overlap. It found 61 DPs where the matched calendar model expected 57.9: +1.26 percentage points of precision (paired weekly interval −4.35 to +6.77). The after-Open condition combined declared-Open overlap with prior-week type and found **fewer** cases than the matched expectation of 56.5. A calendar cutoff chosen during confirmation produced 26.4% precision in both Close phases, at different coverage. Screening many overlapping rules makes some developed results look strong by chance; a 2,000-resample weekly sign diagnostic met or exceeded the observed screening extremes 70.6%, 9.6% and 6.8% of the time by phase. It is not a formal independent significance test.
+
+### December 18–20: a frozen archival check, not a live forecast
+
+The comparison, rule identities, source-admission criteria and scoring code were frozen **after all three dates had passed but before retrieval**. The local record shows December 21 at 18:03:06 UTC for the freeze and 18:03:18 UTC for the first retrieval. These are process records, not independently timestamped evidence of prior issuance. The [existing historical source mapping](../../src/lib/panel-history-supplement.ts) covered 11 markets. Admission required at least 20 common earlier complete observations per market, agreement on every overlapping Open, Close and derived summary, and a known operating weekday. Ten markets passed **610** previous overlap checks. Madhur Night had one conflict in 58 overlaps and was excluded entirely. Rajdhani Day, Supreme Day and Supreme Night had no mapping. Agreement checks cannot identify every historical source error or revision.
+
+**20** later market-days qualified: 10 on December 18, seven on December 19 and three on December 20. Five of 20 Opens and five of 20 Closes were DP; there were no triples. The models kept their December coefficients fitted before December 1; earlier completed extension days could update only later dates' history. No selections or thresholds changed.
+
+| Stage | Frozen rule: correct / calls | Coverage; DP recall | Calendar Brier | All groups Brier |
+|---|---:|---:|---:|---:|
+| Open | No calls | 0%; 0/5 | 0.180969 | 0.210701 |
+| Close, before Open | 0/3 | 15%; 0/5 | 0.195274 | 0.182311 |
+| Close, after own Open | 0/5 | 25%; 0/5 | 0.192110 | 0.170682 |
+
+The two Close rows score the same 20 outcomes; their calls can overlap. Rich probabilities lost to calendar for Open and beat it for Close on these three dates, unlike the larger retrospective Close comparison. Three dates with uneven coverage do not support a meaningful week interval, a conclusion that the direction reversed, or a recommendation to use the opposite rule.
+
+### Checks and closing decision
+
+The original independent checker reproduced all **4,189** data keys, **27** monthly split boundaries and **30** evaluation Brier scores. Outcome mutations on a target date left pre-Open features unchanged; changing its peers or its own Close could not alter its after-Open Close features. Later observations did not change earlier features. A separate perturbation left the drift forecasts unchanged through the altered date. Changing the final day's labels did not change historical rule nominations or that day's selection mask. The archived extension verifier reproduced the admission/exclusion counts; repeating the frozen scoring yielded byte-identical results. These are integrity checks on the completed work. They do not create new trials or establish when information first became public.
+
+**Decision at close:** The study found no validated improvement to the binary DP decision at the start of analysis. Knowing a declared Open can help a later Close probability but cannot answer the earlier question. No candidate, threshold or card change was promoted. This record contains aggregate findings, not raw session results; no new research, live forecasts, production changes or monitoring were initiated to prepare it.
