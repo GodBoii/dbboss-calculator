@@ -120,7 +120,7 @@ export function DpFocusSection({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
         <div>
           <h4 className="stat-section-title" style={{ margin: 0 }}>{title}</h4>
-          <p className="picks-hint" style={{ margin: "4px 0 0" }}>
+          <p className="picks-hint picks-hint-calibration" style={{ margin: "4px 0 0" }}>
             {description}
           </p>
         </div>
