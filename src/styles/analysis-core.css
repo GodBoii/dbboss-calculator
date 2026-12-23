@@ -551,6 +551,33 @@
   letter-spacing: 0.04em;
 }
 
+.close-dp-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 12px 8px;
+  padding: 9px 12px;
+  border-left: 3px solid #fbbf24;
+  border-radius: 0 8px 8px 0;
+  background: rgba(251,191,36,0.08);
+  color: #fcd77a;
+  font-size: 13px;
+}
+
+.close-dp-match span {
+  font-size: 11px;
+  margin-left: auto;
+}
+
+.close-dp-match p {
+  flex-basis: 100%;
+  margin: 0;
+  color: rgba(255,255,255,0.84);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .kind-forecast-primary {
   display: flex;
   align-items: baseline;
