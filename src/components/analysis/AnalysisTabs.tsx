@@ -529,7 +529,7 @@ export function AnalysisTabs({
                         <div className="stat-divider" />
                         <h4 className="stat-section-title">Last 30 Days Backtest{analysisVersion === "v2" ? " · V2" : ""}</h4>
                         <p className="picks-hint">
-                          {backtestReport.startDate} to {backtestReport.endDate} - {backtestReport.drawsTested} draws replayed with prior history only
+                          {backtestReport.startDate} to {backtestReport.endDate} · Up to {backtestReport.drawsTested} draws per stage
                         </p>
                         <div className="stat-row">
                           <span className="stat-label">Random panel@10 baseline</span>
@@ -547,6 +547,11 @@ export function AnalysisTabs({
                             {pct(backtestReport.jodi.panelTop10, backtestReport.jodi.n)}
                           </span>
                         </div>
+                        {analysisVersion === "v2" && (
+                          <p className="picks-hint">
+                            Kind hits and DP precision score the legacy panel rule. The SP or DP card shows separate probabilities.
+                          </p>
+                        )}
                         <div className="stat-row">
                           <span className="stat-label">Open / Close / Jodi kind hit</span>
                           <span className="stat-value">
