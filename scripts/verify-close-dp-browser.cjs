@@ -40,6 +40,9 @@ async function check(browser, width, replay = null) {
   const card = page.locator('[aria-labelledby="panel-type-title"]')
   const odds = card.locator('p.kind-forecast-label')
   await card.getByText(day, { exact:true }).waitFor()
+  assert(await card.locator('.kind-forecast-label').evaluateAll(labels =>
+    labels.length >= 4 && labels.every(label => label.scrollWidth <= label.clientWidth)
+  ), 'Open and Close labels and both DP percentages must be visible')
   if (replay) {
     await card.getByText('Reconstructed Close after chart Open ' + open + ' · ' + replay.close, { exact:true }).waitFor()
     assert.deepEqual(await odds.allTextContents(), replay.before)
