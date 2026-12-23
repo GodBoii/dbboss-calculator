@@ -10,7 +10,8 @@ const { historicalCutoffISO } = require('../../src/lib/prediction-contract.ts')
 const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
 
 const exact = process.argv.includes('--exact')
-const long = exact || process.argv.includes('--long') || process.argv.includes('--history')
+const recent = exact && process.argv.includes('--recent')
+const long = (exact && !recent) || process.argv.includes('--long') || process.argv.includes('--history')
 const [index = 0, count = 1] = process.argv.slice(2).filter(a => !a.startsWith('--')).map(Number)
 assert(Number.isInteger(index) && Number.isInteger(count) && index >= 0 && index < count)
 const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
@@ -90,6 +91,7 @@ for (const [i, day] of dates.entries()) {
   }
   if (day < (long ? '2020-01-01' : '2025-07-01') || day > '2026-12-17' || i % count !== index) continue
   if (exact && day < '2023-01-01') continue
+  if (recent && day < '2026-09-01') continue
   const cutoff = historicalCutoffISO(day)
   const prior = Object.fromEntries(markets.map(m => [m, dates
     .filter(d => d >= cutoff && d < day && history[m].has(d)).map(d => history[m].get(d))]))
