@@ -66,6 +66,10 @@ const hint = {
 }
 const saved = { records:sridevi, verifiedAt:checkOpen.getTime()-10_000 }
 assert.equal(boardReportsChange(parseResultBoard({data:[hint]},checkOpen),'Sridevi',saved),true)
+const checked = { ...saved, verifiedAt:checkOpen.getTime()+1000, records:todayOpen }
+const correction = parseResultBoard({data:[{...hint,openPana:'456'}]},checkOpen)
+assert.equal(boardReportsChange(correction,'Sridevi',checked),true)
+assert.equal(boardReportsChange(parseResultBoard({data:[hint]},checkOpen),'Sridevi',checked),false)
 assert.equal(parseResultBoard({data:[hint,hint]},checkOpen).size,0)
 assert.equal(parseResultBoard({data:[{...hint,updatedAt:afterOpen.toISOString()}]},checkOpen).size,0)
 assert.equal(parseResultBoard({data:[{...hint,openPana:'321'}]},checkOpen).size,0)
