@@ -13,8 +13,8 @@ from score import gains, load, logloss, metrics, ridge
 def period(day, name):
     if name == "rolling":
         return [day-timedelta(days=k) for k in (0, 7, 28)]
-    if name in ("week", "thursday"):
-        anchor = 0 if name == "week" else 3
+    if name in ("week", "thursday") or isinstance(name, int):
+        anchor = {"week": 0, "thursday": 3}.get(name, name)
         start = day - timedelta(days=(day.weekday()-anchor) % 7)
         return [start, start-timedelta(days=7)]
     anchor = 1 if name == "month" else 15
@@ -25,7 +25,7 @@ def period(day, name):
     return [start, previous]
 
 
-def context(rows):
+def context(rows, anchors=None):
     first = date.fromisoformat(rows[0]["day"])
     dates = [date.fromisoformat(r["day"]) for r in rows]
     days = np.array([(d-first).days for d in dates])
@@ -41,7 +41,8 @@ def context(rows):
     history = data.cumsum(axis=0)
     pool = history.sum(axis=1)
     features = {}
-    for k in ("week", "month", "thursday", "fifteenth", "rolling"):
+    periods = ("week", "month", "thursday", "fifteenth", "rolling") if anchors is None else anchors
+    for k in periods:
         starts = np.array([[max(0, (a-first).days) for a in period(d, k)] for d in dates]).T
         windows = [(days, starts[1]), (days, starts[2])] if k == "rolling" else [
             (days, starts[0]), (starts[0], starts[1])]
@@ -52,7 +53,8 @@ def context(rows):
             for stats, prior in [(own, 8), (peers, 80)]:
                 parts.append(stats[:, :, 0] / (stats[:, :, 1] + prior))
         features[k] = np.column_stack(parts)
-    features["combined"] = np.column_stack([features[k] for k in ("week", "month", "rolling")])
+    if anchors is None:
+        features["combined"] = np.column_stack([features[k] for k in ("week", "month", "rolling")])
     return features
 
 
