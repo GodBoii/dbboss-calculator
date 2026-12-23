@@ -5,6 +5,7 @@ import { ALL_PANELS, DOUBLE_PANELS, calculateSutta, canonicalPanel } from "./pre
 import { scorePanelsTop10Model } from "./predictor/panel-top10-model"
 import { predictDpPanels } from "./predictor/dp-panel-model"
 import { blendCloseDp } from "./close-dp-frequency"
+import { adjustAdditionalDp } from "./additional-dp"
 import { buildDpDigitFocus, buildKindPrediction } from "./predictor/scoring"
 import type { PanelPick, PredictionResult } from "./predictor/types"
 import { buildV2CloseRanking, buildV2OpenRanking, toIstIsoDate } from "./sutta-model/v2-recency"
@@ -157,7 +158,7 @@ export function buildCombinedAnalysis(
   analysisDate = new Date(),
   knownOpenSutta: number | null = null,
   knownOpenPanel: string | null = null,
-  options: { panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; pairPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number; beforeTopFiveSwap?: boolean } = {},
+  options: { additionalDpPolicy?: "original"; panelPolicy?: "baseline"; openDpPolicy?: "baseline"; openAbsencePolicy?: "baseline"; closePresentPolicy?: "baseline"; pairPolicy?: "baseline"; includeLegacyPanelShortlists?: boolean; includeDigitProbabilities?: boolean; includePanelProbabilities?: boolean; includePanelTypeForecast?: boolean; useMarketCalendar?: boolean; suttaCount?: number; beforeTopFiveSwap?: boolean } = {},
 ): CombinedAnalysis {
   let target = options.useMarketCalendar ? analysisMarketDate(market, analysisDate, records) : toIstIsoDate(analysisDate)
   const explicitOpen = knownOpenSutta !== null || knownOpenPanel !== null
@@ -387,6 +388,22 @@ export function buildCombinedAnalysis(
     shortlist.close = [...shortlist.close.slice(0, 40), ...panels]
     close.dpPicks = additionalPanelPicks(close, shortlist.close).dp
   }
+  const originalDp: Partial<Record<"open" | "close", PanelPick[]>> = {}
+  if (shortlist && options.additionalDpPolicy !== "original") {
+    for (const side of ["open", "close"] as const) {
+      if (side === "open" && options.openDpPolicy === "baseline") continue
+      if (side === "close" && declaredSutta !== null && !declaredPanel) continue
+      const data = side === "open" ? open : close
+      const list = shortlist[side]
+      const original = list.slice(40)
+      const adjusted = adjustAdditionalDp(side === "close" && declaredPanel ? "after" : side,
+        market, target, priorMarkets, list.slice(0, 10), original, data.rankedPanels.map(p => p.panel))
+      if (adjusted === original) continue
+      originalDp[side] = additionalPanelPicks(data, list).dp
+      shortlist[side] = [...list.slice(0, 40), ...adjusted]
+      data.dpPicks = additionalPanelPicks(data, shortlist[side]).dp
+    }
+  }
   // The panel model above was calibrated on the original house order.
   if (options.suttaCount === IMPROVED_SUTTA_COUNT && open.topFiveSuttas && close.topFiveSuttas) {
     open.topFiveSuttas = marketOpenFive("v2", market, open.topFiveSuttas)
@@ -409,7 +426,8 @@ export function buildCombinedAnalysis(
     ...(shortlist ? {
       spPanelPicks: { open: open.spPicks, close: close.spPicks },
       additionalPanelPicks: {
-        open: additionalPanelPicks(open, shortlist.open), close: additionalPanelPicks(close, shortlist.close),
+        open: { ...additionalPanelPicks(open, shortlist.open), originalDp: originalDp.open },
+        close: { ...additionalPanelPicks(close, shortlist.close), originalDp: originalDp.close },
       },
       panelShortlist40: {
         // The legacy order is Top 10, then 30 additional SP, then 20 DP.
