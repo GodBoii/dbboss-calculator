@@ -125,7 +125,8 @@ for (const [i, day] of dates.entries()) {
       if (!open && !close) continue
       const run = panel => {
         const result = buildCombinedAnalysis(market, own, transfer ? {...prior, [market]:own} : prior, new Date(day + 'T12:00:00+05:30'),
-          null, panel, { suttaCount:5, includePanelTypeForecast:true, useMarketCalendar:false })
+          null, panel, { suttaCount:5, includePanelTypeForecast:true, useMarketCalendar:false,
+            additionalDpPolicy: process.argv.includes('--frontend') ? undefined : 'original' })
         assert.equal(result.targetDate, day)
         assert.equal(result.prediction.declaredOpenPanel, panel)
         return result
