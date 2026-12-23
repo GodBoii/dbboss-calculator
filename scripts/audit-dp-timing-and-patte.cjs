@@ -9,6 +9,13 @@ const zlib = require('node:zlib')
 const path = require('node:path')
 require(path.resolve('research/dp_panel_v3/ts-loader.cjs'))
 const { buildCombinedAnalysis } = require(path.resolve('src/lib/combined-prediction.ts'))
+const { panelTypeDisplay } = require(path.resolve('src/lib/panel-type-display.ts'))
+const display = p => panelTypeDisplay({ dpProbability:p, favored:p>0.5?'DP':'SP' })
+for (const p of [null, undefined, NaN, Infinity, -1, 1.1, '0.2']) assert.equal(display(p), null)
+assert.equal(panelTypeDisplay({dpProbability:0.2,favored:'DP'}), null)
+assert.equal(display(0).odds, 'SP 100.0% · DP 0.0%')
+assert.equal(display(0.5).badge, 'Even')
+for (const p of [0.4995, 0.5001]) assert.equal(display(p).badge, 'Rounded tie')
 const { getRecordISODate } = require(path.resolve('src/lib/db.ts'))
 const { historicalCutoffISO } = require(path.resolve('src/lib/prediction-contract.ts'))
 const { DAY_MARKETS, NIGHT_MARKETS } = require(path.resolve('src/lib/analysis-markets.ts'))
@@ -49,7 +56,7 @@ assert(start >= dates[0] && end <= dates.at(-1), 'Requested window extends beyon
 const phases = ['open', 'closeBeforeOpen', 'closeAfterOpen']
 const result = Object.fromEntries(phases.map(k=>[k,{draws:0, triples:0, dp:0, dpCalls:0, correctCalls:0,
   modelHits:0, frequencyHits:0, modelOnly:0, frequencyOnly:0, chanceHits:0, eligibleChanceHits:0,
-  brierModel:0, brierFrequency:0, brierFixed:0}]))
+  brierModel:0, brierDisplayed:0, logLossDisplayed:0, brierFrequency:0, brierFixed:0}]))
 for (const target of dates.filter(d => start <= d && d <= end)) {
   const cutoff = historicalCutoffISO(target)
   const prior = Object.fromEntries(markets.map(m => [m,[...histories.get(m)]
@@ -74,6 +81,9 @@ for (const target of dates.filter(d => start <= d && d <= end)) {
       const pred = phase === 'closeAfterOpen' ? after : before, side = phase==='open' ? 'open' : 'close'
       const field = side+'Panel', panel = actual[field], out = result[phase]
       const p = pred[side].panelType.dpProbability
+      const card = panelTypeDisplay(pred[side].panelType)
+      const shown = Number(card.odds.match(/DP ([\d.]+)%$/)[1])/100
+      assert(Math.abs(shown-p)<=0.000500001)
       const picks = pred.prediction.additionalPanelPicks[side].dp.map(x=>x.panel)
       const blocked = new Set(pred[side].panelPicks.map(x=>x.panel))
       assert(new Set(picks).size === 20 && picks.length === 20 && picks.every(v=>doubles.has(v) && !blocked.has(v)))
@@ -89,6 +99,8 @@ for (const target of dates.filter(d => start <= d && d <= end)) {
       out.draws++
       if (isTriple(panel)) { out.triples++; continue } // product reports P(DP | SP or DP)
       const y = Number(doubles.has(panel))
+      out.brierDisplayed+=(shown-y)**2
+      out.logLossDisplayed-=y ? Math.log(shown) : Math.log1p(-shown)
       out.brierModel+=(p-y)**2; out.brierFrequency+=(q-y)**2; out.brierFixed+=(0.25-y)**2
       if (p>0.5) { out.dpCalls++; out.correctCalls+=y }
       if (!y) continue
@@ -102,7 +114,7 @@ for (const target of dates.filter(d => start <= d && d <= end)) {
 }
 for (const out of Object.values(result)) {
   assert(out.draws > out.triples, 'No scorable SP/DP outcomes')
-  for (const k of ['brierModel','brierFrequency','brierFixed'])
+  for (const k of ['brierModel','brierDisplayed','logLossDisplayed','brierFrequency','brierFixed'])
     out[k]=Number((out[k]/(out.draws-out.triples)).toFixed(6))
   for (const k of ['chanceHits','eligibleChanceHits']) out[k]=Number(out[k].toFixed(3))
 }
