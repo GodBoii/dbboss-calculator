@@ -108,6 +108,25 @@ export function AnalysisTabs({
   const openDpPicks = result.additionalPanelPicks?.open.dp ?? result.openDpPicks
   const closeDpPicks = result.additionalPanelPicks?.close.dp ?? result.closeDpPicks
   const jodiCloseDpPicks = jodiPrediction?.additionalPanelPicks?.close.dp
+  const originalList = (side: "open" | "close", prediction: PredictionResult, label: string) => {
+    const list = prediction.additionalPanelPicks?.[side]
+    const original = list?.originalDp
+    if (!original || !list) return null
+    const removed = original.filter(p => !list.dp.some(q => q.panel === p.panel))
+    const added = list.dp.filter(p => !original.some(q => q.panel === p.panel))
+    const key = `original-dp-${label}`
+    return (
+      <details className="combined-sp-section">
+        <summary>Compare original 20 · {side === "open" ? "History" : "Market rotation"}</summary>
+        <div className="combined-sp-content">
+          <p className="picks-hint picks-hint-calibration">Out {removed.map(p => p.panel).join(", ")} · In {added.map(p => p.panel).join(", ")}</p>
+          <CopyButton label={`Copy original ${label} DP 20`} isCopied={copyingKey === key}
+            onClick={() => handleCopy(key, formatPicksForCopy(original, label))} />
+          <PicksList picks={original} getScoreColor={getScoreColor} />
+        </div>
+      </details>
+    )
+  }
   const copyShortlist = (side: "open" | "close", prediction = result) => {
     const panels = prediction.panelShortlist40?.[side]
     if (analysisVersion !== "v2" || panels?.length !== COMBINED_PANEL_SHORTLIST_COUNT) return null
@@ -201,7 +220,8 @@ export function AnalysisTabs({
                         {spSection("open")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "20 additional Open DP panels" : "Open DP Focus"}
-                          description={analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
+                          description={result.additionalPanelPicks?.open.originalDp ? "Experimental · History adjustment" :
+                            analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
                           copyLabel={result.additionalPanelPicks ? "Copy Open DP 20" : "Copy Open DP"}
                           copyKey="open-dp"
                           picks={openDpPicks}
@@ -214,6 +234,7 @@ export function AnalysisTabs({
                           }
                           getScoreColor={getScoreColor}
                         />
+                        {originalList("open", result, "Open")}
                         <DpDigitFocusSection
                           title="Open DP Numbers"
                           copyLabel="Copy Open Numbers"
@@ -263,7 +284,8 @@ export function AnalysisTabs({
                         {spSection("close")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "20 additional Close DP panels" : "Close DP Focus"}
-                          description={analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
+                          description={result.additionalPanelPicks?.close.originalDp ? "Experimental · Market rotation" :
+                            analysisVersion === "v2" ? "V2 combined DP ranking" : undefined}
                           copyLabel={result.additionalPanelPicks ? "Copy Close DP 20" : "Copy Close DP"}
                           copyKey="close-dp"
                           picks={closeDpPicks}
@@ -276,6 +298,7 @@ export function AnalysisTabs({
                           }
                           getScoreColor={getScoreColor}
                         />
+                        {originalList("close", result, "Close")}
                         <DpDigitFocusSection
                           title="Close DP Numbers"
                           copyLabel="Copy Close Numbers"
@@ -392,10 +415,12 @@ export function AnalysisTabs({
                         {jodiPrediction && spSection("close", jodiPrediction, "Jodi Close")}
                         {jodiCloseDpPicks && (
                           <DpFocusSection title="20 additional Jodi Close DP panels" copyLabel="Copy Jodi Close DP 20"
+                            description={jodiPrediction?.additionalPanelPicks?.close.originalDp ? "Experimental · Market rotation" : "V2 combined DP ranking"}
                             copyKey="jodi-close-dp-panels" picks={jodiCloseDpPicks}
                             isCopied={copyingKey === "jodi-close-dp-panels"} getScoreColor={getScoreColor}
                             onCopy={() => handleCopy("jodi-close-dp-panels", formatPicksForCopy(jodiCloseDpPicks, "Jodi Close DP"))} />
                         )}
+                        {jodiPrediction && originalList("close", jodiPrediction, "Jodi Close")}
                         <DpDigitFocusSection
                           title="Jodi Close DP Numbers"
                           copyLabel="Copy DP Numbers"
