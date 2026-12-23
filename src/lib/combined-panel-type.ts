@@ -1,3 +1,4 @@
+import calendar from "./combined-panel-type-calendar.json"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
 import { classifyPanelType, panelTypePatternOffsets, type PanelTypeHistory } from "./combined-panel-type-patterns"
 import { getRecordISODate, type PanelRecord } from "./db"
@@ -107,7 +108,18 @@ export function buildPanelTypeForecaster(
       + weights.knownOpen * 20 * (knownRate - baseRate)
       + weights.sunday * Number(weekday === "Sunday")
     const adjustment = phase === "close" ? 0 : patternOffsets?.[phase] ?? 0
-    const dpProbability = 1 / (1 + Math.exp(-(score + adjustment)))
+    let dpProbability = 1 / (1 + Math.exp(-(score + adjustment)))
+    // The declared-Open model did not benefit consistently in the split replay.
+    if (history && target >= "2026-01-01" && phase !== "closeKnown") {
+      const fit = calendar[phase]
+      const offsets: Readonly<Record<string, number | undefined>> = fit.market
+      const offset = offsets[history.market]
+      if (typeof offset === "number") {
+        const day = (new Date(target).getUTCDay() + 6) % 7
+        const calendarScore = fit.intercept + offset + fit.weekday * day + fit.sunday * Number(day === 6)
+        dpProbability = (dpProbability + 1 / (1 + Math.exp(-calendarScore))) / 2
+      }
+    }
     return { favored: dpProbability > 0.5 ? "DP" : "SP", dpProbability }
   }
 
