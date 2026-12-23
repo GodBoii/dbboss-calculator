@@ -13,10 +13,14 @@ const open = latest['Milan Night'].find(([date]) => date === day)[1]
 // Independent Python replay, alternating before Open and reciprocal rank fusion after.
 const before = '266 550 466 155 277 122 669 225 233 114 226 588 166 118 600 667 556 339 229 144'
 const after = '266 667 277 550 155 226 220 122 446 225 677 114 366 466 588 118 244 223 339 144'
+const initial = '266 233 566 669 599 466 660 667 677 699 477 335 799 770 166 244 446 177 277 449'
 
 async function check(browser, width, replay = null) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, serviceWorkers: 'block' })
   const errors = []
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => {window.testCopy = text}}})
+  })
   page.on('pageerror', error => errors.push(error.message))
   const now = new Date(day + 'T09:30:00+05:30')
   await page.clock.setFixedTime(now)
@@ -28,7 +32,7 @@ async function check(browser, width, replay = null) {
     const panels = [...rows.values()].map(row => record(market, row))
     return route.fulfill({ json: { panels, scrapedAt: now.toISOString() } })
   })
-  await page.goto(process.env.TEST_URL || 'http://127.0.0.1:3128')
+  await page.goto(process.env.TEST_URL || 'http://127.0.0.1:3128', {timeout:90000})
   await page.locator('#tab-analysis').click()
   await page.getByRole('button', { name: 'Night', exact: true }).click()
   await page.locator('#market-milan-night').click()
@@ -49,19 +53,33 @@ async function check(browser, width, replay = null) {
   const original = await odds.allTextContents()
   assert.equal(original.length, 2)
 
-  async function verify(label, expected) {
+  async function verify(label, baseline, removed, added) {
     await page.locator('.picks-section').getByRole('button', { name: label, exact: true }).click()
     const heading = page.getByText('20 additional ' + label + ' DP panels', { exact: true })
     const panels = heading.locator('../../..').locator('.pick-panel')
     await panels.nth(19).waitFor()
-    assert.deepEqual(await panels.allTextContents(), expected.split(' '))
+    const expected = baseline.split(' ').filter(p=>!removed.includes(p)).concat(added)
+    assert.deepEqual(await panels.allTextContents(), expected)
+    await page.getByRole('button', {name: 'Copy '+label+' DP 20'}).click()
+    assert.deepEqual((await page.evaluate(()=>window.testCopy)).match(/\d+/g), expected)
+    const summary = page.getByText(/^Compare original 20/)
+    await summary.click()
+    assert.deepEqual(await summary.locator('..').locator('.pick-panel').allTextContents(), baseline.split(' '))
+    await page.getByRole('button', {name:'Copy original '+label+' DP 20'}).click()
+    assert.deepEqual((await page.evaluate(()=>window.testCopy)).match(/\d+/g), baseline.split(' '))
+    if (process.env.DP_SCREEN_DIR && label === 'Close') {
+      await heading.evaluate(el=>el.scrollIntoView({block:'start'}))
+      await page.screenshot({path:process.env.DP_SCREEN_DIR + '/lists-' + width + '.png'})
+    }
+    await summary.click()
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
-  await verify('Close', before)
+  await verify('Open', initial, ['466'], ['339'])
+  await verify('Close', before, ['550','155'], ['990','400'])
   await page.locator('.analysis-open-result summary').click()
   await page.getByPlaceholder('e.g. 368').fill(open)
   await page.getByText('After Open ' + open, { exact: true }).waitFor()
-  await verify('Jodi Close', after)
+  await verify('Jodi Close', after, ['550','155'], ['990','229'])
   const adjusted = await odds.allTextContents()
   assert.equal(adjusted[0], original[0])
   assert.notEqual(adjusted[1], original[1])
