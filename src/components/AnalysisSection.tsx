@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react"
-import { panelTypeDisplay } from "@/lib/panel-type-display"
+import { matchesCloseDpPattern, panelTypeDisplay } from "@/lib/panel-type-display"
 import {
   analyzeMarket,
   computeJodiAnalysis,
@@ -267,6 +267,10 @@ function SingleMarketAnalysis() {
   const replayClose = replayDate && publishedOpenPanel && !combinedState.pending && afterOpen?.status === "ready" &&
     afterOpen.targetDate === target && afterOpen.prediction.declaredOpenPanel === publishedOpenPanel
     ? panelTypeDisplay(afterOpen.close.panelType) : null
+  const closeDpMatch = !combinedState.pending && afterOpen?.status === "ready" &&
+    afterOpen.targetDate === target && afterOpen.prediction.market === selectedMarket &&
+    afterOpen.prediction.declaredOpenPanel === knownOpenPanel &&
+    matchesCloseDpPattern(knownOpenPanel, afterOpen.close.panelType)
   const manualOpen = !replayDate && openSuttaInput !== null
   const jodiPrediction = knownOpenSutta !== null && afterOpen?.status === "ready" && afterOpen.knownOpenSutta === knownOpenSutta &&
     afterOpen.prediction.declaredOpenPanel === knownOpenPanel ? afterOpen.prediction : null
@@ -716,6 +720,13 @@ function SingleMarketAnalysis() {
                     {combinedState.pending ? "Updating…" : replayClose?.odds ?? "Forecast unavailable"}
                   </strong>
                 </p>
+              )}
+              {closeDpMatch && (
+                <div className="close-dp-match" role="status">
+                  <strong>{replayDate ? "Close DP pattern matched" : "Close DP pattern match"}</strong>
+                  <span>Experimental</span>
+                  <p>Open {knownOpenPanel} is a DP and the Close DP forecast is at least 33.0%.</p>
+                </div>
               )}
               <p className="digit-panel-summary">Open uses prior draws only. Odds exclude triples.</p>
             </section>
