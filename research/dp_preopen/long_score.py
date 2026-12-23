@@ -104,10 +104,14 @@ def evaluate(rows, panels, side, peer_inputs):
     strict = np.logical_and.reduce([s[valid] for s in support.values()])
     result["coverage"] = {k:int((latest & s[valid]).sum()) for k,s in support.items()}
     for label, mask in {"matched": latest, "sixYears": latest & strict,
+                        "originalWindow": days >= np.datetime64("2026-05-01"),
+                        "fullFitSix": (year == 2026) & strict,
                         "decembers": (year >= 2022) & december,
                         "december2026": (year == 2026) & december,
                         "decemberSixYears": (year >= 2022) & december & strict}.items():
         result[label] = summarize(mask)
+    result["decemberByYear"] = {str(i): {k:float(np.mean((q[(year == i) & december]-y[(year == i) & december])**2))
+                                        for k,q in models.items()} for i in range(2022, 2027)}
     result["yearly"] = {str(i): {k:float(np.mean((q[year == i]-y[year == i])**2))
                                  for k,q in models.items()} for i in range(2022, 2027)}
     result["recurrence"] = {}
