@@ -9,7 +9,7 @@ const { ALL_PANELS, calculateSutta } = require('../../src/lib/predictor/panel-ut
 
 const [source, start, end] = process.argv.slice(2)
 assert(source && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end,
-  'Usage: node research/dp_v2_patterns/replay.cjs CHARTS.json.gz START END')
+  'Usage: node research/dp_v2_patterns/replay.cjs CHARTS.json.gz START END [--all-markets] [--dp-open-only]')
 
 const { charts } = JSON.parse(gunzipSync(readFileSync(source)))
 const legal = new Set(ALL_PANELS)
@@ -37,6 +37,7 @@ const records = Object.fromEntries(markets.map(market => {
 }))
 
 const options = { includePanelProbabilities: true, includePanelTypeForecast: true }
+const dpOpenOnly = process.argv.includes('--dp-open-only')
 const dates = [...new Set(Object.values(records).flatMap(rows => [...rows.keys()]))].sort()
 for (const iso of dates) {
   if (iso < start || iso > end) continue
@@ -47,6 +48,7 @@ for (const iso of dates) {
   for (const market of markets) {
     const actual = records[market].get(iso)
     if (!actual || past[market].length < 180) continue
+    if (dpOpenOnly && new Set(actual.openPanel).size !== 2) continue
     const before = buildCombinedAnalysis(market, past[market], pool, date, null, null, options)
     const after = buildCombinedAnalysis(market, past[market], pool, date, null, actual.openPanel, options)
     assert.equal(before.status, 'ready', `${market} ${iso}: ${before.reason ?? ''}`)
