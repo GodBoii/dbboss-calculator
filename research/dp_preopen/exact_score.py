@@ -9,7 +9,7 @@ from threadpoolctl import threadpool_limits
 from exact_features import build, load
 
 
-def fit_scores(features, labels, blocked, months, training=None):
+def fit_scores(features, labels, blocked, months, training=None, coefficients=None):
     # Linear ridge on within-draw contrasts, one positive among eligible panels.
     # Each completed month contributes its sufficient statistics exactly once.
     x = np.stack(features, axis=-1).astype(float)
@@ -27,6 +27,8 @@ def fit_scores(features, labels, blocked, months, training=None):
         if m >= "2024-01":
             # Penalize coefficients in proportion to prior feature energy.
             beta = np.linalg.solve(gram + np.diag(np.maximum(gram.diagonal(), 1.)), cross)
+            if coefficients is not None:
+                coefficients[str(m)] = beta.tolist()
             scores[idx] = x[idx] @ beta
         train = idx[eligible[idx]]
         block = x[train].reshape(-1, len(features))
