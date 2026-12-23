@@ -9,13 +9,16 @@ const { DAY_MARKETS, NIGHT_MARKETS } = require('../../src/lib/analysis-markets.t
 const { historicalCutoffISO } = require('../../src/lib/prediction-contract.ts')
 const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
 
-const exact = process.argv.includes('--exact')
+const transfer = process.argv.includes('--transfer')
+const extension = process.argv.includes('--extension')
+const exact = transfer || extension || process.argv.includes('--exact')
 const recent = exact && process.argv.includes('--recent')
 const long = (exact && !recent) || process.argv.includes('--long') || process.argv.includes('--history')
 const [index = 0, count = 1] = process.argv.slice(2).filter(a => !a.startsWith('--')).map(Number)
 assert(Number.isInteger(index) && Number.isInteger(count) && index >= 0 && index < count)
 const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
 const history = Object.fromEntries(markets.map(m => [m, new Map()]))
+const extra = new Set()
 for (const file of ['2026-12-04/panel-top40-dec05-chart.json.gz', '2026-12-18-sutta-input.json']) {
   const bytes = readFileSync('backtest_reports/' + file)
   const { charts } = JSON.parse((file.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString().replace(/^\uFEFF/, ''))
@@ -39,10 +42,25 @@ if (long) {
   assert.deepEqual([...conflicts], ['Supreme Night'])
   for (const line of older) {
     const [day, m, open, close] = line.split(',')
+    if (transfer && !markets.includes(m)) {
+      extra.add(m)
+      history[m] ??= new Map()
+      const row = record(m, [day, open, close])
+      assert(row.openSutta >= 0 && row.closeSutta >= 0 && !history[m].has(day))
+      history[m].set(day, row)
+      continue
+    }
     if (!markets.includes(m) || conflicts.has(m) || history[m].has(day)) continue
     const r = record(m, [day, open, close])
     assert(r.openSutta >= 0 && r.closeSutta >= 0)
     history[m].set(day, r)
+  }
+}
+if (transfer) assert.equal(extra.size, 8)
+if (extension) {
+  for (const [day, m, open, close] of JSON.parse(readFileSync(process.env.DP_EXTENSION, 'utf8')).rows) {
+    assert(markets.includes(m) && day > '2026-12-17' && day <= '2026-12-22' && !history[m].has(day))
+    history[m].set(day, record(m, [day, open, close]))
   }
 }
 const types = ALL_PANELS.map(p => new Set(p).size)
@@ -80,7 +98,7 @@ function panelOrder(result, side) {
   return { top, picks, full }
 }
 
-const dates = [...new Set(markets.flatMap(m => [...history[m].keys()]))].sort()
+const dates = [...new Set(Object.values(history).flatMap(rows => [...rows.keys()]))].sort()
 for (const [i, day] of dates.entries()) {
   if (process.argv.includes('--history')) {
     for (const m of markets) {
@@ -89,14 +107,16 @@ for (const [i, day] of dates.entries()) {
     }
     continue
   }
-  if (day < (long ? '2020-01-01' : '2025-07-01') || day > '2026-12-17' || i % count !== index) continue
+  if (extension ? day <= '2026-12-17' : day > '2026-12-17') continue
+  if (day < (long ? '2020-01-01' : '2025-07-01') || i % count !== index) continue
+  if (transfer && day < '2025-01-01') continue
   if (exact && day < '2023-01-01') continue
   if (recent && day < '2026-09-01') continue
   const cutoff = historicalCutoffISO(day)
-  const prior = Object.fromEntries(markets.map(m => [m, dates
-    .filter(d => d >= cutoff && d < day && history[m].has(d)).map(d => history[m].get(d))]))
-  for (const market of markets) {
-    const actual = history[market].get(day), own = prior[market]
+  const past = m => dates.filter(d => d >= cutoff && d < day && history[m].has(d)).map(d => history[m].get(d))
+  const prior = Object.fromEntries(markets.map(m => [m, past(m)]))
+  for (const market of transfer ? extra : markets) {
+    const actual = history[market].get(day), own = transfer ? past(market) : prior[market]
     if (!actual || own.length < 180) continue
     if (exact) {
       // Only DP outcomes can hit a DP-only list. Stage selection never enters the predictor.
@@ -104,7 +124,7 @@ for (const [i, day] of dates.entries()) {
       const close = new Set(actual.closePanel).size === 2
       if (!open && !close) continue
       const run = panel => {
-        const result = buildCombinedAnalysis(market, own, prior, new Date(day + 'T12:00:00+05:30'),
+        const result = buildCombinedAnalysis(market, own, transfer ? {...prior, [market]:own} : prior, new Date(day + 'T12:00:00+05:30'),
           null, panel, { suttaCount:5, includePanelTypeForecast:true, useMarketCalendar:false })
         assert.equal(result.targetDate, day)
         assert.equal(result.prediction.declaredOpenPanel, panel)
