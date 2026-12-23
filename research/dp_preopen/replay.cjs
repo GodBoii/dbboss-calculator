@@ -1,0 +1,67 @@
+// Run from repository root. Optional shard index and count split by date.
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { gunzipSync } = require('node:zlib')
+require('../dp_panel_v3/ts-loader.cjs')
+const { record } = require('../digit_context_v1/forward_open_single.cjs')
+const { buildCombinedAnalysis } = require('../../src/lib/combined-prediction.ts')
+const { DAY_MARKETS, NIGHT_MARKETS } = require('../../src/lib/analysis-markets.ts')
+const { historicalCutoffISO } = require('../../src/lib/prediction-contract.ts')
+const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
+
+const [index = 0, count = 1] = process.argv.slice(2).map(Number)
+assert(Number.isInteger(index) && Number.isInteger(count) && index >= 0 && index < count)
+const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
+const history = Object.fromEntries(markets.map(m => [m, new Map()]))
+for (const file of ['2026-12-04/panel-top40-dec05-chart.json.gz', '2026-12-18-sutta-input.json']) {
+  const bytes = readFileSync('backtest_reports/' + file)
+  const { charts } = JSON.parse((file.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString().replace(/^\uFEFF/, ''))
+  for (const m of markets) for (const row of charts[m] ?? []) {
+    const r = record(m, row)
+    assert(r.openSutta >= 0 && r.closeSutta >= 0)
+    if (history[m].has(row[0])) assert.deepEqual(history[m].get(row[0]), r)
+    history[m].set(row[0], r)
+  }
+}
+
+const types = ALL_PANELS.map(p => new Set(p).size)
+function summarize(side, past) {
+  const probs = side.panelProbabilities
+  assert(probs.length === types.length && probs.every(p => Number.isFinite(p) && p >= 0))
+  const total = a => a.reduce((s, p) => s + p, 0)
+  const mass = group => total(probs.filter((_, i) => types[i] === group))
+  const dp = mass(2), sp = mass(3)
+  assert(dp > 0 && sp > 0)
+  const recent = new Set(past.slice(-30))
+  function shape(kind) {
+    const ids = types.flatMap((t, i) => t === kind ? [i] : [])
+    const conditional = ids.map(i => probs[i] / (kind === 2 ? dp : sp))
+    const repeats = ids.map(i => Number(recent.has(ALL_PANELS[i])))
+    return [
+      ids.length * total(conditional.map(p => p * p)) - 1,
+      total([...conditional].sort((a,b) => b-a).slice(0, 10)) * ids.length / 10,
+      total(conditional.map((p,i) => p * repeats[i])) - total(repeats) / ids.length,
+    ]
+  }
+  return [side.panelType.dpProbability, dp / (dp + sp), ...shape(2), ...shape(3)]
+}
+
+const dates = [...new Set(markets.flatMap(m => [...history[m].keys()]))].sort()
+for (const [i, day] of dates.entries()) {
+  if (day < '2025-07-01' || day > '2026-12-17' || i % count !== index) continue
+  const cutoff = historicalCutoffISO(day)
+  const prior = Object.fromEntries(markets.map(m => [m, dates
+    .filter(d => d >= cutoff && d < day && history[m].has(d)).map(d => history[m].get(d))]))
+  for (const market of markets) {
+    const actual = history[market].get(day), own = prior[market]
+    if (!actual || own.length < 180) continue
+    const r = buildCombinedAnalysis(market, own, prior, new Date(day + 'T12:00:00+05:30'), null, null,
+      { includePanelProbabilities:true, includePanelTypeForecast:true, suttaCount:5, useMarketCalendar:false })
+    assert.equal(r.status, 'ready', r.reason)
+    assert.equal(r.targetDate, day)
+    assert.equal(r.prediction.declaredOpenPanel, null)
+    const features = ['open','close'].map(s => summarize(r[s], own.map(row => row[s+'Panel'])))
+    const outcomes = [actual.openPanel, actual.closePanel].map(p => new Set(p).size)
+    console.log(JSON.stringify({ day, market, features, outcomes }))
+  }
+}
