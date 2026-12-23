@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react"
+import { panelTypeDisplay } from "@/lib/panel-type-display"
 import {
   analyzeMarket,
   computeJodiAnalysis,
@@ -256,6 +257,17 @@ function SingleMarketAnalysis() {
   const [marketAvailability, setMarketAvailability] = useState<MarketResultAvailability[]>([])
   useEffect(() => () => requestRef.current?.abort(), [])
   const afterOpen = replayDate ? combinedState.replayAfterOpen : combined
+  const availability = marketAvailability.find(row => row.market === selectedMarket && row.date === target)
+  const savedForecast = savedV2?.analysis
+  const useSavedForecast = savedForecast?.knownOpenSutta === null && !savedForecast.prediction.declaredOpenPanel &&
+    !!panelTypeDisplay(savedForecast.open.panelType) && !!panelTypeDisplay(savedForecast.close.panelType)
+  const forecastSource = useSavedForecast ? savedForecast :
+    combinedState.analysis?.status === "ready" ? combinedState.analysis : null
+  const forecastPending = combinedState.pending && !useSavedForecast
+  const replayClose = replayDate && publishedOpenPanel && !combinedState.pending && afterOpen?.status === "ready" &&
+    afterOpen.targetDate === target && afterOpen.prediction.declaredOpenPanel === publishedOpenPanel
+    ? panelTypeDisplay(afterOpen.close.panelType) : null
+  const manualOpen = !replayDate && openSuttaInput !== null
   const jodiPrediction = knownOpenSutta !== null && afterOpen?.status === "ready" && afterOpen.knownOpenSutta === knownOpenSutta &&
     afterOpen.prediction.declaredOpenPanel === knownOpenPanel ? afterOpen.prediction : null
   const jodiResult = useMemo<JodiAnalysis | null>(() => {
@@ -296,6 +308,7 @@ function SingleMarketAnalysis() {
     })
   }, [setCopyingKey])
 
+  const retryRefresh = useRef(false)
   const fetchAndAnalyze = useCallback(
     async (forceRefresh = false) => {
       const asOf = new Date()
@@ -333,6 +346,7 @@ function SingleMarketAnalysis() {
         if (err instanceof HistorySyncError) setMarketAvailability(err.availability)
         const msg = err instanceof Error ? err.message : "Unknown error"
         setErrorMsg(msg)
+        retryRefresh.current = forceRefresh
         setLoadingState("error")
       }
     },
@@ -641,7 +655,7 @@ function SingleMarketAnalysis() {
         <div className="glass-panel error-panel" role="alert">
           <p className="error-title">Couldn’t run analysis</p>
           <p className="error-msg">{errorMsg}</p>
-          <button className="retry-btn" onClick={() => fetchAndAnalyze(false)}>
+          <button className="retry-btn" onClick={() => fetchAndAnalyze(retryRefresh.current)}>
             Try again
           </button>
         </div>
@@ -658,33 +672,52 @@ function SingleMarketAnalysis() {
       )}
       {result && loadingState === "done" && (analysisVersion === "v1" || combined) && (
         <>
-          {combined?.open.panelType && combined.close.panelType && (
+          {combined && (
             <section className="glass-panel" aria-labelledby="panel-type-title">
               <h3 className="section-title" id="panel-type-title">SP or DP forecast</h3>
+              <p className="digit-panel-summary">
+                <time dateTime={target}>{target}</time> · {replayDate
+                  ? useSavedForecast ? "Saved before Open" : "Reconstructed before Open"
+                  : manualOpen ? "Manual Open input" : publishedOpenPanel ? "Chart Open" : "Before Open"}
+              </p>
+              {manualOpen && publishedOpenPanel && knownOpenPanel !== publishedOpenPanel && (
+                <p className="digit-panel-summary">Manual input overrides chart Open {publishedOpenPanel}.</p>
+              )}
+              {availability?.open === "Awaiting chart" && (
+                <p role="status" className="digit-panel-summary">Open update pending. Chart odds may be stale.</p>
+              )}
+              {availability?.close === "Awaiting chart" && (
+                <p role="status" className="digit-panel-summary">Close update pending. The chart result may change.</p>
+              )}
               <div className="confidence-strip kind-forecast-strip" aria-live="polite">
                 {(["open", "close"] as const).map(side => {
-                  const forecast = combined[side].panelType
-                  if (!forecast) return null
-                  const dp = Math.round(forecast.dpProbability * 1000)
+                  const forecast = panelTypeDisplay(forecastSource?.[side].panelType)
                   return (
                     <div className="kind-forecast-card" key={side}>
                       <div className="kind-forecast-head">
                         <span className="kind-forecast-label">{side === "open" ? "Open" : "Close"}</span>
-                        {!updatingCombined && (
-                          <span className="kind-forecast-pill">{forecast.favored} favored</span>
+                        {!forecastPending && forecast && (
+                          <span className="kind-forecast-pill">{forecast.badge}</span>
                         )}
                       </div>
                       <p className="kind-forecast-label">
-                        {updatingCombined ? "Updating forecast…" : `SP ${((1000 - dp) / 10).toFixed(1)}% · DP ${(dp / 10).toFixed(1)}%`}
+                        {forecastPending ? "Updating forecast…" : forecast?.odds ?? "Forecast unavailable"}
                       </p>
-                      {side === "close" && !updatingCombined && combined.prediction.declaredOpenPanel && (
-                        <p className="digit-panel-summary">After Open {combined.prediction.declaredOpenPanel}</p>
+                      {side === "close" && !forecastPending && forecastSource?.prediction.declaredOpenPanel && (
+                        <p className="digit-panel-summary">After Open {forecastSource.prediction.declaredOpenPanel}</p>
                       )}
                     </div>
                   )
                 })}
               </div>
-              <p className="digit-panel-summary">Odds are conditional on a single or double panel.</p>
+              {replayDate && publishedOpenPanel && (
+                <p className="digit-panel-summary" aria-live="polite">
+                  Reconstructed Close after chart Open {publishedOpenPanel} · <strong className="kind-forecast-label">
+                    {combinedState.pending ? "Updating…" : replayClose?.odds ?? "Forecast unavailable"}
+                  </strong>
+                </p>
+              )}
+              <p className="digit-panel-summary">Open uses prior draws only. Odds exclude triples.</p>
             </section>
           )}
 
