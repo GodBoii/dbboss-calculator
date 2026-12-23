@@ -87,7 +87,8 @@ function chartRow(snapshot: MarketHistorySnapshot | undefined, date: string) {
 
 export function boardReportsChange(board: Board, market: string, snapshot: MarketHistorySnapshot): boolean {
   const declaration = board.get(market)
-  if (declaration?.kind !== "reported" || declaration.observedAt <= (snapshot.verifiedAt ?? 0)) return false
+  // A successful fetch can still return the previous panel while a correction propagates.
+  if (declaration?.kind !== "reported") return false
   const row = chartRow(snapshot, declaration.date)
   return declaration.open !== row?.openPanel || (declaration.close !== null && declaration.close !== row?.closePanel)
 }
