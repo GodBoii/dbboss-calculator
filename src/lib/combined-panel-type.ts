@@ -1,10 +1,12 @@
 import calendar from "./combined-panel-type-calendar.json"
 import { POOLED_ANALYSIS_MARKETS } from "./analysis-markets"
+import closeInteractions from "./combined-close-interactions.json"
 import { classifyPanelType, panelTypePatternOffsets, type PanelTypeHistory } from "./combined-panel-type-patterns"
 import { getRecordISODate, type PanelRecord } from "./db"
 import { ALL_PANELS } from "./predictor/panel-utils"
 
 const DP_PRIOR = 0.25
+const OPEN_TYPE_EFFECTS: Readonly<Record<string, number | undefined>> = closeInteractions
 const DAY_MS = 86_400_000
 const PANEL_TYPES = new Map(ALL_PANELS.map(panel => [panel, classifyPanelType(panel)]))
 const PANEL_TYPES_IN_ORDER = ALL_PANELS.map(panel => PANEL_TYPES.get(panel))
@@ -59,6 +61,7 @@ export function buildPanelTypeForecaster(
   const overall = { open: { dp: 0, panels: 0 }, close: { dp: 0, panels: 0 } }
   const sameWeekday = { open: { dp: 0, panels: 0 }, close: { dp: 0, panels: 0 } }
   const sameOpenType = { dp: 0, panels: 0 }
+  const sameWeekdayAndOpen = { dp: 0, panels: 0 }
   const openType = declaredOpen ? PANEL_TYPES.get(declaredOpen) : undefined
   const patternOffsets = history ? panelTypePatternOffsets(history, target, openType) : null
 
@@ -90,6 +93,10 @@ export function buildPanelTypeForecaster(
         if (historicalOpen === openType) {
           sameOpenType.panels++
           sameOpenType.dp += dp
+          if (matchingDay) {
+            sameWeekdayAndOpen.panels++
+            sameWeekdayAndOpen.dp += dp
+          }
         }
       }
     }
@@ -107,10 +114,16 @@ export function buildPanelTypeForecaster(
       + weights.weekday * 20 * (weekdayRate - baseRate)
       + weights.knownOpen * 20 * (knownRate - baseRate)
       + weights.sunday * Number(weekday === "Sunday")
-    const adjustment = phase === "close" ? 0 : patternOffsets?.[phase] ?? 0
+    let adjustment = phase === "close" ? 0 : patternOffsets?.[phase] ?? 0
+    const calibrated = history && target >= "2026-01-01"
+    const effect = calibrated && side === "close" && openType !== "TP"
+      ? OPEN_TYPE_EFFECTS[history.market] : undefined
+    if (typeof effect === "number" && openType) {
+      // V2 already models Open type. Add half the market deviation from the shared effect.
+      adjustment += 0.5 * effect * (Number(openType === "DP") - DP_PRIOR)
+    }
     let dpProbability = 1 / (1 + Math.exp(-(score + adjustment)))
-    // The declared-Open model did not benefit consistently in the split replay.
-    if (history && target >= "2026-01-01" && phase !== "closeKnown") {
+    if (calibrated && phase !== "closeKnown") {
       const fit = calendar[phase]
       const offsets: Readonly<Record<string, number | undefined>> = fit.market
       const offset = offsets[history.market]
@@ -119,6 +132,10 @@ export function buildPanelTypeForecaster(
         const calendarScore = fit.intercept + offset + fit.weekday * day + fit.sunday * Number(day === 6)
         dpProbability = (dpProbability + 1 / (1 + Math.exp(-calendarScore))) / 2
       }
+    }
+    if (typeof effect === "number" && weekday === "Sunday") {
+      const priorSundays = openType ? sameWeekdayAndOpen : sameWeekday.close
+      dpProbability = rate(priorSundays, dpProbability, 160)
     }
     return { favored: dpProbability > 0.5 ? "DP" : "SP", dpProbability }
   }
