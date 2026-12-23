@@ -143,6 +143,7 @@ def evaluate(rows, side):
 
 def load(paths):
     rows = [json.loads(line) for path in paths for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
+    assert len(rows) == 6365, "Incomplete or unexpected archive replay"
     assert len(rows) == len({(r["day"], r["market"]) for r in rows})
     assert len({r["market"] for r in rows}) == 14
     for r in rows:
