@@ -9,7 +9,8 @@ const { DAY_MARKETS, NIGHT_MARKETS } = require('../../src/lib/analysis-markets.t
 const { historicalCutoffISO } = require('../../src/lib/prediction-contract.ts')
 const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
 
-const long = process.argv.includes('--long') || process.argv.includes('--history')
+const exact = process.argv.includes('--exact')
+const long = exact || process.argv.includes('--long') || process.argv.includes('--history')
 const [index = 0, count = 1] = process.argv.slice(2).filter(a => !a.startsWith('--')).map(Number)
 assert(Number.isInteger(index) && Number.isInteger(count) && index >= 0 && index < count)
 const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
@@ -65,6 +66,19 @@ function summarize(side, past) {
   return [side.panelType.dpProbability, dp / (dp + sp), ...shape(2), ...shape(3)]
 }
 
+function panelOrder(result, side) {
+  assert.equal(result.status, 'ready', result.reason)
+  const top = result[side].panelPicks.map(x => x.panel)
+  const picks = result.prediction.additionalPanelPicks[side].dp.map(x => x.panel)
+  assert.equal(top.length, 10)
+  assert.equal(picks.length, 20)
+  assert.equal(new Set([...top, ...picks]).size, 30)
+  assert(picks.every(p => new Set(p).size === 2))
+  const full = result[side].rankedPanels.map(x => x.panel).filter(p => new Set(p).size === 2)
+  assert.equal(new Set(full).size, 90)
+  return { top, picks, full }
+}
+
 const dates = [...new Set(markets.flatMap(m => [...history[m].keys()]))].sort()
 for (const [i, day] of dates.entries()) {
   if (process.argv.includes('--history')) {
@@ -75,12 +89,32 @@ for (const [i, day] of dates.entries()) {
     continue
   }
   if (day < (long ? '2020-01-01' : '2025-07-01') || day > '2026-12-17' || i % count !== index) continue
+  if (exact && day < '2023-01-01') continue
   const cutoff = historicalCutoffISO(day)
   const prior = Object.fromEntries(markets.map(m => [m, dates
     .filter(d => d >= cutoff && d < day && history[m].has(d)).map(d => history[m].get(d))]))
   for (const market of markets) {
     const actual = history[market].get(day), own = prior[market]
     if (!actual || own.length < 180) continue
+    if (exact) {
+      // Only DP outcomes can hit a DP-only list. Stage selection never enters the predictor.
+      const open = new Set(actual.openPanel).size === 2
+      const close = new Set(actual.closePanel).size === 2
+      if (!open && !close) continue
+      const run = panel => {
+        const result = buildCombinedAnalysis(market, own, prior, new Date(day + 'T12:00:00+05:30'),
+          null, panel, { suttaCount:5, includePanelTypeForecast:true, useMarketCalendar:false })
+        assert.equal(result.targetDate, day)
+        assert.equal(result.prediction.declaredOpenPanel, panel)
+        return result
+      }
+      const before = run(null)
+      console.log(JSON.stringify({ day, market,
+        open: open ? panelOrder(before, 'open') : undefined,
+        close: close ? panelOrder(before, 'close') : undefined,
+        after: close ? panelOrder(run(actual.openPanel), 'close') : undefined }))
+      continue
+    }
     const r = buildCombinedAnalysis(market, own, prior, new Date(day + 'T12:00:00+05:30'), null, null,
       { includePanelProbabilities:true, includePanelTypeForecast:true, suttaCount:5, useMarketCalendar:false })
     assert.equal(r.status, 'ready', r.reason)
