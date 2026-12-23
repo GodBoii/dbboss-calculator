@@ -15,6 +15,7 @@ const { charts } = JSON.parse(gunzipSync(readFileSync(source)))
 const legal = new Set(ALL_PANELS)
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const markets = [...POOLED_ANALYSIS_MARKETS, 'Supreme Day']
+if (process.argv.includes('--all-markets')) markets.push('Supreme Night')
 const records = Object.fromEntries(markets.map(market => {
   const dated = new Map()
   for (const [iso, openPanel, closePanel] of charts[market]) {
