@@ -1,0 +1,9 @@
+# Exact additional 20 DP protocol
+
+Recorded before candidate scoring. Use the long archive and the V2 1.0.82 TypeScript replay. Hold each stage's main ten fixed. Require twenty distinct legal DPs outside those ten. Score whether the actual exact panel is in those twenty. Report all actual DPs as denominator including ones taken by the ten, plus coverage per complete market-day. Model only the conditional ranking, never the probability that the stage will be DP.
+
+Evaluate Open, Close before Open, and Close after the same market's full Open separately. Only the latter receives the declared Open. No target-day chart rows enter features. All complete historical panels, including SP and triples, update prior activity. Gate expensive replay by DP outcomes solely to skip guaranteed zero scores. Verify coverage against the complete archive.
+
+Fit on 2023 and later prior months. Choose by 2024 hits for each stage, breaking ties by top-ten hits within the additional list and then fixed order. Test the frozen method in 2025 and replicate through December 17, 2026. The fitted parameters may update with earlier months. All years are retrospective and production's fixed fits may have seen some of these dates.
+
+Compare exact repeat avoidance, repeated versus singleton digit exhaustion, peer/other-session rotation, long-term frequency, and regularized combinations with and without the production order. Include different recency windows and a conservative rerank. Keep the original 20 as the benchmark. Report all methods and matched wins/losses. Require more hits than production in both test periods and positive lower bounds on paired gain in both using 20,000 circular four-calendar-week block resamples and two-sided 98.33% intervals across three stages. Report market stability, short recent windows, and uniform eligible chance. No app changes.
