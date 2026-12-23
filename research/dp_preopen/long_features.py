@@ -30,7 +30,7 @@ def load_extended(source, paths):
     return rows, panels
 
 
-def rolling_rates(rows, panels, side):
+def rolling_rates(rows, panels, side, components=None):
     """Same estimator across all windows. Same-month uses prior years exclusively."""
     keys = sorted(panels)
     dates = np.array([d for d, _ in keys], dtype="datetime64[D]")
@@ -75,6 +75,8 @@ def rolling_rates(rows, panels, side):
             base = rate(pool, .25, 100)
             day = rate(weekday, base, 120)
             local = rate(own, base, 250)
+            if components is not None and years == 2 and not seasonal:
+                components.update(pool=base[idx], weekday=day[idx], local=local[idx])
             forecasts[label] = np.clip(day + .5*(local-base), .01, .99)[idx]
             if years:
                 support[label] = ((first <= lo+7) & (own[:, 1] >= years*(10 if seasonal else 180)))[idx]
