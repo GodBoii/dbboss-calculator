@@ -41,6 +41,13 @@ const oddsText = ({ dpProbability }) => {
   return `SP ${((1000 - dp) / 10).toFixed(1)}% · DP ${(dp / 10).toFixed(1)}%`
 }
 
+// These fixtures predate the two selectable markets outside the fitted pool.
+function fixturePanels(payload, name) {
+  if (name === 'Supreme Day' || name === 'Supreme Night') return []
+  assert(payload[name], `Unexpected chart for ${name}`)
+  return payload[name]
+}
+
 async function check(browser, viewport) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block' })
   try {
@@ -51,8 +58,7 @@ async function check(browser, viewport) {
     await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({ json: { data: [] } }))
     await page.route('**/api/scrape?**', route => {
       const name = new URL(route.request().url()).searchParams.get('market')
-      assert(charts[name], `Unexpected chart for ${name}`)
-      return route.fulfill({ json: { panels: charts[name], scrapedAt: now.toISOString() } })
+      return route.fulfill({ json: { panels: fixturePanels(charts, name), scrapedAt: now.toISOString() } })
     })
     await page.goto(process.env.TEST_URL || 'http://localhost:3128')
     await page.locator('#tab-analysis').click()
@@ -136,8 +142,7 @@ async function checkNewAbsence(browser) {
     await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({ json: { data: [] } }))
     await page.route('**/api/scrape?**', route => {
       const name = new URL(route.request().url()).searchParams.get('market')
-      assert(payload[name], `Unexpected chart for ${name}`)
-      return route.fulfill({ json: { panels: payload[name], scrapedAt: captureTime.toISOString() } })
+      return route.fulfill({ json: { panels: fixturePanels(payload, name), scrapedAt: captureTime.toISOString() } })
     })
     await page.goto(process.env.TEST_URL || 'http://localhost:3128')
     await page.locator('#tab-analysis').click()
@@ -172,8 +177,7 @@ async function checkCloseOffsets(browser) {
       await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({ json: { data: [] } }))
       await page.route('**/api/scrape?**', route => {
         const name = new URL(route.request().url()).searchParams.get('market')
-        assert(payload[name], `Unexpected chart for ${name}`)
-        return route.fulfill({ json: { panels: payload[name], scrapedAt: soon.toISOString() } })
+        return route.fulfill({ json: { panels: fixturePanels(payload, name), scrapedAt: soon.toISOString() } })
       })
       await page.goto(process.env.TEST_URL || 'http://localhost:3128')
       await page.locator('#tab-analysis').click()
