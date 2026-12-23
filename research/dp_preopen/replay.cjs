@@ -9,7 +9,8 @@ const { DAY_MARKETS, NIGHT_MARKETS } = require('../../src/lib/analysis-markets.t
 const { historicalCutoffISO } = require('../../src/lib/prediction-contract.ts')
 const { ALL_PANELS } = require('../../src/lib/predictor/panel-utils.ts')
 
-const [index = 0, count = 1] = process.argv.slice(2).map(Number)
+const long = process.argv.includes('--long') || process.argv.includes('--history')
+const [index = 0, count = 1] = process.argv.slice(2).filter(a => !a.startsWith('--')).map(Number)
 assert(Number.isInteger(index) && Number.isInteger(count) && index >= 0 && index < count)
 const markets = [...DAY_MARKETS, ...NIGHT_MARKETS]
 const history = Object.fromEntries(markets.map(m => [m, new Map()]))
@@ -24,6 +25,24 @@ for (const file of ['2026-12-04/panel-top40-dec05-chart.json.gz', '2026-12-18-su
   }
 }
 
+if (long) {
+  const older = readFileSync('research/dp_only_v1/chart_rows.csv', 'utf8').trim().split(/\r?\n/).slice(1)
+  const conflicts = new Set()
+  for (const line of older) {
+    const [day, m, open, close] = line.split(',')
+    if (!markets.includes(m)) continue
+    const current = history[m].get(day)
+    if (current && (current.openPanel !== open || current.closePanel !== close)) conflicts.add(m)
+  }
+  assert.deepEqual([...conflicts], ['Supreme Night'])
+  for (const line of older) {
+    const [day, m, open, close] = line.split(',')
+    if (!markets.includes(m) || conflicts.has(m) || history[m].has(day)) continue
+    const r = record(m, [day, open, close])
+    assert(r.openSutta >= 0 && r.closeSutta >= 0)
+    history[m].set(day, r)
+  }
+}
 const types = ALL_PANELS.map(p => new Set(p).size)
 function summarize(side, past) {
   const probs = side.panelProbabilities
@@ -48,7 +67,14 @@ function summarize(side, past) {
 
 const dates = [...new Set(markets.flatMap(m => [...history[m].keys()]))].sort()
 for (const [i, day] of dates.entries()) {
-  if (day < '2025-07-01' || day > '2026-12-17' || i % count !== index) continue
+  if (process.argv.includes('--history')) {
+    for (const m of markets) {
+      const row = history[m].get(day)
+      if (row) console.log([day, m, row.openPanel, row.closePanel].join(','))
+    }
+    continue
+  }
+  if (day < (long ? '2020-01-01' : '2025-07-01') || day > '2026-12-17' || i % count !== index) continue
   const cutoff = historicalCutoffISO(day)
   const prior = Object.fromEntries(markets.map(m => [m, dates
     .filter(d => d >= cutoff && d < day && history[m].has(d)).map(d => history[m].get(d))]))
