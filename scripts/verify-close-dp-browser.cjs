@@ -14,7 +14,7 @@ const open = latest['Milan Night'].find(([date]) => date === day)[1]
 const before = '266 550 466 155 277 122 669 225 233 114 226 588 166 118 600 667 556 339 229 144'
 const after = '266 667 277 550 155 226 220 122 446 225 677 114 366 466 588 118 244 223 339 144'
 
-async function check(browser, width) {
+async function check(browser, width, replay = null) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, serviceWorkers: 'block' })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -23,7 +23,8 @@ async function check(browser, width) {
   await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({ json: { data: [] } }))
   await page.route('**/api/scrape?**', route => {
     const market = new URL(route.request().url()).searchParams.get('market')
-    const rows = new Map([...charts[market], ...latest[market]].filter(([date]) => date < day).map(row => [row[0], row]))
+    const rows = new Map([...charts[market], ...latest[market]].filter(([date]) =>
+      date < day || (replay && market === 'Milan Night' && date === day)).map(row => [row[0], row]))
     const panels = [...rows.values()].map(row => record(market, row))
     return route.fulfill({ json: { panels, scrapedAt: now.toISOString() } })
   })
@@ -32,6 +33,21 @@ async function check(browser, width) {
   await page.getByRole('button', { name: 'Night', exact: true }).click()
   await page.locator('#market-milan-night').click()
   await page.locator('#btn-analyze').click()
+  const card = page.locator('[aria-labelledby="panel-type-title"]')
+  const odds = card.locator('p.kind-forecast-label')
+  await card.getByText(day, { exact:true }).waitFor()
+  if (replay) {
+    await card.getByText('Reconstructed Close after chart Open ' + open + ' · ' + replay.close, { exact:true }).waitFor()
+    assert.deepEqual(await odds.allTextContents(), replay.before)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    assert.deepEqual(errors, [])
+    if (process.env.DP_SCREEN_DIR) await card.screenshot({path:process.env.DP_SCREEN_DIR + '/dp-' + width + '.png'})
+    await page.close()
+    console.log(width, 'Reconstructed pre-Open and after-Open odds match live stages')
+    return
+  }
+  const original = await odds.allTextContents()
+  assert.equal(original.length, 2)
 
   async function verify(label, expected) {
     await page.locator('.picks-section').getByRole('button', { name: label, exact: true }).click()
@@ -46,15 +62,20 @@ async function check(browser, width) {
   await page.getByPlaceholder('e.g. 368').fill(open)
   await page.getByText('After Open ' + open, { exact: true }).waitFor()
   await verify('Jodi Close', after)
+  const adjusted = await odds.allTextContents()
+  assert.equal(adjusted[0], original[0])
+  assert.notEqual(adjusted[1], original[1])
+  assert.match(await card.innerText(), /Manual Open input/)
   assert.deepEqual(errors, [])
   await page.close()
   console.log(width, 'Milan Night Close and Jodi Close passed')
+  return { before:original, close:adjusted[1] }
 }
 
 async function main() {
   const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL || 'chrome' })
   try {
-    for (const width of [390, 1366]) await check(browser, width)
+    for (const width of [390, 1366]) await check(browser, width, await check(browser, width))
   } finally {
     await browser.close()
   }
