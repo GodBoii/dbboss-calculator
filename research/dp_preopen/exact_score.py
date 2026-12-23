@@ -9,7 +9,7 @@ from threadpoolctl import threadpool_limits
 from exact_features import build, load
 
 
-def fit_scores(features, labels, blocked, months):
+def fit_scores(features, labels, blocked, months, training=None):
     # Linear ridge on within-draw contrasts, one positive among eligible panels.
     # Each completed month contributes its sufficient statistics exactly once.
     x = np.stack(features, axis=-1).astype(float)
@@ -17,6 +17,8 @@ def fit_scores(features, labels, blocked, months):
     x -= (x*valid[:, :, None]).sum(1, keepdims=True)/valid.sum(1)[:, None, None]
     x *= valid[:, :, None]
     eligible = valid[np.arange(len(labels)), labels]
+    if training is not None:
+        eligible &= training
     gram = np.zeros((len(features), len(features)))
     cross = np.zeros(len(features))
     scores = np.zeros_like(blocked, dtype=float)
@@ -39,6 +41,19 @@ def ranking(scores, blocked, base):
     return np.argsort(order, axis=1)
 
 
+def families(f):
+    parts = {
+        "patterns": ("seen", "swap", "opposite"),
+        "digits": ("double", "single", "digit", "sum"),
+        "rotation": ("peer", "contrast"),
+        "history": ("own", "pool", "week"),
+    }
+    groups = {k:[v for key,v in f.items() if key.startswith(prefixes)]
+              for k,prefixes in parts.items()}
+    groups["rotation"].extend(f[f"{group}{n}"] for group in ("same", "cross") for n in (1, 7, 30, 90))
+    return groups
+
+
 def candidates(f, y, blocked, months):
     base = f["rank"]
     original = ranking(-base, blocked, base)
@@ -50,20 +65,12 @@ def candidates(f, y, blocked, months):
         yield f"digits{n}", ranking(-base-4*(f[f"double{n}"]+f[f"single{n}"]), blocked, base)
     for n in (365, 730, 1095):
         yield f"frequency{n}", ranking(f[f"pool{n}"], blocked, base)
-    groups = {
-        "patterns": ("seen", "swap", "opposite"),
-        "digits": ("double", "single", "digit", "sum"),
-        "rotation": ("peer", "contrast"),
-        "history": ("own", "pool", "week"),
-    }
-    families = {k:[v for key,v in f.items() if key.startswith(prefixes)]
-                for k,prefixes in groups.items()}
-    families["rotation"].extend(f[f"{group}{n}"] for group in ("same", "cross") for n in (1, 7, 30, 90))
+    groups = families(f)
     # No target outcome enters the model except through earlier months' fits.
     prod = [f[k] for k in ("rank", "member", "reciprocal", "full")]
-    all_inputs = sum(families.values(), []) + [v for k,v in f.items() if k.startswith("open")]
-    families["all"] = all_inputs
-    for group, features in families.items():
+    all_inputs = sum(groups.values(), []) + [v for k,v in f.items() if k.startswith("open")]
+    groups["all"] = all_inputs
+    for group, features in groups.items():
         score = fit_scores(features, y, blocked, months)
         rank = ranking(score, blocked, base)
         yield group, rank
