@@ -101,7 +101,7 @@ for (const [market, chart] of charts) {
         console.log(JSON.stringify({
           market, date: iso, side, actual: actual[side + "Panel"],
           suttas: forecast.suttas.map(p => p.sutta), present: forecast.presentDigits,
-          absent: forecast.absentDigits, panels: forecast.rankedPanels.map(p => p.panel),
+          absent: forecast.absentDigits, dp: forecast.dpPicks.map(p => p.panel), panels: forecast.rankedPanels.map(p => p.panel),
         }))
       }
       continue
