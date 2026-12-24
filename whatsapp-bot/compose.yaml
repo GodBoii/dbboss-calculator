@@ -1,0 +1,20 @@
+name: dbboss-whatsapp
+services:
+  whatsapp-bot:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: 512mb
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - session:/data
+    healthcheck:
+      test: ["CMD", "node", "control.cjs", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  session:
