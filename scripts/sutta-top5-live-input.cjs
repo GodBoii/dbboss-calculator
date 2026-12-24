@@ -174,7 +174,7 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
       const side = mode === "pre" ? "open" : "close"
       const picks = result[side]
       forecasts.push({ market, date: target, side, cutoff, suttas: digits(side),
-        present: picks.presentDigits, absent: picks.absentDigits, panels: picks.rankedPanels.map(p => p.panel) })
+        present: picks.presentDigits, absent: picks.absentDigits, dp: picks.dpPicks.map(p => p.panel), panels: picks.rankedPanels.map(p => p.panel) })
       continue
     }
     forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence,
