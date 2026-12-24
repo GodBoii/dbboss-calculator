@@ -34,8 +34,10 @@ test("hit resets and pays the matching tier, missing results cannot trigger incr
   const bet = ticket(row, "20sp20dp")
   assert.equal(bet.total, 300)
   for (const line of bet.lines) {
-    assert.deepEqual(settle(bet, line.picks[0], 2, 1), { gross: 1500, net: 1224, misses: 0, multiplier: 1 })
+    assert.deepEqual(settle(bet, line.picks[0], 2, 1), { gross: 1500, net: 1230, misses: 0, multiplier: 1 })
   }
+  assert.equal(settle(bet, "000", 0, 1).net, -270)
+  assert.equal(settle(bet, "000", 0, 1, 8).net, -276)
   assert.throws(() => settle(bet, null, 0, 1))
   assert.equal(settle(bet, "000", 0, 2).multiplier, 1)
   assert.equal(settle(bet, "000", 1, 2).multiplier, 2)
