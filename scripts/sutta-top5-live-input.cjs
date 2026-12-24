@@ -76,7 +76,8 @@ async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_
 }
 
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
-  useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false, includeCloseAbsence = false) {
+  useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false, includeCloseAbsence = false,
+  gameMarket = null) {
   const { sources, unavailable } = await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
@@ -91,6 +92,7 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
   const skipped = {}
   const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
   for (const [market, records] of Object.entries(histories)) {
+    if (gameMarket && market !== gameMarket) continue
     const primaryRow = records.find(item => getRecordISODate(item) === target)
     const declaration = board.get(market)
     let row = primaryRow
@@ -168,6 +170,13 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     }
     const closeAbsence = includeCloseAbsence && mode === 'known'
       ? { baseline: result.close.absentDigits, distribution: result.close.panelProbabilities } : undefined
+    if (gameMarket) {
+      const side = mode === "pre" ? "open" : "close"
+      const picks = result[side]
+      forecasts.push({ market, date: target, side, cutoff, suttas: digits(side),
+        present: picks.presentDigits, absent: picks.absentDigits, panels: picks.rankedPanels.map(p => p.panel) })
+      continue
+    }
     forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence,
       presentDigits, absenceComparison, closeAbsence })
   }
@@ -196,4 +205,10 @@ if (require.main === module) {
   })
 }
 
-module.exports = { entryWindow, independentOpen, liveInput, loadCharts }
+async function gameForecast({ market, date, side }) {
+  const input = await liveInput(side === "open" ? "pre" : "known", date, false, false, false,
+    true, false, false, false, market)
+  return input.forecasts[0] ?? null
+}
+
+module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, readChart }
