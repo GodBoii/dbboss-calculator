@@ -91,7 +91,7 @@ function ticket(row, game, multiplier = 1) {
   return { lines, total }
 }
 
-function settle(bet, actual, misses, every, cc = 8) {
+function settle(bet, actual, misses, every, cc = 10) {
   assert(typeof actual === "string" && canonicalPanel(actual) === actual)
   assert([1,2].includes(every) && [0,8,10].includes(cc) && Number.isInteger(misses) && misses >= 0)
   const winner = bet.lines.find(l => l.picks.includes(actual))
@@ -99,7 +99,7 @@ function settle(bet, actual, misses, every, cc = 8) {
   const next = winner ? 0 : misses + 1
   return { gross, net: gross - bet.total * (100 - cc) / 100, misses: next, multiplier: 2 ** Math.floor(next / every) }
 }
-function replay(rows, cap, every, cc = 8) {
+function replay(rows, cap, every, cc = 10) {
   assert(Number.isSafeInteger(cap) && cap > 0 && [1,2].includes(every))
   const days = new Map()
   for (const row of rows) {
@@ -155,7 +155,7 @@ function replay(rows, cap, every, cc = 8) {
 }
 
 if (require.main === module) {
-  const [file, cap = "1200", every = "1", cc = "8"] = process.argv.slice(2)
+  const [file, cap = "1200", every = "1", cc = "10"] = process.argv.slice(2)
   const rows = fs.readFileSync(file, "utf8").trim().split(/\r?\n/).map(line => JSON.parse(line))
   console.table(replay(rows, Number(cap), Number(every), Number(cc)))
 }
