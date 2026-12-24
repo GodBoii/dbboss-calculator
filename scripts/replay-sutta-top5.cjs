@@ -11,7 +11,8 @@ const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 
 const [source, start, end, ...args] = process.argv.slice(2)
 const includeOpenDigit = args.includes("--open-digit")
-const markets = args.filter(arg => arg !== "--open-digit")
+const games = args.includes("--games")
+const markets = args.filter(arg => !["--open-digit", "--games"].includes(arg))
 assert(source && start && end && start <= end,
   "Usage: node scripts/replay-sutta-top5.cjs SOURCE.(csv|json).gz START END [--open-digit] [MARKET ...]")
 const legal = new Set(ALL_PANELS)
@@ -94,6 +95,16 @@ for (const [market, chart] of charts) {
       assert.equal(digit.prediction.declaredOpenPanel, null)
       assert.deepEqual(digit.open.suttas, before.open.suttas)
       closeWithOpenDigit = scores(digit.close.suttas)
+    }
+    if (games) {
+      for (const [side, forecast] of [["open", before.open], ["close", after.close]]) {
+        console.log(JSON.stringify({
+          market, date: iso, side, actual: actual[side + "Panel"],
+          suttas: forecast.suttas.map(p => p.sutta), present: forecast.presentDigits,
+          absent: forecast.absentDigits, panels: forecast.rankedPanels.map(p => p.panel),
+        }))
+      }
+      continue
     }
     console.log(JSON.stringify({
       market, date: iso, actual: [actual.openSutta, actual.closeSutta],
