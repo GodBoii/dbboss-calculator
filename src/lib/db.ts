@@ -277,6 +277,7 @@ export async function saveHistorySnapshots(
           }
           const existing = new Map<string, PanelRecord>(rows.result.map(row => [row.id, row]))
           const recent = indiaISODate(new Date(incoming.verifiedAt - 86_400_000))
+          const records: PanelRecord[] = []
           for (const row of incoming.records) {
             const previous = existing.get(row.id)
             const date = getRecordISODate(row)
@@ -286,12 +287,17 @@ export async function saveHistorySnapshots(
               (previous?.openPanel === row.openPanel ? previous.openObservedAt : undefined) ?? observation
             if (row.closePanel) observed.closeObservedAt =
               (previous?.closePanel === row.closePanel ? previous.closeObservedAt : undefined) ?? observation
-            if (!previous || !samePanelRecord(previous, observed)) panels.put(observed)
+            // Return exactly what a second read would see, including original observation times.
+            if (previous && samePanelRecord(previous, observed)) records.push(previous)
+            else {
+              panels.put(observed)
+              records.push(observed)
+            }
             existing.delete(row.id)
           }
           for (const id of existing.keys()) panels.delete(id)
           verification.put(incoming.verifiedAt, market)
-          saved[market] = incoming
+          saved[market] = { records, verifiedAt: incoming.verifiedAt }
         } catch (error) {
           tx.abort()
           reject(error)
