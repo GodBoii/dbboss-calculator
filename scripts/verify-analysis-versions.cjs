@@ -245,7 +245,13 @@ for (const fixture of fixtures) {
   assert.equal(new Set(currentOpenDp.map(pick => pick.panel)).size, 20)
   assert.deepEqual(current.close.panelPicks, previous.close.panelPicks)
   assert.deepEqual(current.close.spPicks, previous.close.spPicks)
-  assert.deepEqual(current.close.dpPicks, previous.close.dpPicks)
+  // 30db2a5 and afd310c introduced Close fusion and bounded swaps after the original baseline.
+  // Pin both ordered DP arrays (including scores) from 75927e3. The original lists are tested above.
+  const expectedDp = require("./fixtures/production-dp.json")[market+" "+iso]
+  assert.equal(crypto.createHash("sha256").update(JSON.stringify([currentOpenDp,current.close.dpPicks])).digest("hex"),
+    expectedDp, "Production DP drift "+market+" "+iso)
+  assert.equal(new Set(current.close.dpPicks.map(p=>p.panel)).size,20)
+  assert.deepEqual(current.close.dpPicks,current.prediction.additionalPanelPicks.close.dp)
   assert.equal(new Set(improved.adjustedClosePanelPicks.map(pick => pick.panel)).size, 10)
   assert.equal(new Set(current.close.suttas.map(pick => pick.sutta)).size, 10)
   assert(Math.abs(current.close.suttas.reduce((sum, pick) => sum + pick.probabilityPct, 0) - 100) < 1e-8)
