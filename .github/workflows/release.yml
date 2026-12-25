@@ -1,0 +1,38 @@
+name: Release regression checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'whatsapp-bot/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - 'next.config.ts'
+      - 'verify-pwa-assets.cjs'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run verify:release
+      - run: npm run build
+      - name: Verify packaged worker offline
+        run: |
+          docker build -f whatsapp-bot/Dockerfile -t worker-test .
+          docker run --rm --network none worker-test node --test worker.test.cjs scheduled.test.cjs verification.test.cjs hishob.test.cjs /model/scripts/test-game-303030.cjs
