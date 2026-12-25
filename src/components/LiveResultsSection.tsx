@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { LiveResultsResponse, MarketResult } from "@/lib/live-results/types";
 
@@ -32,25 +32,37 @@ export default function LiveResultsSection() {
   const [noticeMessage, setNoticeMessage] = useState("");
   const publicVapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
+  const current = useRef<AbortController | null>(null);
   const refresh = useCallback(async (scrapeFirst = false) => {
+    if (current.current && !scrapeFirst) return;
+    current.current?.abort();
+    const controller = new AbortController();
+    current.current = controller;
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(45_000)]);
     if (scrapeFirst) setRefreshing(true);
     try {
       if (scrapeFirst) {
         const refreshResponse = await fetch("/api/live-results/refresh", {
-          method: "POST",
+          method: "POST", signal,
           headers: { "Content-Type": "application/json" },
         });
         if (!refreshResponse.ok) throw new Error("Result scrape failed");
       }
-      const response = await fetch("/api/live-results", { cache: "no-store" });
+      const response = await fetch("/api/live-results", { cache: "no-store", signal });
       if (!response.ok) throw new Error("Results service is unavailable");
-      setData(await response.json() as LiveResultsResponse);
+      const payload = await response.json() as LiveResultsResponse;
+      signal.throwIfAborted();
+      setData(payload);
       setError("");
     } catch {
+      if (controller.signal.aborted) return;
       setError("Live results could not be refreshed. Your calculator and saved analysis data are unaffected.");
     } finally {
-      setLoading(false);
-      if (scrapeFirst) setRefreshing(false);
+      if (current.current === controller) {
+        current.current = null;
+        setLoading(false);
+        if (scrapeFirst) setRefreshing(false);
+      }
     }
   }, []);
 
@@ -60,6 +72,8 @@ export default function LiveResultsSection() {
       if (document.visibilityState === "visible") void refresh();
     }, 60_000);
     return () => {
+      current.current?.abort();
+      current.current = null;
       window.clearTimeout(initialRefresh);
       window.clearInterval(timer);
     };
