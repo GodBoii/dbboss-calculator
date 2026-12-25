@@ -42,7 +42,7 @@ test("no retry following uncertain delivery", async t => {
   await assert.rejects(sendOnce(client, "Demo", file), /already attempted/)
 })
 
-test("split demo sends three separately identifiable blocks with one full total", () => {
+test("each demo message ends with its own 30-patta total", () => {
   const { splitSlip } = require("./test-message.cjs")
   const slip = require("./dummy-303030.cjs")
   const parts = splitSlip(slip, 1)
@@ -50,8 +50,8 @@ test("split demo sends three separately identifiable blocks with one full total"
   parts.forEach((p,i) => {
     assert(p.startsWith("Dummy Open\n"))
     assert.doesNotMatch(p, /Block|\/3 - ₹/)
-    assert.equal(p.split("\n\n").length, i === 2 ? 3 : 2)
-    assert.equal(p.includes("Total - ₹600"), i===2)
+    assert.equal(p.split("\n\n").length, 3)
+    assert.equal(p.split("\n\n")[2], "Total - ₹" + [300,150,150][i])
     assert.equal(p.split("\n\n")[1], slip.split("\n\n")[i+1])
   })
   assert.throws(() => splitSlip(slip,2))
