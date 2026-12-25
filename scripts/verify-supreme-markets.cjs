@@ -82,7 +82,15 @@ async function main() {
   const extended = {...core,...supreme}
   assert.deepEqual(predictDpPanels("Sridevi",core.Sridevi,extended,oldTarget),predictDpPanels("Sridevi",core.Sridevi,core,oldTarget),"New histories changed the fitted DP pool")
   assert.deepEqual(analyzeMarket("Sridevi",core.Sridevi,extended,oldTarget),analyzeMarket("Sridevi",core.Sridevi,core,oldTarget))
-  assert.deepEqual(buildCombinedAnalysis("Sridevi",core.Sridevi,extended,oldTarget),buildCombinedAnalysis("Sridevi",core.Sridevi,core,oldTarget))
+  // The original fitted pool stays isolated. Later Close DP frequency features use optional charts.
+  const combined = histories => buildCombinedAnalysis("Sridevi",core.Sridevi,histories,oldTarget)
+  const web = combined(extended), bot = combined(core)
+  const fingerprint = value => require("node:crypto").createHash("sha256").update(JSON.stringify(value)).digest("hex")
+  assert.equal(fingerprint(web),"c98d99eb7da720d9bd26839343babac96f3cba3b4f79f7ea3d8341516082df9d")
+  assert.equal(fingerprint(bot),"6d8aee02b1304baf8dd44e6dcd342eb7e49be68029d198d91dc4cdf4d0815210")
+  assert.deepEqual(web.open,bot.open)
+  assert.deepEqual(web.prediction.panelShortlist40,bot.prediction.panelShortlist40)
+  assert.notDeepEqual(web.close.dpPicks,bot.close.dpPicks)
 
   // Browser tests exercise real IndexedDB; only unavailable Node boundaries are replaced here.
   const RealDate = Date
