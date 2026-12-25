@@ -5,11 +5,11 @@ import type {
   PanelPick,
 } from "@/lib/predictor"
 
-export function formatPicksForCopy(picks: PanelPick[], _header: string): string {
+export function formatPicksForCopy(picks: PanelPick[]): string {
   return picks.map((p) => p.panel).join("-")
 }
 
-export function formatDpDigitFocusForCopy(focus: DpDigitFocus, _header: string): string {
+export function formatDpDigitFocusForCopy(focus: DpDigitFocus): string {
   return focus.digits.join("-")
 }
 
