@@ -5,7 +5,21 @@ import { getSupabaseAdmin } from "@/lib/live-results/supabase-server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+// Coalesce simultaneous manual refreshes within one server instance.
+// Supabase still provides the existing 45-second throttle across instances.
+const pending = new Map<string, Promise<NextResponse>>();
+
 export async function POST(request: NextRequest) {
+  const origin = request.nextUrl.origin;
+  let active = pending.get(origin);
+  if (!active) {
+    active = refresh(request).finally(() => pending.delete(origin));
+    pending.set(origin, active);
+  }
+  return (await active).clone();
+}
+
+async function refresh(request: NextRequest) {
   try {
     const secret = process.env.RESULT_MONITOR_SECRET;
     if (!secret) {
