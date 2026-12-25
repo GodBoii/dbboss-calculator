@@ -10,7 +10,7 @@ function slots(date) {
   assert(Number.isFinite(midnight))
   return schedule(date).map(({ market, side }) => {
     const result = midnight + RESULT_CHECK_TIMINGS[market][side + "Minutes"] * minute
-    return { date, market, side, result, sendAt: result - 15 * minute }
+    return { date, market, side, result, sendAt: result - 20 * minute }
   }).sort((a, b) => a.sendAt - b.sendAt)
 }
 
@@ -39,7 +39,7 @@ function next(state, actual) {
 
 function due(state, now) {
   if (state.pending || state.stopped) return
-  return slots(state.date).find(s => s.sendAt > state.last && now >= s.sendAt && now < s.sendAt + minute)
+  return slots(state.date).find(s => s.sendAt >= state.last && now >= s.sendAt && now < s.sendAt + minute)
 }
 
 module.exports = { slots, prepare, next, due }
