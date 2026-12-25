@@ -6,6 +6,7 @@ const { sendOnce } = require("./test-message.cjs")
 process.umask(0o077)
 const socketPath = "/tmp/whatsapp.sock"
 const file = "/data/dummy.json"
+const slipFile = "/data/dummy-303030.json"
 const client = new Client({
   authStrategy: new LocalAuth({ dataPath: "/data/auth" }),
   webVersionCache: { type: "none" },
@@ -26,8 +27,8 @@ function update(status, code) {
   }
 }
 
-function record() {
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null
+function record(path) {
+  return fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : null
 }
 
 client.on("qr", code => update("waiting for pairing", code))
@@ -35,10 +36,12 @@ client.on("authenticated", () => update("authenticated"))
 client.on("ready", () => update("ready"))
 client.on("message_ack", (msg, ack) => {
   if (!msg.fromMe) return
-  const saved = record()
-  if (saved?.id && saved.id === msg.id._serialized) {
-    fs.writeFileSync(file, JSON.stringify({ ...saved, ack }))
-    console.log("Test acknowledgement", ack)
+  for (const path of [file, slipFile]) {
+    const saved = record(path)
+    if (saved?.id && saved.id === msg.id._serialized) {
+      fs.writeFileSync(path, JSON.stringify({ ...saved, ack }))
+      console.log("Test acknowledgement", ack)
+    }
   }
 })
 
@@ -53,9 +56,14 @@ async function handle(socket, { action, name }) {
   if (action === "test") {
     if (phase !== "ready") throw Error("Pair first")
     status = await sendOnce(client, name, file)
+  } else if (action === "test-303030") {
+    if (phase !== "ready") throw Error("Pair first")
+    status = await sendOnce(client, name, slipFile, require("./dummy-303030.cjs"))
   } else if (action === "status") {
-    const saved = record()
-    if (saved) status += " | test " + saved.status + " | ack " + (saved.ack ?? "pending")
+    for (const [label, path] of [["test", file], ["30+30+30", slipFile]]) {
+      const saved = record(path)
+      if (saved) status += " | " + label + " " + saved.status + " | ack " + (saved.ack ?? "pending")
+    }
   } else if (!["health", "pair"].includes(action)) throw Error("Use status, pair or test GROUP")
   socket.end(JSON.stringify({ status }) + "\n")
 }
