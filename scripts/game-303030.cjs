@@ -1,8 +1,7 @@
 const assert = require("node:assert/strict")
 const { schedule, settle, ticket } = require("./game-ladder.cjs")
 const { RESULT_CHECK_TIMINGS } = require("../src/lib/market-schedule.ts")
-const { formatPattiSlip } = require("../src/lib/patti-slips.ts")
-
+const { buildPattiSlipsFromGroups, formatPattiSlip } = require("../src/lib/patti-slips.ts")
 
 const minute = 60_000
 
@@ -20,11 +19,11 @@ function prepare(row, multiplier) {
   const slot = slots(row.date).find(s => s.market === row.market && s.side === row.side)
   assert(slot, "Market or side outside the selected schedule")
   const bet = ticket(row, "30+30+30", multiplier)
-  const lines = bet.lines.map(({ kind, amount, picks }) => ({ kind, stake: amount, panels: picks }))
-  const panels = lines.flatMap(l => l.panels)
-  assert.equal(new Set(panels).size, 90)
-  assert.equal(lines.reduce((sum, l) => sum + l.panels.length * l.stake, 0), 600 * multiplier)
-  const slip = { number: 1, panelCount: panels.length, total: bet.total, lines }
+  // Rank before shuffling so the Game section's shuffle never crosses stake bands.
+  const groups = bet.lines.map(({ kind, amount, picks }) => ({ kind, stake: amount, houses: [picks] }))
+  const [slip] = buildPattiSlipsFromGroups(groups, 1)
+  assert.equal(new Set(slip.lines.flatMap(l => l.panels)).size, 90)
+  assert.equal(slip.total, 600 * multiplier)
   const text = formatPattiSlip(slip, slot.market, slot.side === "open" ? "Open" : "Close", slot.date)
   return { slot, text, bet }
 }
