@@ -1,12 +1,14 @@
 const fs = require("node:fs")
 const net = require("node:net")
 const { Client, LocalAuth } = require("whatsapp-web.js")
-const { sendOnce } = require("./test-message.cjs")
+const { sendOnce, findGroup, splitSlip } = require("./test-message.cjs")
 
 process.umask(0o077)
 const socketPath = "/tmp/whatsapp.sock"
 const file = "/data/dummy.json"
 const slipFile = "/data/dummy-303030.json"
+const parts = [1,2,3].map(i => ["block " + i, "/data/split-demo-" + i + ".json"])
+const receipts = [["test", file], ["30+30+30", slipFile], ...parts]
 const client = new Client({
   authStrategy: new LocalAuth({ dataPath: "/data/auth" }),
   webVersionCache: { type: "none" },
@@ -36,7 +38,7 @@ client.on("authenticated", () => update("authenticated"))
 client.on("ready", () => update("ready"))
 client.on("message_ack", (msg, ack) => {
   if (!msg.fromMe) return
-  for (const path of [file, slipFile]) {
+  for (const [,path] of receipts) {
     const saved = record(path)
     if (saved?.id && saved.id === msg.id._serialized) {
       fs.writeFileSync(path, JSON.stringify({ ...saved, ack }))
@@ -59,8 +61,18 @@ async function handle(socket, { action, name }) {
   } else if (action === "test-303030") {
     if (phase !== "ready") throw Error("Pair first")
     status = await sendOnce(client, name, slipFile, require("./dummy-303030.cjs"))
+  } else if (action === "test-split") {
+    if (phase !== "ready") throw Error("Pair first")
+    const messages = splitSlip(require("./dummy-303030.cjs"), 1)
+    const group = await findGroup(client, name)
+    if (!group.id._serialized.endsWith("@g.us") ||
+        name.trim().toLowerCase() !== record(slipFile)?.name?.trim().toLowerCase())
+      throw Error("Use the previously tested group")
+    for (const [i, message] of messages.entries()) {
+      status = await sendOnce(client, name, parts[i][1], message, group)
+    }
   } else if (action === "status") {
-    for (const [label, path] of [["test", file], ["30+30+30", slipFile]]) {
+    for (const [label, path] of receipts) {
       const saved = record(path)
       if (saved) status += " | " + label + " " + saved.status + " | ack " + (saved.ack ?? "pending")
     }
