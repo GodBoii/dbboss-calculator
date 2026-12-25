@@ -9,14 +9,18 @@ const dummy = [
   "WhatsApp delivery check only. No action required.",
 ].join("\n")
 
-async function sendOnce(client, name, file, message = dummy) {
+async function findGroup(client, name) {
   if (typeof name !== "string" || !name.trim()) throw Error("Exact group name required")
-  if (fs.existsSync(file)) throw Error("Test already attempted. Check status before any further action.")
   const matches = (await client.getChats()).filter(chat => chat.isGroup &&
     chat.name.trim().toLowerCase() === name.trim().toLowerCase())
   if (matches.length !== 1) throw Error("Expected one exact group match, found " + matches.length)
-  const [group] = matches
-  const record = { name, time: new Date().toISOString(), status: "unconfirmed" }
+  return matches[0]
+}
+
+async function sendOnce(client, name, file, message = dummy, target) {
+  if (fs.existsSync(file)) throw Error("Test already attempted. Check status before any further action.")
+  const group = target ?? await findGroup(client, name)
+  const record = { name, groupId: group.id?._serialized, time: new Date().toISOString(), status: "unconfirmed" }
   fs.writeFileSync(file, JSON.stringify(record), { flag: "wx", mode: 0o600 })
   const result = await group.sendMessage(message)
   if (!result?.id?._serialized) throw Error("No message ID returned")
@@ -27,4 +31,21 @@ async function sendOnce(client, name, file, message = dummy) {
   return record.status
 }
 
-module.exports = { dummy, sendOnce }
+function splitSlip(text, multiplier) {
+  const [header, ...lines] = text.split("\n\n")
+  const total = lines.pop()
+  if (![1,2].includes(multiplier) || lines.length !== 3 || total !== "Total - ₹" + 600 * multiplier)
+    throw Error("Invalid 30+30+30 slip")
+  const seen = new Set()
+  return lines.map((line, i) => {
+    const amount = [10,5,5][i] * multiplier
+    const picks = line.match(/\d{3}/g) ?? []
+    if (!line.endsWith(" - ₹" + amount + " se 30 pana") || picks.length !== 30 ||
+        picks.some(p => new Set(p).size !== (i === 2 ? 2 : 3))) throw Error("Invalid block")
+    picks.forEach(p => seen.add(p))
+    if (seen.size !== (i + 1) * 30) throw Error("Repeated panel")
+    return [header, line, "Block " + (i+1) + "/3 - ₹" + amount * 30, ...(i === 2 ? [total] : [])].join("\n\n")
+  })
+}
+
+module.exports = { dummy, sendOnce, findGroup, splitSlip }
