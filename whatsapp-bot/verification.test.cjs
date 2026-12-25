@@ -91,3 +91,31 @@ test("stress: 100000 monitor cycles and duplicate receipts keep stable counts",t
   assert.equal(text.match(/delivered 3\/3/g).length,20)
   assert.doesNotMatch(text,/missed/)
 })
+
+test("Rajdhani Close uses a verified dated Open during chart lag, but rejects conflicts",()=>{
+  const {gameOpen,entryWindow}=require(root+"/scripts/sutta-top5-live-input.cjs")
+  const date="2026-12-25"
+  const declaration={kind:"reported",date,open:"479",close:null}
+  const row=gameOpen(date,declaration,null)
+  assert.deepEqual(row,{openPanel:"479",closePanel:""})
+  const at=new Date("2026-12-25T16:55:00+05:30")
+  const windowFor=d=>entryWindow("Rajdhani Day",date,"known",at,row,new Map([["Rajdhani Day",d]]),false,true)
+  assert(windowFor(declaration))
+  assert.equal(windowFor({...declaration,open:"123"}),null)
+  for(const change of [{date:"2026-12-24"},{open:"foo"},{kind:"pending"},{close:"123"}]){
+    assert.equal(gameOpen(date,{...declaration,...change},null),null)
+  }
+  assert.equal(gameOpen(date,declaration,[{resultDate:date,panOpen:"123",panClose:null,bracket:"6"}]),null)
+})
+
+test("every scheduled slot fits the live forecast window at the start and end of its minute",()=>{
+  const {entryWindow}=require(root+"/scripts/sutta-top5-live-input.cjs")
+  for(const s of day){
+    const open=s.side==="open"
+    const board=new Map([[s.market,open?{kind:"pending",date:s.date}:{kind:"reported",date:s.date,open:"479",close:null}]])
+    for(const offset of [0,59999]){
+      assert(entryWindow(s.market,s.date,open?"pre":"known",new Date(s.sendAt+offset),
+        open?null:{openPanel:"479",closePanel:""},board,false,true),s.market+" "+s.side)
+    }
+  }
+})
