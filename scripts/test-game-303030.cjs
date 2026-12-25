@@ -1,0 +1,62 @@
+const test = require("node:test")
+const assert = require("node:assert/strict")
+const { slots, prepare, next, due } = require("./game-303030.cjs")
+const { ALL_PANELS: panels } = require("../src/lib/predictor/panel-utils.ts")
+
+const date = "2026-12-25"
+const day = slots(date)
+const sp = panels.filter(p => new Set(p).size === 3)
+const doubles = panels.filter(p => new Set(p).size === 2)
+const dp = doubles.slice(5,25).reverse()
+const row = { ...day[0], panels, suttas: [0,1,2,3,4,5,6,7,8,9], present: [1,2], absent: [0,4], dp }
+const start = { date, last: 0, multiplier: 1, net: 0, pending: null }
+
+test("three Game blocks, distinct DP fill, exact ranks and stake at both levels", () => {
+  for (const factor of [1,2]) {
+    const { text, bet } = prepare(row, factor)
+    assert.equal(bet.total, 600 * factor)
+    assert.deepEqual(bet.lines.map(l => l.picks), [sp.slice(0,30), sp.slice(30,60),
+      [...dp,...doubles.slice(0,5),...doubles.slice(25,30)]])
+    const blocks = text.split("\n\n")
+    assert.equal(blocks.length, 5)
+    assert.equal(blocks[0], "Sridevi Open\n2026-12-25")
+    assert.equal(blocks[4], "Total - ₹" + 600 * factor)
+    bet.lines.forEach((line,i) => {
+      assert.deepEqual(blocks[i+1].match(/\d{3}/g), line.picks)
+      assert(blocks[i+1].endsWith(" - ₹" + [10,5,5][i]*factor + " se 30 pana"))
+    })
+  }
+  assert.throws(() => prepare(row, 4))
+  assert.throws(() => prepare({ ...row, market: "Supreme Day" }, 1))
+})
+
+test("Game publication times, including midnight, pending and overlap", () => {
+  assert.equal(day.length, 20)
+  const ist = ms => new Date(ms+330*60000).toISOString().slice(11,16)
+  assert.deepEqual(day.map(s => ist(s.sendAt)), [
+    "11:20","12:20","12:50","13:50","14:50","15:00","15:30","16:50","17:00","17:30",
+    "19:00","20:00","20:50","21:20","21:25","21:45","22:50","23:25","23:30","23:55"])
+  for (const s of day) {
+    assert.equal(s.result - s.sendAt, 900000)
+    assert.equal(due(start, s.sendAt-1), undefined)
+    assert.deepEqual(due(start, s.sendAt), s)
+    assert.equal(due(start, s.sendAt+60000), undefined)
+    assert.equal(due({ ...start, pending: {} }, s.sendAt), undefined)
+  }
+  assert.equal(ist(day.at(-1).result), "00:10")
+  assert.equal(due({ ...start, last: day[4].result }, day[5].sendAt), undefined)
+})
+
+test("reset even on a partial recovery, or stop for the day after two misses", () => {
+  const lost = next({ ...start, pending: prepare(row, 1) }, "000")
+  assert.equal(lost.net, -540)
+  assert.equal(lost.multiplier, 2)
+  const pending = prepare({ ...row, ...day[1] }, lost.multiplier)
+  const recovered = next({ ...lost, pending }, sp[30])
+  assert.equal(recovered.net, -120)
+  assert.equal(recovered.multiplier, 1)
+  const stopped = next({ ...lost, pending }, "000")
+  assert.equal(stopped.net, -1620)
+  assert.equal(due(stopped, day[2].sendAt), undefined)
+  assert.throws(() => next({ ...lost, pending }, null))
+})
