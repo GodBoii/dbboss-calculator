@@ -40,7 +40,7 @@ test("all 20 slots repeat the market, side and date with no extra labels at eith
       messages.forEach((text, i) => {
         assert.doesNotMatch(text, /Dummy|Block/)
         assert.equal(text, heading + "\n\n" + lines[i+1] +
-          (i === 2 ? "\n\nTotal - ₹" + (600 * multiplier) : ""))
+          "\n\nTotal - ₹" + ([300,150,150][i] * multiplier))
       })
     }
   }
@@ -56,13 +56,13 @@ test("prepare early, send three once, resume after restart, two misses stop unti
   await tick()
   await tick()
   assert.equal(messages.length,3)
-  assert.match(messages[2], /Total - ₹600$/)
+  assert.match(messages[2], /Total - ₹150$/)
   const restart = createRun(io)
   await restart()
   at(day[1].sendAt)
   await restart()
   assert.equal(messages.length,6)
-  assert.match(messages[5], /Total - ₹1200$/)
+  assert.match(messages[5], /Total - ₹300$/)
   for (const slot of day.slice(2)) {
     at(slot.sendAt)
     await restart()
@@ -72,7 +72,7 @@ test("prepare early, send three once, resume after restart, two misses stop unti
   assert.equal(io.load().net,-1620)
   at(day[0].sendAt + 86400000)
   await restart()
-  assert.match(messages[8],/Total - ₹600$/)
+  assert.match(messages[8],/Total - ₹150$/)
 })
 
 test("missing results wait, hit resets even when remaining net is negative", async () => {
@@ -89,7 +89,7 @@ test("missing results wait, hit resets even when remaining net is negative", asy
   at(day[3].sendAt)
   await tick()
   assert.equal(io.load().net,-120)
-  assert.match(messages[8],/Total - ₹600$/)
+  assert.match(messages[8],/Total - ₹150$/)
 })
 
 test("a partial delivery persists a pause across restarts", async () => {
