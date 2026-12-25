@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
+import { ANALYSIS_MARKET_URLS } from "@/lib/analysis-markets";
 import { APP_VERSION } from "@/lib/app-version";
 import BetFormatConverter from "@/components/BetFormatConverter";
 
@@ -47,8 +48,11 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
   }, [updateAvailable, showToast]);
 
   const handleCheckUpdate = async () => {
-    await checkForUpdate();
-    if (!updateAvailable) showToast("✓ You're on the latest version");
+    const result = await checkForUpdate();
+    if (result === "current") showToast("✓ You're on the latest version");
+    if (result === "installing") showToast("Downloading an update…");
+    if (result === "unsupported") showToast("Updates are unavailable in this browser.");
+    if (result === "failed") showToast("Couldn’t check for updates. Try again.");
   };
 
   const haptic = (ms = 8) => {
@@ -81,7 +85,7 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
           <div className="profile-avatar">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/lakshmi-boss.png"
+              src="/lakshmi-boss-192.png"
               alt="Lakshmi Boss logo"
               style={{
                 width: "100%",
@@ -197,7 +201,7 @@ export default function ProfilePanel({ isOpen, onClose }: ProfilePanelProps) {
               <span className="profile-stat-label">Score Factors</span>
             </div>
             <div className="profile-stat">
-              <span className="profile-stat-val">12</span>
+              <span className="profile-stat-val">{Object.keys(ANALYSIS_MARKET_URLS).length}</span>
               <span className="profile-stat-label">Markets</span>
             </div>
             <div className="profile-stat">
