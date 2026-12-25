@@ -1,0 +1,46 @@
+const assert = require("node:assert/strict")
+const { schedule, settle, ticket } = require("./game-ladder.cjs")
+const { RESULT_CHECK_TIMINGS } = require("../src/lib/market-schedule.ts")
+const { formatPattiSlip } = require("../src/lib/patti-slips.ts")
+
+
+const minute = 60_000
+
+function slots(date) {
+  const midnight = Date.parse(date + "T00:00:00+05:30")
+  assert(Number.isFinite(midnight))
+  return schedule(date).map(({ market, side }) => {
+    const result = midnight + RESULT_CHECK_TIMINGS[market][side + "Minutes"] * minute
+    return { date, market, side, result, sendAt: result - 15 * minute }
+  }).sort((a, b) => a.sendAt - b.sendAt)
+}
+
+function prepare(row, multiplier) {
+  assert([1, 2].includes(multiplier))
+  const slot = slots(row.date).find(s => s.market === row.market && s.side === row.side)
+  assert(slot, "Market or side outside the selected schedule")
+  const bet = ticket(row, "30+30+30", multiplier)
+  const lines = bet.lines.map(({ kind, amount, picks }) => ({ kind, stake: amount, panels: picks }))
+  const panels = lines.flatMap(l => l.panels)
+  assert.equal(new Set(panels).size, 90)
+  assert.equal(lines.reduce((sum, l) => sum + l.panels.length * l.stake, 0), 600 * multiplier)
+  const slip = { number: 1, panelCount: panels.length, total: bet.total, lines }
+  const text = formatPattiSlip(slip, slot.market, slot.side === "open" ? "Open" : "Close", slot.date)
+  return { slot, text, bet }
+}
+
+function next(state, actual) {
+  assert(state.pending && [1,2].includes(state.multiplier))
+  const { bet, slot } = state.pending
+  assert.equal(bet.total, state.multiplier * 600)
+  const result = settle(bet, actual, state.multiplier - 1, 1, 10)
+  return { date: slot.date, last: slot.result, multiplier: result.multiplier,
+    stopped: result.multiplier > 2, net: state.net + result.net, pending: null }
+}
+
+function due(state, now) {
+  if (state.pending || state.stopped) return
+  return slots(state.date).find(s => s.sendAt > state.last && now >= s.sendAt && now < s.sendAt + minute)
+}
+
+module.exports = { slots, prepare, next, due }
