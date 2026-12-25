@@ -8,6 +8,7 @@ const { getRecordISODate } = require("/model/src/lib/db.ts")
 const { readResultBoard } = require("/model/src/lib/result-availability.ts")
 const { splitSlip } = require("./test-message.cjs")
 const { reporter, lastClose, recover } = require("./hishob.cjs")
+const { createMonitor } = require("./verification.cjs")
 
 const path = "/data/v2-test.json"
 const load = () => fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : null
@@ -54,7 +55,8 @@ function start(client, name, receipts, ready) {
     save(state)
     reports.save(state)
   }
-  const tick = createRun({ load, save: persist, now: Date.now, forecast: gameForecast,
+  const audit = createMonitor("/data")
+  const tick = createRun({ load, save: persist, now: Date.now, forecast: gameForecast, audit,
     split: splitSlip, outcome, target, log: console.log })
   let verified = false
   async function monitor() {
@@ -79,8 +81,10 @@ function start(client, name, receipts, ready) {
             console.log("V2 test group verified, 20-minute schedule active")
           }
           await tick()
+          audit.heartbeat()
         }
       } catch (error) {
+        audit.heartbeat(error)
         console.error("V2 test", error.message)
         await delay(5000)
       }
@@ -91,14 +95,26 @@ function start(client, name, receipts, ready) {
   async function reportLoop() {
     for (;;) {
       if (verified && ready()) {
-        try { await reports.check(Date.now()) }
-        catch (error) { console.error("Hishob", error.message) }
+        try {
+          await reports.check(Date.now())
+          audit.reportHeartbeat()
+        } catch (error) {
+          audit.reportHeartbeat(error)
+          console.error("Hishob", error.message)
+        }
       }
       await delay(30000)
     }
   }
   reportLoop().catch(error => console.error("Hishob stopped", error.message))
-  return () => verified ? describe(load()) : "verifying group"
+  client.on("message_ack", (message, ack) => {
+    if (message.fromMe && message.to === id) audit.ack(message.id._serialized, ack)
+  })
+  return {
+    status: () => verified ? describe(load()) : "verifying group",
+    report: () => audit.report(load()),
+    issues: () => verified && ready() ? audit.issues(load()) : ["WhatsApp or group not ready"],
+  }
 }
 
 module.exports = { start, outcome }
