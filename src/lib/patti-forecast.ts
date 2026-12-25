@@ -1,4 +1,3 @@
-import { selectOneShot } from "./one-shot"
 import { loadAnalysisHistory } from "./analysis-history"
 import { readDigitPair } from "./avoid-two-dp-patte"
 import type { CombinedRequest, CombinedResponse } from "./combined-analysis.worker"
@@ -73,7 +72,7 @@ export async function loadPattiForecast(market: string, side: MarketSide, select
     return { kind: "waiting" as const, date: target, finished }
   }
 
-  const analysis = await new Promise<Extract<CombinedResponse, { kind: "live" }>["analysis"]>((resolve, reject) => {
+  const analysis = await new Promise<Extract<CombinedResponse, { kind: "game" }>>((resolve, reject) => {
     const worker = new Worker(new URL("./combined-analysis.worker.ts", import.meta.url))
     function finish() {
       worker.terminate()
@@ -92,7 +91,7 @@ export async function loadPattiForecast(market: string, side: MarketSide, select
     worker.onmessage = (event: MessageEvent<CombinedResponse>) => {
       finish()
       const result = event.data
-      if (result.kind === "live") resolve(result.analysis)
+      if (result.kind === "game") resolve(result)
       else reject(new Error(result.kind === "error" ? result.message : `${analysisName} returned no picks.`))
     }
     worker.onerror = () => {
@@ -103,27 +102,29 @@ export async function loadPattiForecast(market: string, side: MarketSide, select
       worker.postMessage({
         market, records, allMarkets: histories, analysisDateISO: `${target}T12:00:00+05:30`,
         knownOpenSutta: null, knownOpenPanel, useMarketCalendar: false,
-        copyCount: IMPROVED_SUTTA_COUNT, forecastOnly: true,
+        copyCount: IMPROVED_SUTTA_COUNT, forecastOnly: true, game: { side, oneShot: selection === "one-shot" },
       } satisfies CombinedRequest)
     } catch (error) {
       finish()
       reject(error)
     }
   })
-  if (analysis.status === "unavailable") throw new Error(analysis.reason)
   if (analysis.targetDate !== target) throw new Error(`The draw changed while analysis was running. Refresh the ${refreshLabel}.`)
-  if (knownOpenPanel && analysis.prediction.declaredOpenPanel !== knownOpenPanel) {
+  if (knownOpenPanel && analysis.declaredOpenPanel !== knownOpenPanel) {
     throw new Error(`Jodi-adjusted Close analysis did not use the published Open panel. Refresh the ${refreshLabel}.`)
   }
 
   const draw = { kind: "ready" as const, date: target, knownOpenPanel, closesAt: publicationTime(target) }
-  if (selection === "one-shot") return { ...draw, selection, ...selectOneShot(analysis[side]) }
-  const topFive = analysis[side].topFiveSuttas?.slice(0, IMPROVED_SUTTA_COUNT).map(pick => pick.sutta) ?? []
+  if (selection === "one-shot") {
+    if (!analysis.oneShot) throw new Error("Missing One Shot ranking.")
+    return { ...draw, selection, ...analysis.oneShot }
+  }
+  const { topFive } = analysis
   const validTopFive = new Set(topFive).size === IMPROVED_SUTTA_COUNT &&
     topFive.every(digit => Number.isInteger(digit) && digit >= 0 && digit <= 9)
   if (!validTopFive) throw new Error("V2 returned an incomplete Top-5 ranking. Try again.")
   if (selection === "avoid-two") {
-    const avoidDigits = readDigitPair(analysis[side].absentDigits)
+    const avoidDigits = readDigitPair(analysis.absentDigits)
     if (!avoidDigits) throw new Error("The two predicted avoid digits are unavailable. Try again.")
     return { ...draw, selection, avoidDigits, topFive }
   }
