@@ -342,7 +342,7 @@ function resolveCountAwareStrategy<T>(
 
 export function buildTopSuttaSet(
   picks: PanelPick[],
-  droughts: Record<string, number>,
+  _droughts: Record<string, number>,
   count: number,
   mode: SuttaSelectionMode = "current",
 ): CopySuttaPick[] {
