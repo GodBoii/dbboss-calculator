@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -131,7 +132,7 @@ export default function NativeInstallPrompt() {
 
   return (
     <div className="pwa-install-banner" role="status" aria-live="polite">
-      <img src="/lakshmi-boss-192.png" alt="" className="pwa-install-icon" />
+      <Image unoptimized width={192} height={192} src="/lakshmi-boss-192.png" alt="" className="pwa-install-icon" />
       <div className="pwa-install-copy">
         <span className="pwa-install-title">Install Lakshmi Boss</span>
         <span className="pwa-install-subtitle">
