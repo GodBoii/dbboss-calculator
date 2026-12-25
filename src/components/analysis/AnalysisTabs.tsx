@@ -61,7 +61,6 @@ interface AnalysisTabsProps {
   setActiveTab: Dispatch<SetStateAction<ActiveTab>>
   picksSubTab: PicksSubTab
   setPicksSubTab: Dispatch<SetStateAction<PicksSubTab>>
-  selectedMarket: string
   copyingKey: string | null
   handleCopy: (key: string, text: string) => void
   getScoreColor: (score: number) => string
@@ -82,7 +81,6 @@ export function AnalysisTabs({
   setActiveTab,
   picksSubTab,
   setPicksSubTab,
-  selectedMarket,
   copyingKey,
   handleCopy,
   getScoreColor,
@@ -99,7 +97,7 @@ export function AnalysisTabs({
         <summary>{additional ? `30 additional ${label} SP panels` : `Top 30 ${label} SP panels`}</summary>
         <div className="combined-sp-content">
           <CopyButton label={`Copy ${label} SP 30`} isCopied={copyingKey === copyKey}
-            onClick={() => handleCopy(copyKey, formatPicksForCopy(picks, `${selectedMarket} - ${analysisVersion.toUpperCase()} ${label} SP 30`))} />
+            onClick={() => handleCopy(copyKey, formatPicksForCopy(picks))} />
           <PicksList picks={picks} getScoreColor={getScoreColor} />
         </div>
       </details>
@@ -121,7 +119,7 @@ export function AnalysisTabs({
         <div className="combined-sp-content">
           <p className="picks-hint picks-hint-calibration">Out {removed.map(p => p.panel).join(", ")} · In {added.map(p => p.panel).join(", ")}</p>
           <CopyButton label={`Copy original ${label} DP 20`} isCopied={copyingKey === key}
-            onClick={() => handleCopy(key, formatPicksForCopy(original, label))} />
+            onClick={() => handleCopy(key, formatPicksForCopy(original))} />
           <PicksList picks={original} getScoreColor={getScoreColor} />
         </div>
       </details>
@@ -210,7 +208,7 @@ export function AnalysisTabs({
                             onClick={() =>
                               handleCopy(
                                 "open",
-                                formatPicksForCopy(result.openPanelPicks, `${selectedMarket} - Open Picks`)
+                                formatPicksForCopy(result.openPanelPicks)
                               )
                             }
                           />
@@ -229,7 +227,7 @@ export function AnalysisTabs({
                           onCopy={() =>
                             handleCopy(
                               "open-dp",
-                              formatPicksForCopy(openDpPicks, `${selectedMarket} - Open DP Picks`)
+                              formatPicksForCopy(openDpPicks)
                             )
                           }
                           getScoreColor={getScoreColor}
@@ -245,10 +243,7 @@ export function AnalysisTabs({
                             result.openDpDigitFocus &&
                             handleCopy(
                               "open-dp-numbers",
-                              formatDpDigitFocusForCopy(
-                                result.openDpDigitFocus,
-                                `${selectedMarket} - Open DP Numbers`
-                              )
+                              formatDpDigitFocusForCopy(result.openDpDigitFocus)
                             )
                           }
                         />
@@ -274,7 +269,7 @@ export function AnalysisTabs({
                             onClick={() =>
                               handleCopy(
                                 "close",
-                                formatPicksForCopy(result.closePanelPicks, `${selectedMarket} - Close Picks`)
+                                formatPicksForCopy(result.closePanelPicks)
                               )
                             }
                           />
@@ -293,7 +288,7 @@ export function AnalysisTabs({
                           onCopy={() =>
                             handleCopy(
                               "close-dp",
-                              formatPicksForCopy(closeDpPicks, `${selectedMarket} - Close DP Picks`)
+                              formatPicksForCopy(closeDpPicks)
                             )
                           }
                           getScoreColor={getScoreColor}
@@ -309,10 +304,7 @@ export function AnalysisTabs({
                             result.closeDpDigitFocus &&
                             handleCopy(
                               "close-dp-numbers",
-                              formatDpDigitFocusForCopy(
-                                result.closeDpDigitFocus,
-                                `${selectedMarket} - Close DP Numbers`
-                              )
+                              formatDpDigitFocusForCopy(result.closeDpDigitFocus)
                             )
                           }
                         />
@@ -402,10 +394,7 @@ export function AnalysisTabs({
                             onClick={() =>
                               handleCopy(
                                 "jodi",
-                                formatPicksForCopy(
-                                  jodiResult.adjustedClosePanelPicks,
-                                  `${selectedMarket} - Jodi Close (Open Sutta=${jodiResult.openSutta})`
-                                )
+                                formatPicksForCopy(jodiResult.adjustedClosePanelPicks)
                               )
                             }
                           />
@@ -418,7 +407,7 @@ export function AnalysisTabs({
                             description={jodiPrediction?.additionalPanelPicks?.close.originalDp ? "Experimental · Market rotation" : "V2 combined DP ranking"}
                             copyKey="jodi-close-dp-panels" picks={jodiCloseDpPicks}
                             isCopied={copyingKey === "jodi-close-dp-panels"} getScoreColor={getScoreColor}
-                            onCopy={() => handleCopy("jodi-close-dp-panels", formatPicksForCopy(jodiCloseDpPicks, "Jodi Close DP"))} />
+                            onCopy={() => handleCopy("jodi-close-dp-panels", formatPicksForCopy(jodiCloseDpPicks))} />
                         )}
                         {jodiPrediction && originalList("close", jodiPrediction, "Jodi Close")}
                         <DpDigitFocusSection
@@ -431,10 +420,7 @@ export function AnalysisTabs({
                             jodiResult.adjustedCloseDpDigitFocus &&
                             handleCopy(
                               "jodi-dp",
-                              formatDpDigitFocusForCopy(
-                                jodiResult.adjustedCloseDpDigitFocus,
-                                `${selectedMarket} - Jodi Close DP (Open Sutta=${jodiResult.openSutta})`
-                              )
+                              formatDpDigitFocusForCopy(jodiResult.adjustedCloseDpDigitFocus)
                             )
                           }
                           description="Two-number DP focus from the Jodi-adjusted DP model"
