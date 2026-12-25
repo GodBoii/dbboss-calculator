@@ -3,6 +3,7 @@
   "version": "1.0.86",
   "private": true,
   "scripts": {
+    "verify:release": "node --test whatsapp-bot/*.test.cjs scripts/test-game-303030.cjs scripts/test-game-ladder.cjs && node scripts/verify-analysis-versions.cjs && node scripts/verify-supreme-markets.cjs && node scripts/verify-sutta-v2-parity.cjs && node scripts/verify-market-history-freshness.cjs && node scripts/verify-lossless-patti.cjs && node scripts/verify-mega-analysis.cjs && node scripts/verify-push-delivery.cjs && node verify-pwa-assets.cjs && tsc --noEmit",
     "prebuild": "node verify-pwa-assets.cjs",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
