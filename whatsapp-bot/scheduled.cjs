@@ -78,6 +78,7 @@ function start(client, name, receipts, ready) {
             }
             reports.save(load())
             verified = true
+            audit.reportHeartbeat()
             console.log("V2 test group verified, 20-minute schedule active")
           }
           await tick()
@@ -112,7 +113,7 @@ function start(client, name, receipts, ready) {
   })
   return {
     status: () => verified ? describe(load()) : "verifying group",
-    report: () => audit.report(load()),
+    report: () => verified && ready() ? audit.report(load()) : "WhatsApp or group not ready",
     issues: () => verified && ready() ? audit.issues(load()) : ["WhatsApp or group not ready"],
   }
 }
