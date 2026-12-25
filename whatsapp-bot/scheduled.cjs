@@ -2,7 +2,7 @@ const fs = require("node:fs")
 const assert = require("node:assert/strict")
 const { setTimeout: delay } = require("node:timers/promises")
 const { createRun, describe } = require("/model/scripts/run-303030.cjs")
-const { gameForecast, readChart } = require("/model/scripts/sutta-top5-live-input.cjs")
+const { gameForecast, sharedChart: readChart } = require("/model/scripts/sutta-top5-live-input.cjs")
 const { ANALYSIS_MARKET_URLS } = require("/model/src/lib/analysis-markets.ts")
 const { getRecordISODate } = require("/model/src/lib/db.ts")
 const { readResultBoard } = require("/model/src/lib/result-availability.ts")
@@ -81,8 +81,10 @@ function start(client, name, receipts, ready) {
             audit.reportHeartbeat()
             console.log("V2 test group verified, 20-minute schedule active")
           }
-          await tick()
+          const wait = await tick()
           audit.heartbeat()
+          await delay(wait)
+          continue
         }
       } catch (error) {
         audit.heartbeat(error)
@@ -113,8 +115,8 @@ function start(client, name, receipts, ready) {
   })
   return {
     status: () => verified ? describe(load()) : "verifying group",
-    report: () => verified && ready() ? audit.report(load()) : "WhatsApp or group not ready",
-    issues: () => verified && ready() ? audit.issues(load()) : ["WhatsApp or group not ready"],
+    report: () => verified && ready() ? [...reports.issues(), audit.report(load())].join("\n") : "WhatsApp or group not ready",
+    issues: () => verified && ready() ? [...audit.issues(load()), ...reports.issues()] : ["WhatsApp or group not ready"],
   }
 }
 
