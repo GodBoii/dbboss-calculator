@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
 
+type UpdateResult = "unsupported" | "current" | "available" | "installing" | "failed";
+
 interface PWAUpdateState {
   updateAvailable: boolean;
   isChecking: boolean;
   isUpdating: boolean;
-  checkForUpdate: () => Promise<void>;
+  checkForUpdate: () => Promise<UpdateResult>;
   installUpdate: () => Promise<void>;
 }
 
@@ -75,29 +77,21 @@ export function usePWAUpdate(): PWAUpdateState {
   /**
    * Manually check for updates by updating the service worker registration
    */
-  const checkForUpdate = useCallback(async () => {
-    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-      return;
-    }
-
+  const checkForUpdate = useCallback(async (): Promise<UpdateResult> => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return "unsupported";
     setIsChecking(true);
-
     try {
       const registration = await navigator.serviceWorker.getRegistration();
-      if (registration) {
-        // Force check for updates
-        await registration.update();
-        
-        // Wait a bit to see if an update was found
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        if (registration.waiting) {
-          setWaitingWorker(registration.waiting);
-          setUpdateAvailable(true);
-        }
+      if (!registration) return "unsupported";
+      await registration.update();
+      if (registration.waiting) {
+        setWaitingWorker(registration.waiting);
+        setUpdateAvailable(true);
+        return "available";
       }
-    } catch (error) {
-      console.error('Error checking for updates:', error);
+      return registration.installing ? "installing" : "current";
+    } catch {
+      return "failed";
     } finally {
       setIsChecking(false);
     }
