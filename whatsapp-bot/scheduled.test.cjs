@@ -275,3 +275,39 @@ test("incident replay with monitoring, lost forecast retry, receipt tracking and
   assert.equal(io.load().pending.bet.total,1200)
   assert.match(io.audit.report(io.load()),/Kalyan open submitted ₹1200/)
 })
+
+test("adaptive scheduling visits every send second and result, including midnight",()=>{
+  const {idleDelay}=require(root+"/scripts/run-303030.cjs")
+  const start=Date.parse(day[0].date+"T00:00:00+05:30")
+  let ticks=0
+  for(let t=start;t<start+86400000;t+=idleDelay(t,day)) {
+    ticks++
+    for(const s of day) if(t>=s.sendAt-90000 && t<s.sendAt+60000)
+      assert.equal(idleDelay(t,day),1000)
+  }
+  assert(ticks<6500)
+  for(const slot of day) {
+    assert.equal(idleDelay(slot.sendAt-92000,day),2000)
+    assert.equal(idleDelay(slot.result-1000,day,{slot}),1000)
+    assert.equal(idleDelay(slot.sendAt+59999,day),1000)
+  }
+})
+
+test("forecast pool ignores Supreme outages and still requires all fitted histories",async()=>{
+  const {gameCharts}=require(root+"/scripts/sutta-top5-live-input.cjs")
+  const {POOLED_ANALYSIS_MARKETS}=require(root+"/src/lib/analysis-markets.ts")
+  let calls=0
+  for(const {market} of day){
+    const {sources}=await gameCharts(market,async name=>{
+      calls++
+      if(name.startsWith("Supreme")) throw Error(name)
+      return {records:[]}
+    })
+    assert.deepEqual(Object.keys(sources),POOLED_ANALYSIS_MARKETS)
+  }
+  assert.equal(calls,240)
+  await assert.rejects(gameCharts("Kalyan",async name=>{
+    if(name==="Madhur Day") throw Error(name)
+    return {records:[]}
+  }), /Madhur Day/)
+})
