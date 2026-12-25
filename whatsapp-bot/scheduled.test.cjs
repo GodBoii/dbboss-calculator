@@ -75,7 +75,7 @@ test("prepare early, send three once, resume after restart, two misses stop unti
   assert.match(messages[8],/Total - ₹150$/)
 })
 
-test("missing results wait, hit resets even when remaining net is negative", async () => {
+test("missing results allow a base ticket, hit resets even when remaining net is negative", async () => {
   const { io, messages, at } = simulation()
   const tick = createRun(io)
   await tick()
@@ -84,9 +84,10 @@ test("missing results wait, hit resets even when remaining net is negative", asy
   io.outcome = async () => null
   at(day[2].sendAt)
   await tick()
-  assert.equal(messages.length,6)
+  assert.equal(messages.length,9)
+  assert.equal(io.load().queue[0].bet.total,600)
   io.outcome = async () => io.load().pending.bet.lines[1].picks[0]
-  at(day[3].sendAt)
+  at(day[2].sendAt + 31000)
   await tick()
   assert.equal(io.load().net,-120)
   assert.match(messages[8],/Total - ₹150$/)
@@ -127,4 +128,150 @@ test("Main Bazar close resolves after midnight against the original date", async
   await tick()
   assert.equal(io.load().date,"2026-12-26")
   assert.equal(io.load().multiplier,1)
+})
+
+for (const [first, second] of [[4,5],[7,8],[13,14],[17,18]]) {
+  test("overlap with restart: " + day[first].market + " → " + day[second].market + " " + day[second].side, async () => {
+    const { io, at, messages } = simulation()
+    io.save({date: day[0].date,last:0,multiplier:2,net:-540})
+    at(day[first].sendAt)
+    await createRun(io)()
+    at(day[second].sendAt)
+    await createRun(io)()
+    await createRun(io)()
+    assert.equal(messages.length,6)
+    assert.equal(io.load().pending.bet.total,1200)
+    assert.equal(io.load().queue[0].bet.total,600)
+    assert(messages[3].startsWith(day[second].market))
+    assert.match(messages[5],/Total - ₹150$/)
+    at(day[first].result)
+    await createRun(io)()
+    assert(io.load().stopped)
+    assert.equal(io.load().pending.slot.market,day[second].market)
+    io.outcome = async () => io.load().pending.bet.lines[0].picks[0]
+    at(day[second].result)
+    await createRun(io)()
+    assert.equal(io.load().net,-660)
+    assert.equal(io.load().entries.length,2)
+    assert(io.load().stopped)
+    assert.equal(io.load().pending,null)
+    assert.equal(messages.length,6)
+  })
+}
+
+test("two overlapping ₹600 misses stop the day even if results arrive out of order",async()=>{
+  const {io,at,messages}=simulation()
+  const tick=createRun(io)
+  for (const i of [4,5]) { at(day[i].sendAt); await tick() }
+  const calls=[]
+  let late=true
+  io.outcome=async slot=>{
+    calls.push(slot.market)
+    return late && slot.market==="Milan Day" ? null : "000"
+  }
+  at(day[5].result)
+  await tick()
+  assert.deepEqual(calls,["Milan Day"])
+  assert.equal(io.load().net,0)
+  late=false
+  at(day[6].sendAt)
+  await tick()
+  assert.deepEqual(calls,["Milan Day","Milan Day","Rajdhani Day"])
+  assert.equal(messages.length,6)
+  assert.equal(io.load().net,-1080)
+  assert(io.load().stopped)
+})
+
+test("forecast retry, conflicting result and recovery before deadline",async()=>{
+  const {io,at,messages}=simulation()
+  const tick=createRun(io)
+  const valid=io.forecast
+  at(day[0].sendAt-80000)
+  io.forecast=async()=>null
+  await tick()
+  at(day[0].sendAt-50000)
+  io.forecast=async()=>{throw Error("network")}
+  await assert.rejects(tick(),/network/)
+  at(day[0].sendAt)
+  io.forecast=valid
+  await tick()
+  io.outcome=async()=>{throw Error("conflict")}
+  at(day[1].sendAt-90000)
+  await tick()
+  io.outcome=async()=>"000"
+  at(day[1].sendAt)
+  await tick()
+  assert.equal(messages.length,6)
+  assert.equal(io.load().pending.bet.total,1200)
+})
+
+test("wrong market or duplicate message ID cannot commit a game",async()=>{
+  const {io}=simulation()
+  const valid=io.forecast
+  io.forecast=async slot=>({...await valid(slot),market:"Kalyan"})
+  await assert.rejects(createRun(io)())
+  assert(!io.load().pending)
+  io.forecast=valid
+  io.target=async()=>({sendMessage:async()=>({id:{_serialized:"duplicate"}})})
+  await assert.rejects(createRun(io)(),/Duplicate/)
+  assert(io.load().partial)
+})
+
+test("stress: concurrent ticks and restarts across 100 complete 20-show days",async()=>{
+  const {io,at,messages}=simulation()
+  io.outcome=async()=>io.load().pending.bet.lines[0].picks[0]
+  for(let i=0;i<100;i++){
+    const date=new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10)
+    const shows=slots(date)
+    for(const s of shows){
+      at(s.sendAt)
+      const tick=createRun(io)
+      await Promise.all(Array.from({length:50},()=>tick()))
+      await createRun(io)()
+      at(s.result)
+      // Only advance to settlement here if no later send time comes first.
+      if(!shows.some(other=>other.sendAt>s.sendAt && other.sendAt<=s.result)) await tick()
+    }
+    assert.equal(messages.length,(i+1)*60)
+    assert.equal(io.load().date,new Date(Date.UTC(2026,0,2+i)).toISOString().slice(0,10))
+  }
+})
+
+test("incident replay with monitoring, lost forecast retry, receipt tracking and hishob reconciliation", async t=>{
+  const os = require("node:os")
+  const fs = require("node:fs")
+  const dir = fs.mkdtempSync(os.tmpdir()+"/v2-replay-")
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const {createMonitor}=require("./verification.cjs")
+  const {summary}=require("./hishob.cjs")
+  const {io,at,messages}=simulation()
+  at(day[4].sendAt)
+  io.audit=createMonitor(dir,()=>io.now(),()=>{})
+  io.save({date:day[4].date,net:-540,opening:-540,last:day[3].result,multiplier:2})
+  const tick=createRun(io)
+  await tick()
+  at(day[5].sendAt)
+  await tick()
+  assert.equal(messages.length,6)
+  assert.match(messages[3],/^Rajdhani Day Open/)
+  for(let i=1;i<=6;i++)io.audit.ack(String(i),3)
+  const previous=io.load()
+  const hit=previous.pending.bet.lines[0].picks[0]
+  io.outcome=async slot=>slot.market==="Milan Day"?hit:"000"
+  at(day[4].result+547000)
+  await tick()
+  at(day[5].result)
+  await tick()
+  const report=io.audit.report(io.load())
+  assert.match(report,/Rajdhani Day open settled overlap ₹600 accepted 3\/3 delivered 3\/3/)
+  assert.match(summary(io.load()),/Profit ₹840/)
+  const valid=io.forecast
+  io.forecast=async()=>{throw Error("network")}
+  at(day[6].sendAt-80000)
+  await assert.rejects(tick(),/network/)
+  io.forecast=valid
+  at(day[6].sendAt)
+  await tick()
+  assert.equal(io.load().pending.bet.total,1200)
+  assert.match(io.audit.report(io.load()),/Kalyan open submitted ₹1200/)
 })
