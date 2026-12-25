@@ -44,7 +44,7 @@ function splitSlip(text, multiplier) {
         picks.some(p => new Set(p).size !== (i === 2 ? 2 : 3))) throw Error("Invalid block")
     picks.forEach(p => seen.add(p))
     if (seen.size !== (i + 1) * 30) throw Error("Repeated panel")
-    return [header, line, ...(i === 2 ? [total] : [])].join("\n\n")
+    return [header, line, "Total - ₹" + amount * picks.length].join("\n\n")
   })
 }
 
