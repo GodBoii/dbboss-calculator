@@ -42,10 +42,10 @@ test("Game publication times, including midnight, pending and overlap", () => {
   assert.equal(day.length, 20)
   const ist = ms => new Date(ms+330*60000).toISOString().slice(11,16)
   assert.deepEqual(day.map(s => ist(s.sendAt)), [
-    "11:20","12:20","12:50","13:50","14:50","15:00","15:30","16:50","17:00","17:30",
-    "19:00","20:00","20:50","21:20","21:25","21:45","22:50","23:25","23:30","23:55"])
+    "11:15","12:15","12:45","13:45","14:45","14:55","15:25","16:45","16:55","17:25",
+    "18:55","19:55","20:45","21:15","21:20","21:40","22:45","23:20","23:25","23:50"])
   for (const s of day) {
-    assert.equal(s.result - s.sendAt, 900000)
+    assert.equal(s.result - s.sendAt, 1200000)
     assert.equal(due(start, s.sendAt-1), undefined)
     assert.deepEqual(due(start, s.sendAt), s)
     assert.equal(due(start, s.sendAt+60000), undefined)
