@@ -6,6 +6,7 @@ import { bestAppearanceDigit, predictAdaptiveOpenDigit } from "./one-digit-open"
 import { predictPanelOpenDigit } from "./one-digit-open-panel"
 import { toIstIsoDate } from "./sutta-model/v2-recency"
 import { IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
+import { selectOneShot } from "./one-shot"
 import { reportSlot } from "./analysis-report-cache"
 
 export interface CombinedRequest {
@@ -20,10 +21,13 @@ export interface CombinedRequest {
   copyCount: number
   digitOnly?: boolean
   forecastOnly?: boolean
+  game?: { side: "open" | "close"; oneShot: boolean }
   metricsOnly?: "panel" | "sutta"
 }
 
 export type CombinedResponse = { kind: "live"; analysis: CombinedAnalysis; replayAfterOpen: CombinedAnalysis | null }
+  | { kind: "game"; targetDate: string; declaredOpenPanel: string | null; topFive: number[];
+      absentDigits: number[]; oneShot: ReturnType<typeof selectOneShot> | null }
   | { kind: "digits"; picks: { open: number; close: number } }
   | { kind: "metrics"; backtest: BacktestReport | null; accuracy: CombinedSuttaAccuracy | null }
   | { kind: "error"; message: string }
@@ -39,6 +43,16 @@ function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
   }
   const live = buildCombinedAnalysis(request.market, request.records, request.allMarkets,
     date, request.knownOpenSutta, request.knownOpenPanel, options)
+  if (request.game) {
+    if (live.status !== "ready") throw new Error(live.reason)
+    const side = live[request.game.side]
+    self.postMessage({
+      kind: "game", targetDate: live.targetDate, declaredOpenPanel: live.prediction.declaredOpenPanel,
+      topFive: side.topFiveSuttas?.slice(0, IMPROVED_SUTTA_COUNT).map(pick => pick.sutta) ?? [],
+      absentDigits: side.absentDigits, oneShot: request.game.oneShot ? selectOneShot(side) : null,
+    } satisfies CombinedResponse)
+    return null
+  }
   if (!request.digitOnly) {
     const replayAfterOpen = live.status === "ready" && request.replayOpenPanel
       ? buildCombinedAnalysis(request.market, request.records, request.allMarkets, date, null, request.replayOpenPanel, options)
