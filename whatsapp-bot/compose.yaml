@@ -1,7 +1,11 @@
 name: dbboss-whatsapp
 services:
   whatsapp-bot:
-    build: .
+    build:
+      context: ..
+      dockerfile: whatsapp-bot/Dockerfile
+    environment:
+      V2_TEST_GROUP: ${V2_TEST_GROUP:-}
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
