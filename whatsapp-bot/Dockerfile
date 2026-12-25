@@ -13,7 +13,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --omit=optional --no-audit --no-fund
 
 FROM deps
-COPY --from=model /model/node_modules /model/node_modules
+# The worker reads charts directly and loads the shared model through ts-loader.
+# Keep Next and the site's build tooling out of the runtime image.
+COPY --from=model /model/node_modules/typescript /model/node_modules/typescript
 COPY src/lib /model/src/lib
 COPY src/app/api/scrape /model/src/app/api/scrape
 COPY research/dp_panel_v3/ts-loader.cjs /model/research/dp_panel_v3/
