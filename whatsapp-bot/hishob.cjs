@@ -102,7 +102,13 @@ function reporter(dir, io) {
       console.log("Hishob submitted", state.date)
     }
   }
-  return { save, check }
+  // A marker prevents duplicate reports even if the process lost the send response.
+  function issues() {
+    return fs.readdirSync(dir).filter(name => /^hishob-\d{4}-\d{2}-\d{2}\.json\.receipt$/.test(name))
+      .filter(name => fs.readFileSync(dir + "/" + name, "utf8") === "unconfirmed")
+      .map(name => "Hishob " + name.slice(7,17) + " unconfirmed, check group before resolving")
+  }
+  return { save, check, issues }
 }
 
 module.exports = { summary, recover, lastClose, reporter }
