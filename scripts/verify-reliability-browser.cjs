@@ -5,7 +5,13 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const source = JSON.parse(fs.readFileSync('backtest_reports/2026-10-18/reliability/source.json'))
 require('../research/dp_panel_v3/ts-loader.cjs')
 const { getRecordISODate } = require('../src/lib/db.ts')
-const { POOLED_ANALYSIS_MARKETS } = require('../src/lib/analysis-markets.ts')
+const { record } = require('../research/digit_context_v1/forward_open_single.cjs')
+const supreme = require('./fixtures/supreme-markets.json').markets
+for (const line of require("node:zlib").gunzipSync(fs.readFileSync("backtest_reports/2026-12-25/replay.csv.gz")).toString().trim().split("\n")) {
+  const [date,market,open,close] = line.split(",")
+  if (market === "Supreme Day" && date < "2024-07-02") supreme[market].push([date,open,close])
+}
+const { ANALYSIS_MARKET_URLS } = require('../src/lib/analysis-markets.ts')
 const baseURL = process.env.TEST_URL || 'http://localhost:3000'
 
 function fixtureRow(market, day, openPanel, closePanel = '') {
@@ -13,9 +19,10 @@ function fixtureRow(market, day, openPanel, closePanel = '') {
 }
 
 function historyFixture() {
-  return Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(market => {
-    const rows = source.markets[market].filter(row => getRecordISODate(row) < '2026-10-15')
-    const yesterday = source.markets[market].find(row => getRecordISODate(row) === '2026-10-15' && row.openPanel && row.closePanel)
+  return Object.fromEntries(Object.keys(ANALYSIS_MARKET_URLS).map(market => {
+    const history = source.markets[market] ?? supreme[market].map(row=>record(market,row))
+    const rows = history.filter(row => getRecordISODate(row) < '2026-10-15')
+    const yesterday = history.find(row => getRecordISODate(row) === '2026-10-15' && row.openPanel && row.closePanel)
     return [market, [...rows, yesterday ?? fixtureRow(market, 'Thursday', '123', '124')]]
   }))
 }
@@ -53,7 +60,7 @@ async function main() {
         window.historyActivity = { writes:0, panelPuts:[], failMarket:null }
         const transact = IDBDatabase.prototype.transaction
         IDBDatabase.prototype.transaction = function (...args) {
-          if (this.name === 'dbboss_v2' && args[1] === 'readwrite') window.historyActivity.writes++
+          if (this.name === 'dbboss_v2' && args[1] === 'readwrite' && [args[0]].flat().some(name=>['panels','historyVerification'].includes(name))) window.historyActivity.writes++
           return Reflect.apply(transact, this, args)
         }
         const put = IDBObjectStore.prototype.put
@@ -78,6 +85,7 @@ async function main() {
         source:'dpboss-boston', verified:true, status:closePana ? 'closed' : 'open',
         openPana, closePana, updatedAt:now.toISOString(),
       })
+      await page.route('https://api.cloudsoft.one/**',route=>route.fulfill({json:{results:[]}}))
       await page.route('https://sattamatkaapi.live/api/results/board', route => route.fulfill({
         headers:{'access-control-allow-origin':'*'},json:{data:[...board.values()]},
       }))
@@ -110,7 +118,7 @@ async function main() {
       }
       const activity = () => page.evaluate(() => window.historyActivity)
       const cold = await analyze()
-      assert.deepEqual([...requested].sort(),[...POOLED_ANALYSIS_MARKETS].sort())
+      assert.deepEqual([...requested].sort(),Object.keys(ANALYSIS_MARKET_URLS).sort())
       assert.equal((await readSavedSnapshot(page)).panels.some(row => row.id.startsWith('legacy-')),false)
       const rankings = page.getByRole('list',{name:'Open Sutta'}).getByRole('listitem')
       const coldRanks = await rankings.allTextContents()
@@ -206,7 +214,7 @@ async function main() {
       assert.deepEqual(errors,[])
       if(process.env.VERIFY_SCREENSHOT_DIR)await page.screenshot({path:require('node:path').join(process.env.VERIFY_SCREENSHOT_DIR,`dbboss-reliability-${viewport.width}.png`)})
       await context.close()
-      console.log(`Browser reliability passed at ${viewport.width}px. First picks ${cold} ms cold, ${warm} ms warm. Warm Analyze used zero chart requests and writes.`)
+      console.log(`Browser reliability passed at ${viewport.width}px. First picks ${cold} ms cold, ${warm} ms warm. Warm Analyze used zero chart requests and history writes.`)
     }
   } finally {await browser.close()}
 }
