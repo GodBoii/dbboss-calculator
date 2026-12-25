@@ -49,7 +49,8 @@ test("split demo sends three separately identifiable blocks with one full total"
   assert.equal(parts.length, 3)
   parts.forEach((p,i) => {
     assert(p.startsWith("Dummy Open\n"))
-    assert(p.includes("Block " + (i+1) + "/3 - ₹" + [300,150,150][i]))
+    assert.doesNotMatch(p, /Block|\/3 - ₹/)
+    assert.equal(p.split("\n\n").length, i === 2 ? 3 : 2)
     assert.equal(p.includes("Total - ₹600"), i===2)
     assert.equal(p.split("\n\n")[1], slip.split("\n\n")[i+1])
   })
