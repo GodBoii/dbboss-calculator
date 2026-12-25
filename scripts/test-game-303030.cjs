@@ -22,12 +22,20 @@ test("three Game blocks, distinct DP fill, exact ranks and stake at both levels"
     assert.equal(blocks[0], "Sridevi Open\n2026-12-25")
     assert.equal(blocks[4], "Total - ₹" + 600 * factor)
     bet.lines.forEach((line,i) => {
-      assert.deepEqual(blocks[i+1].match(/\d{3}/g), line.picks)
+      assert.deepEqual(blocks[i+1].match(/\d{3}/g).sort(), [...line.picks].sort())
+      assert.deepEqual(blocks[i+1].split("\n").map(r => r.match(/\d{3}/g).length), [4,4,4,4,4,4,4,2])
       assert(blocks[i+1].endsWith(" - ₹" + [10,5,5][i]*factor + " se 30 pana"))
     })
   }
   assert.throws(() => prepare(row, 4))
   assert.throws(() => prepare({ ...row, market: "Supreme Day" }, 1))
+})
+
+test("Game shuffle changes display order without changing the ranked ticket", t => {
+  t.mock.method(Math, "random", () => 0)
+  const { text, bet } = prepare(row, 1)
+  assert.notDeepEqual(text.split("\n\n")[1].match(/\d{3}/g), bet.lines[0].picks)
+  assert.deepEqual(bet.lines[0].picks, sp.slice(0,30))
 })
 
 test("Game publication times, including midnight, pending and overlap", () => {
