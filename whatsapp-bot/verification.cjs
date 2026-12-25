@@ -9,6 +9,7 @@ const clock = ms => new Date(ms + 330 * minute).toISOString().slice(11,19)
 function createMonitor(dir, now = Date.now, log = console.log) {
   const path = dir + "/verification.json"
   const data = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path,"utf8")) : { rows: [], since: now() }
+  if (!fs.existsSync(path)) persist()
   let beat = 0, reportBeat = 0, failures = 0, reportErrors = 0
   let lastError = "", lastReportError = "", currentDate, today
   const early = new Map()
