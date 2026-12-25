@@ -1,5 +1,5 @@
 {
-  "ignoreCommand": "base=$VERCEL_GIT_PREVIOUS_SHA; test -n \"$base\" && test \"$base\" != \"$(git rev-parse HEAD)\" && git diff --quiet \"$base\" HEAD -- . ':!research' ':!scratch' ':!backtest_reports' ':!scripts' ':!scraper' ':!supabase' ':!docs' ':(exclude,glob)*.md' || exit 1",
+  "ignoreCommand": "base=$VERCEL_GIT_PREVIOUS_SHA; test -n \"$base\" && test \"$base\" != \"$(git rev-parse HEAD)\" && git diff --quiet \"$base\" HEAD -- . ':!research' ':!scratch' ':!backtest_reports' ':!scripts' ':!scraper' ':!whatsapp-bot' ':!.github' ':!supabase' ':!docs' ':(exclude,glob)*.md' || exit 1",
   "headers": [
     {
       "source": "/sw.js",
