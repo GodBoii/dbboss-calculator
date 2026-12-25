@@ -7,6 +7,7 @@ const { ANALYSIS_MARKET_URLS } = require("/model/src/lib/analysis-markets.ts")
 const { getRecordISODate } = require("/model/src/lib/db.ts")
 const { readResultBoard } = require("/model/src/lib/result-availability.ts")
 const { splitSlip } = require("./test-message.cjs")
+const { reporter, lastClose, recover } = require("./hishob.cjs")
 
 const path = "/data/v2-test.json"
 const load = () => fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : null
@@ -40,7 +41,20 @@ function start(client, name, receipts, ready) {
     return group
   }
 
-  const tick = createRun({ load, save, now: Date.now, forecast: gameForecast,
+  const charts = new Map()
+  async function chart(market) {
+    const cached = charts.get(market)
+    if (cached && Date.now() < cached.until) return cached.value
+    const value = await readChart(market, ANALYSIS_MARKET_URLS[market])
+    charts.set(market, { value, until: Date.now() + 15 * 60000 })
+    return value
+  }
+  const reports = reporter("/data", { target, closed: (date, now) => lastClose(date, now, chart, outcome) })
+  function persist(state) {
+    save(state)
+    reports.save(state)
+  }
+  const tick = createRun({ load, save: persist, now: Date.now, forecast: gameForecast,
     split: splitSlip, outcome, target, log: console.log })
   let verified = false
   async function monitor() {
@@ -48,7 +62,19 @@ function start(client, name, receipts, ready) {
       try {
         if (ready()) {
           if (!verified) {
-            await target()
+            const group = await target()
+            const state = load()
+            if (state?.last && !state.entries) {
+              try {
+                const messages = await group.fetchMessages({ limit: 80, fromMe: true })
+                const restored = await recover(state, messages, outcome)
+                save(restored)
+                console.log("Recovered settled shows", restored.entries.length)
+              } catch {
+                console.warn("Earlier breakdown unavailable, preserving saved net")
+              }
+            }
+            reports.save(load())
             verified = true
             console.log("V2 test group verified, 20-minute schedule active")
           }
@@ -62,6 +88,16 @@ function start(client, name, receipts, ready) {
     }
   }
   monitor().catch(error => console.error("Schedule stopped", error.message))
+  async function reportLoop() {
+    for (;;) {
+      if (verified && ready()) {
+        try { await reports.check(Date.now()) }
+        catch (error) { console.error("Hishob", error.message) }
+      }
+      await delay(30000)
+    }
+  }
+  reportLoop().catch(error => console.error("Hishob stopped", error.message))
   return () => verified ? describe(load()) : "verifying group"
 }
 
