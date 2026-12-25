@@ -36,6 +36,11 @@ function record(path) {
 client.on("qr", code => update("waiting for pairing", code))
 client.on("authenticated", () => update("authenticated"))
 client.on("ready", () => update("ready"))
+let scheduleStatus = () => "off"
+if (process.env.V2_TEST_GROUP) {
+  scheduleStatus = require("./scheduled.cjs").start(client, process.env.V2_TEST_GROUP,
+    parts.map(([, path]) => record(path)), () => phase === "ready" && !stopping)
+}
 client.on("message_ack", (msg, ack) => {
   if (!msg.fromMe) return
   for (const [,path] of receipts) {
@@ -72,6 +77,7 @@ async function handle(socket, { action, name }) {
       status = await sendOnce(client, name, parts[i][1], message, group)
     }
   } else if (action === "status") {
+    status += " | V2 " + scheduleStatus()
     for (const [label, path] of receipts) {
       const saved = record(path)
       if (saved) status += " | " + label + " " + saved.status + " | ack " + (saved.ack ?? "pending")
