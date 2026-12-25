@@ -1127,7 +1127,6 @@ function SingleMarketAnalysis() {
             setActiveTab={setActiveTab}
             picksSubTab={picksSubTab}
             setPicksSubTab={setPicksSubTab}
-            selectedMarket={selectedMarket}
             copyingKey={copyingKey}
             handleCopy={handleCopy}
             getScoreColor={getScoreColor}
