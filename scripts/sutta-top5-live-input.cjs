@@ -26,7 +26,17 @@ function independentOpen(rows, date, declaration) {
   return { openPanel: panOpen, closePanel: "" }
 }
 
-function entryWindow(market, date, phase, now, row, board, allowEarlyChart = false) {
+// The app can use a verified, dated declaration while today's chart is still absent.
+function gameOpen(date, declaration, independentRows) {
+  if (declaration?.kind !== "reported" || declaration.date !== date ||
+      declaration.close !== null || !legalPanels.has(declaration.open)) return null
+  if (independentRows?.some(r => r.resultDate === date)) {
+    return independentOpen(independentRows, date, declaration)
+  }
+  return { openPanel: declaration.open, closePanel: "" }
+}
+
+function entryWindow(market, date, phase, now, row, board, allowEarlyChart = false, game = false) {
   const target = Date.parse(`${date}T00:00:00+05:30`)
   const today = indiaISODate(now)
   const tomorrow = indiaISODate(new Date(now.getTime() + DAY_MS))
@@ -34,7 +44,9 @@ function entryWindow(market, date, phase, now, row, board, allowEarlyChart = fal
   const timing = RESULT_CHECK_TIMINGS[market]
   const fitted = MARKET_TIMINGS[market]
   const side = phase === "pre" ? "openMinutes" : "closeMinutes"
-  const cutoff = target + (Math.min(timing[side], fitted[side]) - LEAD_MINUTES) * 60_000
+  // Game sends follow the published timetable. Retain the earlier cutoff for research registrations.
+  const publication = game ? timing[side] : Math.min(timing[side], fitted[side])
+  const cutoff = target + (publication - LEAD_MINUTES) * 60_000
   if (now.getTime() >= cutoff) return null
   if (phase === "pre") {
     const earlyChart = allowEarlyChart && now.getTime() < target + 6 * 60 * 60_000
@@ -104,12 +116,13 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     const primaryRow = records.find(item => getRecordISODate(item) === target)
     const declaration = board.get(market)
     let row = primaryRow
-    if (!row && useIndependentOpen && mode === "known" && sources[market].independentIdentityAccepted
+    if (!row && useIndependentOpen && mode === "known" && (gameMarket || sources[market].independentIdentityAccepted)
       && declaration?.kind === "reported" && declaration.date === target && declaration.close === null) {
-      const rows = await fetchIndependentChartRows(market, { fromDate: target, throughDate: target }).catch(() => null)
-      row = independentOpen(rows, target, declaration)
+      const rows = sources[market].independentIdentityAccepted
+        ? await fetchIndependentChartRows(market, { fromDate: target, throughDate: target }).catch(() => null) : null
+      row = gameMarket ? gameOpen(target, declaration, rows) : independentOpen(rows, target, declaration)
     }
-    const cutoff = entryWindow(market, target, mode, new Date(), row, board, earlyPreOpen)
+    const cutoff = entryWindow(market, target, mode, new Date(), row, board, earlyPreOpen, !!gameMarket)
     const latestComplete = charts[market].findLast(([date, open, close]) => date < target && open && close)?.[0]
     const oldestRecent = indiaISODate(new Date(Date.parse(`${target}T00:00:00+05:30`) - 3 * DAY_MS))
     const priorResult = declaration?.kind === "reported" && declaration.date < target ? declaration : null
@@ -125,7 +138,8 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     const options = { includeLegacyPanelShortlists: panelStudy, includePanelProbabilities: panelStudy || includeCloseAbsence,
       ...(includeCloseAbsence && { closePresentPolicy: 'baseline' }) }
     const result = buildCombinedAnalysis(market, records, pool, date, null, openPanel, options)
-    if (result.status !== "ready" || result.targetDate !== target) {
+    if (result.status !== "ready" || result.targetDate !== target ||
+        (gameMarket && openPanel && result.prediction.declaredOpenPanel !== openPanel)) {
       skipped[market] = "Production ranking unavailable for target date"
       continue
     }
@@ -196,7 +210,7 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
   const capturedAt = new Date().toISOString()
   const stillEligible = forecasts.filter(row => {
     const chartRow = observedRows.get(row.market)
-    if (entryWindow(row.market, target, mode, new Date(capturedAt), chartRow, latestBoard, earlyPreOpen)) return true
+    if (entryWindow(row.market, target, mode, new Date(capturedAt), chartRow, latestBoard, earlyPreOpen, !!gameMarket)) return true
     skipped[row.market] = "Phase window could no longer be verified at registration"
     return false
   })
@@ -223,4 +237,4 @@ async function gameForecast({ market, date, side }) {
   return input.forecasts[0] ?? null
 }
 
-module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, readChart }
+module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, readChart, gameOpen }
