@@ -29,20 +29,27 @@ function prepare(row, multiplier) {
 }
 
 function next(state, actual) {
-  assert(state.pending && [1,2].includes(state.multiplier))
+  assert(state.pending && ([1,2].includes(state.multiplier) || state.stopped))
   const { bet, slot } = state.pending
-  assert.equal(bet.total, state.multiplier * 600)
-  const result = settle(bet, actual, state.multiplier - 1, 1, 10)
+  assert.equal(bet.total, (state.pending.overlap ? 1 : state.multiplier) * 600)
+  const result = settle(bet, actual, state.multiplier === 1 ? 0 : 1, 1, 10)
   const entry = { market: slot.market, side: slot.side, actual, stake: bet.total,
     gross: result.gross, net: result.net }
-  return { date: slot.date, last: slot.result, multiplier: result.multiplier,
+  const [pending = null, ...queue] = state.queue ?? []
+  return { date: slot.date, last: slot.result, multiplier: result.multiplier, queue,
     entries: [...(state.entries ?? []), entry], opening: state.opening ?? state.net,
-    stopped: result.multiplier > 2, net: state.net + result.net, pending: null }
+    stopped: !!state.stopped || result.multiplier > 2, net: state.net + result.net, pending }
+}
+
+function eligible(state, slot) {
+  const latest = state.queue?.at(-1) ?? state.pending
+  if (state.partial || state.stopped || slot.date !== state.date) return false
+  if (latest) return !!latest.slot && slot.sendAt > latest.slot.sendAt
+  return slot.sendAt >= state.last
 }
 
 function due(state, now) {
-  if (state.pending || state.stopped) return
-  return slots(state.date).find(s => s.sendAt >= state.last && now >= s.sendAt && now < s.sendAt + minute)
+  return slots(state.date).find(s => eligible(state,s) && now >= s.sendAt && now < s.sendAt + minute)
 }
 
-module.exports = { slots, prepare, next, due }
+module.exports = { slots, prepare, next, due, eligible }
