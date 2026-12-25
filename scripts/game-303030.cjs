@@ -33,7 +33,10 @@ function next(state, actual) {
   const { bet, slot } = state.pending
   assert.equal(bet.total, state.multiplier * 600)
   const result = settle(bet, actual, state.multiplier - 1, 1, 10)
+  const entry = { market: slot.market, side: slot.side, actual, stake: bet.total,
+    gross: result.gross, net: result.net }
   return { date: slot.date, last: slot.result, multiplier: result.multiplier,
+    entries: [...(state.entries ?? []), entry], opening: state.opening ?? state.net,
     stopped: result.multiplier > 2, net: state.net + result.net, pending: null }
 }
 
