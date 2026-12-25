@@ -4,6 +4,14 @@ const { indiaISODate } = require("../src/lib/india-time.ts")
 
 const minute = 60000
 
+// Wake before preparation and keep one-second precision through the full send minute.
+function idleDelay(now, timetable, pending, pollAt = 0) {
+  const next = timetable.find(slot => slot.sendAt + minute > now)
+  const untilPrep = next ? next.sendAt - 90000 - now : Infinity
+  const untilResult = pending ? Math.max(pending.slot.result, pollAt) - now : Infinity
+  return Math.max(1000, Math.min(30000, untilPrep, untilResult))
+}
+
 function describe(state) {
   if (!state) return "awaiting first slot"
   if (state.partial) return "paused, check partial delivery"
@@ -19,10 +27,14 @@ function createRun(io) {
   let pollAt = 0
   let busy = false
   const audit = io.audit
+  let timetable
+  let awaitingResult
   async function tick() {
     const time = io.now()
     const date = indiaISODate(new Date(time))
+    if (timetable?.[0].date !== date) timetable = slots(date)
     let state = io.load()
+    awaitingResult = state?.pending
     audit?.inspect(state)
     if (state?.partial) return
     while (state?.pending) {
@@ -38,6 +50,7 @@ function createRun(io) {
       }
       if (!actual) break
       state = next(state, actual)
+      awaitingResult = state.pending
       io.save(state)
       audit?.event(slot,"settled",{actual})
       io.log("Settled", slot.market, slot.side, actual, describe(state))
@@ -49,7 +62,7 @@ function createRun(io) {
       io.save(state)
     }
     if (state.date !== date || state.stopped || time < retryAt) return
-    const slot = slots(date).find(s => eligible(state,s) && time >= s.sendAt - 90000 && time < s.sendAt + minute)
+    const slot = timetable.find(s => eligible(state,s) && time >= s.sendAt - 90000 && time < s.sendAt + minute)
     if (!slot) return
     const factor = state.pending ? 1 : state.multiplier
     if (prepared?.slot.sendAt !== slot.sendAt) {
@@ -94,6 +107,7 @@ function createRun(io) {
       io.save(sending)
     }
     io.save(updated)
+    awaitingResult = updated.pending
     audit?.submitted(slot, pending.ids, acks, pending)
     io.log("Sent three V2 test blocks", slot.market, slot.side, pending.bet.total)
     prepared = undefined
@@ -101,8 +115,11 @@ function createRun(io) {
   return async () => {
     if (busy) return
     busy = true
-    try { await tick() } finally { busy = false }
+    try {
+      await tick()
+      return idleDelay(io.now(), timetable, awaitingResult, pollAt)
+    } finally { busy = false }
   }
 }
 
-module.exports = { createRun, describe }
+module.exports = { createRun, describe, idleDelay }
