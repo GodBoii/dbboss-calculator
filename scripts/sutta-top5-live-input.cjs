@@ -1,7 +1,5 @@
 /* Collect the same chart inputs and V2 rankings used by Analysis. */
-const { NextRequest } = require("next/server")
 require("../research/dp_panel_v3/ts-loader.cjs")
-const { GET: scrape } = require("../src/app/api/scrape/route.ts")
 const { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
 const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
 const { buildOpenSuttaRanking } = require("../src/lib/sutta-model/production.ts")
@@ -74,6 +72,8 @@ async function readChart(market, url) {
     return { records: normalizeRecords(panels, market, Date.now()),
       independentIdentityAccepted: audit.independentSupplement?.identityAccepted === true }
   }
+  const { NextRequest } = require("next/server")
+  const { GET: scrape } = require("../src/app/api/scrape/route.ts")
   const query = new URLSearchParams({ market, url })
   const response = await scrape(new NextRequest(`http://localhost/api/scrape?${query}`))
   const body = await response.json()
@@ -82,6 +82,21 @@ async function readChart(market, url) {
     records: normalizeRecords(body.panels, market, Date.parse(body.scrapedAt)),
     independentIdentityAccepted: body.historySources?.independentSupplement?.identityAccepted === true,
   }
+}
+
+// Share only simultaneous reads. A later attempt must observe a newly published result.
+const inFlight = new Map()
+function sharedChart(market, url) {
+  if (!inFlight.has(market)) {
+    inFlight.set(market, readChart(market,url).finally(() => inFlight.delete(market)))
+  }
+  return inFlight.get(market)
+}
+
+function gameCharts(market, fetchChart = sharedChart) {
+  if (!Object.hasOwn(ANALYSIS_MARKET_URLS,market)) throw Error("Unknown game market")
+  const names = new Set([...POOLED_ANALYSIS_MARKETS, market])
+  return loadCharts(false, fetchChart, Object.fromEntries([...names].map(name=>[name,ANALYSIS_MARKET_URLS[name]])))
 }
 
 async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_MARKET_URLS) {
@@ -98,9 +113,9 @@ async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
   useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false, includeCloseAbsence = false,
   gameMarket = null) {
-  const { sources, unavailable } = await loadCharts(mode === "outcomes-partial")
+  const { sources, unavailable } = gameMarket ? await gameCharts(gameMarket) : await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
-  const charts = Object.fromEntries(Object.entries(histories).map(([market, records]) => [
+  const charts = Object.fromEntries(Object.entries(histories).filter(([name]) => !gameMarket || name === gameMarket).map(([market, records]) => [
     market, records.map(row => [getRecordISODate(row), row.openPanel, row.closePanel]),
   ]))
   if (mode === "outcomes") return { charts, capturedAt: new Date().toISOString() }
@@ -237,4 +252,4 @@ async function gameForecast({ market, date, side }) {
   return input.forecasts[0] ?? null
 }
 
-module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, readChart, gameOpen }
+module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, readChart, gameOpen, gameCharts, sharedChart }
