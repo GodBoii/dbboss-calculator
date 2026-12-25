@@ -27,6 +27,25 @@ function simulation() {
   return { io, messages, at: ms => { io.now = () => ms } }
 }
 
+test("all 20 slots repeat the market, side and date with no extra labels at either stake", async () => {
+  for (const slot of day) {
+    for (const multiplier of [1, 2]) {
+      const { io, at, messages } = simulation()
+      io.save({ date: slot.date, last: 0, multiplier, net: 0, pending: null })
+      at(slot.sendAt)
+      await createRun(io)()
+      const heading = slot.market + (slot.side === "open" ? " Open" : " Close") + "\n" + slot.date
+      const lines = io.load().pending.text.split("\n\n")
+      assert.equal(messages.length, 3)
+      messages.forEach((text, i) => {
+        assert.doesNotMatch(text, /Dummy|Block/)
+        assert.equal(text, heading + "\n\n" + lines[i+1] +
+          (i === 2 ? "\n\nTotal - ₹" + (600 * multiplier) : ""))
+      })
+    }
+  }
+})
+
 test("prepare early, send three once, resume after restart, two misses stop until next IST day", async () => {
   const { io, messages, at } = simulation()
   const tick = createRun(io)
