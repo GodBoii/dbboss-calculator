@@ -49,6 +49,19 @@ function entryWindow(market, date, phase, now, row, board, allowEarlyChart = fal
 }
 
 async function readChart(market, url) {
+  // The Ubuntu worker can reach the chart provider's current destination directly.
+  if (process.env.V2_TEST_GROUP && url === ANALYSIS_MARKET_URLS[market]) {
+    const { assembleChart } = require("../src/lib/assemble-chart.ts")
+    const { pathname } = new URL(url)
+    const signal = AbortSignal.timeout(20000)
+    const independent = fetchIndependentChartRows(market, { signal }).catch(() => null)
+    const response = await fetch("https://dpbosse.mobi" + pathname, { signal, redirect: "error", cache: "no-store" })
+    if (!response.ok) throw Error(market + ": chart HTTP " + response.status)
+    const { panels, audit } = await assembleChart(await response.text(), market, pathname, independent, signal)
+    if (!panels.length) throw Error(market + ": empty chart")
+    return { records: normalizeRecords(panels, market, Date.now()),
+      independentIdentityAccepted: audit.independentSupplement?.identityAccepted === true }
+  }
   const query = new URLSearchParams({ market, url })
   const response = await scrape(new NextRequest(`http://localhost/api/scrape?${query}`))
   const body = await response.json()
