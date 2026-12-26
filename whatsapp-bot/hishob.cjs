@@ -90,8 +90,11 @@ function reporter(dir, io) {
       if (fs.existsSync(receipt)) continue
       const snapshot = fs.readFileSync(path,"utf8")
       const state = JSON.parse(snapshot)
-      if (state.waiting || !state.last || now < Date.parse(state.date+"T20:15:00+05:30")) continue
-      if (!await io.closed(state.date,now)) continue
+      if (state.waiting || !state.last) continue
+      if (!state.stopped) {
+        if (now < Date.parse(state.date+"T20:15:00+05:30")) continue
+        if (!await io.closed(state.date,now)) continue
+      }
       const text = summary(state)
       const group = await io.target()
       if (snapshot !== fs.readFileSync(path,"utf8")) continue
