@@ -1,5 +1,8 @@
 const fs = require("node:fs")
 
+const root = fs.existsSync("/model/scripts") ? "/model" : ".."
+const { multipliers } = require(root + "/scripts/game-303030.cjs")
+
 const dummy = [
   "*TEST ONLY — dummy SP/DP, no bet*",
   "Demo Market • Open",
@@ -34,7 +37,7 @@ async function sendOnce(client, name, file, message = dummy, target) {
 function splitSlip(text, multiplier) {
   const [header, ...lines] = text.split("\n\n")
   const total = lines.pop()
-  if (![1,2].includes(multiplier) || lines.length !== 3 || total !== "Total - ₹" + 600 * multiplier)
+  if (!multipliers.includes(multiplier) || lines.length !== 3 || total !== "Total - ₹" + 600 * multiplier)
     throw Error("Invalid 30+30+30 slip")
   const seen = new Set()
   return lines.map((line, i) => {
