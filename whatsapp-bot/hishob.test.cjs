@@ -19,7 +19,22 @@ function game(slot, factor) {
 const first = game(day[0],1)
 const second = game(day[1],2)
 const loss = next({ ...start, pending: first }, "000")
-const stopped = next({ ...loss, pending: second }, "000")
+const twice = next({ ...loss, pending: second }, "000")
+const third = game(day[2],4)
+const fourth = game(day[3],8)
+const thrice = next({ ...twice, pending: third }, "000")
+const stopped = next({ ...thrice, pending: fourth }, "000")
+
+test("recover all four levels and preserve the original stop reason", async () => {
+  const messages = [first,second,third,fourth].flatMap((g,i) => splitSlip(g.text,2 ** i).map(body =>
+    ({ body, fromMe:true, timestamp:g.slot.sendAt/1000 })))
+  const restored = await recover({ ...stopped,entries:undefined },messages,async () => "000")
+  assert.deepEqual(restored,stopped)
+  const text = summary(restored)
+  for (const value of ["Total played ₹9,000","Commission (10%) ₹900","4 consecutive misses","Loss ₹8,100"])
+    assert(text.includes(value))
+  assert.match(summary({ ...twice, stopped:true }),/2 consecutive misses/)
+})
 
 test("recover the earlier three-message slips only when the ledger balances", async () => {
   const messages = [first,second].flatMap((g,i) => splitSlip(g.text,i+1).map(body =>
@@ -34,7 +49,7 @@ test("recover the earlier three-message slips only when the ledger balances", as
   const text = summary(restored)
   for (const value of ["Played 2 | Pass 1 | Fail 1","Total played ₹1,800","Payout ₹3,000",
     "Commission (10%) ₹180","Profit ₹1,380"]) assert(text.includes(value))
-  assert.match(summary(stopped),/Loss ₹1,620/)
+  assert.match(summary(twice),/Loss ₹1,620/)
   assert.match(summary({ ...settled, entries:undefined, opening:undefined }),/Earlier games net ₹1,380/)
 })
 
