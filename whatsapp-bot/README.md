@@ -19,6 +19,8 @@ Regular games follow this sequence. Any exact hit before the daily stop resets t
 
 A fourth consecutive miss stops new games until the next market day. A queued hit cannot reopen a stopped day. Missing results do not count as misses. Main Bazar Close belongs to the day on which its 23:50 message was scheduled, even though the result is due at 00:10. The next day starts at ₹600. The test sends messages only and has no payment integration.
 
+After a daily stop, the bot sends the hishob on the next 30-second report check once all submitted games have settled. Otherwise it waits for the last active market to close. A saved receipt prevents a second submission at night or after a restart.
+
 ## Local Docker Desktop
 
 From this directory, run the following commands in a terminal.
