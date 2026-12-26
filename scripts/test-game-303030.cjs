@@ -11,8 +11,8 @@ const dp = doubles.slice(5,25).reverse()
 const row = { ...day[0], panels, suttas: [0,1,2,3,4,5,6,7,8,9], present: [1,2], absent: [0,4], dp }
 const start = { date, last: 0, multiplier: 1, net: 0, pending: null }
 
-test("three Game blocks, distinct DP fill, exact ranks and stake at both levels", () => {
-  for (const factor of [1,2]) {
+test("three Game blocks, distinct DP fill, exact ranks and stake at all four levels", () => {
+  for (const factor of [1,2,4,8]) {
     const { text, bet } = prepare(row, factor)
     assert.equal(bet.total, 600 * factor)
     assert.deepEqual(bet.lines.map(l => l.picks), [sp.slice(0,30), sp.slice(30,60),
@@ -27,7 +27,7 @@ test("three Game blocks, distinct DP fill, exact ranks and stake at both levels"
       assert(blocks[i+1].endsWith(" - ₹" + [10,5,5][i]*factor + " se 30 pana"))
     })
   }
-  assert.throws(() => prepare(row, 4))
+  for (const invalid of [0,3,16]) assert.throws(() => prepare(row, invalid))
   assert.throws(() => prepare({ ...row, market: "Supreme Day" }, 1))
 })
 
@@ -55,7 +55,7 @@ test("Game publication times, including midnight, pending and overlap", () => {
   assert.equal(due({ ...start, last: day[4].result }, day[5].sendAt), undefined)
 })
 
-test("reset even on a partial recovery, or stop for the day after two misses", () => {
+test("reset even on a partial recovery, or stop for the day after four misses", () => {
   const lost = next({ ...start, pending: prepare(row, 1) }, "000")
   assert.equal(lost.net, -540)
   assert.equal(lost.multiplier, 2)
@@ -63,8 +63,21 @@ test("reset even on a partial recovery, or stop for the day after two misses", (
   const recovered = next({ ...lost, pending }, sp[30])
   assert.equal(recovered.net, -120)
   assert.equal(recovered.multiplier, 1)
-  const stopped = next({ ...lost, pending }, "000")
-  assert.equal(stopped.net, -1620)
-  assert.equal(due(stopped, day[2].sendAt), undefined)
+  const twice = next({ ...lost, pending }, "000")
+  assert.equal(twice.net, -1620)
+  assert.equal(twice.multiplier, 4)
+  const third = prepare({ ...row, ...day[2] }, twice.multiplier)
+  assert.equal(next({ ...twice, pending: third }, sp[0]).multiplier, 1)
+  const thrice = next({ ...twice, pending: third }, "000")
+  assert.equal(thrice.multiplier, 8)
+  const fourth = prepare({ ...row, ...day[3] }, thrice.multiplier)
+  const hit = next({ ...thrice, pending: fourth }, sp[30])
+  assert.equal(hit.multiplier, 1)
+  assert.equal(hit.stopped, false)
+  assert.equal(hit.net, -2100)
+  const stopped = next({ ...thrice, pending: fourth }, "000")
+  assert.equal(stopped.net, -8100)
+  assert.equal(stopped.stopped, true)
+  assert.equal(due(stopped, day[4].sendAt), undefined)
   assert.throws(() => next({ ...lost, pending }, null))
 })
