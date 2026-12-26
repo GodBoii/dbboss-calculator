@@ -75,26 +75,44 @@ test("skip inactive late markets on a short trading day",async()=>{
     async slot=>slot.market==="Sridevi Night"?"123":null),true)
 })
 
-test("wait for outstanding games and last close even after early stop, then send once across restarts",async t=>{
+test("early stop sends once after outstanding games settle, without checking last close",async t=>{
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),"report-"))
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
   const sent = []
-  const io = { closed:async()=>false,target:async()=>({sendMessage:async text=>{
+  const io = { closed:async()=>assert.fail("unexpected close check"),target:async()=>({sendMessage:async text=>{
     sent.push(text)
     return {id:{_serialized:"demo"}}
   }}) }
   const r = reporter(dir,io)
-  r.save(stopped)
-  await r.check(final.result)
-  assert.equal(sent.length,0)
-  io.closed=async()=>true
-  r.save({...loss,pending:second})
-  await r.check(final.result)
+  r.save({...stopped,pending:{slot:day[4],overlap:true}})
+  await r.check(day[4].sendAt)
+  r.save({...stopped,partial:true})
+  await r.check(day[4].result)
   assert.equal(sent.length,0)
   r.save(stopped)
-  await r.check(final.result)
+  await r.check(day[4].result)
   await reporter(dir,io).check(final.result+60000)
   assert.deepEqual(sent,[summary(stopped)])
+})
+
+test("an active day still waits for the confirmed last close",async t=>{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"report-"))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const sent = []
+  let confirmed = false
+  const r = reporter(dir,{
+    closed:async()=>confirmed,
+    target:async()=>({sendMessage:async text=>{
+      sent.push(text)
+      return {id:{_serialized:"demo"}}
+    }}),
+  })
+  r.save(twice)
+  await r.check(final.result)
+  assert.equal(sent.length,0)
+  confirmed = true
+  await r.check(final.result+30000)
+  assert.deepEqual(sent,[summary(twice)])
 })
 
 test("no duplicate after an uncertain report submission",async t=>{
