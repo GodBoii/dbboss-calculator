@@ -52,6 +52,8 @@ async function main() {
         while(state.pending && state.pending.slot.result<=time) {
           const {market,side}=state.pending.slot
           state=next(state,archive[market].get(date)[side+"Panel"])
+          // Preserve the two-miss policy of the frozen December 2026 regression report.
+          if (state.multiplier > 2) state.stopped = true
         }
       }
       const extra=names.filter(m=>!timetable.some(s=>s.market===m))
@@ -88,7 +90,7 @@ async function main() {
         draw.top10Hit=Number(picks.panelPicks.some(x=>x.panel===actual))
         if(!slot.sendAt) continue
         settleUntil(slot.sendAt)
-        const bet=ticket(row,"30+30+30",state.pending?1:state.multiplier>2?1:state.multiplier)
+        const bet=ticket(row,"30+30+30",state.pending || state.stopped ? 1 : state.multiplier)
         draw.ticket=hash(JSON.stringify(bet.lines.map(x=>x.picks)))
         if(state.stopped) continue
         draw.stake=bet.total
