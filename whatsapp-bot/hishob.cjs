@@ -24,7 +24,7 @@ function summary(state) {
   }
   if (rows.length) lines.push("", "Played " + rows.length + " | Pass " + hits + " | Fail " + (rows.length - hits),
     "Total played " + money(stake), "Payout " + money(gross), "Commission (10%) " + money(commission))
-  if (state.stopped) lines.push("Stopped after two consecutive misses.")
+  if (state.stopped) lines.push("Stopped after " + (state.stopMisses ?? 2) + " consecutive misses.")
   lines.push("", "*" + (state.net > 0 ? "Profit " : state.net < 0 ? "Loss " : "Net ") + money(Math.abs(state.net)) + "*")
   return lines.join("\n")
 }
@@ -78,8 +78,8 @@ function reporter(dir, io) {
     if (!state?.last && !state?.pending) return
     const path = file(state.date)
     if (fs.existsSync(path + ".receipt")) return
-    const { date, last, net, entries, opening, stopped } = state
-    const data = { date, last, net, entries, opening, stopped, waiting: !!state.pending || !!state.partial }
+    const { date, last, net, entries, opening, stopped, stopMisses } = state
+    const data = { date, last, net, entries, opening, stopped, stopMisses, waiting: !!state.pending || !!state.partial }
     fs.writeFileSync(path + ".tmp", JSON.stringify(data), { flush: true, mode: 0o600 })
     fs.renameSync(path + ".tmp", path)
   }
