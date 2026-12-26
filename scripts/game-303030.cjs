@@ -3,6 +3,7 @@ const { schedule, settle, ticket } = require("./game-ladder.cjs")
 const { RESULT_CHECK_TIMINGS } = require("../src/lib/market-schedule.ts")
 const { buildPattiSlipsFromGroups, formatPattiSlip } = require("../src/lib/patti-slips.ts")
 
+const multipliers = Object.freeze([1, 2, 4, 8])
 const minute = 60_000
 
 function slots(date) {
@@ -15,7 +16,7 @@ function slots(date) {
 }
 
 function prepare(row, multiplier) {
-  assert([1, 2].includes(multiplier))
+  assert(multipliers.includes(multiplier))
   const slot = slots(row.date).find(s => s.market === row.market && s.side === row.side)
   assert(slot, "Market or side outside the selected schedule")
   const bet = ticket(row, "30+30+30", multiplier)
@@ -29,16 +30,19 @@ function prepare(row, multiplier) {
 }
 
 function next(state, actual) {
-  assert(state.pending && ([1,2].includes(state.multiplier) || state.stopped))
+  const misses = multipliers.indexOf(state.multiplier)
+  assert(state.pending && (misses >= 0 || (state.stopped && state.pending.overlap)))
   const { bet, slot } = state.pending
   assert.equal(bet.total, (state.pending.overlap ? 1 : state.multiplier) * 600)
-  const result = settle(bet, actual, state.multiplier === 1 ? 0 : 1, 1, 10)
+  const result = settle(bet, actual, state.stopped ? 0 : misses, 1, 10)
   const entry = { market: slot.market, side: slot.side, actual, stake: bet.total,
     gross: result.gross, net: result.net }
   const [pending = null, ...queue] = state.queue ?? []
-  return { date: slot.date, last: slot.result, multiplier: result.multiplier, queue,
+  const stopped = !!state.stopped || result.misses >= multipliers.length
+  return { date: slot.date, last: slot.result, multiplier: stopped ? 1 : result.multiplier, queue,
+    stopMisses: stopped && !state.stopped ? result.misses : state.stopMisses,
     entries: [...(state.entries ?? []), entry], opening: state.opening ?? state.net,
-    stopped: !!state.stopped || result.multiplier > 2, net: state.net + result.net, pending }
+    stopped, net: state.net + result.net, pending }
 }
 
 function eligible(state, slot) {
@@ -52,4 +56,4 @@ function due(state, now) {
   return slots(state.date).find(s => eligible(state,s) && now >= s.sendAt && now < s.sendAt + minute)
 }
 
-module.exports = { slots, prepare, next, due, eligible }
+module.exports = { multipliers, slots, prepare, next, due, eligible }
