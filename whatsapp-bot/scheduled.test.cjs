@@ -27,9 +27,9 @@ function simulation() {
   return { io, messages, at: ms => { io.now = () => ms } }
 }
 
-test("all 20 slots repeat the market, side and date with no extra labels at either stake", async () => {
+test("all 20 slots repeat the market, side and date with no extra labels at every stake", async () => {
   for (const slot of day) {
-    for (const multiplier of [1, 2]) {
+    for (const multiplier of [1, 2, 4, 8]) {
       const { io, at, messages } = simulation()
       io.save({ date: slot.date, last: 0, multiplier, net: 0, pending: null })
       at(slot.sendAt)
@@ -46,7 +46,7 @@ test("all 20 slots repeat the market, side and date with no extra labels at eith
   }
 })
 
-test("prepare early, send three once, resume after restart, two misses stop until next IST day", async () => {
+test("prepare early, send three once, resume after restart, four misses stop until next IST day", async () => {
   const { io, messages, at } = simulation()
   const tick = createRun(io)
   at(day[0].sendAt - 90000)
@@ -63,16 +63,21 @@ test("prepare early, send three once, resume after restart, two misses stop unti
   await restart()
   assert.equal(messages.length,6)
   assert.match(messages[5], /Total - ₹300$/)
-  for (const slot of day.slice(2)) {
+  for (const i of [2,3]) {
+    at(day[i].sendAt)
+    await createRun(io)()
+    assert.equal(io.load().pending.bet.total,600 * 2 ** i)
+  }
+  for (const slot of day.slice(4)) {
     at(slot.sendAt)
     await restart()
   }
-  assert.equal(messages.length,6)
+  assert.equal(messages.length,12)
   assert.equal(io.load().stopped,true)
-  assert.equal(io.load().net,-1620)
+  assert.equal(io.load().net,-8100)
   at(day[0].sendAt + 86400000)
   await restart()
-  assert.match(messages[8],/Total - ₹150$/)
+  assert.match(messages[14],/Total - ₹150$/)
 })
 
 test("missing results allow a base ticket, hit resets even when remaining net is negative", async () => {
@@ -91,6 +96,18 @@ test("missing results allow a base ticket, hit resets even when remaining net is
   await tick()
   assert.equal(io.load().net,-120)
   assert.match(messages[8],/Total - ₹150$/)
+})
+
+test("a saved two-miss stop stays closed across the upgrade",async()=>{
+  const {io,at,messages}=simulation()
+  io.save({ date:day[0].date, last:day[1].result, multiplier:4, net:-1620, stopped:true })
+  at(day[2].sendAt)
+  await createRun(io)()
+  assert.equal(messages.length,0)
+  assert.equal(io.load().net,-1620)
+  at(day[0].sendAt+86400000)
+  await createRun(io)()
+  assert.equal(io.load().pending.bet.total,600)
 })
 
 test("a partial delivery persists a pause across restarts", async () => {
@@ -133,14 +150,14 @@ test("Main Bazar close resolves after midnight against the original date", async
 for (const [first, second] of [[4,5],[7,8],[13,14],[17,18]]) {
   test("overlap with restart: " + day[first].market + " → " + day[second].market + " " + day[second].side, async () => {
     const { io, at, messages } = simulation()
-    io.save({date: day[0].date,last:0,multiplier:2,net:-540})
+    io.save({date: day[0].date,last:0,multiplier:8,net:-3780})
     at(day[first].sendAt)
     await createRun(io)()
     at(day[second].sendAt)
     await createRun(io)()
     await createRun(io)()
     assert.equal(messages.length,6)
-    assert.equal(io.load().pending.bet.total,1200)
+    assert.equal(io.load().pending.bet.total,4800)
     assert.equal(io.load().queue[0].bet.total,600)
     assert(messages[3].startsWith(day[second].market))
     assert.match(messages[5],/Total - ₹150$/)
@@ -151,7 +168,7 @@ for (const [first, second] of [[4,5],[7,8],[13,14],[17,18]]) {
     io.outcome = async () => io.load().pending.bet.lines[0].picks[0]
     at(day[second].result)
     await createRun(io)()
-    assert.equal(io.load().net,-660)
+    assert.equal(io.load().net,-7140)
     assert.equal(io.load().entries.length,2)
     assert(io.load().stopped)
     assert.equal(io.load().pending,null)
@@ -159,7 +176,7 @@ for (const [first, second] of [[4,5],[7,8],[13,14],[17,18]]) {
   })
 }
 
-test("two overlapping ₹600 misses stop the day even if results arrive out of order",async()=>{
+test("two overlapping ₹600 misses advance to ₹2400 even if results arrive out of order",async()=>{
   const {io,at,messages}=simulation()
   const tick=createRun(io)
   for (const i of [4,5]) { at(day[i].sendAt); await tick() }
@@ -177,9 +194,10 @@ test("two overlapping ₹600 misses stop the day even if results arrive out of o
   at(day[6].sendAt)
   await tick()
   assert.deepEqual(calls,["Milan Day","Milan Day","Rajdhani Day"])
-  assert.equal(messages.length,6)
+  assert.equal(messages.length,9)
   assert.equal(io.load().net,-1080)
-  assert(io.load().stopped)
+  assert.equal(io.load().pending.bet.total,2400)
+  assert.equal(io.load().stopped,false)
 })
 
 test("forecast retry, conflicting result and recovery before deadline",async()=>{
