@@ -29,6 +29,21 @@ function createMonitor(dir, now = Date.now, log = console.log) {
     persist()
     log("V2", slot.date, clock(slot.sendAt), label(slot), status, fields.reason ?? "")
   }
+  function isHoliday(slot) {
+    return data.rows.some(r => r.sendAt === slot.sendAt && r.status === "skipped" && r.reason === "market holiday")
+  }
+  function recordHolidays(timetable, board, state) {
+    for (const slot of timetable) {
+      const declaration = board.get(slot.market)
+      if (declaration?.kind !== "holiday" || declaration.date !== slot.date) continue
+      if ([state?.pending, ...(state?.queue ?? [])].some(g => g?.slot.sendAt === slot.sendAt)) continue
+      const row = data.rows.find(r => r.sendAt === slot.sendAt)
+      // Preserve delivery evidence and unrelated failures when restarting mid-day.
+      if (row && !["preparing", "ready", "retry", "waiting"].includes(row.status)
+        && !(row.status === "missed" && row.reason === "no verified forecast")) continue
+      event(slot, "skipped", { reason: "market holiday" })
+    }
+  }
   function inspect(state) {
     const time = now()
     const date = indiaISODate(new Date(time))
@@ -98,7 +113,7 @@ function createMonitor(dir, now = Date.now, log = console.log) {
         r.acks && "accepted "+r.acks.filter(a=>a>=1).length+"/3 delivered "+r.acks.filter(a=>a>=2).length+"/3",
         r.actual && "result "+r.actual].filter(Boolean).join(" "))].join("\n")
   }
-  return { event, inspect, submitted, ack, issues, report,
+  return { event, inspect, submitted, ack, issues, report, isHoliday, recordHolidays,
     heartbeat(error) {
       beat = now()
       failures = error ? failures+1 : 0
