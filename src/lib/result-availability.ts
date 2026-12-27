@@ -10,6 +10,7 @@ const slugs = new Map(MARKETS.map(market => [market.toLowerCase().replaceAll(" "
 const DAY_MS = 86_400_000
 
 type Declaration =
+  | { kind: "holiday"; date: string }
   | { kind: "pending"; date: string }
   | { kind: "reported"; date: string; open: string; close: string | null; observedAt: number }
 
@@ -23,7 +24,7 @@ export interface MarketResultAvailability {
   close: PhaseStatus
 }
 
-export function parseResultBoard(payload: unknown, asOf: Date): Board {
+export function parseResultBoard(payload: unknown, asOf: Date, includeHolidays = false): Board {
   if (!payload || typeof payload !== "object" || !("data" in payload) || !Array.isArray(payload.data)) {
     throw new Error("Result board returned an invalid response.")
   }
@@ -40,6 +41,11 @@ export function parseResultBoard(payload: unknown, asOf: Date): Board {
       continue
     }
     seen.add(market)
+    if (includeHolidays && row.status === "holiday" && row.holiday === true && row.offToday === true
+      && row.openPana == null && row.closePana == null && row.result == null) {
+      board.set(market, { kind: "holiday", date: row.resultDate })
+      continue
+    }
     if (row.status === "pending" && !row.openPana && !row.closePana) {
       board.set(market, { kind: "pending", date: row.resultDate })
       continue
@@ -58,7 +64,7 @@ export function parseResultBoard(payload: unknown, asOf: Date): Board {
 }
 
 /** Keep live declarations separate from the dated chart and saved history. */
-export async function readResultBoard(asOf: Date, signal: AbortSignal): Promise<Board> {
+export async function readResultBoard(asOf: Date, signal: AbortSignal, includeHolidays = false): Promise<Board> {
   const controller = new AbortController()
   const abort = () => controller.abort(signal.reason)
   signal.addEventListener("abort", abort, { once: true })
@@ -72,7 +78,7 @@ export async function readResultBoard(asOf: Date, signal: AbortSignal): Promise<
       referrerPolicy: "no-referrer",
     })
     if (!response.ok) return new Map()
-    return parseResultBoard(await response.json(), asOf)
+    return parseResultBoard(await response.json(), asOf, includeHolidays)
   } catch {
     return new Map()
   } finally {
