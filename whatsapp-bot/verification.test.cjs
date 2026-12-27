@@ -7,6 +7,73 @@ const root = fs.existsSync("/model/scripts") ? "/model" : ".."
 const { slots } = require(root + "/scripts/game-303030.cjs")
 const { createMonitor } = require("./verification.cjs")
 const day = slots("2026-12-25")
+const { createRun } = require(root + "/scripts/run-303030.cjs")
+const { parseResultBoard } = require(root + "/src/lib/result-availability.ts")
+const { lastClose } = require("./hishob.cjs")
+const holidays = day.filter(s => s.side === "open").map(s => ({
+  slug: s.market.toLowerCase().replaceAll(" ", "-"), marketDate: s.date, resultDate: s.date,
+  holiday: true, offToday: true, status: "holiday", openPana: null, closePana: null,
+}))
+const calendar = data => parseResultBoard({data}, new Date(day[0].sendAt), true)
+
+test("only explicit unambiguous holidays apply to the scheduled IST date", t => {
+  const { monitor } = fixture(t)
+  const row = holidays[0]
+  assert.equal(parseResultBoard({data:[row]}, new Date(day[0].sendAt)).size, 0)
+  assert.equal(calendar([row,row]).size, 0)
+  for (const change of [{status:"closed"}, {status:"pending"}, {offToday:false}, {holiday:false},
+    {openPana:"123"}, {marketDate:"2026-12-24"}, {slug:"sridevi-morning"}]) {
+    assert.notEqual(calendar([{...row,...change}]).get(day[0].market)?.kind, "holiday")
+  }
+  monitor.recordHolidays(day,calendar([{...row,marketDate:"2026-12-24",resultDate:"2026-12-24"}]))
+  assert.equal(monitor.isHoliday(day[0]),false)
+})
+
+test("all market holidays survive restart without forecasts, sends, retries or missed alerts", async t => {
+  const { monitor, make, at } = fixture(t)
+  let time, reads = 0, forecasts = 0
+  const state = {date: day[0].date, last:0, multiplier:4, net:-1800}
+  const io = { now:()=>time, load:()=>state, save:()=>assert.fail("changed state"), audit:monitor,
+    readCalendar:async()=>++reads === 1 ? calendar(holidays) : new Map(),
+    forecast:async()=>{ forecasts++; return null }, log:()=>{} }
+  let tick = createRun(io)
+  for (const s of day) {
+    if (s === day[2]) {
+      io.audit = make()
+      tick = createRun(io)
+    }
+    for (const offset of [-90000,0,15000,60000]) {
+      time = s.sendAt + offset
+      at(time)
+      await tick()
+      io.audit.heartbeat()
+      io.audit.reportHeartbeat()
+      assert.deepEqual(io.audit.issues(state), [])
+    }
+    assert.ok(io.audit.isHoliday(s))
+  }
+  assert.equal(forecasts,0)
+  assert.equal(reads,2)
+  assert.equal(io.audit.isHoliday(slots("2026-12-26")[0]),false)
+})
+
+test("holiday reconciliation preserves deliveries and real misses, and hishob checks the last active market", async t => {
+  const {monitor:m,at}=fixture(t)
+  m.event(day[0],"settled",{actual:"123"})
+  m.event(day[1],"submitted",{ids:["a"]})
+  m.event(day[2],"missed",{reason:"no verified forecast"})
+  m.event(day[3],"missed",{reason:"send window elapsed"})
+  m.recordHolidays(day,calendar(holidays))
+  assert.deepEqual(day.slice(0,4).map(m.isHoliday),[false,false,true,false])
+  at(day[3].sendAt+60000)
+  assert.match(m.report(),/missed send window elapsed/)
+  const charts=[]
+  assert.equal(await lastClose(day[0].date,day.at(-1).result,async market=>{
+    charts.push(market)
+    return {records:[]}
+  },async()=>true,m.isHoliday),true)
+  assert.deepEqual(charts,[day[3].market])
+})
 function fixture(t){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),"v2-audit-"))
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
