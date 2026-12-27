@@ -28,13 +28,22 @@ function createRun(io) {
   let busy = false
   const audit = io.audit
   let timetable
+  let calendarRetryAt = 0
   let awaitingResult
   async function tick() {
     const time = io.now()
     const date = indiaISODate(new Date(time))
-    if (timetable?.[0].date !== date) timetable = slots(date)
+    const newDay = timetable?.[0].date !== date
+    if (newDay) timetable = slots(date)
     let state = io.load()
     awaitingResult = state?.pending
+    const slot = timetable.find(s => time >= s.sendAt - 90000 && time < s.sendAt + minute)
+    if (io.readCalendar && (newDay || (slot && !audit.isHoliday(slot)
+      && time >= calendarRetryAt && !state?.stopped && !state?.partial))) {
+      const board = await io.readCalendar()
+      audit.recordHolidays(timetable, board, state)
+      calendarRetryAt = slot && board.get(slot.market)?.date === date ? slot.sendAt + minute : time + 15000
+    }
     audit?.inspect(state)
     if (state?.partial) return
     while (state?.pending) {
@@ -62,8 +71,7 @@ function createRun(io) {
       io.save(state)
     }
     if (state.date !== date || state.stopped || time < retryAt) return
-    const slot = timetable.find(s => eligible(state,s) && time >= s.sendAt - 90000 && time < s.sendAt + minute)
-    if (!slot) return
+    if (!slot || !eligible(state, slot) || audit?.isHoliday?.(slot)) return
     const factor = state.pending ? 1 : state.multiplier
     if (prepared?.slot.sendAt !== slot.sendAt) {
       retryAt = time + 15000
