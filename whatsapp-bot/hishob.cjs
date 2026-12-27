@@ -60,9 +60,10 @@ async function recover(state, messages, outcome) {
   return { ...state, entries: reconstructed.entries, opening: 0 }
 }
 
-async function lastClose(date, now, chart, outcome) {
+async function lastClose(date, now, chart, outcome, isHoliday = () => false) {
   const closes = slots(date).filter(s => s.side === "close").reverse()
   for (const slot of closes) {
+    if (isHoliday(slot)) continue
     const { records } = await chart(slot.market)
     const row = records.find(r => getRecordISODate(r) === date)
     if (!row && nextExpectedMarketDate(records,date) !== date) continue
