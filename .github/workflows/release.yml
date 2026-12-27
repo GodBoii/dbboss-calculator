@@ -11,6 +11,8 @@ on:
       - 'tsconfig.json'
       - 'next.config.ts'
       - 'verify-pwa-assets.cjs'
+      - 'vercel.json'
+      - 'vercel-ignore.sh'
       - '.github/workflows/release.yml'
   workflow_dispatch:
 permissions:
@@ -28,6 +30,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Check Vercel build filter
+        run: |
+          node <<'NODE'
+          const { ignoreCommand } = require('./vercel.json');
+          require('node:assert')(
+            typeof ignoreCommand === 'string' && ignoreCommand.length <= 256,
+            'Vercel ignoreCommand must be a string of at most 256 characters'
+          );
+          NODE
+          sh -n vercel-ignore.sh
       - run: npm ci
       - run: npm run lint
       - run: npm run verify:release
