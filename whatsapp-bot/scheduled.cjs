@@ -50,13 +50,14 @@ function start(client, name, receipts, ready) {
     charts.set(market, { value, until: Date.now() + 15 * 60000 })
     return value
   }
-  const reports = reporter("/data", { target, closed: (date, now) => lastClose(date, now, chart, outcome) })
+  const audit = createMonitor("/data")
+  const reports = reporter("/data", { target, closed: (date, now) => lastClose(date, now, chart, outcome, audit.isHoliday) })
   function persist(state) {
     save(state)
     reports.save(state)
   }
-  const audit = createMonitor("/data")
   const tick = createRun({ load, save: persist, now: Date.now, forecast: gameForecast, audit,
+    readCalendar: () => readResultBoard(new Date(), AbortSignal.timeout(5000), true),
     split: splitSlip, outcome, target, log: console.log })
   let verified = false
   async function monitor() {
