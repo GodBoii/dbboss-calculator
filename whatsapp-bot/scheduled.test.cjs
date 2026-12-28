@@ -22,10 +22,54 @@ function simulation() {
     target: async () => ({ sendMessage: async text => {
       messages.push(text)
       return { id: { _serialized: String(messages.length) } }
-    }}),
+    }, id: { _serialized: "test@g.us" }}),
   }
   return { io, messages, at: ms => { io.now = () => ms } }
 }
+
+test("only the original winning block gets a heart, once across restarts", async () => {
+  for (const index of [0, 1, 2, -1]) {
+    const { io, messages, at } = simulation()
+    const reactions = []
+    io.getMessage = async id => ({
+      id: { _serialized: id }, fromMe: true, to: "test@g.us", body: messages[Number(id) - 1],
+      react: async emoji => reactions.push([id, emoji]),
+    })
+    await createRun(io)()
+    const game = io.load().pending
+    io.outcome = async () => game.bet.lines[index]?.picks[0] ?? "000"
+    at(day[0].result)
+    await createRun(io)()
+    await createRun(io)()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(reactions, index < 0 ? [] : [[String(index + 1), "❤️"]])
+    assert.equal(messages.length, 3)
+  }
+})
+
+test("unverified messages and reaction failures leave settlement intact", async () => {
+  for (const failure of ["group", "body", "offline"]) {
+    const { io, messages, at } = simulation()
+    const logs = []
+    let attempts = 0
+    io.log = label => logs.push(label)
+    io.getMessage = async id => ({
+      id: { _serialized: id }, fromMe: true, to: failure === "group" ? "other@g.us" : "test@g.us",
+      body: messages[failure === "body" ? 1 : 0],
+      react: async () => { attempts++; throw Error("offline") },
+    })
+    const tick = createRun(io)
+    await tick()
+    io.outcome = async () => io.load().pending.bet.lines[0].picks[0]
+    at(day[0].result)
+    await tick()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(attempts, failure === "offline" ? 1 : 0)
+    assert.ok(logs.includes("Winning reaction failed"))
+    assert.equal(io.load().entries[0].gross, 1500)
+    assert.equal(io.load().pending, null)
+  }
+})
 
 test("all 20 slots repeat the market, side and date with no extra labels at every stake", async () => {
   for (const slot of day) {
