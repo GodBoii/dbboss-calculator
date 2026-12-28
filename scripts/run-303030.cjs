@@ -20,6 +20,19 @@ function describe(state) {
   return "next ₹" + state.multiplier * 600
 }
 
+async function reactToWinner(io, game, actual) {
+  const index = game.bet.lines.findIndex(line => line.picks.includes(actual))
+  const id = game.ids?.[index]
+  assert(index >= 0 && id, "Missing winning block identifier")
+  const expected = io.split(game.text, game.bet.total / 600)[index]
+  const group = await io.target()
+  const message = await io.getMessage(id)
+  assert(message?.fromMe && message.to === group.id._serialized &&
+    message.id._serialized === id && message.body === expected, "Winning block could not be verified")
+  await message.react("❤️")
+  io.log("Reacted to winning block", game.slot.market, game.slot.side, index + 1)
+}
+
 // One serialized loop. Only a verified result for an actually submitted game changes the stake.
 function createRun(io) {
   let prepared
@@ -58,9 +71,15 @@ function createRun(io) {
         break
       }
       if (!actual) break
+      const game = state.pending
       state = next(state, actual)
       awaitingResult = state.pending
       io.save(state)
+      // A reaction must never delay the next send or replay a settled game.
+      if (io.getMessage && state.entries.at(-1).gross > 0) {
+        reactToWinner(io, game, actual).catch(error =>
+          io.log("Winning reaction failed", slot.market, slot.side, error.message))
+      }
       audit?.event(slot,"settled",{actual})
       io.log("Settled", slot.market, slot.side, actual, describe(state))
       pollAt = 0
