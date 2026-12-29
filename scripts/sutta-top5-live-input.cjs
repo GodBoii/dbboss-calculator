@@ -65,7 +65,11 @@ async function readChart(market, url) {
     const { pathname } = new URL(url)
     const signal = AbortSignal.timeout(20000)
     const independent = fetchIndependentChartRows(market, { signal }).catch(() => null)
-    const response = await fetch("https://dpbosse.mobi" + pathname, { signal, redirect: "error", cache: "no-store" })
+    const response = await fetch("https://dpbossss.com" + pathname, { signal, redirect: "manual", cache: "no-store" })
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel()
+      throw Error(market + ": chart redirect HTTP " + response.status + ", verify provider host")
+    }
     if (!response.ok) throw Error(market + ": chart HTTP " + response.status)
     const { panels, audit } = await assembleChart(await response.text(), market, pathname, independent, signal)
     if (!panels.length) throw Error(market + ": empty chart")
