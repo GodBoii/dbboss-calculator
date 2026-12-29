@@ -11,7 +11,7 @@ const dp = doubles.slice(5,25).reverse()
 const row = { ...day[0], panels, suttas: [0,1,2,3,4,5,6,7,8,9], present: [1,2], absent: [0,4], dp }
 const start = { date, last: 0, multiplier: 1, net: 0, pending: null }
 
-test("worker requests the verified chart directly and refuses provider redirects", async t => {
+test("worker ignores redirect locations and validates the trusted chart fallback", async t => {
   const { readChart } = require("./sutta-top5-live-input.cjs")
   const { ANALYSIS_MARKET_URLS } = require("../src/lib/analysis-markets.ts")
   const previous = process.env.V2_TEST_GROUP
@@ -21,14 +21,28 @@ test("worker requests the verified chart directly and refuses provider redirects
   })
   process.env.V2_TEST_GROUP = "test"
   const requests = []
+  const market = "Time Bazar"
+  const chart = { market, scrapedAt: new Date().toISOString(), panels: [
+    { market, dateRangeStart: "21/12/2026", day: "Monday", openPanel: "123", closePanel: "456" },
+  ] }
+  const read = () => readChart(market, ANALYSIS_MARKET_URLS[market])
   t.mock.method(globalThis, "fetch", async (url, options) => {
     if (new URL(url).hostname === "api.cloudsoft.one") return new Response(null, { status: 503 })
     requests.push([String(url), options.redirect])
+    if (new URL(url).hostname === "dbboss-calculator.vercel.app") return Response.json(chart)
     return Response.redirect("https://example.org/", 301)
   })
-  await assert.rejects(readChart("Time Bazar", ANALYSIS_MARKET_URLS["Time Bazar"]),
-    /Time Bazar: chart redirect HTTP 301, verify provider host/)
-  assert.deepEqual(requests, [["https://dpbossss.com/panel-chart-record/time-bazar.php", "manual"]])
+  assert.equal((await read()).records[0].closePanel, "456")
+  const query = new URLSearchParams({ market, url: "https://dpbossss.boston/panel-chart-record/time-bazar.php" })
+  assert.deepEqual(requests, [
+    ["https://dpbossss.com/panel-chart-record/time-bazar.php", "manual"],
+    ["https://dbboss-calculator.vercel.app/api/scrape?" + query, "error"],
+  ])
+  chart.panels[0].market = "Kalyan"
+  await assert.rejects(read(), /chart HTTP 301, chart fallback: Invalid market/)
+  chart.panels[0].market = market
+  chart.scrapedAt = new Date(0).toISOString()
+  await assert.rejects(read(), /invalid or stale chart/)
 })
 
 test("three Game blocks, distinct DP fill, exact ranks and stake at all four levels", () => {
