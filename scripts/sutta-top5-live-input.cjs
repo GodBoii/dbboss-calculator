@@ -58,23 +58,45 @@ function entryWindow(market, date, phase, now, row, board, allowEarlyChart = fal
   return new Date(cutoff).toISOString()
 }
 
-async function readChart(market, url) {
-  // The Ubuntu worker can reach the chart provider's current destination directly.
-  if (process.env.V2_TEST_GROUP && url === ANALYSIS_MARKET_URLS[market]) {
+async function workerChart(market, pathname) {
+  const signal = AbortSignal.timeout(20000)
+  try {
     const { assembleChart } = require("../src/lib/assemble-chart.ts")
-    const { pathname } = new URL(url)
-    const signal = AbortSignal.timeout(20000)
-    const independent = fetchIndependentChartRows(market, { signal }).catch(() => null)
-    const response = await fetch("https://dpbossss.com" + pathname, { signal, redirect: "manual", cache: "no-store" })
-    if (response.status >= 300 && response.status < 400) {
+    const direct = AbortSignal.timeout(9000)
+    const independent = fetchIndependentChartRows(market, { signal: direct }).catch(() => null)
+    const response = await fetch("https://dpbossss.com" + pathname, { signal: direct, redirect: "manual", cache: "no-store" })
+    if (!response.ok) {
       await response.body?.cancel()
-      throw Error(market + ": chart redirect HTTP " + response.status + ", verify provider host")
+      throw Error("chart HTTP " + response.status)
     }
-    if (!response.ok) throw Error(market + ": chart HTTP " + response.status)
-    const { panels, audit } = await assembleChart(await response.text(), market, pathname, independent, signal)
-    if (!panels.length) throw Error(market + ": empty chart")
+    const { panels, audit } = await assembleChart(await response.text(), market, pathname, independent, direct)
+    if (!panels.length) throw Error("empty chart")
     return { records: normalizeRecords(panels, market, Date.now()),
       independentIdentityAccepted: audit.independentSupplement?.identityAccepted === true }
+  } catch (primary) {
+    // The links.txt host can time out from Ubuntu. The deployed scraper resolves
+    // its current destination without following a Location supplied to the bot.
+    const query = new URLSearchParams({ market, url: "https://dpbossss.boston" + pathname })
+    try {
+      const response = await fetch("https://dbboss-calculator.vercel.app/api/scrape?" + query,
+        { signal, redirect: "error", cache: "no-store" })
+      if (!response.ok) throw Error("HTTP " + response.status)
+      const body = await response.json()
+      const timestamp = Date.parse(body.scrapedAt)
+      if (body.market !== market || !body.panels?.length || !Number.isFinite(timestamp)
+        || Math.abs(Date.now() - timestamp) > 60000) throw Error("invalid or stale chart")
+      const records = normalizeRecords(body.panels, market, timestamp)
+      console.warn(market + ": using chart fallback after " + primary.message)
+      return { records, independentIdentityAccepted: body.historySources?.independentSupplement?.identityAccepted === true }
+    } catch (backup) {
+      throw Error(market + ": " + primary.message + ", chart fallback: " + backup.message, { cause: backup })
+    }
+  }
+}
+
+async function readChart(market, url) {
+  if (process.env.V2_TEST_GROUP && Object.hasOwn(ANALYSIS_MARKET_URLS, market) && url === ANALYSIS_MARKET_URLS[market]) {
+    return workerChart(market, new URL(url).pathname)
   }
   const { NextRequest } = require("next/server")
   const { GET: scrape } = require("../src/app/api/scrape/route.ts")
