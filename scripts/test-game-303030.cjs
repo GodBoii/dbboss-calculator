@@ -11,6 +11,26 @@ const dp = doubles.slice(5,25).reverse()
 const row = { ...day[0], panels, suttas: [0,1,2,3,4,5,6,7,8,9], present: [1,2], absent: [0,4], dp }
 const start = { date, last: 0, multiplier: 1, net: 0, pending: null }
 
+test("worker requests the verified chart directly and refuses provider redirects", async t => {
+  const { readChart } = require("./sutta-top5-live-input.cjs")
+  const { ANALYSIS_MARKET_URLS } = require("../src/lib/analysis-markets.ts")
+  const previous = process.env.V2_TEST_GROUP
+  t.after(() => {
+    if (previous === undefined) delete process.env.V2_TEST_GROUP
+    else process.env.V2_TEST_GROUP = previous
+  })
+  process.env.V2_TEST_GROUP = "test"
+  const requests = []
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (new URL(url).hostname === "api.cloudsoft.one") return new Response(null, { status: 503 })
+    requests.push([String(url), options.redirect])
+    return Response.redirect("https://example.org/", 301)
+  })
+  await assert.rejects(readChart("Time Bazar", ANALYSIS_MARKET_URLS["Time Bazar"]),
+    /Time Bazar: chart redirect HTTP 301, verify provider host/)
+  assert.deepEqual(requests, [["https://dpbossss.com/panel-chart-record/time-bazar.php", "manual"]])
+})
+
 test("three Game blocks, distinct DP fill, exact ranks and stake at all four levels", () => {
   for (const factor of [1,2,4,8]) {
     const { text, bet } = prepare(row, factor)
