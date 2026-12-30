@@ -35,11 +35,16 @@ function formatCheckedTime(verifiedAt: number | null): string {
   return verifiedAt === null ? "not yet verified on this device" : `${checkedTime.format(verifiedAt)} IST`
 }
 
-function additionalMarketHistoryIssue(snapshot: MarketHistorySnapshot, market: string, now: Date): string | null {
+function additionalMarketHistoryIssue(snapshot: MarketHistorySnapshot, market: string, now: Date, source: "cache" | "network" = "cache"): string | null {
   if (POOLED_ANALYSIS_MARKETS.includes(market)) return null
   const completedISO = lastCompleteDate(snapshot)
-  if (completedISO && Date.parse(indiaISODate(now)) - Date.parse(completedISO) < 3 * DAY_MS
-    && isMarketHistoryFresh(snapshot.records, market, now, snapshot.verifiedAt ?? undefined)) return null
+  const today = indiaISODate(now)
+  const age = completedISO ? Date.parse(today) - Date.parse(completedISO) : Infinity
+  const status = getMarketHistoryStatus(snapshot.records, market, now, snapshot.verifiedAt)
+  if (age < 3 * DAY_MS && (status.kind === "current" || (status.kind === "waiting" && !status.overdue))) return null
+  // Some charts publish both panels together at Close. A successful refresh
+  // through yesterday supports today's forecast while the live draw is pending.
+  if (source === "network" && age === DAY_MS && status.kind === "waiting" && status.date === today) return null
   return `${market} history is not current. Latest completed result: ${completedISO ?? "unavailable"}. Last checked: ${formatCheckedTime(snapshot.verifiedAt)}. Predictions are unavailable until the source updates.`
 }
 
@@ -98,7 +103,7 @@ async function fetchMarketHistory(market: string, signal: AbortSignal, date: str
     throw new Error(`${market} returned a truncated history window. Saved history was kept.`)
   }
   const result = { records, verifiedAt }
-  const historyIssue = additionalMarketHistoryIssue(result, market, new Date())
+  const historyIssue = additionalMarketHistoryIssue(result, market, new Date(), "network")
   if (historyIssue) throw new Error(historyIssue)
   return result
 }
