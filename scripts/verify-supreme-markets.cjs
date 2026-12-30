@@ -123,6 +123,25 @@ async function main() {
     assert.equal((await scrape(request("Supreme Day"))).status,502,"Other markets must keep strict panel validation")
     global.fetch = async () => chartResponse(html.replace("585","595"))
     assert.equal((await scrape(request(night))).status,502,"Unknown malformed panels must still fail validation")
+    for (const failure of ["reset","http"]) {
+      const calls = []
+      global.fetch = async (url, options) => {
+        calls.push(url)
+        if (calls.length === 1) {
+          if (failure === "reset") throw new TypeError("fetch failed")
+          return new Response(null,{status:503})
+        }
+        assert.equal(options.redirect,"error")
+        return chartResponse(html)
+      }
+      const source = request(night)
+      source.nextUrl.searchParams.set("format","source")
+      assert.equal(await (await scrape(source)).text(),html)
+      assert.deepEqual(calls,[MARKET_URLS[night],"https://dpbossss.com/panel-chart-record/supreme-night.php"])
+      source.nextUrl.searchParams.set("market","Supreme Day")
+      assert.equal((await scrape(source)).status,400)
+      assert.equal(calls.length,2)
+    }
     global.Date = class extends RealDate {
       constructor(...args) { super(...(args.length ? args : [instant])) }
       static now() { return instant }
@@ -211,6 +230,17 @@ async function main() {
     assert(ready["Supreme Day"].some(row=>row.day==="Sunday"))
     const afterOpen=new Date("2026-11-03T15:46:00+05:30")
     const afterClose=new Date("2026-11-03T17:46:00+05:30")
+    for (const [market, time] of [["Supreme Day",afterOpen], [night,new Date("2026-11-03T22:00:00+05:30")]]) {
+      await reset()
+      instant = time.getTime()
+      const pending = await run(market)
+      assert.match(pending.notice,new RegExp(market+" Open for 2026-11-03 is pending"))
+      assert.equal(db.getRecordISODate(pending.histories[market].at(-1)),"2026-11-02")
+      assert.equal((await mega()).unavailable[market],undefined)
+      cache = ready
+      failMarket = market
+      await assert.rejects(run(market),/Could not refresh/)
+    }
     const rows=ready["Supreme Day"].map(row=>({...row,savedAt:afterOpen.getTime()}))
     assert.equal(isMarketHistoryFresh(rows,"Supreme Day",afterOpen),false)
     const partial=[...rows,record("Supreme Day","2026-11-03","000","",afterOpen.getTime())]
