@@ -6,6 +6,24 @@ import { fetchIndependentChartRows } from '@/lib/panel-history-supplement'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+async function fetchChart(url: URL, market: string, signal: AbortSignal, headers: HeadersInit) {
+  const knownChart = url.href === ANALYSIS_MARKET_URLS[market]
+  const options = { cache: 'no-store', headers } as const
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(9000)])
+  try {
+    const response = await fetch(url.href, {
+      ...options,
+      signal: knownChart ? AbortSignal.any([deadline, AbortSignal.timeout(5000)]) : deadline,
+    })
+    if (response.ok || !knownChart) return response
+    await response.body?.cancel()
+  } catch (error) {
+    if (!knownChart || deadline.aborted) throw error
+  }
+  // Use the worker's direct provider only for a matching configured market path.
+  return fetch('https://dpbossss.com' + url.pathname, { ...options, signal: deadline, redirect: 'error' })
+}
+
 /**
  * Thin CORS-bypass proxy for Matka panel data.
  * The browser cannot directly fetch the chart provider due to CORS.
@@ -41,16 +59,12 @@ export async function GET(request: NextRequest) {
     }
     const independent = sourceOnly ? null : fetchIndependentChartRows(marketName, { signal: request.signal })
       .catch(() => null)
-    const response = await fetch(targetUrl, {
-      cache: 'no-store',
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
-        Connection: 'keep-alive',
-      },
-      signal: request.signal ? AbortSignal.any([request.signal, AbortSignal.timeout(9000)]) : AbortSignal.timeout(9000),
+    const response = await fetchChart(parsedUrl, marketName, request.signal, {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.5',
+      Connection: 'keep-alive',
     })
 
     if (!response.ok) {
