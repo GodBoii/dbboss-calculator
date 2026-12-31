@@ -1,4 +1,5 @@
 import { getRecordISODate, type PanelRecord } from "./db"
+import { calculateSutta, canonicalPanel } from "./predictor/panel-utils"
 
 export const OPEN_BATCHES = [
   { label: "Day 1", markets: ["Sridevi", "Madhur Day", "Time Bazar"] },
@@ -15,16 +16,35 @@ export function top30Dp(preferred: string[], ranked: string[]) {
   return panels
 }
 
+export function liveOpenPanels(payload: unknown, date: string, markets: readonly string[]) {
+  if (!payload || typeof payload !== "object" || !("results" in payload) || !Array.isArray(payload.results)) {
+    throw new Error("Invalid live results response.")
+  }
+  const panels: Record<string, string> = {}
+  for (const market of markets) {
+    const id = market.toLowerCase().replaceAll(" ", "-")
+    const rows = payload.results.filter(row => row?.market_id === id && row.result_date === date)
+    if (rows.length !== 1) continue
+    const { open_panel, open_digit, status } = rows[0]
+    if (typeof open_panel === "string" && canonicalPanel(open_panel) === open_panel &&
+      calculateSutta(open_panel) === open_digit && ["open", "closed", "corrected"].includes(status)) {
+      panels[market] = open_panel
+    }
+  }
+  return panels
+}
+
 export function replayOpens(
   date: string, markets: readonly string[], histories: Record<string, PanelRecord[]>,
   rows: ReturnType<typeof repeatedDp> | null,
+  live: Record<string, string> = {},
 ) {
   return markets.map(market => {
-    const draw = histories[market].find(row => getRecordISODate(row) === date)
-    const panel = draw?.openPanel || null
+    const draw = histories[market]?.find(row => getRecordISODate(row) === date)
+    const panel = live[market] || draw?.openPanel || null
     const match = rows?.find(row => row.panel === panel)
     return {
-      market, panel, digit: panel && draw ? draw.openSutta : null,
+      market, panel, digit: panel ? calculateSutta(panel) : null,
       count: match?.markets.length ?? 0,
       hit: match?.markets.includes(market) ?? false,
     }
