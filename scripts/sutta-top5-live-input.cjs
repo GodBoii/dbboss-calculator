@@ -1,7 +1,8 @@
 /* Collect the same chart inputs and V2 rankings used by Analysis. */
 require("../research/dp_panel_v3/ts-loader.cjs")
 const { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
-const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { buildCombinedAnalysis, priorHistory } = require("../src/lib/combined-prediction.ts")
+const { analyzeMarket } = require("../src/lib/predictor/analyze.ts")
 const { buildOpenSuttaRanking } = require("../src/lib/sutta-model/production.ts")
 const { calculateSutta, ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 const { fetchIndependentChartRows } = require("../src/lib/panel-history-supplement.ts")
@@ -138,7 +139,7 @@ async function loadCharts(allowPartial, fetchChart = readChart, urls = ANALYSIS_
 
 async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelStudy, includeNative = false,
   useIndependentOpen = false, includePresentDigits = false, compareOpenAbsence = false, includeCloseAbsence = false,
-  gameMarket = null) {
+  gameMarket = null, scheduled = false) {
   const { sources, unavailable } = gameMarket ? await gameCharts(gameMarket) : await loadCharts(mode === "outcomes-partial")
   const histories = Object.fromEntries(Object.entries(sources).map(([market, source]) => [market, source.records]))
   const charts = Object.fromEntries(Object.entries(histories).filter(([name]) => !gameMarket || name === gameMarket).map(([market, records]) => [
@@ -240,8 +241,9 @@ async function liveInput(mode, target, panelStudy = false, earlyPreOpen = panelS
     if (gameMarket) {
       const side = mode === "pre" ? "open" : "close"
       const picks = result[side]
-      forecasts.push({ market, date: target, side, cutoff, suttas: digits(side),
-        present: picks.presentDigits, absent: picks.absentDigits, dp: picks.dpPicks.map(p => p.panel), panels: picks.rankedPanels.map(p => p.panel) })
+      const forecast = { market, date: target, side, cutoff, suttas: digits(side),
+        present: picks.presentDigits, absent: picks.absentDigits, dp: picks.dpPicks.map(p => p.panel), panels: picks.rankedPanels.map(p => p.panel) }
+      forecasts.push(scheduled ? scheduledPanels(forecast, pool, openPanel) : forecast)
       continue
     }
     forecasts.push({ market, date: target, cutoff, openPanel, rankings, panelLists, nativeOpen, evidence,
@@ -272,10 +274,47 @@ if (require.main === module) {
   })
 }
 
-async function gameForecast({ market, date, side }) {
+// July 4 – December 25 replay in backtest_reports/2026-12-25/bot-panels.md.
+// Unlisted combinations (including ties) retain the scheduled V2 order.
+const v1Routes = {
+  Sridevi: ["closeSP", "closeDP"],
+  "Time Bazar": ["openDP"],
+  "Rajdhani Day": ["closeSP"],
+  Kalyan: ["openSP"],
+  "Sridevi Night": ["openSP", "closeSP", "closeDP"],
+  "Kalyan Night": ["closeDP"],
+  "Milan Night": ["openSP", "closeSP"],
+  "Rajdhani Night": ["openDP"],
+  "Main Bazar": ["openSP", "closeDP"],
+}
+
+function scheduledPanels(row, pool, knownOpenPanel) {
+  const { market, date, side } = row
+  const routes = v1Routes[market] ?? []
+  const sp = routes.includes(side + "SP")
+  const dp = routes.includes(side + "DP")
+  if (!sp && !dp) return row
+  const prior = Object.fromEntries(Object.entries(pool).map(([name, records]) => [name, priorHistory(records, date)]))
+  const v1 = analyzeMarket(market, prior[market], prior, new Date(date + "T12:00:00+05:30"), { knownOpenPanel })
+  if (!v1 || v1.declaredOpenPanel !== knownOpenPanel) throw Error("V1 forecast unavailable for " + market)
+  function top30(picks, digits) {
+    const panels = picks.map(p => p.panel)
+    if (panels.length !== 30 || new Set(panels).size !== 30 ||
+        panels.some(p => !legalPanels.has(p) || new Set(p).size !== digits)) throw Error("Invalid V1 panel list")
+    return panels
+  }
+  const singles = sp ? top30(v1.spPanelPicks[side], 3) : []
+  const doubles = dp ? top30(v1[side + "DpPicks"], 2) : []
+  // ticket() takes 20 preferred doubles then fills from the full order.
+  // Prefix all 30 so it also takes V1 ranks 21–30. Unused V2 singles fill SP block two.
+  return { ...row, dp: dp ? doubles.slice(0, 20) : row.dp,
+    panels: [...new Set([...singles, ...doubles, ...row.panels])] }
+}
+
+async function gameForecast({ market, date, side }, scheduled = false) {
   const input = await liveInput(side === "open" ? "pre" : "known", date, false, false, false,
-    true, false, false, false, market)
+    true, false, false, false, market, scheduled)
   return input.forecasts[0] ?? null
 }
 
-module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, readChart, gameOpen, gameCharts, sharedChart }
+module.exports = { entryWindow, independentOpen, liveInput, loadCharts, gameForecast, scheduledPanels, readChart, gameOpen, gameCharts, sharedChart }
