@@ -5,11 +5,11 @@ import { nextExpectedMarketDate } from "./market-history-freshness"
 import { coversHistoricalWindow } from "./prediction-contract"
 import { repeatedDp, top30Dp } from "./repeated-dp"
 
-export type BatchRequest = { date: string; markets: readonly string[]; histories: Record<string, PanelRecord[]> }
+export type BatchRequest = { side: "open" | "close"; opens: Record<string, string>; date: string; markets: readonly string[]; histories: Record<string, PanelRecord[]> }
 export type BatchResult = { rows: ReturnType<typeof repeatedDp>; shortHistory: boolean }
   | { unavailable: string } | { error: string }
 
-self.onmessage = ({ data: { date, markets, histories } }: MessageEvent<BatchRequest>) => {
+self.onmessage = ({ data: { date, markets, histories, side, opens } }: MessageEvent<BatchRequest>) => {
   try {
     const lists: Record<string, string[]> = {}
     const replay = date < indiaISODate()
@@ -20,19 +20,23 @@ self.onmessage = ({ data: { date, markets, histories } }: MessageEvent<BatchRequ
         self.postMessage({ unavailable: market + " has no scheduled Open on this date. Choose another date." } satisfies BatchResult)
         return
       }
-      // Replay the same pre-Open forecast even after a result has arrived.
+      // Only the declared Open may enter the target day's Close forecast.
+      const knownOpen = side === "close" ? opens[market] : null
+      if (side === "close" && !knownOpen) throw new Error("Missing Open for " + market)
       const prior = histories[market].filter(row => (getRecordISODate(row) ?? "") < date)
-      const result = buildCombinedAnalysis(market, prior, histories, indiaNoon(date))
+      const result = buildCombinedAnalysis(market, prior, histories, indiaNoon(date), null, knownOpen)
       if (result.status !== "ready") {
         if (!replay) throw new Error(market + " · " + result.reason)
         self.postMessage({ unavailable: market + " · " + result.reason + " Try a more recent date." } satisfies BatchResult)
         return
       }
-      if (result.targetDate !== date) throw new Error("Open date mismatch for " + market)
-      lists[market] = top30Dp(result.open.dpPicks.map(p => p.panel), result.open.rankedPanels.map(p => p.panel))
+      if (result.targetDate !== date || result.prediction.declaredOpenPanel !== knownOpen) {
+        throw new Error("Forecast inputs do not match " + market)
+      }
+      lists[market] = top30Dp(result[side].dpPicks.map(p => p.panel), result[side].rankedPanels.map(p => p.panel))
     }
     self.postMessage({ rows: repeatedDp(lists), shortHistory } satisfies BatchResult)
   } catch (error) {
-    self.postMessage({ error: error instanceof Error ? error.message : "Open rankings unavailable." } satisfies BatchResult)
+    self.postMessage({ error: error instanceof Error ? error.message : "DP rankings unavailable." } satisfies BatchResult)
   }
 }
