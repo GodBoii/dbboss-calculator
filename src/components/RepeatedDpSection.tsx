@@ -6,7 +6,7 @@ import { POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
 import { formatBetForCopy } from "@/lib/bet-copy-format"
 import { indiaISODate } from "@/lib/india-time"
 import { replayHistoryCutoffISO } from "@/lib/prediction-contract"
-import { OPEN_BATCHES, replayOpens, type repeatedDp } from "@/lib/repeated-dp"
+import { DP_BATCHES, scoreDraws, type repeatedDp } from "@/lib/repeated-dp"
 import { useLiveOpens } from "./useLiveOpens"
 import type { BatchRequest, BatchResult } from "@/lib/repeated-dp.worker"
 import styles from "./RepeatedDpSection.module.css"
@@ -14,13 +14,14 @@ import styles from "./RepeatedDpSection.module.css"
 const shortName = (market: string) => market.replace(/ (Day|Night)$/, "")
 
 export default function RepeatedDpSection() {
+  const [side, setSide] = useState<BatchRequest["side"]>("open")
   const [index, setIndex] = useState(0)
   const [refresh, setRefresh] = useState(0)
   const [today, setToday] = useState(() => indiaISODate())
   const [selected, setSelected] = useState<string | null>(null)
   const date = selected ?? today
   const earliest = replayHistoryCutoffISO(today)
-  const batch = OPEN_BATCHES[index]
+  const batch = DP_BATCHES[index]
 
   function selectDate(value: string) {
     if (value >= earliest && value <= today) setSelected(value === today ? null : value)
@@ -52,77 +53,118 @@ export default function RepeatedDpSection() {
       </header>
       <div className={styles.date}>
         <button type="button" aria-label="Previous day" disabled={date <= earliest} onClick={() => moveDay(-1)}>‹</button>
-        <input type="date" aria-label="Open date (IST)" value={date} min={earliest} max={today}
+        <input type="date" aria-label="Market date (IST)" value={date} min={earliest} max={today}
           onChange={event => selectDate(event.currentTarget.value)} />
         <button type="button" aria-label="Next day" disabled={date >= today} onClick={() => moveDay(1)}>›</button>
       </div>
-      <div className="calc-mode-strip" role="group" aria-label="Open market batch"
+      <div className="calc-mode-strip" role="group" aria-label="Draw"
+        style={{ "--segment-count": 2, "--segment-index": side === "open" ? 0 : 1 } as CSSProperties}>
+        {(["open", "close"] as const).map(phase => (
+          <button key={phase} aria-pressed={side === phase} onClick={() => setSide(phase)}
+            className={side === phase ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>
+            {phase === "open" ? "Open" : "Close"}
+          </button>
+        ))}
+      </div>
+      <div className={`calc-mode-strip ${styles.groups}`} role="group" aria-label="Market batch"
         style={{ "--segment-count": 4, "--segment-index": index } as CSSProperties}>
-        {OPEN_BATCHES.map(({ label }, i) => (
+        {DP_BATCHES.map(({ label }, i) => (
           <button key={label} aria-pressed={index === i} onClick={() => setIndex(i)}
             className={index === i ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>{label}</button>
         ))}
       </div>
       <h2>{batch.markets.map(shortName).join(" · ")}</h2>
-      <p>{selected ? "Open replay · IST" : "Open"} · Top 30 DP shared by 2+ markets</p>
-      <Batch key={[date, index, refresh].join("-")} markets={batch.markets} date={date} today={!selected}
+      <p>{side === "open" ? "Open" : "Close"}{selected && " replay · IST"} · Top 30 DP shared by 2+ markets</p>
+      <Batch key={[date, index, refresh].join("-")} markets={batch.markets} date={date} side={side} today={!selected}
         retry={() => setRefresh(value => value + 1)} />
     </section>
   )
 }
 
-function Batch({ markets, date, today, retry }: Pick<BatchRequest, "markets" | "date"> & { today: boolean; retry: () => void }) {
-  const [result, setResult] = useState<BatchResult>()
-  const [charts, setCharts] = useState<BatchRequest["histories"]>({})
-  const feed = useLiveOpens(date, markets, today)
+type BatchProps = Pick<BatchRequest, "markets" | "date" | "side"> & { today: boolean; retry: () => void }
+
+function Batch(props: BatchProps) {
+  const { markets, date, side, today } = props
+  const [history, setHistory] = useState<{ pool: BatchRequest["histories"] } | { error: string }>()
+  // Late-night results can be declared after midnight against the previous market date.
+  const [lateSession] = useState(() => markets.includes("Main Bazar") &&
+    Date.now() < Date.parse(date + "T00:00:00+05:30") + 27 * 3600000)
+  const live = today || (side === "close" && lateSession)
+  const feed = useLiveOpens(date, markets, live, side)
   useEffect(() => {
     const controller = new AbortController()
-    let worker: Worker | undefined
-    let timer: ReturnType<typeof setTimeout>
-    function finish(value: BatchResult) {
-      clearTimeout(timer)
-      worker?.terminate()
-      if (controller.signal.aborted) return
-      setResult(value)
-    }
-    async function run() {
-      const { histories } = await loadAnalysisHistory(false, controller.signal)
-      controller.signal.throwIfAborted()
-      const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
-      setCharts(Object.fromEntries(markets.map(name => [name, histories[name]])))
-      worker = new Worker(new URL("../lib/repeated-dp.worker.ts", import.meta.url))
-      worker.onmessage = (event: MessageEvent<BatchResult>) => finish(event.data)
-      worker.onerror = () => finish({ error: "Could not calculate Open rankings." })
-      timer = setTimeout(() => finish({ error: "Open rankings timed out." }), 60000)
-      worker.postMessage({ date, markets, histories: pool } satisfies BatchRequest)
-    }
-    void run().catch(error => finish({ error: error instanceof Error ? error.message : "Market history unavailable." }))
-    return () => {
-      controller.abort()
-      clearTimeout(timer)
-      worker?.terminate()
-    }
-  }, [markets, date])
+    void loadAnalysisHistory(false, controller.signal).then(({ histories }) => {
+      if (!controller.signal.aborted) {
+        setHistory({ pool: Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]])) })
+      }
+    }, error => {
+      if (!controller.signal.aborted) setHistory({ error: error instanceof Error ? error.message : "Market history unavailable." })
+    })
+    return () => controller.abort()
+  }, [])
 
-  const ranked = result && "rows" in result ? result.rows : null
-  const opens = replayOpens(date, markets, charts, ranked, feed.panels)
+  const charts = history && "pool" in history ? history.pool : undefined
+  const opens = side === "close" ? scoreDraws(date, markets, charts ?? {}, null, feed.open) : []
+  const inputs = Object.fromEntries(opens.map(draw => [draw.market, draw.panel ?? ""]))
   return (
     <>
-      {(today || charts[markets[0]]) && <ActualOpens opens={opens} ranked={!!ranked} today={today} />}
-      {today && feed.stale && <p>Live updates delayed. Retrying automatically.</p>}
-      {!result ? <p role="status">Checking Open rankings…</p>
-        : "unavailable" in result ? <p role="status">{result.unavailable}</p>
-        : "error" in result ? <div role="alert">{result.error} <button onClick={retry}>Retry</button></div>
-        : <Rankings result={result} marketCount={markets.length} opens={opens} />}
+      <Forecast key={side + Object.values(inputs).join(",")} {...props} today={live} charts={charts} inputs={inputs}
+        error={history && "error" in history ? history.error : undefined} panels={feed[side]} />
+      {live && feed.stale && <p>Live updates delayed. Retrying automatically.</p>}
     </>
   )
 }
 
-function ActualOpens({ opens, ranked, today }: { opens: ReturnType<typeof replayOpens>; ranked: boolean; today: boolean }) {
+function Forecast({ markets, date, side, today, charts, inputs, panels, error, retry }: BatchProps & {
+  charts?: BatchRequest["histories"]
+  inputs: Record<string, string>
+  panels: Record<string, string>
+  error?: string
+}) {
+  const [result, setResult] = useState<BatchResult>()
+  const label = side === "open" ? "Open" : "Close"
+  // A corrected Open changes the component key and discards the previous Close ranking.
+  const [opens] = useState(inputs)
+  const missing = side === "close" ? markets.filter(name => !opens[name]) : []
+  const ready = missing.length === 0
+  useEffect(() => {
+    if (!charts || !ready) return
+    const worker = new Worker(new URL("../lib/repeated-dp.worker.ts", import.meta.url))
+    function finish(value: BatchResult) {
+      clearTimeout(timer)
+      worker.terminate()
+      setResult(value)
+    }
+    const timer = setTimeout(() => finish({ error: "DP rankings timed out." }), 60000)
+    worker.onmessage = (event: MessageEvent<BatchResult>) => finish(event.data)
+    worker.onerror = () => finish({ error: "Could not calculate DP rankings." })
+    worker.postMessage({ date, markets, side, opens, histories: charts } satisfies BatchRequest)
+    return () => {
+      clearTimeout(timer)
+      worker.terminate()
+    }
+  }, [markets, date, side, charts, opens, ready])
+
+  const ranked = result && "rows" in result ? result.rows : null
+  const draws = scoreDraws(date, markets, charts ?? {}, ranked, panels, side)
+  const failure = error || (result && "error" in result ? result.error : null)
   return (
-    <table aria-label="Actual Open results" className={styles.opens}>
-      <thead><tr><th>Market</th><th>Actual Open</th><th>DP hit</th></tr></thead>
-      <tbody aria-live="polite">{opens.map(({ market, panel, digit, hit, count }) => (
+    <>
+      {(today || charts) && <ActualResults label={label} draws={draws} ranked={!!ranked} today={today} />}
+      {failure ? <div role="alert">{failure} <button onClick={retry}>Retry</button></div>
+        : charts && !ready ? <p role="status">{today ? "Waiting for Open" : "Missing Open"} · {missing.map(shortName).join(", ")}</p>
+        : !result ? <p role="status">Checking {label} rankings…</p>
+        : "unavailable" in result ? <p role="status">{result.unavailable}</p>
+        : "rows" in result && <Rankings label={label} result={result} marketCount={markets.length} draws={draws} />}
+    </>
+  )
+}
+
+function ActualResults({ draws, ranked, today, label }: { label: string; draws: ReturnType<typeof scoreDraws>; ranked: boolean; today: boolean }) {
+  return (
+    <table aria-label={`Actual ${label} results`} className={styles.opens}>
+      <thead><tr><th>Market</th><th>Actual {label}</th><th>DP hit</th></tr></thead>
+      <tbody aria-live="polite">{draws.map(({ market, panel, digit, hit, count }) => (
         <tr key={market} data-hit={hit}>
           <th scope="row">{shortName(market)}</th>
           <td>{panel ? `${panel}–${digit}` : today ? "Pending" : "Missing"}</td>
@@ -134,20 +176,21 @@ function ActualOpens({ opens, ranked, today }: { opens: ReturnType<typeof replay
   )
 }
 
-function Rankings({ result, marketCount, opens }: {
+function Rankings({ result, marketCount, draws, label }: {
+  label: string
   result: Extract<BatchResult, { shortHistory: boolean }>
   marketCount: number
-  opens: ReturnType<typeof replayOpens>
+  draws: ReturnType<typeof scoreDraws>
 }) {
   if (!result.rows.length) return <p role="status">No patta appears in more than one market.</p>
   return (
     <>
       {result.shortHistory && <p>Replay uses less than 28 months of history. Picks may differ from the original forecast.</p>}
       <CopyPatte rows={result.rows} />
-      <table aria-label="Repeated Open DP patte">
+      <table aria-label={`Repeated ${label} DP patte`}>
         <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
         <tbody>{result.rows.map(row => {
-          const matches = opens.filter(open => open.panel === row.panel)
+          const matches = draws.filter(open => open.panel === row.panel)
           const hits = matches.filter(open => open.hit)
           const others = matches.filter(open => !open.hit)
           return (
@@ -157,7 +200,7 @@ function Rankings({ result, marketCount, opens }: {
                 ? `All ${marketCount} markets` : row.markets.map(shortName).join(", ")}
                 {hits.length > 0 && <strong>Hit in {hits.map(open => shortName(open.market)).join(", ")}</strong>}
                 {others.length > 0 && <strong className={styles.elsewhere}>
-                  Opened in {others.map(open => shortName(open.market)).join(", ")} outside this list
+                  {label === "Open" ? "Opened" : "Closed"} in {others.map(open => shortName(open.market)).join(", ")} outside this list
                 </strong>}
               </td>
               <td>{row.markets.length}×</td>
