@@ -31,6 +31,43 @@
     cursor: pointer;
 }
 
+.copy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.copy button {
+    flex: 1 0 56px;
+    min-height: 44px;
+    padding: 0 2px;
+    border-radius: 10px;
+    border: 1px solid var(--app-glass-rim);
+    background: var(--app-surface-raised);
+    color: inherit;
+    font: 650 12px/1.2 var(--app-font);
+    cursor: pointer;
+}
+
+.copy button:last-of-type {
+    background: var(--app-accent);
+    border-color: transparent;
+    color: #241b11;
+}
+
+.copy button:active { opacity: .75; }
+.copy button:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.copy label { width: 100%; }
+.copy textarea {
+    display: block;
+    margin-top: 6px;
+    width: 100%;
+    padding: 8px;
+    font-size: 16px;
+    user-select: text;
+}
+
 .card table {
     width: 100%;
     margin-top: 14px;
