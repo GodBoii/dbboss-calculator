@@ -26,3 +26,28 @@ test("count distinct markets, omit singles and sort ties by patta", () => {
   assert.deepEqual(OPEN_BATCHES.map(batch => batch.markets.length), [3,3,3,4])
   assert.ok(OPEN_BATCHES.slice(2).every(batch => batch.markets.includes("Milan Night")))
 })
+
+test("replay matches the exact Open date and market, preserving multiple hits and zero digits", () => {
+  const { replayOpens } = require("../src/lib/repeated-dp.ts")
+  const draw = (openPanel, openSutta, day = "Thursday") =>
+    ({ dateRangeStart: "28/12/2026", day, openPanel, openSutta, closePanel: "550" })
+  const histories = {
+    A: [draw("990",8,"Wednesday"), draw("550",0)], B: [draw("550",0)],
+    C: [draw("990",8)], D: [draw("990",8,"Friday")],
+  }
+  const rows = repeatedDp({ A: ["550","990"], B: ["550","990"], C: ["550"], D: ["550"] })
+  const results = replayOpens("2026-12-31", Object.keys(histories), histories, rows)
+  assert.deepEqual(results, [
+    { market: "A", panel: "550", digit: 0, count: 4, hit: true },
+    { market: "B", panel: "550", digit: 0, count: 4, hit: true },
+    { market: "C", panel: "990", digit: 8, count: 2, hit: false },
+    { market: "D", panel: null, digit: null, count: 0, hit: false },
+  ])
+  assert.equal(replayOpens("2026-12-31", ["A"], histories, null)[0].panel, "550")
+  for (const count of [2, 3]) {
+    const markets = Object.keys(histories).slice(0, count)
+    const [result] = replayOpens("2026-12-31", ["A"], histories, [{ panel: "550", markets }])
+    assert.ok(result.hit)
+    assert.equal(result.count, count)
+  }
+})
