@@ -6,7 +6,7 @@ import { POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
 import { formatBetForCopy } from "@/lib/bet-copy-format"
 import { indiaISODate } from "@/lib/india-time"
 import { replayHistoryCutoffISO } from "@/lib/prediction-contract"
-import { OPEN_BATCHES, type repeatedDp } from "@/lib/repeated-dp"
+import { OPEN_BATCHES, replayOpens, type repeatedDp } from "@/lib/repeated-dp"
 import type { BatchRequest, BatchResult } from "@/lib/repeated-dp.worker"
 import styles from "./RepeatedDpSection.module.css"
 
@@ -71,24 +71,27 @@ export default function RepeatedDpSection() {
 }
 
 function Batch({ markets, date, retry }: Pick<BatchRequest, "markets" | "date"> & { retry: () => void }) {
-  const [result, setResult] = useState<BatchResult>()
+  const [result, setResult] = useState<BatchResult & { opens?: ReturnType<typeof replayOpens> }>()
   useEffect(() => {
     const controller = new AbortController()
     let worker: Worker | undefined
     let timer: ReturnType<typeof setTimeout>
-    function finish(value: BatchResult) {
+    function finish(value: BatchResult, histories?: BatchRequest["histories"]) {
       clearTimeout(timer)
       worker?.terminate()
-      if (!controller.signal.aborted) setResult(value)
+      if (controller.signal.aborted) return
+      const opens = histories && date < indiaISODate()
+        ? replayOpens(date, markets, histories, "rows" in value ? value.rows : null) : undefined
+      setResult({ ...value, opens })
     }
     async function run() {
       const { histories } = await loadAnalysisHistory(false, controller.signal)
       controller.signal.throwIfAborted()
       const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
       worker = new Worker(new URL("../lib/repeated-dp.worker.ts", import.meta.url))
-      worker.onmessage = (event: MessageEvent<BatchResult>) => finish(event.data)
-      worker.onerror = () => finish({ error: "Could not calculate Open rankings." })
-      timer = setTimeout(() => finish({ error: "Open rankings timed out." }), 60000)
+      worker.onmessage = (event: MessageEvent<BatchResult>) => finish(event.data, pool)
+      worker.onerror = () => finish({ error: "Could not calculate Open rankings." }, pool)
+      timer = setTimeout(() => finish({ error: "Open rankings timed out." }, pool), 60000)
       worker.postMessage({ date, markets, histories: pool } satisfies BatchRequest)
     }
     void run().catch(error => finish({ error: error instanceof Error ? error.message : "Market history unavailable." }))
@@ -100,8 +103,37 @@ function Batch({ markets, date, retry }: Pick<BatchRequest, "markets" | "date"> 
   }, [markets, date])
 
   if (!result) return <p role="status">Checking Open rankings…</p>
-  if ("unavailable" in result) return <p role="status">{result.unavailable}</p>
-  if ("error" in result) return <div role="alert">{result.error} <button onClick={retry}>Retry</button></div>
+  return (
+    <>
+      {result.opens && <ActualOpens opens={result.opens} ranked={"rows" in result} />}
+      {"unavailable" in result ? <p role="status">{result.unavailable}</p>
+        : "error" in result ? <div role="alert">{result.error} <button onClick={retry}>Retry</button></div>
+        : <Rankings result={result} marketCount={markets.length} opens={result.opens} />}
+    </>
+  )
+}
+
+function ActualOpens({ opens, ranked }: { opens: ReturnType<typeof replayOpens>; ranked: boolean }) {
+  return (
+    <table aria-label="Actual Open results" className={styles.opens}>
+      <thead><tr><th>Market</th><th>Actual Open</th><th>DP hit</th></tr></thead>
+      <tbody>{opens.map(({ market, panel, digit, hit, count }) => (
+        <tr key={market} data-hit={hit}>
+          <th scope="row">{shortName(market)}</th>
+          <td>{panel ? `${panel}–${digit}` : "Missing"}</td>
+          <td>{!panel || !ranked ? "—" : hit ? `${count}× hit` : count
+            ? <span className={styles.elsewhere}>{count}× elsewhere</span> : "No hit"}</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  )
+}
+
+function Rankings({ result, marketCount, opens }: {
+  result: Extract<BatchResult, { shortHistory: boolean }>
+  marketCount: number
+  opens?: ReturnType<typeof replayOpens>
+}) {
   if (!result.rows.length) return <p role="status">No patta appears in more than one market.</p>
   return (
     <>
@@ -109,14 +141,24 @@ function Batch({ markets, date, retry }: Pick<BatchRequest, "markets" | "date"> 
       <CopyPatte rows={result.rows} />
       <table aria-label="Repeated Open DP patte">
         <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
-        <tbody>{result.rows.map(row => (
-          <tr key={row.panel} data-all={row.markets.length === markets.length}>
-            <th scope="row">{row.panel}</th>
-            <td>{row.markets.length === markets.length
-              ? `All ${markets.length} markets` : row.markets.map(shortName).join(", ")}</td>
-            <td>{row.markets.length}×</td>
-          </tr>
-        ))}</tbody>
+        <tbody>{result.rows.map(row => {
+          const matches = opens?.filter(open => open.panel === row.panel) ?? []
+          const hits = matches.filter(open => open.hit)
+          const others = matches.filter(open => !open.hit)
+          return (
+            <tr key={row.panel} data-all={row.markets.length === marketCount} data-hit={hits.length > 0}>
+              <th scope="row">{row.panel}</th>
+              <td>{row.markets.length === marketCount
+                ? `All ${marketCount} markets` : row.markets.map(shortName).join(", ")}
+                {hits.length > 0 && <strong>Hit in {hits.map(open => shortName(open.market)).join(", ")}</strong>}
+                {others.length > 0 && <strong className={styles.elsewhere}>
+                  Opened in {others.map(open => shortName(open.market)).join(", ")} outside this list
+                </strong>}
+              </td>
+              <td>{row.markets.length}×</td>
+            </tr>
+          )
+        })}</tbody>
       </table>
     </>
   )
