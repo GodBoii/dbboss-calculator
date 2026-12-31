@@ -92,7 +92,7 @@
 
 /* ─── Tab Bar ────────────────────────────────────────────────────────── */
 .app-tab-bar {
-    --segment-count: 4;
+    --segment-count: 5;
     --segment-padding: 5px;
     --segment-gap: 4px;
     --segment-fill: rgba(255, 210, 147, 0.13);
@@ -123,6 +123,11 @@
 .app-tab-bar[data-active-tab="analysis"] { --segment-index: 1; }
 .app-tab-bar[data-active-tab="live-results"] { --segment-index: 2; }
 .app-tab-bar[data-active-tab="game"] { --segment-index: 3; }
+.app-tab-bar[data-active-tab="repeated-dp"] { --segment-index: 4; }
+
+@media (max-width: 439px) {
+    .app-tab-btn .dp-suffix { display: none; }
+}
 
 /* Equal grid tracks let both indicators move without measuring the buttons. */
 :is(.app-tab-bar, .calc-mode-strip)::before {
@@ -140,6 +145,7 @@
 }
 
 .app-tab-btn {
+    padding: 0;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -151,7 +157,7 @@
     border: 0;
     background: transparent;
     color: var(--app-muted);
-    font: 600 11px/1.1 var(--app-font);
+    font: 600 clamp(9px, 2.85vw, 11px)/1.1 var(--app-font);
     cursor: pointer;
     touch-action: manipulation;
 }
