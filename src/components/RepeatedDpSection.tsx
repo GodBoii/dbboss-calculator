@@ -5,6 +5,7 @@ import { loadAnalysisHistory } from "@/lib/analysis-history"
 import { POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
 import { formatBetForCopy } from "@/lib/bet-copy-format"
 import { indiaISODate } from "@/lib/india-time"
+import { replayHistoryCutoffISO } from "@/lib/prediction-contract"
 import { OPEN_BATCHES, type repeatedDp } from "@/lib/repeated-dp"
 import type { BatchRequest, BatchResult } from "@/lib/repeated-dp.worker"
 import styles from "./RepeatedDpSection.module.css"
@@ -14,22 +15,46 @@ const shortName = (market: string) => market.replace(/ (Day|Night)$/, "")
 export default function RepeatedDpSection() {
   const [index, setIndex] = useState(0)
   const [refresh, setRefresh] = useState(0)
-  const [date, setDate] = useState(() => indiaISODate())
+  const [today, setToday] = useState(() => indiaISODate())
+  const [selected, setSelected] = useState<string | null>(null)
+  const date = selected ?? today
+  const earliest = replayHistoryCutoffISO(today)
   const batch = OPEN_BATCHES[index]
 
+  function selectDate(value: string) {
+    if (value >= earliest && value <= today) setSelected(value === today ? null : value)
+  }
+
+  function moveDay(days: number) {
+    const next = new Date(date + "T00:00:00Z")
+    next.setUTCDate(next.getUTCDate() + days)
+    selectDate(next.toISOString().slice(0, 10))
+  }
+
   useEffect(() => {
-    const update = () => setDate(indiaISODate())
-    const timer = setTimeout(update, Date.parse(date + "T00:00:00+05:30") + 86400000 - Date.now() + 100)
+    const update = () => setToday(indiaISODate())
+    const timer = setTimeout(update, Date.parse(today + "T00:00:00+05:30") + 86400000 - Date.now() + 100)
     document.addEventListener("visibilitychange", update)
     return () => {
       clearTimeout(timer)
       document.removeEventListener("visibilitychange", update)
     }
-  }, [date])
+  }, [today])
 
   return (
     <section className={styles.card} aria-labelledby="dp-title">
-      <header><h1 id="dp-title">Repeated DP</h1><time dateTime={date}>{date.split("-").reverse().join("/")} IST</time></header>
+      <header>
+        <h1 id="dp-title">Repeated DP</h1>
+        <button type="button" disabled={!selected} onClick={() => setSelected(null)}>
+          {selected ? "Back to today" : "Today · IST"}
+        </button>
+      </header>
+      <div className={styles.date}>
+        <button type="button" aria-label="Previous day" disabled={date <= earliest} onClick={() => moveDay(-1)}>‹</button>
+        <input type="date" aria-label="Open date (IST)" value={date} min={earliest} max={today}
+          onChange={event => selectDate(event.currentTarget.value)} />
+        <button type="button" aria-label="Next day" disabled={date >= today} onClick={() => moveDay(1)}>›</button>
+      </div>
       <div className="calc-mode-strip" role="group" aria-label="Open market batch"
         style={{ "--segment-count": 4, "--segment-index": index } as CSSProperties}>
         {OPEN_BATCHES.map(({ label }, i) => (
@@ -38,7 +63,7 @@ export default function RepeatedDpSection() {
         ))}
       </div>
       <h2>{batch.markets.map(shortName).join(" · ")}</h2>
-      <p>Open · Top 30 DP shared by 2+ markets</p>
+      <p>{selected ? "Open replay · IST" : "Open"} · Top 30 DP shared by 2+ markets</p>
       <Batch key={[date, index, refresh].join("-")} markets={batch.markets} date={date}
         retry={() => setRefresh(value => value + 1)} />
     </section>
@@ -75,10 +100,12 @@ function Batch({ markets, date, retry }: Pick<BatchRequest, "markets" | "date"> 
   }, [markets, date])
 
   if (!result) return <p role="status">Checking Open rankings…</p>
+  if ("unavailable" in result) return <p role="status">{result.unavailable}</p>
   if ("error" in result) return <div role="alert">{result.error} <button onClick={retry}>Retry</button></div>
   if (!result.rows.length) return <p role="status">No patta appears in more than one market.</p>
   return (
     <>
+      {result.shortHistory && <p>Replay uses less than 28 months of history. Picks may differ from the original forecast.</p>}
       <CopyPatte rows={result.rows} />
       <table aria-label="Repeated Open DP patte">
         <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
