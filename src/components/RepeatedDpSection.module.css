@@ -116,3 +116,15 @@
     background: var(--gold-dim);
     color: var(--app-accent);
 }
+
+.card .opens tbody th { font-size: 14px; }
+.opens tr > :nth-child(2) { text-align: center; }
+.opens tbody td:nth-child(2) { font-weight: 650; white-space: nowrap; }
+.opens tbody td:last-child { font-size: 13px; }
+.card tbody tr[data-hit="true"] {
+    background: rgba(57, 194, 125, .14);
+    color: #91edba;
+    box-shadow: inset 3px 0 #65d99b;
+}
+.card td strong { display: block; font-size: 13px; }
+.card td .elsewhere { color: #accaff; }
