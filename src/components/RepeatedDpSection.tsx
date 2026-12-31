@@ -1,0 +1,92 @@
+"use client"
+
+import { useEffect, useState, type CSSProperties } from "react"
+import { loadAnalysisHistory } from "@/lib/analysis-history"
+import { POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
+import { indiaISODate } from "@/lib/india-time"
+import { OPEN_BATCHES } from "@/lib/repeated-dp"
+import type { BatchRequest, BatchResult } from "@/lib/repeated-dp.worker"
+import styles from "./RepeatedDpSection.module.css"
+
+const shortName = (market: string) => market.replace(/ (Day|Night)$/, "")
+
+export default function RepeatedDpSection() {
+  const [index, setIndex] = useState(0)
+  const [refresh, setRefresh] = useState(0)
+  const [date, setDate] = useState(() => indiaISODate())
+  const batch = OPEN_BATCHES[index]
+
+  useEffect(() => {
+    const update = () => setDate(indiaISODate())
+    const timer = setTimeout(update, Date.parse(date + "T00:00:00+05:30") + 86400000 - Date.now() + 100)
+    document.addEventListener("visibilitychange", update)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", update)
+    }
+  }, [date])
+
+  return (
+    <section className={styles.card} aria-labelledby="dp-title">
+      <header><h1 id="dp-title">Repeated DP</h1><time dateTime={date}>{date.split("-").reverse().join("/")} IST</time></header>
+      <div className="calc-mode-strip" role="group" aria-label="Open market batch"
+        style={{ "--segment-count": 4, "--segment-index": index } as CSSProperties}>
+        {OPEN_BATCHES.map(({ label }, i) => (
+          <button key={label} aria-pressed={index === i} onClick={() => setIndex(i)}
+            className={index === i ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>{label}</button>
+        ))}
+      </div>
+      <h2>{batch.markets.map(shortName).join(" · ")}</h2>
+      <p>Open · Top 30 DP shared by 2+ markets</p>
+      <Batch key={[date, index, refresh].join("-")} markets={batch.markets} date={date}
+        retry={() => setRefresh(value => value + 1)} />
+    </section>
+  )
+}
+
+function Batch({ markets, date, retry }: Pick<BatchRequest, "markets" | "date"> & { retry: () => void }) {
+  const [result, setResult] = useState<BatchResult>()
+  useEffect(() => {
+    const controller = new AbortController()
+    let worker: Worker | undefined
+    let timer: ReturnType<typeof setTimeout>
+    function finish(value: BatchResult) {
+      clearTimeout(timer)
+      worker?.terminate()
+      if (!controller.signal.aborted) setResult(value)
+    }
+    async function run() {
+      const { histories } = await loadAnalysisHistory(false, controller.signal)
+      controller.signal.throwIfAborted()
+      const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map(name => [name, histories[name]]))
+      worker = new Worker(new URL("../lib/repeated-dp.worker.ts", import.meta.url))
+      worker.onmessage = (event: MessageEvent<BatchResult>) => finish(event.data)
+      worker.onerror = () => finish({ error: "Could not calculate Open rankings." })
+      timer = setTimeout(() => finish({ error: "Open rankings timed out." }), 60000)
+      worker.postMessage({ date, markets, histories: pool } satisfies BatchRequest)
+    }
+    void run().catch(error => finish({ error: error instanceof Error ? error.message : "Market history unavailable." }))
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+      worker?.terminate()
+    }
+  }, [markets, date])
+
+  if (!result) return <p role="status">Checking Open rankings…</p>
+  if ("error" in result) return <div role="alert">{result.error} <button onClick={retry}>Retry</button></div>
+  if (!result.rows.length) return <p role="status">No patta appears in more than one market.</p>
+  return (
+    <table aria-label="Repeated Open DP patte">
+      <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
+      <tbody>{result.rows.map(row => (
+        <tr key={row.panel} data-all={row.markets.length === markets.length}>
+          <th scope="row">{row.panel}</th>
+          <td>{row.markets.length === markets.length
+            ? `All ${markets.length} markets` : row.markets.map(shortName).join(", ")}</td>
+          <td>{row.markets.length}×</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  )
+}
