@@ -3,8 +3,9 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { loadAnalysisHistory } from "@/lib/analysis-history"
 import { POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
+import { formatBetForCopy } from "@/lib/bet-copy-format"
 import { indiaISODate } from "@/lib/india-time"
-import { OPEN_BATCHES } from "@/lib/repeated-dp"
+import { OPEN_BATCHES, type repeatedDp } from "@/lib/repeated-dp"
 import type { BatchRequest, BatchResult } from "@/lib/repeated-dp.worker"
 import styles from "./RepeatedDpSection.module.css"
 
@@ -77,16 +78,62 @@ function Batch({ markets, date, retry }: Pick<BatchRequest, "markets" | "date"> 
   if ("error" in result) return <div role="alert">{result.error} <button onClick={retry}>Retry</button></div>
   if (!result.rows.length) return <p role="status">No patta appears in more than one market.</p>
   return (
-    <table aria-label="Repeated Open DP patte">
-      <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
-      <tbody>{result.rows.map(row => (
-        <tr key={row.panel} data-all={row.markets.length === markets.length}>
-          <th scope="row">{row.panel}</th>
-          <td>{row.markets.length === markets.length
-            ? `All ${markets.length} markets` : row.markets.map(shortName).join(", ")}</td>
-          <td>{row.markets.length}×</td>
-        </tr>
-      ))}</tbody>
-    </table>
+    <>
+      <CopyPatte rows={result.rows} />
+      <table aria-label="Repeated Open DP patte">
+        <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
+        <tbody>{result.rows.map(row => (
+          <tr key={row.panel} data-all={row.markets.length === markets.length}>
+            <th scope="row">{row.panel}</th>
+            <td>{row.markets.length === markets.length
+              ? `All ${markets.length} markets` : row.markets.map(shortName).join(", ")}</td>
+            <td>{row.markets.length}×</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </>
+  )
+}
+
+function CopyPatte({ rows }: { rows: ReturnType<typeof repeatedDp> }) {
+  const [feedback, setFeedback] = useState<{ copied: string } | { manual: string } | null>(null)
+  const counts = [...new Set(rows.map(row => row.markets.length))].sort((a, b) => a - b)
+
+  useEffect(() => {
+    if (!feedback || !("copied" in feedback)) return
+    const timer = setTimeout(() => setFeedback(null), 2000)
+    return () => clearTimeout(timer)
+  }, [feedback])
+
+  async function copy(count: number | null, label: string) {
+    const matches = count === null ? rows : rows.filter(row => row.markets.length === count)
+    let text = matches.map(row => row.panel).join(" ")
+    try {
+      text = formatBetForCopy(text)
+      await navigator.clipboard.writeText(text)
+      setFeedback({ copied: label })
+    } catch {
+      setFeedback({ manual: text })
+    }
+  }
+
+  return (
+    <div className={styles.copy} role="group" aria-label="Copy repeated DP patte">
+      {[...counts, null].map(count => {
+        const label = count === null ? "Copy all" : `Copy ${count}×`
+        const copied = feedback && "copied" in feedback && feedback.copied === label
+        return (
+          <button key={label} type="button" aria-label={label} onClick={() => copy(count, label)}>
+            <span aria-live="polite">{copied ? "Copied" : label}</span>
+          </button>
+        )
+      })}
+      {feedback && "manual" in feedback && (
+        <label role="alert">
+          Copy unavailable. Select the patte below to copy manually.
+          <textarea readOnly value={feedback.manual} onFocus={event => event.currentTarget.select()} />
+        </label>
+      )}
+    </div>
   )
 }
