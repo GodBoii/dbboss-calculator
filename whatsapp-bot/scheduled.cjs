@@ -56,7 +56,7 @@ function start(client, name, receipts, ready) {
     save(state)
     reports.save(state)
   }
-  const tick = createRun({ load, save: persist, now: Date.now, forecast: gameForecast, audit,
+  const tick = createRun({ load, save: persist, now: Date.now, forecast: slot => gameForecast(slot, true), audit,
     getMessage: id => client.getMessageById(id),
     readCalendar: () => readResultBoard(new Date(), AbortSignal.timeout(5000), true),
     split: splitSlip, outcome, target, log: console.log })
