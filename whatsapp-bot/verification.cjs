@@ -44,7 +44,7 @@ function createMonitor(dir, now = Date.now, log = console.log) {
       event(slot, "skipped", { reason: "market holiday" })
     }
   }
-  function inspect(state) {
+  function inspect(state, paused = false) {
     const time = now()
     const date = indiaISODate(new Date(time))
     if (date !== currentDate) {
@@ -62,12 +62,12 @@ function createMonitor(dir, now = Date.now, log = console.log) {
         continue
       }
       const blocked = state?.partial ? "partial submission" :
-        state?.date === date && state.stopped ? "daily stop" :
+        paused ? "admin pause" : state?.date === date && state.stopped ? "daily stop" :
         state?.pending && state.date !== date ? "prior day unresolved" : null
       if (blocked && time < slot.sendAt + minute) event(slot,"waiting",{reason:blocked})
       else if (time >= slot.sendAt + minute) {
         const reason = row?.reason || blocked || "send window elapsed"
-        event(slot, reason === "daily stop" ? "skipped" : "missed", {reason})
+        event(slot, ["daily stop", "admin pause"].includes(reason) ? "skipped" : "missed", {reason})
       }
     }
   }
