@@ -1,8 +1,10 @@
 # WhatsApp delivery test
 
-The worker packages the app's V2 model and Game slip formatter. It opens no host ports. Automatic posting is off unless V2_TEST_GROUP is set. Manual demos require an exact, unique group name ignoring case and surrounding whitespace. A persistent marker blocks a second attempt, including after a restart or uncertain delivery.
+The worker packages the app's V1 and V2 models and Game slip formatter. It opens no host ports. Automatic posting is off unless V2_TEST_GROUP is set. Manual demos require an exact, unique group name ignoring case and surrounding whitespace. A persistent marker blocks a second attempt, including after a restart or uncertain delivery.
 
-## Scheduled V2 group test
+## Scheduled group test
+
+The first SP block and the DP block use separate [Top 30 model choices](../backtest_reports/2026-12-25/bot-panels.md) for each market and side. The second SP block uses the first 30 remaining V2 singles. The choices are fixed in `v1Routes` in `scripts/sutta-top5-live-input.cjs`. Rerunning the comparison does not update the schedule or send messages. Rebuild the worker image to apply code changes.
 
 The worker checks the configured name and group ID against all three receipts from the split demo. Keep the group setting in the server's untracked whatsapp-bot/.env. Leave it unset on other machines. To pause scheduled posts immediately, run `docker compose stop whatsapp-bot` in this directory. To keep the worker online without posting, unset V2_TEST_GROUP and run `docker compose up -d`.
 
