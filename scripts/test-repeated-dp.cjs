@@ -51,3 +51,24 @@ test("replay matches the exact Open date and market, preserving multiple hits an
     assert.equal(result.count, count)
   }
 })
+
+test("live Opens use only valid same-day market results and replace provisional chart hits", () => {
+  const { liveOpenPanels, replayOpens } = require("../src/lib/repeated-dp.ts")
+  const date = "2026-12-31"
+  const markets = ["Milan Night", "Rajdhani Night", "Main Bazar", "Kalyan Night"]
+  const row = { market_id: "milan-night", result_date: date, status: "open", open_panel: "550", open_digit: 0 }
+  const panels = liveOpenPanels({ results: [
+    row, { ...row, market_id: "rajdhani-night", status: "closed" },
+    { ...row, market_id: "main-bazar", result_date: "2026-12-30" },
+    { ...row, market_id: "kalyan-night", open_digit: 4 },
+  ] }, date, markets)
+  assert.deepEqual(panels, { "Milan Night": "550", "Rajdhani Night": "550" })
+  assert.deepEqual(liveOpenPanels({ results: [row, row] }, date, markets), {})
+  const rows = [{ panel: "550", markets }]
+  const charts = { "Milan Night": [{ dateRangeStart: "28/12/2026", day: "Thursday", openPanel: "550" }] }
+  const opens = replayOpens(date, markets, charts, rows, panels)
+  assert.deepEqual(opens.map(open => open.hit), [true, true, false, false])
+  const correction = liveOpenPanels({ results: [{ ...row, status: "corrected", open_panel: "136" }] }, date, markets)
+  const [updated] = replayOpens(date, markets, charts, rows, correction)
+  assert.deepEqual(updated, { market: "Milan Night", panel: "136", digit: 0, count: 0, hit: false })
+})
