@@ -128,7 +128,7 @@ function logit(value: number) {
   return Math.log(p) - Math.log1p(-p)
 }
 
-function priorHistory(records: PanelRecord[], target: string): PanelRecord[] {
+export function priorHistory(records: PanelRecord[], target: string): PanelRecord[] {
   const cutoff = historicalCutoffISO(target)
   const dated = new Map<string, PanelRecord>()
   for (const row of records) {
