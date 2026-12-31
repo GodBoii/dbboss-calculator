@@ -10,11 +10,15 @@ const { splitSlip } = require("./test-message.cjs")
 const { reporter, lastClose, recover } = require("./hishob.cjs")
 const { createMonitor } = require("./verification.cjs")
 
-const path = "/data/v2-test.json"
-const load = () => fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : null
-function save(state) {
-  fs.writeFileSync(path + ".tmp", JSON.stringify(state), { mode: 0o600, flush: true })
-  fs.renameSync(path + ".tmp", path)
+function start(client, { id, name, dir, settings, ready }) {
+  const path = dir + "/v2-test.json"
+  const load = () => fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : null
+  function save(state) {
+    fs.writeFileSync(path + ".tmp", JSON.stringify(state), { mode: 0o600, flush: true })
+    fs.renameSync(path + ".tmp", path)
+  }
+
+  return run(client, { id, name, dir, settings, ready, load, save })
 }
 
 async function outcome({ market, date, side }) {
@@ -30,15 +34,19 @@ async function outcome({ market, date, side }) {
   return listed || confirmed || null
 }
 
-function start(client, name, receipts, ready) {
+function verifiedId(name, receipts) {
   const id = receipts[0]?.groupId
   assert(id?.endsWith("@g.us") && receipts.length === 3 &&
     receipts.every(r => r?.groupId === id && r.name === name && r.status === "submitted"),
     "Scheduled test requires the group verified by all three dummy receipts")
+  return id
+}
+
+function run(client, { id, name, dir, settings, ready, load, save }) {
   async function target() {
     const group = await client.getChatById(id)
     assert(group?.isGroup && group.id._serialized === id &&
-      group.name.trim().toLowerCase() === name.trim().toLowerCase(), "Test group identity changed")
+      (!name || group.name.trim().toLowerCase() === name.trim().toLowerCase()), "Test group identity changed")
     return group
   }
 
@@ -50,13 +58,14 @@ function start(client, name, receipts, ready) {
     charts.set(market, { value, until: Date.now() + 15 * 60000 })
     return value
   }
-  const audit = createMonitor("/data")
-  const reports = reporter("/data", { target, closed: (date, now) => lastClose(date, now, chart, outcome, audit.isHoliday) })
+  const audit = createMonitor(dir)
+  const reports = reporter(dir, { target, stoppedToday: date => settings().stopDate === date,
+    closed: (date, now) => lastClose(date, now, chart, outcome, audit.isHoliday) })
   function persist(state) {
     save(state)
     reports.save(state)
   }
-  const tick = createRun({ load, save: persist, now: Date.now, forecast: slot => gameForecast(slot, true), audit,
+  const tick = createRun({ settings, load, save: persist, now: Date.now, forecast: slot => gameForecast(slot, true), audit,
     getMessage: id => client.getMessageById(id),
     readCalendar: () => readResultBoard(new Date(), AbortSignal.timeout(5000), true),
     split: splitSlip, outcome, target, log: console.log })
@@ -112,14 +121,13 @@ function start(client, name, receipts, ready) {
     }
   }
   reportLoop().catch(error => console.error("Hishob stopped", error.message))
-  client.on("message_ack", (message, ack) => {
-    if (message.fromMe && message.to === id) audit.ack(message.id._serialized, ack)
-  })
   return {
-    status: () => verified ? describe(load()) : "verifying group",
+    ack: audit.ack,
+    isHoliday: audit.isHoliday,
+    status: () => verified ? describe(load(), settings().base) : "verifying group",
     report: () => verified && ready() ? [...reports.issues(), audit.report(load())].join("\n") : "WhatsApp or group not ready",
     issues: () => verified && ready() ? [...audit.issues(load()), ...reports.issues()] : ["WhatsApp or group not ready"],
   }
 }
 
-module.exports = { start, outcome }
+module.exports = { start, outcome, verifiedId }
