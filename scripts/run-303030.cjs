@@ -12,19 +12,19 @@ function idleDelay(now, timetable, pending, pollAt = 0) {
   return Math.max(1000, Math.min(30000, untilPrep, untilResult))
 }
 
-function describe(state) {
+function describe(state, base = 600) {
   if (!state) return "awaiting first slot"
   if (state.partial) return "paused, check partial delivery"
   if (state.stopped) return "stopped for " + state.date
-  if (state.pending) return "pending " + [state.pending,...(state.queue ?? [])].map(p=>p.slot.market+" "+p.slot.side).join(", ") + " | overlap ₹600"
-  return "next ₹" + state.multiplier * 600
+  if (state.pending) return "pending " + [state.pending,...(state.queue ?? [])].map(p=>p.slot.market+" "+p.slot.side).join(", ") + " | overlap ₹" + base
+  return "next ₹" + state.multiplier * base
 }
 
 async function reactToWinner(io, game, actual) {
   const index = game.bet.lines.findIndex(line => line.picks.includes(actual))
   const id = game.ids?.[index]
   assert(index >= 0 && id, "Missing winning block identifier")
-  const expected = io.split(game.text, game.bet.total / 600)[index]
+  const expected = io.split(game.text, game.bet.total / (game.base ?? 600), game.base ?? 600)[index]
   const group = await io.target()
   const message = await io.getMessage(id)
   assert(message?.fromMe && message.to === group.id._serialized &&
@@ -57,7 +57,9 @@ function createRun(io) {
       audit.recordHolidays(timetable, board, state)
       calendarRetryAt = slot && board.get(slot.market)?.date === date ? slot.sendAt + minute : time + 15000
     }
-    audit?.inspect(state)
+    const settings = () => io.settings?.() ?? { base: 600, limit: 4 }
+    const blocked = () => settings().paused || settings().stopDate === date
+    audit?.inspect(state, blocked())
     if (state?.partial) return
     while (state?.pending) {
       const { slot } = state.pending
@@ -72,7 +74,7 @@ function createRun(io) {
       }
       if (!actual) break
       const game = state.pending
-      state = next(state, actual)
+      state = next(state, actual, settings().limit)
       awaitingResult = state.pending
       io.save(state)
       // A reaction must never delay the next send or replay a settled game.
@@ -89,7 +91,7 @@ function createRun(io) {
       state = { date, last: 0, multiplier: 1, net: 0, stopped: false, pending: null }
       io.save(state)
     }
-    if (state.date !== date || state.stopped || time < retryAt) return
+    if (state.date !== date || state.stopped || blocked() || time < retryAt) return
     if (!slot || !eligible(state, slot) || audit?.isHoliday?.(slot)) return
     const factor = state.pending ? 1 : state.multiplier
     if (prepared?.slot.sendAt !== slot.sendAt) {
@@ -112,11 +114,12 @@ function createRun(io) {
       retryAt = 0
     }
     if (due(state, io.now())?.sendAt !== slot.sendAt) return
-    const game = prepare(prepared.row, factor)
-    const messages = io.split(game.text, factor)
-    assert.equal(messages.length, 3)
     const target = await io.target()
-    if (due(state, io.now())?.sendAt !== slot.sendAt) return
+    if (blocked() || due(state, io.now())?.sendAt !== slot.sendAt) return
+    const { base } = settings()
+    const game = prepare(prepared.row, factor, base)
+    const messages = io.split(game.text, factor, base)
+    assert.equal(messages.length, 3)
     const pending = { ...game, ids: [], overlap: !!state.pending }
     const acks = []
     const updated = state.pending
