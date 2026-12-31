@@ -373,3 +373,29 @@ test("forecast pool ignores Supreme outages and still requires all fitted histor
     return {records:[]}
   }), /Madhur Day/)
 })
+
+test("a pause during target lookup prevents a send and paused games settle at the submitted amount", async () => {
+  const { io, messages, at } = simulation()
+  const settings = { base: 4800, limit: 1, paused: false }
+  io.settings = () => settings
+  const target = io.target
+  io.target = async () => { settings.paused = true; return target() }
+  await createRun(io)()
+  assert.equal(messages.length, 0)
+  io.target = target
+  settings.paused = false
+  await createRun(io)()
+  assert.equal(messages.length, 3)
+  assert.equal(io.load().pending.bet.total, 4800)
+  settings.base = 120
+  settings.paused = true
+  at(day[0].result)
+  await createRun(io)()
+  assert.equal(io.load().net, -4320)
+  assert.equal(io.load().stopped, true)
+  assert.equal(io.load().stopMisses, 1)
+  settings.paused = false
+  at(day[2].sendAt)
+  await createRun(io)()
+  assert.equal(messages.length, 3)
+})
