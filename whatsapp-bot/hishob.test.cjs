@@ -128,3 +128,23 @@ test("no duplicate after an uncertain report submission",async t=>{
   assert.match(restarted.issues().join(),/Hishob \d{4}-\d{2}-\d{2} unconfirmed/)
   assert.equal(attempts,1)
 })
+
+test("manual stop sends a settled report once before close", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "manual-stop-"))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const sent = []
+  const r = reporter(dir, {
+    stoppedToday: date => date === twice.date,
+    target: async () => ({ sendMessage: async text => {
+      sent.push(text)
+      return { id: { _serialized: "manual" } }
+    } }),
+  })
+  r.save({ ...twice, pending: {} })
+  await r.check(day[3].result)
+  assert.equal(sent.length, 0)
+  r.save(twice)
+  await r.check(day[3].result)
+  await r.check(day[3].result)
+  assert.deepEqual(sent, [summary(twice)])
+})
