@@ -115,3 +115,38 @@ test("reset even on a partial recovery, or stop for the day after four misses", 
   assert.equal(due(stopped, day[4].sendAt), undefined)
   assert.throws(() => next({ ...lost, pending }, null))
 })
+
+test("scheduled Top 30 routing preserves the other block and excludes same-day history", () => {
+  const { scheduledPanels } = require("./sutta-top5-live-input.cjs")
+  const { analyzeMarket } = require("../src/lib/predictor/analyze.ts")
+  const { POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
+  const { calculateSutta } = require("../src/lib/predictor/panel-utils.ts")
+  const time = new Date(date + "T12:00:00+05:30")
+  const pool = Object.fromEntries(POOLED_ANALYSIS_MARKETS.map((market, m) => [market,
+    Array.from({length:211}, (_, i) => {
+      const day = new Date(+time - (210-i)*86400000)
+      const iso = day.toISOString().slice(0,10)
+      const weekday = day.toLocaleDateString("en-US",{weekday:"long",timeZone:"UTC"})
+      day.setUTCDate(day.getUTCDate() - (day.getUTCDay()+6)%7)
+      const openPanel = panels[(i*7+m)%220], closePanel = panels[(i*13+m)%220]
+      const openSutta = calculateSutta(openPanel), closeSutta = calculateSutta(closePanel)
+      return {market,day:weekday,dateRangeStart:day.toISOString().slice(0,10).split("-").reverse().join("/"),
+        dateRangeEnd:iso,openPanel,closePanel,openSutta,closeSutta,jodi:String(openSutta)+closeSutta}
+    })]))
+  const prior = Object.fromEntries(Object.entries(pool).map(([m,records]) => [m,records.slice(0,-1)]))
+  for (const [market,side,useSp,useDp] of [
+    ["Sridevi","close",true,true], ["Time Bazar","open",false,true],
+    ["Kalyan","open",true,false], ["Milan Day","close",false,false],
+  ]) {
+    const knownOpenPanel = side === "open" ? null : "123"
+    const input = {...row, market, side}
+    const original = prepare(input,1).bet.lines
+    const routed = scheduledPanels(input,pool,knownOpenPanel)
+    const lines = prepare(routed,1).bet.lines
+    const v1 = analyzeMarket(market,prior[market],prior,time,{knownOpenPanel})
+    const first = useSp ? v1.spPanelPicks[side].map(p=>p.panel) : original[0].picks
+    assert.deepEqual(lines[0].picks,first)
+    assert.deepEqual(lines[1].picks,sp.filter(p=>!first.includes(p)).slice(0,30))
+    assert.deepEqual(lines[2].picks,useDp ? v1[side+"DpPicks"].map(p=>p.panel) : original[2].picks)
+  }
+})
