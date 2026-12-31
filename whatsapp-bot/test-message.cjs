@@ -1,7 +1,7 @@
 const fs = require("node:fs")
 
 const root = fs.existsSync("/model/scripts") ? "/model" : ".."
-const { multipliers } = require(root + "/scripts/game-303030.cjs")
+const { multipliers, validBase } = require(root + "/scripts/game-303030.cjs")
 
 const dummy = [
   "*TEST ONLY — dummy SP/DP, no bet*",
@@ -34,15 +34,15 @@ async function sendOnce(client, name, file, message = dummy, target) {
   return record.status
 }
 
-function splitSlip(text, multiplier) {
+function splitSlip(text, multiplier, base = 600) {
   const [header, ...lines] = text.split("\n\n")
   const total = lines.pop()
-  if (!multipliers.includes(multiplier) || lines.length !== 3 || total !== "Total - ₹" + 600 * multiplier)
+  if (!validBase(base) || !multipliers.includes(multiplier) || lines.length !== 3 || total !== "Total - ₹" + base * multiplier)
     throw Error("Invalid 30+30+30 slip")
   const seen = new Set()
   return lines.map((line, i) => {
-    const amount = [10,5,5][i] * multiplier
-    const picks = line.match(/\d{3}/g) ?? []
+    const amount = [10,5,5][i] * multiplier * base / 600
+    const picks = line.split(' - ₹')[0].match(/\d{3}/g) ?? []
     if (!line.endsWith(" - ₹" + amount + " se 30 pana") || picks.length !== 30 ||
         picks.some(p => new Set(p).size !== (i === 2 ? 2 : 3))) throw Error("Invalid block")
     picks.forEach(p => seen.add(p))
