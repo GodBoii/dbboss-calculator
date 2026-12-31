@@ -1,3 +1,5 @@
+import { getRecordISODate, type PanelRecord } from "./db"
+
 export const OPEN_BATCHES = [
   { label: "Day 1", markets: ["Sridevi", "Madhur Day", "Time Bazar"] },
   { label: "Day 2", markets: ["Milan Day", "Rajdhani Day", "Kalyan"] },
@@ -11,6 +13,22 @@ export function top30Dp(preferred: string[], ranked: string[]) {
     .filter(panel => new Set(panel).size === 2).slice(0, 30)
   if (new Set(preferred).size !== 20 || panels.length !== 30) throw new Error("Incomplete Open DP ranking.")
   return panels
+}
+
+export function replayOpens(
+  date: string, markets: readonly string[], histories: Record<string, PanelRecord[]>,
+  rows: ReturnType<typeof repeatedDp> | null,
+) {
+  return markets.map(market => {
+    const draw = histories[market].find(row => getRecordISODate(row) === date)
+    const panel = draw?.openPanel || null
+    const match = rows?.find(row => row.panel === panel)
+    return {
+      market, panel, digit: panel && draw ? draw.openSutta : null,
+      count: match?.markets.length ?? 0,
+      hit: match?.markets.includes(market) ?? false,
+    }
+  })
 }
 
 export function repeatedDp(lists: Record<string, string[]>) {
