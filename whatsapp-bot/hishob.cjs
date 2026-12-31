@@ -92,7 +92,7 @@ function reporter(dir, io) {
       const snapshot = fs.readFileSync(path,"utf8")
       const state = JSON.parse(snapshot)
       if (state.waiting || !state.last) continue
-      if (!state.stopped) {
+      if (!state.stopped && !io.stoppedToday?.(state.date)) {
         if (now < Date.parse(state.date+"T20:15:00+05:30")) continue
         if (!await io.closed(state.date,now)) continue
       }
