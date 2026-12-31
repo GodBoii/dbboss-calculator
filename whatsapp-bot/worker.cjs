@@ -36,13 +36,17 @@ function record(path) {
 client.on("qr", code => update("waiting for pairing", code))
 client.on("authenticated", () => update("authenticated"))
 client.on("ready", () => update("ready"))
-let schedule
-if (process.env.V2_TEST_GROUP) {
-  schedule = require("./scheduled.cjs").start(client, process.env.V2_TEST_GROUP,
-    parts.map(([, path]) => record(path)), () => phase === "ready" && !stopping)
-}
+const { start, verifiedId } = require("./scheduled.cjs")
+const name = process.env.V2_TEST_GROUP
+const blocks = parts.map(([, path]) => record(path))
+const legacyId = name ? verifiedId(name, blocks) : blocks[0]?.groupId
+const schedule = require("./commands.cjs").createGroups({
+  client, dir: "/data", legacyId, name, start, ready: () => phase === "ready" && !stopping,
+})
+client.on("message_create", schedule.receive)
 client.on("message_ack", (msg, ack) => {
   if (!msg.fromMe) return
+  schedule.ack(msg.to, msg.id._serialized, ack)
   for (const [,path] of receipts) {
     const saved = record(path)
     if (saved?.id && saved.id === msg.id._serialized) {
