@@ -1,0 +1,50 @@
+.card {
+    padding: 16px;
+    background: var(--surface-card);
+    border: 1px solid var(--app-glass-rim);
+    border-radius: 18px;
+    color: #fff7ed;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.card header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+
+.card h1 { font-size: 24px; }
+.card h2 { font: 650 16px/1.4 var(--app-font); text-wrap: balance; }
+.card :is(time, p, thead) { color: var(--app-muted); font-size: 12px; }
+.card p { margin-top: 5px; }
+.card :is([role="alert"], [role="status"]) { margin-top: 20px; }
+.card [role="alert"] button {
+    padding: 10px;
+    color: var(--app-accent);
+    background: transparent;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.card table {
+    width: 100%;
+    margin-top: 14px;
+    text-align: left;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.card :is(th, td) { padding: 9px 6px; }
+.card tbody tr { border-top: 1px solid var(--app-glass-rim); }
+.card tbody th { font-size: 17px; }
+.card td { text-wrap: balance; }
+.card tr > :last-child { text-align: right; font-weight: 700; }
+.card tr[data-all="true"] {
+    background: var(--gold-dim);
+    color: var(--app-accent);
+}
