@@ -31,7 +31,12 @@ const GameSection = dynamic(() => import("@/components/GameSection"), {
   loading: () => <div className="loading-placeholder" role="status">Loading game…</div>,
 });
 
-type Tab = "calculator" | "analysis" | "live-results" | "game";
+const RepeatedDpSection = dynamic(() => import("@/components/RepeatedDpSection"), {
+  ssr: false,
+  loading: () => <div className="loading-placeholder" role="status">Loading repeated DP…</div>,
+});
+
+type Tab = "calculator" | "analysis" | "live-results" | "game" | "repeated-dp";
 type CalcMode = "SP" | "DP" | "TP" | "MPSP" | "MPDP";
 type PanelKind = "SP" | "DP" | "TP";
 
@@ -132,6 +137,7 @@ export default function LakshmiBossApp() {
           {activeTab === "analysis" && <AnalysisSection />}
           {activeTab === "live-results" && <LiveResultsSection />}
           {activeTab === "game" && <GameSection />}
+          {activeTab === "repeated-dp" && <RepeatedDpSection />}
         </div>
       </main>
 
@@ -185,6 +191,18 @@ export default function LakshmiBossApp() {
             <path d="M6 6h4M6 9h4M6 12h2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
           </svg>
           Game
+        </button>
+        <button
+          id="tab-repeated-dp"
+          aria-label="Repeated DP"
+          aria-current={activeTab === "repeated-dp" ? "page" : undefined}
+          className={`app-tab-btn ${activeTab === "repeated-dp" ? "app-tab-btn--active" : ""}`}
+          onClick={() => { haptic(); setActiveTab("repeated-dp"); }}
+        >
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none" className="app-tab-icon" aria-hidden="true">
+            <path d="M2 7V5a2 2 0 0 1 2-2h9l-2-2m2 2-2 2M14 9v2a2 2 0 0 1-2 2H3l2 2m-2-2 2-2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <span>Repeated<span className="dp-suffix"> DP</span></span>
         </button>
       </nav>
 
