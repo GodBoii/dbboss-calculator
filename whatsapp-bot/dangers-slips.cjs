@@ -48,7 +48,17 @@ function drawsFor(label) {
   return draws
 }
 
+function isSummary(body) {
+  const text = body.toLowerCase().replace(/[*_~₹,]/g, "").trim()
+  // A manually posted ledger can include market codes and stakes on each line.
+  return (/^to(?:tal)?\s+\d+\s+p\s+\d+/m.test(text) &&
+    /^(?:den[e]?|yen[e]?)\s+\d+\s*$/m.test(text)) ||
+    (/^sale\s*[-:=> ]+\d+/m.test(text) && /^payment\s*[-:=> ]+\d+/m.test(text) &&
+      /^(?:dene|yene|balance)\s*[-:=> ]+\d+/m.test(text))
+}
+
 function parseSlip(body) {
+  if (isSummary(body)) return null
   let text = body.normalize("NFKC").toLowerCase().replace(/[*_~\x60]/g, "")
     .replace(/[०-९]/g, d => String(d.charCodeAt(0) - 2406)).trim()
   // Acknowledgements and standalone totals never add a second stake.
@@ -106,4 +116,4 @@ async function settle(slips, date, outcome) {
     (net > 0 ? "Yene" : net < 0 ? "Dene" : "Balance") + " -> " + Math.abs(net)].join("\n")
 }
 
-module.exports = { parseSlip, settle, markets }
+module.exports = { parseSlip, settle, markets, isSummary }
