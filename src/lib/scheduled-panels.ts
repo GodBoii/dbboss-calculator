@@ -37,18 +37,24 @@ function nativeTop30(picks: readonly { panel: string }[] | undefined, digits: nu
   return panels
 }
 
-function routedPanels<T extends Forecast>(row: T, pool: Pool, knownOpenPanel: string | null, includeSp: boolean): T {
+export function v1PanelLists(row: Pick<Forecast, "market" | "date" | "side">, pool: Pool,
+  knownOpenPanel: string | null, { sp, dp }: { sp?: boolean; dp?: boolean }) {
   const { market, date, side } = row
-  const sp = includeSp && scheduledModel(market, side, "SP") === "V1"
-  const dp = scheduledModel(market, side, "DP") === "V1"
-  if (!sp && !dp) return row
-
   // Never use the target day's result or a peer market's future rows for V1.
   const prior = Object.fromEntries(Object.entries(pool).map(([name, rows]) => [name, priorHistory(rows, date)]))
   const v1 = analyzeMarket(market, prior[market], prior, indiaNoon(date), { knownOpenPanel })
   if (!v1 || v1.declaredOpenPanel !== knownOpenPanel) throw new Error("V1 forecast unavailable for " + market)
   const singles = sp ? nativeTop30(v1.spPanelPicks?.[side], 3) : []
   const doubles = dp ? nativeTop30(side === "open" ? v1.openDpPicks : v1.closeDpPicks, 2) : []
+  return { singles, doubles }
+}
+
+function routedPanels<T extends Forecast>(row: T, pool: Pool, knownOpenPanel: string | null, includeSp: boolean): T {
+  const { market, side } = row
+  const sp = includeSp && scheduledModel(market, side, "SP") === "V1"
+  const dp = scheduledModel(market, side, "DP") === "V1"
+  if (!sp && !dp) return row
+  const { singles, doubles } = v1PanelLists(row, pool, knownOpenPanel, { sp, dp })
   // The consumer takes 20 preferred DP, then fills from the ranking. Prefix all
   // 30 native DP so positions 21–30 also come from V1 when it is selected.
   return { ...row, dp: dp ? doubles.slice(0, 20) : row.dp,
