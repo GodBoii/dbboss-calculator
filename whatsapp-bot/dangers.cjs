@@ -1,5 +1,5 @@
 const fs = require("node:fs")
-const { parseSlip, settle, markets } = require("./dangers-slips.cjs")
+const { parseSlip, settle, markets, isSummary } = require("./dangers-slips.cjs")
 const { admin, parse } = require("./commands.cjs")
 const { sendOnce } = require("./test-message.cjs")
 
@@ -22,6 +22,7 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
   state.since ??= state.start
   state.results ??= {}
   state.seen ??= {}
+  for (const [id, entry] of Object.entries(state.entries)) if (isSummary(entry.body)) delete state.entries[id]
   save()
   const receipt = date => dir + "/dangers-" + date + ".receipt"
   async function group(id, name) {
@@ -41,7 +42,7 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
     const entries = state.entries
     if (msg.type && !["chat", "revoked", "image", "document", "video"].includes(msg.type) && body !== null) return false
     if (body === null || msg.type === "revoked" || !body || !/\d|[०-९]/.test(body) ||
-        /^(?:t(?:otal)?\s*[-:=]?\s*)?₹?\s*[\d,]+$/i.test(body.trim())) {
+        isSummary(body) || /^(?:t(?:otal)?\s*[-:=]?\s*)?₹?\s*[\d,]+$/i.test(body.trim())) {
       return deleteIfPresent(entries, key)
     }
     if (entries[key]?.body === body) return false
