@@ -315,3 +315,9 @@
 .source { color: var(--app-accent); margin-bottom: 5px; }
 .source + textarea { field-sizing: content; font-size: 16px; word-spacing: .15em; }
 .picker p[role="alert"] { margin: 0 0 10px; color: #ffafa9; }
+
+.opens small {
+    display: block;
+    font: 500 11px/1.4 var(--app-font);
+    color: var(--app-muted);
+}
