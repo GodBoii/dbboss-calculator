@@ -217,3 +217,23 @@ test("worker preserves automatic routing and honors explicit V1 and V2 for one o
   self.onmessage({data:{date:target,markets,side:"close",opens:{},histories}})
   assert.match(posted.at(-1).error,/Missing Open/)
 })
+
+test("manual hits use the exact block identity across models, dates and pasted lists", () => {
+  const { scorePanel } = require("../src/lib/repeated-dp.ts")
+  const rows = repeatedDp({
+    "Sridevi (#1)": ["550", "550", "778", "880"],
+    "Sridevi (#2)": ["778", "880"],
+    "Madhur Day": ["550", "778", "880"],
+    "Block 4": ["880"],
+  })
+  const check = (name, panel) => {
+    const { count, hit } = scorePanel(name, panel, rows)
+    return [count, hit]
+  }
+  assert.deepEqual(check("Sridevi (#1)", "550"), [2, true])
+  assert.deepEqual(check("Sridevi (#2)", "550"), [2, false])
+  assert.deepEqual(check("Sridevi (#2)", "778"), [3, true])
+  assert.deepEqual(check("Madhur Day", "880"), [4, true])
+  assert.deepEqual(check("Madhur Day", null), [0, false])
+  assert.deepEqual(check("Madhur Day", "136"), [0, false])
+})
