@@ -161,4 +161,4 @@ function createGroups({ client, dir, legacyId, name, start, ready, now = Date.no
     status: () => active().map(g => g.config.paused ? "paused" : g.config.stopDate === dateAt(now()) ? "stopped today" : g.schedule.status()).join(" | ") || "off" }
 }
 
-module.exports = { createGroups, parse }
+module.exports = { createGroups, parse, admin }
