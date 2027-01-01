@@ -1,5 +1,25 @@
 # WhatsApp group controls
 
+## Dangers Hishob
+
+Set DANGERS_SOURCE and DANGERS_DESTINATION to the private WhatsApp group IDs in the server .env. Both must be set together. These groups are reserved exclusively for this module. It reads Dangers 🥶 and can send only to Dangers Hishob. Both names and IDs must match. The existing worker supplies the linked session and dated result lookup.
+
+Use one SP/DP list per message with a final per-panel rupee amount, for example `177-233-50 T200 KNC RNC`. This plays both panels in both markets. Separate messages count separately even without K. A standalone total adds nothing. Edits and revocations update unsettled slips. Unknown market codes, inconsistent totals and unavailable results hold the day's report for review in the worker logs.
+
+Append O or C for Open or Close. Full names work too.
+
+| Day | Night |
+| --- | --- |
+| SD Sridevi | SDN Sridevi Night |
+| TB Time Bazar | MB Main Bazar |
+| MDD Madhur Day | MDN Madhur Night |
+| MD Milan Day | MN Milan Night |
+| RD Rajdhani Day | RN Rajdhani Night |
+| SPD Supreme Day | SPN Supreme Night |
+| K Kalyan | KN Kalyan Night |
+
+At 00:20 IST the previous market day closes, including midnight Main Bazar Close. Payment uses 150× SP and 300× DP. Positive payment plus 10% of sale less sale is Yene, negative is Dene. Tracking begins with the activation market day. No empty reports. Run `docker compose exec whatsapp-bot node control.cjs dangers-status` for verification. The one-time `dangers-test` action sends a labeled synthetic report only to the verified destination. Inspect /data/dangers-*.receipt before investigating uncertain delivery.
+
 Send `help` in any group with the linked WhatsApp account. Only that group's admins and owner can issue commands, including from the linked phone if it is an admin. Replies are visible to everyone in the group. Private chats, forwarded messages and unrelated text are ignored. Commands accept an optional / or ! prefix.
 
 | Command | Effect in this group |
