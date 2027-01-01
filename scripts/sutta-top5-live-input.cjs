@@ -1,8 +1,8 @@
 /* Collect the same chart inputs and V2 rankings used by Analysis. */
 require("../research/dp_panel_v3/ts-loader.cjs")
 const { ANALYSIS_MARKET_URLS, POOLED_ANALYSIS_MARKETS } = require("../src/lib/analysis-markets.ts")
-const { buildCombinedAnalysis, priorHistory } = require("../src/lib/combined-prediction.ts")
-const { analyzeMarket } = require("../src/lib/predictor/analyze.ts")
+const { buildCombinedAnalysis } = require("../src/lib/combined-prediction.ts")
+const { scheduledPanels } = require("../src/lib/scheduled-panels.ts")
 const { buildOpenSuttaRanking } = require("../src/lib/sutta-model/production.ts")
 const { calculateSutta, ALL_PANELS } = require("../src/lib/predictor/panel-utils.ts")
 const { fetchIndependentChartRows } = require("../src/lib/panel-history-supplement.ts")
@@ -272,43 +272,6 @@ if (require.main === module) {
     console.error(error.message)
     process.exitCode = 1
   })
-}
-
-// July 4 – December 25 replay in backtest_reports/2026-12-25/bot-panels.md.
-// Unlisted combinations (including ties) retain the scheduled V2 order.
-const v1Routes = {
-  Sridevi: ["closeSP", "closeDP"],
-  "Time Bazar": ["openDP"],
-  "Rajdhani Day": ["closeSP"],
-  Kalyan: ["openSP"],
-  "Sridevi Night": ["openSP", "closeSP", "closeDP"],
-  "Kalyan Night": ["closeDP"],
-  "Milan Night": ["openSP", "closeSP"],
-  "Rajdhani Night": ["openDP"],
-  "Main Bazar": ["openSP", "closeDP"],
-}
-
-function scheduledPanels(row, pool, knownOpenPanel) {
-  const { market, date, side } = row
-  const routes = v1Routes[market] ?? []
-  const sp = routes.includes(side + "SP")
-  const dp = routes.includes(side + "DP")
-  if (!sp && !dp) return row
-  const prior = Object.fromEntries(Object.entries(pool).map(([name, records]) => [name, priorHistory(records, date)]))
-  const v1 = analyzeMarket(market, prior[market], prior, new Date(date + "T12:00:00+05:30"), { knownOpenPanel })
-  if (!v1 || v1.declaredOpenPanel !== knownOpenPanel) throw Error("V1 forecast unavailable for " + market)
-  function top30(picks, digits) {
-    const panels = picks.map(p => p.panel)
-    if (panels.length !== 30 || new Set(panels).size !== 30 ||
-        panels.some(p => !legalPanels.has(p) || new Set(p).size !== digits)) throw Error("Invalid V1 panel list")
-    return panels
-  }
-  const singles = sp ? top30(v1.spPanelPicks[side], 3) : []
-  const doubles = dp ? top30(v1[side + "DpPicks"], 2) : []
-  // ticket() takes 20 preferred doubles then fills from the full order.
-  // Prefix all 30 so it also takes V1 ranks 21–30. Unused V2 singles fill SP block two.
-  return { ...row, dp: dp ? doubles.slice(0, 20) : row.dp,
-    panels: [...new Set([...singles, ...doubles, ...row.panels])] }
 }
 
 async function gameForecast({ market, date, side }, scheduled = false) {
