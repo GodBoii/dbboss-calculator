@@ -170,7 +170,7 @@ test("all 12 markets × both sides: exact DP order, bot parity, SP-only independ
   }
 })
 
-test("real automatic worker returns hybrid overlaps and keeps date and declared Open safeguards", t => {
+test("worker preserves automatic routing and honors explicit V1 and V2 for one or more markets", t => {
   const posted = []
   const saved = Object.getOwnPropertyDescriptor(globalThis,"self")
   Object.defineProperty(globalThis,"self",{configurable:true,value:{postMessage: msg=>posted.push(msg)}})
@@ -180,6 +180,8 @@ test("real automatic worker returns hybrid overlaps and keeps date and declared 
   const { scheduledPanels } = require("./sutta-top5-live-input.cjs")
   const { indiaNoon } = require("../src/lib/india-time.ts")
   const histories = syntheticPool()
+  const { analyzeMarket } = require("../src/lib/predictor/analyze.ts")
+  const prior = Object.fromEntries(Object.entries(histories).map(([name, rows]) => [name, rows.slice(0,-2)]))
   const markets = ["Sridevi","Time Bazar"]
   for (const side of ["open","close"]) {
     const opens = side==="close" ? {"Sridevi":"123","Time Bazar":"550"} : {}
@@ -188,6 +190,7 @@ test("real automatic worker returns hybrid overlaps and keeps date and declared 
     assert.ok(actual.rows,JSON.stringify(actual))
     assert.deepEqual(actual.models,side==="open" ? {"Sridevi":"V2","Time Bazar":"V1"} : {"Sridevi":"V1","Time Bazar":"V2"})
     const lists = {}
+    const manual = { V1: {}, V2: {} }
     for (const market of markets) {
       const declared = opens[market]??null
       const combined = buildCombinedAnalysis(market,histories[market].slice(0,-2),histories,indiaNoon(target),null,declared)
@@ -196,8 +199,20 @@ test("real automatic worker returns hybrid overlaps and keeps date and declared 
       const row = {market,side,date:target,dp:ranked.dpPicks.map(p=>p.panel),panels:ranked.rankedPanels.map(p=>p.panel),
         suttas:[0,1,2,3,4,5,6,7,8,9],present:[1,2],absent:[3,4]}
       lists[market] = ticket(scheduledPanels(row,histories,declared),"30+30+30").lines.at(-1).picks
+      manual.V2[market] = ticket(row,"30+30+30").lines.at(-1).picks
+      manual.V1[market] = analyzeMarket(market,prior[market],prior,indiaNoon(target),
+        {knownOpenPanel:declared})[side+"DpPicks"].map(p=>p.panel)
     }
     assert.deepEqual(actual.rows,repeatedDp(lists))
+    for (const model of ["V1","V2"]) {
+      self.onmessage({data:{date:target,markets,side,opens,histories,model}})
+      const loaded = posted.at(-1)
+      assert.deepEqual(loaded.lists,manual[model])
+      assert.deepEqual(loaded.rows,repeatedDp(manual[model]))
+      self.onmessage({data:{date:target,markets:["Sridevi"],side,opens,histories,model}})
+      assert.deepEqual(posted.at(-1).lists,{Sridevi:manual[model].Sridevi})
+      assert.deepEqual(posted.at(-1).rows,[])
+    }
   }
   self.onmessage({data:{date:target,markets,side:"close",opens:{},histories}})
   assert.match(posted.at(-1).error,/Missing Open/)
