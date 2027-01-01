@@ -1,5 +1,6 @@
 const fs = require("node:fs")
-const { parseSlip, settle } = require("./dangers-slips.cjs")
+const { parseSlip, settle, markets } = require("./dangers-slips.cjs")
+const { admin, parse } = require("./commands.cjs")
 const { sendOnce } = require("./test-message.cjs")
 
 // The last draw is Main Bazar Close at 00:10 IST.
@@ -12,12 +13,15 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
     throw Error("Invalid Dangers group configuration")
   const path = dir + "/dangers.json"
   const state = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) :
-    { source, destination, start: day(now()), entries: {} }
+    { source, destination, start: day(now()), entries: {}, since: day(now()) }
   if (state.source !== source || state.destination !== destination) throw Error("Dangers group IDs changed")
   function save() {
     fs.writeFileSync(path + ".tmp", JSON.stringify(state), { mode: 0o600, flush: true })
     fs.renameSync(path + ".tmp", path)
   }
+  state.since ??= state.start
+  state.results ??= {}
+  state.seen ??= {}
   save()
   const receipt = date => dir + "/dangers-" + date + ".receipt"
   async function group(id, name) {
@@ -72,11 +76,21 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
   function slipsFor(date) {
     return entriesFor(date).map(e => parseSlip(e.body)).filter(Boolean)
   }
+  async function lookup(draw) {
+    const key = draw.date + " " + draw.market + " " + draw.side
+    if (state.results[key]) return state.results[key]
+    const value = await outcome(draw)
+    if (/^\d{3}$/.test(value) && draw.date < day(now())) {
+      state.results[key] = value
+      save()
+    }
+    return value
+  }
   async function reportDate(date) {
     const slips = slipsFor(date)
     if (!slips.length) return
     const signature = JSON.stringify(slips)
-    const report = await settle(slips, date, outcome)
+    const report = await settle(slips, date, lookup)
     const target = await output()
     if (signature !== JSON.stringify(slipsFor(date))) throw Error("Games changed during settlement")
     await sendOnce(client, destinationName, receipt(date), report, target)
@@ -95,9 +109,11 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
     const cutoff = day(now() - 7 * 86400000)
     if (state.start < cutoff) {
       state.start = cutoff
+      const keep = day(now() - 32 * 86400000)
       for (const [key, entry] of Object.entries(state.entries)) {
-        if (entry.date < cutoff && fs.existsSync(receipt(entry.date))) delete state.entries[key]
+        if (entry.date < keep && fs.existsSync(receipt(entry.date))) delete state.entries[key]
       }
+      for (const key of Object.keys(state.results)) if (key.slice(0, 10) < keep) delete state.results[key]
       save()
     }
     if (errors.length) throw Error(errors.join(" | "))
@@ -114,6 +130,60 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
       }
       await new Promise(resolve => setTimeout(resolve, 60000))
     }
+  }
+  async function reply(command) {
+    if (command === "help") return [
+      "*Dangers Hishob • Admin commands*",
+      "status — today's slip count and sale",
+      "settings — rates and daily timing",
+      "markets — Open and Close codes",
+      "hishob • hishob yesterday • hishob week • hishob month",
+      "Reports wait for all results. Use / or ! if you like.",
+    ].join("\n")
+    if (command === "markets") return Object.entries(markets).map(([market, names]) => {
+      const code = names.split(" ")[0].toUpperCase()
+      return code + "O / " + code + "C — " + market
+    }).join("\n")
+    if (command === "settings" || command === "next")
+      return "SP 150× • DP 300× • CC 10% of sale\nAll slips count without K.\nDaily hishob after 00:20 IST once results are verified."
+    const today = day(now())
+    const end = command === "hishob yesterday" ? day(now() - 86400000) : today
+    const start = command === "hishob week" ? day(now() - 6 * 86400000) :
+      command === "hishob month" ? today.slice(0, 8) + "01" : end
+    if (!lastSync) return "Waiting for WhatsApp history sync."
+    if (end < state.since) return "Tracking started on " + state.since + "."
+    const collect = () => [...new Set(Object.values(state.entries).map(e => e.date))]
+      .filter(d => d >= start && d <= end).flatMap(date => slipsFor(date).map(s => ({ ...s, date })))
+    let slips
+    try { slips = collect() }
+    catch { return "Hishob on hold. Check the market, panel list and total on the original slips." }
+    const sale = slips.reduce((n, s) => n + s.sale, 0)
+    if (command === "status") return today + " • " + slips.length + " slips • Sale " + sale +
+      (issue ? "\nA daily report or sync needs review." : "\nDaily check at 00:20 IST.")
+    if (!slips.length) return "No games recorded for this period."
+    const prefix = start < state.since ? "Records from " + state.since + "\n" : ""
+    try {
+      const report = await settle(slips, end, lookup)
+      if (JSON.stringify(collect()) !== JSON.stringify(slips)) return "Games changed. Request hishob again."
+      return prefix + report
+    } catch {
+      return prefix + "Sale -> " + sale + "\nWaiting for verified results. Payment and balance pending."
+    }
+  }
+  const boot = Math.floor(now() / 1000)
+  async function command(msg) {
+    if ((msg.fromMe ? msg.to : msg.from) !== destination || msg.type !== "chat" || msg.isForwarded ||
+        !msg.id?._serialized || !Number.isFinite(msg.timestamp) || msg.timestamp < boot ||
+        Math.abs(now() - msg.timestamp * 1000) > 120000) return
+    const action = /^[/!]?markets$/i.test(msg.body.trim()) ? "markets" : parse(msg.body)
+    if (!action || !/^(help|status|settings|markets|next|hishob( yesterday| week| month)?)$/.test(action)) return
+    const chat = await output()
+    if (!await admin(client, chat, msg) || Object.hasOwn(state.seen, msg.id._serialized)) return
+    for (const [id, expiry] of Object.entries(state.seen)) if (expiry < now()) delete state.seen[id]
+    state.seen[msg.id._serialized] = msg.timestamp * 1000 + 120000
+    save()
+    const text = await reply(action)
+    await (await output()).sendMessage(text)
   }
   async function control(action) {
     await input()
@@ -132,7 +202,7 @@ function createDangers({ client, dir, source, destination, outcome, now = Date.n
       (issue || (lastSync ? "synced" : "starting")) + " | test " + (test?.status ?? "none") +
       " | ack " + (ack ?? test?.ack ?? "pending")
   }
-  return { receive, run, control, check, reserved: id => id === source || id === destination }
+  return { receive, run, control, check, command, reserved: id => id === source || id === destination }
 }
 
 function deleteIfPresent(entries, key) {
