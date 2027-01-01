@@ -1,14 +1,36 @@
 import { useState } from "react"
 import { parsePatteBlock, sortManualRows, type ManualSort } from "@/lib/manual-patte"
-import { repeatedDp } from "@/lib/repeated-dp"
-import type { MarketSelection } from "@/lib/manual-dp"
+import { repeatedDp, scorePanel } from "@/lib/repeated-dp"
+import type { ManualImport, MarketSelection } from "@/lib/manual-dp"
+import { useLiveOpens } from "./useLiveOpens"
 import MarketPicker from "./MarketPicker"
 import CopyPatte from "./CopyRepeatedPatte"
 import styles from "./RepeatedDpSection.module.css"
 
 const examples = ["112 445 000 110", "445 011 330 112"]
-type Block = { id: number; text: string; market?: string; source?: string; shortHistory?: boolean }
+type Source = Omit<MarketSelection, "markets"> & {
+  market: string
+  panel: string | null
+  shortHistory: boolean
+}
+type Block = { id: number; text: string; source?: Source }
 const initialBlocks: Block[] = [{ id: 1, text: "" }, { id: 2, text: "" }]
+
+function sourceLabel(source: Source) {
+  return [source.market, source.model, source.side === "open" ? "Open" : "Close", source.date].join(" · ")
+}
+
+function isLateClose(source: Source) {
+  return source.side === "close" && source.market === "Main Bazar"
+}
+
+function useBlockFeed(blocks: Block[], date: string, active: boolean, lateOnly = false) {
+  const sources = blocks.flatMap(({ source }) =>
+    source?.date === date && (!lateOnly || isLateClose(source)) ? [source] : [])
+  const markets = [...new Set(sources.map(source => source.market))]
+  const side = sources.some(source => source.side === "close") ? "close" : "open"
+  return useLiveOpens(date, markets, active && markets.length > 0, side)
+}
 
 function focusBlock(id: number) {
   requestAnimationFrame(() => {
@@ -27,16 +49,28 @@ export default function ManualPatteBlocks({ active, date, today, side }: {
   const [pasteError, setPasteError] = useState<number>()
   const [sort, setSort] = useState<ManualSort>("most")
   const [filter, setFilter] = useState("all")
-  const parsed = blocks.map(block => ({ ...block, ...parsePatteBlock(block.text) }))
+  const yesterday = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10)
+  const live = useBlockFeed(blocks, today, active)
+  const late = useBlockFeed(blocks, yesterday, active, true)
+  const parsed = blocks.map(block => {
+    const market = block.source?.market
+    const duplicate = market && blocks.some(other => other.id !== block.id && other.source?.market === market)
+    const name = market ? duplicate ? `${market} (#${block.id})` : market : "Block " + block.id
+    return { ...block, name, ...parsePatteBlock(block.text) }
+  })
   const used = parsed.filter(block => block.panels.length)
   const invalid = parsed.some(block => block.invalid.length)
   const ready = used.length >= 2 && !invalid
   const rows = ready ? sortManualRows(repeatedDp(Object.fromEntries(
-    used.map(({ market, id, panels }) => {
-      const unique = market && !used.some(other => other.id !== id && other.market === market)
-      return [unique ? market : market ? `${market} (#${id})` : "Block " + id, panels]
-    }),
+    used.map(({ name, panels }) => [name, panels]),
   )), sort) : []
+  const draws = used.flatMap(({ name, source }) => {
+    if (!source) return []
+    const { date, side, market } = source
+    const feed = date === today ? live : date === yesterday && isLateClose(source) ? late : null
+    const panel = feed?.[side][market] ?? source.panel
+    return [{ ...scorePanel(name, panel, rows), source, stale: feed?.stale, pending: date === today }]
+  })
   const counts = [...new Set(rows.map(row => row.markets.length))].sort((a, b) => a - b)
   const effectiveFilter = counts.includes(Number(filter)) ? filter : "all"
   const visible = rows.filter(row => effectiveFilter === "all" || row.markets.length === Number(effectiveFilter))
@@ -54,14 +88,15 @@ export default function ManualPatteBlocks({ active, date, today, side }: {
     update(blocks.map(block => block.id === id ? { id, text } : block), message)
   }
 
-  function apply(selection: MarketSelection, lists: Record<string, string[]>, shortHistory: boolean) {
+  function apply(selection: MarketSelection, { lists, shortHistory, panels }: ManualImport) {
     const next = [...blocks]
-    const draw = selection.side === "open" ? "Open" : "Close"
-    for (const market of selection.markets) {
-      const source = [market, selection.model, draw, selection.date].join(" · ")
-      let index = next.findIndex(block => block.source === source)
+    const { date, model, side, markets } = selection
+    for (const market of markets) {
+      const source = { market, date, model, side, panel: panels[market], shortHistory }
+      let index = next.findIndex(block => block.source?.market === market && block.source.date === date &&
+        block.source.model === model && block.source.side === side)
       if (index < 0) index = next.findIndex(block => !block.text.trim())
-      const data = { source, market, shortHistory, text: lists[market].join(" ") }
+      const data = { source, text: lists[market].join(" ") }
       if (index < 0) next.push({ ...data, id: next[next.length - 1].id + 1 })
       else next[index] = { ...data, id: next[index].id }
     }
@@ -120,11 +155,29 @@ export default function ManualPatteBlocks({ active, date, today, side }: {
         <span role="status">{undo.message}</span>
         <button type="button" onClick={() => update(undo.blocks)}>Undo</button>
       </div>}
-      {used.some(block => block.shortHistory) && <p>Some rankings use less than 28 months of history.</p>}
+      {draws.length > 0 && (
+        <table aria-label="Actual manual results" className={styles.opens}>
+          <thead><tr><th>Market</th><th>Actual</th><th>DP hit</th></tr></thead>
+          <tbody aria-live="polite">{draws.map(({ market, source, panel, digit, count, hit, pending }) => (
+            <tr key={market} data-hit={hit}>
+              <th scope="row">{market}
+                <small>{source.model} · {source.side === "open" ? "Open" : "Close"}</small>
+                <small>{source.date === today ? "Today" : source.date}</small>
+              </th>
+              <td>{panel ? `${panel}–${digit}` : pending ? "Pending" : "Missing"}</td>
+              <td>{!panel || !ready ? "—" : hit ? `${count}× hit` : count
+                ? <span className={styles.elsewhere}>{count}× elsewhere</span> : "No hit"}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+      {draws.some(draw => draw.stale) && <p>Live updates delayed. Retrying automatically.</p>}
+      {used.some(block => block.source?.shortHistory) && <p>Some rankings use less than 28 months of history.</p>}
       <details>
         <summary>Formats &amp; matching rules</summary>
         <p>Use 3-digit SP, DP or TP patte only. Separate them with spaces, commas, dashes or new lines. Leave out headings and amounts.</p>
         <p>011 and 110 match. Each patta counts once per block. Nothing is sent to WhatsApp.</p>
+        <p>A hit means the actual patta repeated and appeared in that market’s block. Editing an imported list turns it into an unlinked manual block.</p>
       </details>
       {parsed.map(({ id, text, panels, source, invalid: errors }, index) => (
         <div key={id} className={styles.block}>
@@ -145,7 +198,7 @@ export default function ManualPatteBlocks({ active, date, today, side }: {
               focusBlock((blocks[index + 1] ?? blocks[index - 1]).id)
             }} className={styles.remove}>×</button>}
           </div>
-          {source && <div className={styles.source}>{source}</div>}
+          {source && <div className={styles.source}>{sourceLabel(source)}</div>}
           <textarea id={`patte-block-${id}`} value={text} rows={source ? 5 : 2} spellCheck={false} autoComplete="off"
             placeholder={examples[index % 2]}
             aria-invalid={!!errors.length} aria-describedby={`patte-count-${id} patte-status-${id}`}
@@ -181,11 +234,23 @@ export default function ManualPatteBlocks({ active, date, today, side }: {
             rows={visible} groupLabel="Copy manual results" />
           <table aria-label="Repeated manual patte">
             <thead><tr><th>Patta</th><th>Found in</th><th>Count</th></tr></thead>
-            <tbody>{visible.map(({ panel, markets }) => (
-              <tr key={panel} data-all={markets.length === used.length}>
-                <th scope="row">{panel}</th><td>{markets.join(", ")}</td><td>{markets.length}×</td>
-              </tr>
-            ))}</tbody>
+            <tbody>{visible.map(({ panel, markets }) => {
+              const matches = draws.filter(draw => draw.panel === panel)
+              const hits = matches.filter(draw => draw.hit)
+              const others = matches.filter(draw => !draw.hit)
+              return (
+                <tr key={panel} data-all={markets.length === used.length} data-hit={hits.length > 0}>
+                  <th scope="row">{panel}</th>
+                  <td>{markets.join(", ")}
+                    {hits.length > 0 && <strong>Hit in {hits.map(draw => draw.market).join(", ")}</strong>}
+                    {others.length > 0 && <strong className={styles.elsewhere}>
+                      Drawn in {others.map(draw => draw.market).join(", ")} outside this list
+                    </strong>}
+                  </td>
+                  <td>{markets.length}×</td>
+                </tr>
+              )
+            })}</tbody>
           </table>
         </>}
     </section>
