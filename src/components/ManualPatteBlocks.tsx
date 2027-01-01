@@ -1,11 +1,14 @@
 import { useState } from "react"
 import { parsePatteBlock, sortManualRows, type ManualSort } from "@/lib/manual-patte"
 import { repeatedDp } from "@/lib/repeated-dp"
+import type { MarketSelection } from "@/lib/manual-dp"
+import MarketPicker from "./MarketPicker"
 import CopyPatte from "./CopyRepeatedPatte"
 import styles from "./RepeatedDpSection.module.css"
 
 const examples = ["112 445 000 110", "445 011 330 112"]
-const initialBlocks = [{ id: 1, text: "" }, { id: 2, text: "" }]
+type Block = { id: number; text: string; market?: string; source?: string; shortHistory?: boolean }
+const initialBlocks: Block[] = [{ id: 1, text: "" }, { id: 2, text: "" }]
 
 function focusBlock(id: number) {
   requestAnimationFrame(() => {
@@ -15,7 +18,10 @@ function focusBlock(id: number) {
   })
 }
 
-export default function ManualPatteBlocks() {
+export default function ManualPatteBlocks({ active, date, today, side }: {
+  active: boolean; date: string; today: string; side: MarketSelection["side"]
+}) {
+  const [picking, setPicking] = useState(false)
   const [blocks, setBlocks] = useState(initialBlocks)
   const [undo, setUndo] = useState<{ blocks: typeof blocks; message: string }>()
   const [pasteError, setPasteError] = useState<number>()
@@ -26,7 +32,10 @@ export default function ManualPatteBlocks() {
   const invalid = parsed.some(block => block.invalid.length)
   const ready = used.length >= 2 && !invalid
   const rows = ready ? sortManualRows(repeatedDp(Object.fromEntries(
-    used.map(block => ["Block " + block.id, block.panels]),
+    used.map(({ market, id, panels }) => {
+      const unique = market && !used.some(other => other.id !== id && other.market === market)
+      return [unique ? market : market ? `${market} (#${id})` : "Block " + id, panels]
+    }),
   )), sort) : []
   const counts = [...new Set(rows.map(row => row.markets.length))].sort((a, b) => a - b)
   const effectiveFilter = counts.includes(Number(filter)) ? filter : "all"
@@ -43,6 +52,23 @@ export default function ManualPatteBlocks() {
 
   function edit(id: number, text: string, message?: string) {
     update(blocks.map(block => block.id === id ? { id, text } : block), message)
+  }
+
+  function apply(selection: MarketSelection, lists: Record<string, string[]>, shortHistory: boolean) {
+    const next = [...blocks]
+    const draw = selection.side === "open" ? "Open" : "Close"
+    for (const market of selection.markets) {
+      const source = [market, selection.model, draw, selection.date].join(" · ")
+      let index = next.findIndex(block => block.source === source)
+      if (index < 0) index = next.findIndex(block => !block.text.trim())
+      const data = { source, market, shortHistory, text: lists[market].join(" ") }
+      if (index < 0) next.push({ ...data, id: next[next.length - 1].id + 1 })
+      else next[index] = { ...data, id: next[index].id }
+    }
+    const count = selection.markets.length
+    update(next, `Loaded ${count} ${count === 1 ? "market" : "markets"}`)
+    setPicking(false)
+    requestAnimationFrame(() => document.getElementById("load-dp")?.scrollIntoView({ block: "nearest" }))
   }
 
   async function paste(id: number) {
@@ -66,6 +92,12 @@ export default function ManualPatteBlocks() {
     if (field.isConnected && !field.value) setPasteError(id)
   }
 
+  if (picking && active) return (
+    <section className={styles.manual} aria-label="Load market rankings">
+      <MarketPicker date={date} today={today} side={side} apply={apply} cancel={() => setPicking(false)} />
+    </section>
+  )
+
   return (
     <section className={styles.manual} aria-label="Manual patte comparison">
       <div className={styles.toolbar}>
@@ -76,13 +108,25 @@ export default function ManualPatteBlocks() {
           update(initialBlocks, "All blocks cleared")
         }}>Clear all</button>}
       </div>
-      <p>Enter 3-digit patte in two or more blocks.</p>
+      <button type="button" id="load-dp" className={styles.load} onClick={() => setPicking(true)}>
+        Load top 30 DP from markets
+      </button>
+      {ready && rows.length ? <div className={styles.toolbar}>
+        <button type="button" onClick={() => document.getElementById("manual-repeats")?.scrollIntoView()}>
+          View {rows.length} {rows.length === 1 ? "repeat" : "repeats"} ↓
+        </button>
+      </div> : <p>Choose V1 or V2, or paste your own lists below.</p>}
+      {undo && <div className={styles.toolbar}>
+        <span role="status">{undo.message}</span>
+        <button type="button" onClick={() => update(undo.blocks)}>Undo</button>
+      </div>}
+      {used.some(block => block.shortHistory) && <p>Some rankings use less than 28 months of history.</p>}
       <details>
         <summary>Formats &amp; matching rules</summary>
         <p>Use 3-digit SP, DP or TP patte only. Separate them with spaces, commas, dashes or new lines. Leave out headings and amounts.</p>
         <p>011 and 110 match. Each patta counts once per block. Nothing is sent to WhatsApp.</p>
       </details>
-      {parsed.map(({ id, text, panels, invalid: errors }, index) => (
+      {parsed.map(({ id, text, panels, source, invalid: errors }, index) => (
         <div key={id} className={styles.block}>
           <div className={styles.toolbar}>
             <label htmlFor={`patte-block-${id}`}>Block {id}</label>
@@ -101,7 +145,8 @@ export default function ManualPatteBlocks() {
               focusBlock((blocks[index + 1] ?? blocks[index - 1]).id)
             }} className={styles.remove}>×</button>}
           </div>
-          <textarea id={`patte-block-${id}`} value={text} rows={2} spellCheck={false} autoComplete="off"
+          {source && <div className={styles.source}>{source}</div>}
+          <textarea id={`patte-block-${id}`} value={text} rows={source ? 5 : 2} spellCheck={false} autoComplete="off"
             placeholder={examples[index % 2]}
             aria-invalid={!!errors.length} aria-describedby={`patte-count-${id} patte-status-${id}`}
             onChange={event => edit(id, event.currentTarget.value)} />
@@ -116,17 +161,11 @@ export default function ManualPatteBlocks() {
         update([...blocks, { id, text: "" }])
         focusBlock(id)
       }}><span aria-hidden="true">+</span> Add block</button>
-      {undo && <div className={styles.toolbar}>
-        <span role="status">{undo.message}</span>
-        <button type="button" onClick={() => {
-          update(undo.blocks)
-        }}>Undo</button>
-      </div>}
       {!ready ? !empty && <p role="status">{invalid ? "Fix the highlighted entries to see repeats."
         : "Add a list to another block to compare."}</p>
         : !rows.length ? <p role="status">No repeats across these {used.length} blocks.</p>
         : <>
-          <h3 role="status">{visible.length === rows.length ? rows.length : `${visible.length} of ${rows.length}`} repeated {rows.length === 1 ? "patta" : "patte"}</h3>
+          <h3 id="manual-repeats" role="status">{visible.length === rows.length ? rows.length : `${visible.length} of ${rows.length}`} repeated {rows.length === 1 ? "patta" : "patte"}</h3>
           <div className={styles.controls}>
             <label>Sort by <select value={sort} onChange={event => setSort(event.currentTarget.value as ManualSort)}>
               <option value="most">Most blocks</option>
