@@ -62,8 +62,9 @@ export default function RepeatedDpSection() {
           </button>
         ))}
       </div>
-      {/* Keep pasted blocks when switching modes; stop market requests in manual mode. */}
-      <div hidden={mode !== "manual"}><ManualPatteBlocks /></div>
+      <div hidden={mode !== "manual"}>
+        <ManualPatteBlocks active={mode === "manual"} date={date} today={today} side={side} />
+      </div>
       {mode === "automatic" && <>
         <div className={styles.date}>
           <button type="button" aria-label="Previous day" disabled={date <= earliest} onClick={() => moveDay(-1)}>‹</button>
