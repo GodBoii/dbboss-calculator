@@ -50,6 +50,10 @@ const schedule = require("./commands.cjs").createGroups({
   client, dir: "/data", legacyId, name, start, ready, reserved: dangers?.reserved,
 })
 client.on("message_create", msg => {
+  if (dangers && (msg.fromMe ? msg.to : msg.from) === destination) {
+    if (ready()) dangers.command(msg).catch(error => console.error("Dangers command failed", error.message))
+    return
+  }
   if (dangers?.reserved(msg.fromMe ? msg.to : msg.from)) return dangers.receive(msg)
   return schedule.receive(msg)
 })
