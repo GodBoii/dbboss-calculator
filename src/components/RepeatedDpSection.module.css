@@ -131,3 +131,23 @@
 
 .groups button { font-size: clamp(10px, 3vw, 12px); }
 .card .groups { margin-top: -6px; }
+
+.manual { min-width: 0; }
+.block { margin: 12px 0; }
+.blockHeader, .controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.blockHeader label { font-weight: 650; }
+.manual :is(button, select, textarea) {
+    border: 1px solid var(--app-glass-rim);
+    border-radius: 9px;
+    background: var(--app-surface-raised);
+    color: inherit;
+    font: inherit;
+    padding: 7px 10px;
+}
+.manual :is(button, select) { min-height: 42px; cursor: pointer; }
+.manual button:disabled { opacity: .45; cursor: default; }
+.block textarea { display: block; width: 100%; resize: vertical; margin-top: 4px; font-size: 16px; }
+.block textarea[aria-invalid="true"] { border-color: #ffafa9; }
+.block textarea[aria-invalid="true"] + p { color: #ffafa9; overflow-wrap: anywhere; }
+.controls { margin-top: 14px; flex-wrap: wrap; justify-content: flex-start; }
+.controls label { display: grid; gap: 3px; }
