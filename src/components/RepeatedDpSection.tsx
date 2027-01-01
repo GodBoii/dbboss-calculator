@@ -3,10 +3,11 @@
 import { useEffect, useState, type CSSProperties } from "react"
 import { loadAnalysisHistory } from "@/lib/analysis-history"
 import { POOLED_ANALYSIS_MARKETS } from "@/lib/analysis-markets"
-import { formatBetForCopy } from "@/lib/bet-copy-format"
 import { indiaISODate } from "@/lib/india-time"
 import { replayHistoryCutoffISO } from "@/lib/prediction-contract"
-import { DP_BATCHES, scoreDraws, type repeatedDp } from "@/lib/repeated-dp"
+import { DP_BATCHES, scoreDraws } from "@/lib/repeated-dp"
+import CopyPatte from "./CopyRepeatedPatte"
+import ManualPatteBlocks from "./ManualPatteBlocks"
 import { useLiveOpens } from "./useLiveOpens"
 import type { BatchRequest, BatchResult } from "@/lib/repeated-dp.worker"
 import styles from "./RepeatedDpSection.module.css"
@@ -14,6 +15,7 @@ import styles from "./RepeatedDpSection.module.css"
 const shortName = (market: string) => market.replace(/ (Day|Night)$/, "")
 
 export default function RepeatedDpSection() {
+  const [mode, setMode] = useState<"automatic" | "manual">("automatic")
   const [side, setSide] = useState<BatchRequest["side"]>("open")
   const [index, setIndex] = useState(0)
   const [refresh, setRefresh] = useState(0)
@@ -47,36 +49,49 @@ export default function RepeatedDpSection() {
     <section className={styles.card} aria-labelledby="dp-title">
       <header>
         <h1 id="dp-title">Repeated DP</h1>
-        <button type="button" disabled={!selected} onClick={() => setSelected(null)}>
+        {mode === "automatic" && <button type="button" disabled={!selected} onClick={() => setSelected(null)}>
           {selected ? "Back to today" : "Today · IST"}
-        </button>
+        </button>}
       </header>
-      <div className={styles.date}>
-        <button type="button" aria-label="Previous day" disabled={date <= earliest} onClick={() => moveDay(-1)}>‹</button>
-        <input type="date" aria-label="Market date (IST)" value={date} min={earliest} max={today}
-          onChange={event => selectDate(event.currentTarget.value)} />
-        <button type="button" aria-label="Next day" disabled={date >= today} onClick={() => moveDay(1)}>›</button>
-      </div>
-      <div className="calc-mode-strip" role="group" aria-label="Draw"
-        style={{ "--segment-count": 2, "--segment-index": side === "open" ? 0 : 1 } as CSSProperties}>
-        {(["open", "close"] as const).map(phase => (
-          <button key={phase} aria-pressed={side === phase} onClick={() => setSide(phase)}
-            className={side === phase ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>
-            {phase === "open" ? "Open" : "Close"}
+      <div className="calc-mode-strip" role="group" aria-label="Comparison mode"
+        style={{ "--segment-count": 2, "--segment-index": mode === "automatic" ? 0 : 1 } as CSSProperties}>
+        {(["automatic", "manual"] as const).map(value => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}
+            className={mode === value ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>
+            {value === "automatic" ? "Automatic" : "Manual blocks"}
           </button>
         ))}
       </div>
-      <div className={`calc-mode-strip ${styles.groups}`} role="group" aria-label="Market batch"
-        style={{ "--segment-count": 4, "--segment-index": index } as CSSProperties}>
-        {DP_BATCHES.map(({ label }, i) => (
-          <button key={label} aria-pressed={index === i} onClick={() => setIndex(i)}
-            className={index === i ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>{label}</button>
-        ))}
-      </div>
-      <h2>{batch.markets.map(shortName).join(" · ")}</h2>
-      <p>{side === "open" ? "Open" : "Close"}{selected && " replay · IST"} · Top 30 DP shared by 2+ markets</p>
-      <Batch key={[date, index, refresh].join("-")} markets={batch.markets} date={date} side={side} today={!selected}
-        retry={() => setRefresh(value => value + 1)} />
+      {/* Keep pasted blocks when switching modes; stop market requests in manual mode. */}
+      <div hidden={mode !== "manual"}><ManualPatteBlocks /></div>
+      {mode === "automatic" && <>
+        <div className={styles.date}>
+          <button type="button" aria-label="Previous day" disabled={date <= earliest} onClick={() => moveDay(-1)}>‹</button>
+          <input type="date" aria-label="Market date (IST)" value={date} min={earliest} max={today}
+            onChange={event => selectDate(event.currentTarget.value)} />
+          <button type="button" aria-label="Next day" disabled={date >= today} onClick={() => moveDay(1)}>›</button>
+        </div>
+        <div className="calc-mode-strip" role="group" aria-label="Draw"
+          style={{ "--segment-count": 2, "--segment-index": side === "open" ? 0 : 1 } as CSSProperties}>
+          {(["open", "close"] as const).map(phase => (
+            <button key={phase} aria-pressed={side === phase} onClick={() => setSide(phase)}
+              className={side === phase ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>
+              {phase === "open" ? "Open" : "Close"}
+            </button>
+          ))}
+        </div>
+        <div className={`calc-mode-strip ${styles.groups}`} role="group" aria-label="Market batch"
+          style={{ "--segment-count": 4, "--segment-index": index } as CSSProperties}>
+          {DP_BATCHES.map(({ label }, i) => (
+            <button key={label} aria-pressed={index === i} onClick={() => setIndex(i)}
+              className={index === i ? "calc-mode-btn calc-mode-btn--active" : "calc-mode-btn"}>{label}</button>
+          ))}
+        </div>
+        <h2>{batch.markets.map(shortName).join(" · ")}</h2>
+        <p>{side === "open" ? "Open" : "Close"}{selected && " replay · IST"} · Top 30 DP shared by 2+ markets</p>
+        <Batch key={[date, index, refresh].join("-")} markets={batch.markets} date={date} side={side} today={!selected}
+          retry={() => setRefresh(value => value + 1)} />
+      </>}
     </section>
   )
 }
@@ -182,75 +197,35 @@ function Rankings({ result, marketCount, draws, label }: {
   marketCount: number
   draws: ReturnType<typeof scoreDraws>
 }) {
-  if (!result.rows.length) return <p role="status">No patta appears in more than one market.</p>
   return (
     <>
+      <p>WhatsApp DP routing: {Object.entries(result.models)
+        .map(([name, model]) => `${name}: ${model}`).join(" · ")}</p>
       {result.shortHistory && <p>Replay uses less than 28 months of history. Picks may differ from the original forecast.</p>}
-      <CopyPatte rows={result.rows} />
-      <table aria-label={`Repeated ${label} DP patte`}>
-        <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
-        <tbody>{result.rows.map(row => {
-          const matches = draws.filter(open => open.panel === row.panel)
-          const hits = matches.filter(open => open.hit)
-          const others = matches.filter(open => !open.hit)
-          return (
-            <tr key={row.panel} data-all={row.markets.length === marketCount} data-hit={hits.length > 0}>
-              <th scope="row">{row.panel}</th>
-              <td>{row.markets.length === marketCount
-                ? `All ${marketCount} markets` : row.markets.map(shortName).join(", ")}
-                {hits.length > 0 && <strong>Hit in {hits.map(open => shortName(open.market)).join(", ")}</strong>}
-                {others.length > 0 && <strong className={styles.elsewhere}>
-                  {label === "Open" ? "Opened" : "Closed"} in {others.map(open => shortName(open.market)).join(", ")} outside this list
-                </strong>}
-              </td>
-              <td>{row.markets.length}×</td>
-            </tr>
-          )
-        })}</tbody>
-      </table>
+      {!result.rows.length ? <p role="status">No patta appears in more than one market.</p> : <>
+        <CopyPatte rows={result.rows} />
+        <table aria-label={`Repeated ${label} DP patte`}>
+          <thead><tr><th>Patta</th><th>Markets</th><th>Count</th></tr></thead>
+          <tbody>{result.rows.map(row => {
+            const matches = draws.filter(open => open.panel === row.panel)
+            const hits = matches.filter(open => open.hit)
+            const others = matches.filter(open => !open.hit)
+            return (
+              <tr key={row.panel} data-all={row.markets.length === marketCount} data-hit={hits.length > 0}>
+                <th scope="row">{row.panel}</th>
+                <td>{row.markets.length === marketCount
+                  ? `All ${marketCount} markets` : row.markets.map(shortName).join(", ")}
+                  {hits.length > 0 && <strong>Hit in {hits.map(open => shortName(open.market)).join(", ")}</strong>}
+                  {others.length > 0 && <strong className={styles.elsewhere}>
+                    {label === "Open" ? "Opened" : "Closed"} in {others.map(open => shortName(open.market)).join(", ")} outside this list
+                  </strong>}
+                </td>
+                <td>{row.markets.length}×</td>
+              </tr>
+            )
+          })}</tbody>
+        </table>
+      </>}
     </>
-  )
-}
-
-function CopyPatte({ rows }: { rows: ReturnType<typeof repeatedDp> }) {
-  const [feedback, setFeedback] = useState<{ copied: string } | { manual: string } | null>(null)
-  const counts = [...new Set(rows.map(row => row.markets.length))].sort((a, b) => a - b)
-
-  useEffect(() => {
-    if (!feedback || !("copied" in feedback)) return
-    const timer = setTimeout(() => setFeedback(null), 2000)
-    return () => clearTimeout(timer)
-  }, [feedback])
-
-  async function copy(count: number | null, label: string) {
-    const matches = count === null ? rows : rows.filter(row => row.markets.length === count)
-    let text = matches.map(row => row.panel).join(" ")
-    try {
-      text = formatBetForCopy(text)
-      await navigator.clipboard.writeText(text)
-      setFeedback({ copied: label })
-    } catch {
-      setFeedback({ manual: text })
-    }
-  }
-
-  return (
-    <div className={styles.copy} role="group" aria-label="Copy repeated DP patte">
-      {[...counts, null].map(count => {
-        const label = count === null ? "Copy all" : `Copy ${count}×`
-        const copied = feedback && "copied" in feedback && feedback.copied === label
-        return (
-          <button key={label} type="button" aria-label={label} onClick={() => copy(count, label)}>
-            <span aria-live="polite">{copied ? "Copied" : label}</span>
-          </button>
-        )
-      })}
-      {feedback && "manual" in feedback && (
-        <label role="alert">
-          Copy unavailable. Select the patte below to copy manually.
-          <textarea readOnly value={feedback.manual} onFocus={event => event.currentTarget.select()} />
-        </label>
-      )}
-    </div>
   )
 }
