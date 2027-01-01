@@ -6,6 +6,7 @@ import type { BatchRequest, BatchResult } from "./repeated-dp.worker"
 import { readResultBoard } from "./result-availability"
 
 export type MarketSelection = Required<Pick<BatchRequest, "date" | "side" | "model" | "markets">>
+export type ManualImport = Awaited<ReturnType<typeof loadManualDp>>
 
 async function currentOpens({ date, markets }: MarketSelection, signal: AbortSignal) {
   let live: Record<string, string> = {}
@@ -52,7 +53,7 @@ export async function loadManualDp(selection: MarketSelection, signal: AbortSign
   const timeout = AbortSignal.timeout(90000)
   const stop = AbortSignal.any([signal, timeout])
   try {
-    return await new Promise<Extract<BatchResult, { lists: unknown }>>((resolve, reject) => {
+    const result = await new Promise<Extract<BatchResult, { lists: unknown }>>((resolve, reject) => {
       stop.addEventListener("abort", () => reject(new Error("Ranking timed out. Try fewer markets.")), { once: true })
       worker.onerror = () => reject(new Error("Could not calculate the rankings. Try again."))
       worker.onmessage = ({ data }: MessageEvent<BatchResult>) => {
@@ -61,6 +62,9 @@ export async function loadManualDp(selection: MarketSelection, signal: AbortSign
       }
       worker.postMessage({ ...selection, opens, histories: pool } satisfies BatchRequest)
     })
+    const actuals = scoreDraws(date, markets, histories, null, {}, side)
+    return { lists: result.lists, shortHistory: result.shortHistory,
+      panels: Object.fromEntries(actuals.map(draw => [draw.market, draw.panel])) }
   } finally {
     worker.terminate()
   }
