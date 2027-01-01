@@ -2,6 +2,8 @@
 
 ## Dangers Hishob
 
+Admins in Dangers Hishob can send `help`, `status`, `markets`, `settings`, `next`, `hishob`, `hishob yesterday`, `hishob week` or `hishob month` with optional / or !. Week covers seven market days including today. Month starts on the first. Requests before all results arrive show sale and a pending notice. Manual requests leave the nightly report enabled. Game controls are disabled in both Dangers groups.
+
 Set DANGERS_SOURCE and DANGERS_DESTINATION to the private WhatsApp group IDs in the server .env. Both must be set together. These groups are reserved exclusively for this module. It reads Dangers 🥶 and can send only to Dangers Hishob. Both names and IDs must match. The existing worker supplies the linked session and dated result lookup.
 
 Use one SP/DP list per message with a final per-panel rupee amount, for example `177-233-50 T200 KNC RNC`. This plays both panels in both markets. Separate messages count separately even without K. A standalone total adds nothing. Edits and revocations update unsettled slips. Unknown market codes, inconsistent totals and unavailable results hold the day's report for review in the worker logs.
