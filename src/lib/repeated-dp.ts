@@ -45,13 +45,17 @@ export function scoreDraws(
   return markets.map(market => {
     const draw = histories[market]?.find(row => getRecordISODate(row) === date)
     const panel = live[market] || draw?.[side === "open" ? "openPanel" : "closePanel"] || null
-    const match = rows?.find(row => row.panel === panel)
-    return {
-      market, panel, digit: panel ? calculateSutta(panel) : null,
-      count: match?.markets.length ?? 0,
-      hit: match?.markets.includes(market) ?? false,
-    }
+    return scorePanel(market, panel, rows)
   })
+}
+
+export function scorePanel(market: string, panel: string | null, rows: ReturnType<typeof repeatedDp> | null) {
+  const match = rows?.find(row => row.panel === panel)
+  return {
+    market, panel, digit: panel ? calculateSutta(panel) : null,
+    count: match?.markets.length ?? 0,
+    hit: match?.markets.includes(market) ?? false,
+  }
 }
 
 export function repeatedDp(lists: Record<string, string[]>) {
