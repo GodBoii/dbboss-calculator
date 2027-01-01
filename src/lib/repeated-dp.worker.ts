@@ -3,15 +3,17 @@ import { getRecordISODate, type PanelRecord } from "./db"
 import { indiaISODate, indiaNoon } from "./india-time"
 import { nextExpectedMarketDate } from "./market-history-freshness"
 import { coversHistoricalWindow } from "./prediction-contract"
-import { repeatedDp, top30Dp } from "./repeated-dp"
+import { repeatedDp } from "./repeated-dp"
+import { scheduledDpBlock } from "./scheduled-panels"
 
 export type BatchRequest = { side: "open" | "close"; opens: Record<string, string>; date: string; markets: readonly string[]; histories: Record<string, PanelRecord[]> }
-export type BatchResult = { rows: ReturnType<typeof repeatedDp>; shortHistory: boolean }
+export type BatchResult = { rows: ReturnType<typeof repeatedDp>; shortHistory: boolean; models: Record<string, "V1" | "V2"> }
   | { unavailable: string } | { error: string }
 
 self.onmessage = ({ data: { date, markets, histories, side, opens } }: MessageEvent<BatchRequest>) => {
   try {
     const lists: Record<string, string[]> = {}
+    const models: Record<string, "V1" | "V2"> = {}
     const replay = date < indiaISODate()
     const shortHistory = replay && Object.values(histories).some(rows =>
       !rows.length || !coversHistoricalWindow(getRecordISODate(rows[0]), date))
@@ -33,9 +35,13 @@ self.onmessage = ({ data: { date, markets, histories, side, opens } }: MessageEv
       if (result.targetDate !== date || result.prediction.declaredOpenPanel !== knownOpen) {
         throw new Error("Forecast inputs do not match " + market)
       }
-      lists[market] = top30Dp(result[side].dpPicks.map(p => p.panel), result[side].rankedPanels.map(p => p.panel))
+      const block = scheduledDpBlock({ market, date, side,
+        dp: result[side].dpPicks.map(p => p.panel), panels: result[side].rankedPanels.map(p => p.panel),
+      }, histories, knownOpen)
+      lists[market] = block.picks
+      models[market] = block.model
     }
-    self.postMessage({ rows: repeatedDp(lists), shortHistory } satisfies BatchResult)
+    self.postMessage({ rows: repeatedDp(lists), shortHistory, models } satisfies BatchResult)
   } catch (error) {
     self.postMessage({ error: error instanceof Error ? error.message : "DP rankings unavailable." } satisfies BatchResult)
   }
