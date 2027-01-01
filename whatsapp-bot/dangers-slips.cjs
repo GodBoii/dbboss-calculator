@@ -86,11 +86,12 @@ async function settle(slips, date, outcome) {
   const results = new Map()
   let sale = 0, payment = 0
   for (const slip of slips) {
+    const resultDate = slip.date ?? date
     sale += slip.sale
     for (const { market, side } of slip.draws) {
-      const key = market + " " + side
+      const key = resultDate + " " + market + " " + side
       if (!results.has(key)) {
-        const actual = await outcome({ market, side, date })
+        const actual = await outcome({ market, side, date: resultDate })
         if (!actual || canonicalPanel(actual) !== actual) throw Error("Waiting for " + key)
         results.set(key, actual)
       }
