@@ -133,21 +133,112 @@
 .card .groups { margin-top: -6px; }
 
 .manual { min-width: 0; }
-.block { margin: 12px 0; }
-.blockHeader, .controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.blockHeader label { font-weight: 650; }
-.manual :is(button, select, textarea) {
-    border: 1px solid var(--app-glass-rim);
-    border-radius: 9px;
-    background: var(--app-surface-raised);
-    color: inherit;
-    font: inherit;
-    padding: 7px 10px;
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
 }
-.manual :is(button, select) { min-height: 42px; cursor: pointer; }
-.manual button:disabled { opacity: .45; cursor: default; }
-.block textarea { display: block; width: 100%; resize: vertical; margin-top: 4px; font-size: 16px; }
+
+.toolbar button, .manual summary, .add {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    font: 650 13px var(--app-font);
+    color: var(--app-accent);
+    cursor: pointer;
+}
+
+.toolbar button { padding: 0 5px; border: none; background: transparent; }
+.toolbar span, .manual summary, .controls label {
+    color: var(--app-muted);
+    font-size: 12px;
+}
+
+.manual > .toolbar:first-child + p { margin-top: 0; font-size: 13px; }
+.manual summary { display: list-item; line-height: 44px; width: fit-content; }
+.manual details[open] { padding-bottom: 12px; }
+.block { margin-bottom: 10px; }
+.block label { font-weight: 700; }
+.block span { margin-right: auto; }
+.toolbar .remove {
+    width: 40px;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--app-muted);
+}
+
+.block textarea, .controls select, .add {
+    width: 100%;
+    min-width: 0;
+    border-radius: 11px;
+    border: 1px solid var(--app-glass-rim);
+    background: var(--app-surface-raised);
+}
+
+.block textarea {
+    display: block;
+    padding: 11px 13px;
+    font: 550 17px/1.55 var(--app-font);
+    font-variant-numeric: tabular-nums;
+    word-spacing: .35em;
+    resize: vertical;
+    color: inherit;
+    scroll-margin-block: 90px 130px;
+}
+
+.block textarea::placeholder { color: #999189; }
 .block textarea[aria-invalid="true"] { border-color: #ffafa9; }
-.block textarea[aria-invalid="true"] + p { color: #ffafa9; overflow-wrap: anywhere; }
-.controls { margin-top: 14px; flex-wrap: wrap; justify-content: flex-start; }
-.controls label { display: grid; gap: 3px; }
+.block p { color: #ffafa9; overflow-wrap: anywhere; }
+.manual :is(button, summary, select):focus-visible, .block textarea:focus {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+}
+
+.add {
+    justify-content: center;
+    margin-top: 16px;
+    background: var(--gold-dim);
+    border-color: rgba(255, 218, 159, .32);
+}
+
+.add span { font-size: 20px; font-weight: 400; }
+.manual > p[role="status"] { text-align: center; margin-top: 14px; }
+.toolbar span[role="status"] { margin: 0; }
+.manual h3 {
+    border-top: 1px solid var(--app-glass-rim);
+    padding-top: 16px;
+    font: 700 17px/1.4 var(--app-font);
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.controls select {
+    display: block;
+    margin-top: 4px;
+    padding: 0 6px;
+    height: 44px;
+    color: #fff7ed;
+    font: 600 13px var(--app-font);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .toolbar button:hover, .manual summary:hover, .add:hover { color: white; }
+    .toolbar .remove:hover { color: #ffafa9; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .manual button, .manual summary { transition: color 140ms, opacity 140ms; }
+    .block textarea { transition: border-color 140ms; }
+}
+
+.manual button:active { opacity: .7; }
