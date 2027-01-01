@@ -242,3 +242,76 @@
 }
 
 .manual button:active { opacity: .7; }
+
+.load, .done {
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 11px;
+    background: var(--app-accent);
+    color: #241b11;
+    font: 700 14px var(--app-font);
+    cursor: pointer;
+}
+.load { margin: 5px 0; }
+.actions {
+    display: grid;
+    grid-template-columns: 1fr auto minmax(86px, 34%);
+    align-items: center;
+    gap: 10px;
+    padding-block: 6px 10px;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    background: var(--surface-card);
+}
+.actions button[type="button"] {
+    background: transparent;
+    color: var(--app-accent);
+    border: 0;
+    min-height: 44px;
+    font: inherit;
+    cursor: pointer;
+}
+.picker button:disabled { opacity: .5; cursor: default; }
+.picker fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+.options, .markets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.options { margin: 6px 0; }
+.options label, .markets legend, .source {
+    font: 600 12px/1.5 var(--app-font);
+    color: var(--app-muted);
+}
+.options label { min-width: 0; }
+.options label:last-child { grid-column: 1 / -1; }
+.options :is(select, input) {
+    display: block;
+    margin-top: 3px;
+    min-width: 0;
+    width: 100%;
+    height: 42px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid var(--app-glass-rim);
+    background: var(--app-surface-raised);
+    color: #fff7ed;
+    font: 600 16px var(--app-font);
+}
+.markets label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 7px;
+    border-bottom: 1px solid var(--app-glass-rim);
+    cursor: pointer;
+    font: 600 13px var(--app-font);
+}
+.markets input { width: 17px; height: 17px; accent-color: var(--app-accent); }
+.markets label:has(:checked) { color: var(--app-accent); background: var(--gold-dim); }
+.source { color: var(--app-accent); margin-bottom: 5px; }
+.source + textarea { field-sizing: content; font-size: 16px; word-spacing: .15em; }
+.picker p[role="alert"] { margin: 0 0 10px; color: #ffafa9; }
