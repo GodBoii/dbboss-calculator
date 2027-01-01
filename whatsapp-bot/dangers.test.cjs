@@ -31,6 +31,11 @@ test("two markets, wrapped panels, edited total and separate total", () => {
     assert.throws(() => parseSlip(body), body)
 })
 
+test("handwritten ledgers and forwarded reports never become new games", () => {
+  assert.equal(parseSlip("Ko 400 P 900\nKc 100 P noooo\n////\nTo 500 P 900\n  50\n////\nDEN 450"), null)
+  assert.equal(parseSlip("Sale -> 500\nPayment -> 900\ncc -> 50\nYene -> 450"), null)
+})
+
 test("count repeated stakes, 10% CC, no result is never a miss", async () => {
   const slips = ["123-10 MBO", "123-5 MBO", "244-5 MBC"].map(parseSlip)
   assert.equal(await settle(slips, "day", async d => d.side === "open" ? "123" : "244"),
