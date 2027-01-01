@@ -98,3 +98,27 @@ test("unknown games block settlement and uncertain sends are never replayed", as
   await boot().check()
   assert.equal(attempts, 1)
 })
+
+test("admin commands only in destination, no replay or game controls", async t => {
+  const { boot, msg, sent, target } = setup(t)
+  target.participants = [{ id: { _serialized: "admin" }, isAdmin: true }]
+  const bot = boot()
+  await bot.check()
+  bot.receive(msg("bet"))
+  const request = { ...msg("help"), type: "chat", body: "/help", author: "admin", from: "2@g.us" }
+  await bot.command({ ...request, from: "1@g.us" })
+  await bot.command({ ...request, author: "guest" })
+  await bot.command({ ...request, isForwarded: true })
+  await bot.command({ ...request, body: "enable" })
+  assert.equal(sent.length, 0)
+  await bot.command(request)
+  await bot.command(request)
+  assert.equal(sent.length, 1)
+  assert.match(sent[0], /hishob week/)
+  for (const body of ["!markets", "status", "aajcha hishob", "hishob month", "hishob week", "settings"])
+    await bot.command({ ...request, body, id: { _serialized: body } })
+  assert.equal(sent[1].split("\n").length, 14)
+  assert.match(sent[2], /1 slips • Sale 10/)
+  for (const report of sent.slice(3, 6)) assert.match(report, /Yene -> 1491/)
+  assert.match(sent[6], /00:20/)
+})
