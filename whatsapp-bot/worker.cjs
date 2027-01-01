@@ -36,14 +36,28 @@ function record(path) {
 client.on("qr", code => update("waiting for pairing", code))
 client.on("authenticated", () => update("authenticated"))
 client.on("ready", () => update("ready"))
-const { start, verifiedId } = require("./scheduled.cjs")
+const { start, verifiedId, outcome } = require("./scheduled.cjs")
 const name = process.env.V2_TEST_GROUP
 const blocks = parts.map(([, path]) => record(path))
 const legacyId = name ? verifiedId(name, blocks) : blocks[0]?.groupId
+const ready = () => phase === "ready" && !stopping
+const source = process.env.DANGERS_SOURCE
+const destination = process.env.DANGERS_DESTINATION
+const dangers = source || destination ? require("./dangers.cjs").createDangers({
+  client, dir: "/data", source, destination, outcome,
+}) : null
 const schedule = require("./commands.cjs").createGroups({
-  client, dir: "/data", legacyId, name, start, ready: () => phase === "ready" && !stopping,
+  client, dir: "/data", legacyId, name, start, ready, reserved: dangers?.reserved,
 })
-client.on("message_create", schedule.receive)
+client.on("message_create", msg => {
+  if (dangers?.reserved(msg.fromMe ? msg.to : msg.from)) return dangers.receive(msg)
+  return schedule.receive(msg)
+})
+if (dangers) {
+  client.on("message_edit", (msg, body) => dangers.receive(msg, body))
+  client.on("message_revoke_everyone", (msg, original) => dangers.receive(original ?? msg, null))
+  client.once("ready", () => dangers.run(ready))
+}
 client.on("message_ack", (msg, ack) => {
   if (!msg.fromMe) return
   schedule.ack(msg.to, msg.id._serialized, ack)
@@ -64,7 +78,10 @@ async function handle(socket, { action, name }) {
     return
   }
   let status = phase
-  if (action === "test") {
+  if (action === "dangers-test" || action === "dangers-status") {
+    if (!ready() || !dangers) throw Error("Dangers unavailable")
+    status = await dangers.control(action)
+  } else if (action === "test") {
     if (phase !== "ready") throw Error("Pair first")
     status = await sendOnce(client, name, file)
   } else if (action === "test-303030") {
