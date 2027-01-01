@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { DAY_MARKETS, NIGHT_MARKETS } from "@/lib/analysis-markets"
-import { loadManualDp, type MarketSelection } from "@/lib/manual-dp"
+import { loadManualDp, type ManualImport, type MarketSelection } from "@/lib/manual-dp"
 import { replayHistoryCutoffISO } from "@/lib/prediction-contract"
 import styles from "./RepeatedDpSection.module.css"
 
@@ -9,7 +9,7 @@ type Props = {
   today: string
   side: MarketSelection["side"]
   cancel: () => void
-  apply: (selection: MarketSelection, lists: Record<string, string[]>, shortHistory: boolean) => void
+  apply: (selection: MarketSelection, result: ManualImport) => void
 }
 
 export default function MarketPicker({ date, today, side, cancel, apply }: Props) {
@@ -32,7 +32,7 @@ export default function MarketPicker({ date, today, side, cancel, apply }: Props
     const selection = { date: target, side: phase, model, markets }
     try {
       const result = await loadManualDp(selection, controller.signal)
-      if (!controller.signal.aborted) apply(selection, result.lists, result.shortHistory)
+      if (!controller.signal.aborted) apply(selection, result)
     } catch (cause) {
       if (controller.signal.aborted) return
       setError(cause instanceof Error ? cause.message : "Could not load the selected markets.")
