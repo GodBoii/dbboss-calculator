@@ -6,6 +6,8 @@ services:
       dockerfile: whatsapp-bot/Dockerfile
     environment:
       V2_TEST_GROUP: ${V2_TEST_GROUP:-}
+      DANGERS_SOURCE: ${DANGERS_SOURCE:-}
+      DANGERS_DESTINATION: ${DANGERS_DESTINATION:-}
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
