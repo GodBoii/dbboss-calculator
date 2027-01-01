@@ -89,7 +89,7 @@ function response(command, group, sender, now) {
     "\nThis group only. Reply CONFIRM or CANCEL within 2 minutes."
 }
 
-function createGroups({ client, dir, legacyId, name, start, ready, now = Date.now }) {
+function createGroups({ client, dir, legacyId, name, start, ready, now = Date.now, reserved = () => false }) {
   const groups = new Map()
   const boot = Math.floor(now() / 1000)
   const baseDir = dir + "/groups"
@@ -114,8 +114,8 @@ function createGroups({ client, dir, legacyId, name, start, ready, now = Date.no
     activate(group)
     return group
   }
-  if (legacyId) get(legacyId)
-  for (const id of fs.readdirSync(baseDir)) if (groupId.test(id)) get(id)
+  if (legacyId && !reserved(legacyId)) get(legacyId)
+  for (const id of fs.readdirSync(baseDir)) if (groupId.test(id) && !reserved(id)) get(id)
 
   async function handle(message, id, command) {
     const chat = await client.getChatById(id)
@@ -144,7 +144,7 @@ function createGroups({ client, dir, legacyId, name, start, ready, now = Date.no
   const queues = new Map()
   function receive(message) {
     const id = message.fromMe ? message.to : message.from
-    if (!ready() || !groupId.test(id) || message.type !== "chat" || message.isForwarded ||
+    if (!ready() || reserved(id) || !groupId.test(id) || message.type !== "chat" || message.isForwarded ||
         !message.id?._serialized || !Number.isFinite(message.timestamp) || message.timestamp < boot) return
     const command = parse(message.body)
     if (!command) return
