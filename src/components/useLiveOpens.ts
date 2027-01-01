@@ -4,19 +4,32 @@ import { livePanels } from "@/lib/repeated-dp"
 import { readResultBoard } from "@/lib/result-availability"
 
 type Panels = Record<string, string>
-type Feed = { open: Panels; close: Panels; stale: boolean }
+type Feed = { date: string; open: Panels; close: Panels; stale: boolean }
 
-// The batch is keyed by date and market group, so a new selection starts with a clean feed.
-export function useLiveOpens(date: string, markets: readonly string[], enabled: boolean, side: "open" | "close") {
-  const [feed, setFeed] = useState<Feed>({ open: {}, close: {}, stale: false })
+function emptyFeed(date: string): Feed {
+  return { date, open: {}, close: {}, stale: false }
+}
+
+export function useLiveOpens(date: string, selected: readonly string[], enabled: boolean, side: "open" | "close") {
+  const [feed, setFeed] = useState(() => emptyFeed(date))
+  // Editing a block must not restart polling when the selected markets are unchanged.
+  const marketKey = selected.join("|")
 
   useEffect(() => {
     if (!enabled) return
+    const markets = marketKey.split("|")
     const controller = new AbortController()
     const { signal } = controller
     let busy = false
     let refreshRequested = false
     const confirmed: Record<"open" | "close", Panels> = { open: {}, close: {} }
+
+    function merge(open: Panels, close: Panels, stale: boolean) {
+      setFeed(previous => {
+        const current = previous.date === date ? previous : emptyFeed(date)
+        return { date, open: { ...current.open, ...open }, close: { ...current.close, ...close }, stale }
+      })
+    }
 
     async function refresh() {
       if (signal.aborted || document.hidden || (date !== indiaISODate() && Date.now() >= Date.parse(date + "T00:00:00+05:30") + 27 * 3600000)) return
@@ -47,9 +60,7 @@ export function useLiveOpens(date: string, markets: readonly string[], enabled: 
         if (available) {
           Object.assign(confirmed.open, open)
           Object.assign(confirmed.close, close)
-          setFeed(previous => ({
-            open: { ...previous.open, ...open }, close: { ...previous.close, ...close }, stale: false,
-          }))
+          merge(open, close, false)
         }
         if (markets.every(market => open[market] && (side === "open" || close[market]))) return
 
@@ -65,10 +76,7 @@ export function useLiveOpens(date: string, markets: readonly string[], enabled: 
             boardClose[market] = entry.close
           }
         }
-        setFeed(previous => ({
-          open: { ...previous.open, ...boardOpen }, close: { ...previous.close, ...boardClose },
-          stale: !available && !board.size,
-        }))
+        merge(boardOpen, boardClose, !available && !board.size)
       } finally {
         busy = false
         if (refreshRequested) {
@@ -88,7 +96,7 @@ export function useLiveOpens(date: string, markets: readonly string[], enabled: 
       document.removeEventListener("visibilitychange", refresh)
       window.removeEventListener("online", refresh)
     }
-  }, [date, markets, enabled, side])
+  }, [date, marketKey, enabled, side])
 
-  return feed
+  return feed.date === date ? feed : emptyFeed(date)
 }
