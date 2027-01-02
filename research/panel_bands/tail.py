@@ -18,7 +18,7 @@ def ordinal(d):
     return date.fromisoformat(d).toordinal()
 
 
-def features(history, rows):
+def features(history, rows, *, production=False):
     markets = sorted({m for _, m, _, _ in history})
     start = min(ordinal(d) for d, _, _, _ in history)
     t = np.array([ordinal(r["date"]) - start for r in rows])
@@ -42,7 +42,14 @@ def features(history, rows):
     counts = np.zeros_like(daily)
     counts[1:] = daily[:-1].cumsum(0, dtype=np.int16)
     aggregate = counts.sum(2)
-    pooled = aggregate.sum(1)
+    pooled = aggregate[
+        :,
+        [
+            i
+            for i, mkt in enumerate(markets)
+            if not production or not mkt.startswith("Supreme")
+        ],
+    ].sum(1)
     out = {}
     for w in (7, 30, 90, 365, 840):
         lo = np.maximum(t - w, 0)
@@ -57,6 +64,8 @@ def features(history, rows):
         np.where(daily.any(2), np.arange(len(daily))[:, None, None], -1), axis=0
     )
     out["gap"] = np.log1p(t[:, None] - last[t - 1, m])
+    if production:
+        out["gap"] = np.minimum(out["gap"], np.log1p(841))
     overlap = DIGITS @ DIGITS.T
     family = np.array([sorted(int(d) % 5 for d in p) for p in PANELS])
     same_family = (family[:, None] == family[None, :]).all(2)
@@ -123,7 +132,7 @@ def design(rows, first, signals):
     return remaining, x
 
 
-def fit_quarters(prior, rows, history, signals):
+def fit_quarters(prior, rows, history, signals, *, production=False):
     # Train on a fixed V2 prefix to avoid learning the outcome-selected routes.
     assert all(r["date"].startswith("2025-") and r["scheduled"] for r in prior)
     assert len(prior) == len({(r["date"], r["market"], r["side"]) for r in prior})
@@ -136,7 +145,7 @@ def fit_quarters(prior, rows, history, signals):
         y = remaining == np.array([INDEX[r["actual"]] for r in sample])[:, None]
         return x, y
 
-    old, labels = training_data(prior, features(history, prior))
+    old, labels = training_data(prior, features(history, prior, production=production))
 
     def stats(x, y):
         # Only draws that missed the first block can distinguish tail ranks.
