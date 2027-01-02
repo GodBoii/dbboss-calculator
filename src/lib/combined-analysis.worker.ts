@@ -8,6 +8,7 @@ import { toIstIsoDate } from "./sutta-model/v2-recency"
 import { IMPROVED_SUTTA_COUNT } from "./sutta-model/top5"
 import { selectOneShot } from "./one-shot"
 import { reportSlot } from "./analysis-report-cache"
+import { scheduledPreview } from "./scheduled-panels"
 
 export interface CombinedRequest {
   market: string
@@ -57,6 +58,19 @@ function publishLive(request: CombinedRequest): "panel" | "sutta" | null {
     const replayAfterOpen = live.status === "ready" && request.replayOpenPanel
       ? buildCombinedAnalysis(request.market, request.records, request.allMarkets, date, null, request.replayOpenPanel, options)
       : null
+    const histories = { ...request.allMarkets, [request.market]: request.records }
+    for (const result of [live, replayAfterOpen]) {
+      if (result?.status !== "ready") continue
+      const declared = result.prediction.declaredOpenPanel
+      try {
+        result.prediction.scheduledGame = {
+          open: result === live ? scheduledPreview(request.market, result.targetDate, histories, null) : undefined,
+          close: declared ? scheduledPreview(request.market, result.targetDate, histories, declared) : undefined,
+        }
+      } catch (error) {
+        console.warn("Scheduled ticket unavailable", request.market, result.targetDate, error)
+      }
+    }
     self.postMessage({ kind: "live", analysis: live, replayAfterOpen } satisfies CombinedResponse)
   }
   if (live.status !== "ready") {
