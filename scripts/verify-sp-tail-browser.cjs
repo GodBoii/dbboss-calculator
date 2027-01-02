@@ -1,6 +1,6 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright")
 const assert = require("node:assert/strict")
-const { histories, expected, opens } = require(process.argv[2])
+const { histories, expected, opens } = JSON.parse(require("node:fs").readFileSync(process.argv[2],"utf8"))
 const url = process.env.TEST_URL || "http://localhost:3108"
 async function check(browser, market, width) {
   const page = await browser.newPage({viewport:{width,height:900},serviceWorkers:"block",timezoneId:"Asia/Kolkata"})
