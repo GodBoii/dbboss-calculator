@@ -56,12 +56,12 @@ function setup(t) {
   const names = ["Rahul 90/10 Dolphin", "🇲🇰 NNNNN YYYYY 🇲🇰", "🕉️Punting fm cutting🕉️"]
   const client = { getChatById: async id => id === source ? input : id === destination ? target :
     { isGroup: true, id: { _serialized: id }, name: names[additional.indexOf(id)], fetchMessages: async () => [] } }
-  const boot = () => createDangers({ client, source, additional, operators: ["7@lid", "8@c.us"], destination, dir, now: () => time, outcome: async d => {
+  const boot = (result = "123") => createDangers({ client, source, additional, operators: ["7@lid", "8@c.us"], destination, dir, now: () => time, outcome: async d => {
     assert.equal(d.date, "2027-01-01")
-    return "123"
+    return result
   } })
   const msg = id => ({ from: source, author: "7@lid", id: { _serialized: id }, timestamp: time / 1000, body: "123-10 MBC" })
-  return { boot, msg, history, sent, target, advance: () => { time += 1200000 } }
+  return { dir, boot, msg, history, sent, target, advance: () => { time += 1200000 } }
 }
 
 test("midnight, no K, edits, deletion, restart, offline recovery, only one destination", async t => {
@@ -79,7 +79,9 @@ test("midnight, no K, edits, deletion, restart, offline recovery, only one desti
   advance()
   await boot().check()
   await boot().check()
-  assert.deepEqual(sent, ["Sale -> 30\nPayment -> 4500\ncc -> 3\nYene -> 4473"])
+  assert.equal(sent.length, 2)
+  assert.ok(sent[0].endsWith("Sale -> 30\nPayment -> 4500\ncc -> 3\nYene -> 4473"))
+  assert.match(sent[1], /Group-wise/)
 })
 
 test("name mismatch stops test, synthetic report uses production calculation once", async t => {
@@ -127,8 +129,8 @@ test("admin commands only in destination, no replay or game controls", async t =
     await bot.command({ ...request, body, id: { _serialized: body } })
   assert.equal(sent[1].split("\n").length, 14)
   assert.match(sent[2], /1 slips • Sale 10/)
-  for (const report of sent.slice(3, 6)) assert.match(report, /Yene -> 1491/)
-  assert.match(sent[6], /00:20/)
+  for (const report of sent.slice(3, 9)) assert.match(report, /Yene -> 1491/)
+  assert.match(sent[9], /00:20/)
 })
 
 test("aggregate distinct forwarded Operator slips and ignore unrelated authors and quoted acknowledgements", async t => {
@@ -143,7 +145,9 @@ test("aggregate distinct forwarded Operator slips and ignore unrelated authors a
   }
   advance()
   await bot.check()
-  assert.deepEqual(sent, ["Sale -> 40\nPayment -> 6000\ncc -> 4\nYene -> 5964"])
+  assert.equal(sent.length, 2)
+  assert.ok(sent[0].endsWith("Sale -> 40\nPayment -> 6000\ncc -> 4\nYene -> 5964"))
+  assert.match(sent[1], /Group-wise/)
 })
 
 test("group formats, dated panels, market inference and common picks", async () => {
@@ -182,7 +186,9 @@ test("Operator can replay another sender's game on a new side, once per reply", 
   await bot.receive({ ...reply, ...msg("r3"), body: "K" })
   advance()
   await boot().check()
-  assert.deepEqual(sent, ["Sale -> 100\nPayment -> 7500\ncc -> 10\nYene -> 7410"])
+  assert.equal(sent.length, 2)
+  assert.ok(sent[0].endsWith("Sale -> 100\nPayment -> 7500\ncc -> 10\nYene -> 7410"))
+  assert.match(sent[1], /Group-wise/)
   const { replaySlip } = require("./dangers-slips.cjs")
   assert.deepEqual(replaySlip("sdc",quote).draws, [{market:"Sridevi",side:"close"}])
 })
@@ -196,4 +202,68 @@ test("unresolved and cross-group replay requests hold settlement", async t => {
   advance()
   await assert.rejects(bot.check(), /Dangers/)
   assert.equal(sent.length,0)
+})
+
+test("same two reports for hishob and nightly delivery, including groups without games", async t => {
+  const { boot, msg, sent, target, advance } = setup(t)
+  target.participants = [{ id: { _serialized: "admin" }, isAdmin: true }]
+  const bot = boot()
+  await bot.check()
+  bot.receive(msg("win"))
+  bot.receive({ ...msg("loss"), from: "3@g.us", body: "MBC 124-100" })
+  const cmd = { ...msg("cmd"), from: "2@g.us", type: "chat", body: "hishob", author: "admin" }
+  await bot.command(cmd)
+  await bot.command(cmd)
+  assert.equal(sent.length, 2)
+  advance()
+  await bot.check()
+  await boot().check()
+  assert.equal(sent.length, 4)
+  for (const index of [0,2]) {
+    assert.match(sent[index], /All 4 groups.*\nMain Bazar close 6-123\n\nSale -> 110\nPayment -> 1500\ncc -> 11\nYene -> 1401/)
+    assert.match(sent[index+1], /Dangers 🥶\*\nSale -> 10\nPayment -> 1500\ncc -> 1\nYene -> 1491/)
+    assert.match(sent[index+1], /Rahul 90\/10 Dolphin\*\nSale -> 100\nPayment -> 0\ncc -> 10\nDene -> 90/)
+    assert.equal(sent[index+1].match(/Balance -> 0/g).length, 2)
+  }
+})
+
+test("pending manual results show both messages while daily waits", async t => {
+  const { boot, msg, sent, target, advance } = setup(t)
+  target.participants = [{ id: { _serialized: "admin" }, isAdmin: true }]
+  const bot = boot(null)
+  await bot.check()
+  bot.receive(msg("bet"))
+  await bot.command({ ...msg("cmd"), from: "2@g.us", type: "chat", body: "hishob", author: "admin" })
+  advance()
+  await assert.rejects(bot.check(), /Waiting/)
+  assert.equal(sent.length, 2)
+  for (const text of sent) assert.match(text, /Payment -> pending/)
+})
+
+test("restart after first receipt completes only the missing group report", async t => {
+  const { dir, boot, msg, sent, advance } = setup(t)
+  const bot = boot()
+  bot.receive(msg("bet"))
+  advance()
+  fs.writeFileSync(path.join(dir, "dangers-2027-01-01.receipt"), JSON.stringify({status:"submitted"}))
+  await boot().check()
+  await boot().check()
+  assert.equal(sent.length, 1)
+  assert.match(sent[0], /Group-wise/)
+})
+
+test("an uncertain second submission does not replay either report", async t => {
+  const { boot, msg, sent, target, advance } = setup(t)
+  const bot = boot()
+  bot.receive(msg("bet"))
+  advance()
+  const send = target.sendMessage
+  target.sendMessage = async text => {
+    const message = await send(text)
+    if (sent.length === 2) throw Error("ack missing")
+    return message
+  }
+  await assert.rejects(bot.check(), /ack missing/)
+  await boot().check()
+  assert.equal(sent.length, 2)
 })
