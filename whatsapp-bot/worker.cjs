@@ -45,6 +45,8 @@ const source = process.env.DANGERS_SOURCE
 const destination = process.env.DANGERS_DESTINATION
 const dangers = source || destination ? require("./dangers.cjs").createDangers({
   client, dir: "/data", source, destination, outcome,
+  additional: process.env.HISHOB_GROUPS?.split(","),
+  operators: process.env.HISHOB_OPERATOR?.split(","),
 }) : null
 const schedule = require("./commands.cjs").createGroups({
   client, dir: "/data", legacyId, name, start, ready, reserved: dangers?.reserved,
