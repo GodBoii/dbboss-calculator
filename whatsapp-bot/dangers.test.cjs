@@ -49,15 +49,18 @@ function setup(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   let time = Date.parse("2027-01-02T00:00:00+05:30")
   const source = "1@g.us", destination = "2@g.us", sent = [], history = []
-  const target = { isGroup: true, id: { _serialized: destination }, name: "Dangers Hishob",
+  const target = { isGroup: true, id: { _serialized: destination }, name: "all grp Hishob",
     sendMessage: async text => { sent.push(text); return { id: { _serialized: "a" }, ack: 1 } } }
   const input = { isGroup: true, id: { _serialized: source }, name: "Dangers 🥶", fetchMessages: async () => history }
-  const client = { getChatById: async id => id === source ? input : target }
-  const boot = () => createDangers({ client, source, destination, dir, now: () => time, outcome: async d => {
+  const additional = ["3@g.us", "4@g.us", "5@g.us"]
+  const names = ["Rahul 90/10 Dolphin", "🇲🇰 NNNNN YYYYY 🇲🇰", "🕉️Punting fm cutting🕉️"]
+  const client = { getChatById: async id => id === source ? input : id === destination ? target :
+    { isGroup: true, id: { _serialized: id }, name: names[additional.indexOf(id)], fetchMessages: async () => [] } }
+  const boot = () => createDangers({ client, source, additional, operators: ["7@lid", "8@c.us"], destination, dir, now: () => time, outcome: async d => {
     assert.equal(d.date, "2027-01-01")
     return "123"
   } })
-  const msg = id => ({ from: source, id: { _serialized: id }, timestamp: time / 1000, body: "123-10 MBC" })
+  const msg = id => ({ from: source, author: "7@lid", id: { _serialized: id }, timestamp: time / 1000, body: "123-10 MBC" })
   return { boot, msg, history, sent, target, advance: () => { time += 1200000 } }
 }
 
@@ -83,7 +86,7 @@ test("name mismatch stops test, synthetic report uses production calculation onc
   const { boot, sent, target } = setup(t)
   target.name = "Dangers 🥶"
   await assert.rejects(boot().control("dangers-test"), /verification/)
-  target.name = "Dangers Hishob"
+  target.name = "all grp Hishob"
   await boot().control("dangers-test")
   await assert.rejects(boot().control("dangers-test"), /already attempted/)
   assert.deepEqual(sent, ["*TEST ONLY • Sample Hishob*\nSale -> 10000\nPayment -> 15000\ncc -> 1000\nYene -> 6000"])
@@ -95,7 +98,7 @@ test("unknown games block settlement and uncertain sends are never replayed", as
   bot.receive(msg("1"))
   bot.receive(msg("2"), "123-10 Unknown")
   advance()
-  await assert.rejects(bot.check(), /Unknown market/)
+  await assert.rejects(bot.check(), /Dangers .*00:00 IST/)
   bot.receive(msg("2"), null)
   let attempts = 0
   target.sendMessage = async () => { attempts++; throw Error("offline") }
@@ -126,4 +129,71 @@ test("admin commands only in destination, no replay or game controls", async t =
   assert.match(sent[2], /1 slips • Sale 10/)
   for (const report of sent.slice(3, 6)) assert.match(report, /Yene -> 1491/)
   assert.match(sent[6], /00:20/)
+})
+
+test("aggregate distinct forwarded Operator slips and ignore unrelated authors and quoted acknowledgements", async t => {
+  const { boot, msg, sent, advance } = setup(t)
+  const bot = boot()
+  for (const from of ["1@g.us","3@g.us","4@g.us","5@g.us"]) {
+    bot.receive({ ...msg("one"), from, author: "8@c.us", isForwarded: true })
+    bot.receive({ ...msg("two"), from, author: "9@lid", notifyName: "Operator" })
+    bot.receive({ ...msg("three"), from, body: "Ok", hasQuotedMsg: true })
+    bot.receive({ ...msg("four"), from, body: "3500 baki den" })
+    assert.ok(bot.reserved(from))
+  }
+  advance()
+  await bot.check()
+  assert.deepEqual(sent, ["Sale -> 40\nPayment -> 6000\ncc -> 4\nYene -> 5964"])
+})
+
+test("group formats, dated panels, market inference and common picks", async () => {
+  const time = Date.parse("2027-01-02T12:59:00+05:30") / 1000
+  for (const [body, sale] of [
+    ["Time\nSP\n1\n2\n3=40\n======\n1440rs\nDP\n1\n2\n3=20\n=====\n540",1980],
+    ["Sdc 20 rs\nDP\n3\n4=\n5\n===\n540",540],
+    ["श्री देवी 4/5==1000 5coman 100sp 50dp",6500],
+    ["टाईम 7coman 100sp 50dp",4500],
+    ["238/244/129=100 Family 238/244=40 0/3=800 Time",2380],
+    ["Tno 146/50",50], ["Time 570/100",100],
+    ["Time bazar open Sp 6,7,8,9,0 = 10₹",600],
+    ["Sdo Fm 245 - 129 - 80rs 7 - 0 DP 37rs Patte 65 rs 169,160,237,238,247,249,257,250,267,278,- Total 2596/",2596],
+    ["Kalyan Night Open 2027-01-01 _177-778_ - ₹30 se 2 pana Total - ₹60",60],
+    ["Milan Day Open 133-166--35 177-233-50",170],
+    ["Kalyan night SPDP 6=40 8=40 1=20 3=20 ======== 2520rs",2520],
+  ]) assert.equal(parseSlip(body,body.startsWith("श्री") ? time-2400 : time).sale, sale, body)
+  assert.equal(parseSlip("श्री देवी 123/50",time-2400).draws[0].side, "close")
+  assert.equal(parseSlip("Time 123/50",time).draws[0].side, "open")
+  assert.throws(() => parseSlip("Time SP 1 2 3=40 === 1441",time))
+  const slip = parseSlip("Time 238/244/129=100 Family 238/244=40 0/3=800",time)
+  assert.match(await settle([slip],"day",async () => "238"), /Payment -> 28200/)
+  for (const s of ["Pay 272250","47140-39000\n4714\n3426 den","T=2380","LIVE RESULT SRIDEVI DAY 238-31-470"])
+    assert.equal(parseSlip(s,time),null)
+})
+
+test("Operator can replay another sender's game on a new side, once per reply", async t => {
+  const { boot, msg, sent, advance } = setup(t)
+  const bot = boot()
+  const quote = { ...msg("q"), author: "99@lid", body: "Sdo 123, 124 25 rs Total 50 rs" }
+  const reply = { ...msg("r"), body: "Sdc kara hyala", hasQuotedMsg: true, getQuotedMessage: async () => quote }
+  bot.receive(quote)
+  await bot.receive(reply)
+  await bot.receive(reply)
+  await bot.receive({ ...reply, ...msg("r2"), body: "Sdc kra hyla" })
+  await bot.receive({ ...reply, ...msg("r3"), body: "K" })
+  advance()
+  await boot().check()
+  assert.deepEqual(sent, ["Sale -> 100\nPayment -> 7500\ncc -> 10\nYene -> 7410"])
+  const { replaySlip } = require("./dangers-slips.cjs")
+  assert.deepEqual(replaySlip("sdc",quote).draws, [{market:"Sridevi",side:"close"}])
+})
+
+test("unresolved and cross-group replay requests hold settlement", async t => {
+  const { boot, msg, sent, advance } = setup(t)
+  const bot = boot()
+  bot.receive(msg("1"))
+  await bot.receive({ ...msg("2"), body: "SDC kra hyla", hasQuotedMsg:true,
+    getQuotedMessage: async () => ({...msg("3"),from:"5@g.us"}) })
+  advance()
+  await assert.rejects(bot.check(), /Dangers/)
+  assert.equal(sent.length,0)
 })
