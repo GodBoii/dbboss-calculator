@@ -2,8 +2,13 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const { fork } = require("node:child_process")
 const args = process.argv.slice(2)
-const bands = args.includes("--bands")
-const [out, shard, count] = args.filter(arg => arg !== "--bands")
+const mode = args.filter(arg => ["--bands","--sp-study","--sp-2025"].includes(arg))
+assert(mode.length <= 1, "Choose a single replay mode")
+const priorYear = mode[0] === "--sp-2025"
+const study = priorYear || args.includes("--sp-study")
+const bands = study || args.includes("--bands")
+const [out, shard, count] = args.filter(arg => !mode.includes(arg))
+
 assert(out, "node scripts/compare-bot-panels.cjs scratch/panel-run")
 const file = i => out + "/" + i + ".jsonl"
 
@@ -16,7 +21,7 @@ async function run() {
     fs.mkdirSync(out)
     const n = Math.min(8, require("node:os").availableParallelism())
     await Promise.all(Array.from({length:n}, (_, i) => new Promise((resolve,reject) =>
-      fork(__filename,[out,i,n,...(bands ? ["--bands"] : [])]).on("exit",code => code === 0 ? resolve() : reject(Error("Replay failed " + i))))))
+      fork(__filename,[out,i,n,...mode]).on("exit",code => code === 0 ? resolve() : reject(Error("Replay failed " + i))))))
     const rows = Array.from({length:n}, (_,i) => fs.readFileSync(file(i),"utf8")).join("")
     fs.writeFileSync(out + "/scores.jsonl", rows.trim().split("\n").sort().join("\n")+"\n")
     if (!bands) report(rows.trim().split("\n").map(line => JSON.parse(line)))
@@ -28,6 +33,7 @@ async function run() {
   const { analyzeMarket } = require("../src/lib/predictor/analyze.ts")
   const { historicalCutoffISO } = require("../src/lib/prediction-contract.ts")
   const { nextExpectedMarketDate } = require("../src/lib/market-history-freshness.ts")
+  const { scheduledModel } = require("../src/lib/scheduled-panels.ts")
   const names = Object.keys(ANALYSIS_MARKET_URLS)
   const archive = Object.fromEntries(names.map(m => [m,new Map()]))
   const input = fs.readFileSync("backtest_reports/2026-12-25/replay.csv.gz")
@@ -43,7 +49,11 @@ async function run() {
     archive[m].set(date,record(m,[date,o,c]))
   }
   const dates = [...new Set(names.flatMap(m => [...archive[m].keys()]))]
-    .filter(d => bands ? d >= "2026-07-04" : d.startsWith("2026-")).sort()
+    .filter(d => {
+      if (priorYear) return d.startsWith("2025-")
+      if (study) return d >= "2026-01-01"
+      return bands ? d >= "2026-07-04" : d.startsWith("2026-")
+    }).sort()
   const list = picks => picks.map(p => p.panel)
   const unique = (panels,kind) => [...new Set(panels)].filter(p => new Set(p).size === kind)
   for (let i=Number(shard); i<dates.length; i+=Number(count)) {
@@ -52,14 +62,14 @@ async function run() {
     const core = Object.fromEntries(pool.map(m => [m,history[m]]))
     const time = new Date(date+"T12:00:00+05:30")
     for (const market of names) {
-      if (bands && !scheduled.has(market)) continue
+      if (bands && (!study || priorYear) && !scheduled.has(market)) continue
       const today = archive[market].get(date), prior = history[market]
       if (!today || nextExpectedMarketDate(prior,date)!==date) continue
       for (const side of ["open","close"]) {
         const knownOpenPanel = side==="close" ? today.openPanel : null
         const actual = today[side+"Panel"]
         const kind = [null,"TP","DP","SP"][new Set(actual).size]
-        if (kind==="TP") continue
+        if (kind==="TP" || (study && kind!=="SP")) continue
         const v1 = analyzeMarket(market,prior,{...core,[market]:prior},time,{knownOpenPanel})
         const result = buildCombinedAnalysis(market,prior,core,time,null,knownOpenPanel,
           {includeLegacyPanelShortlists:false,includePanelProbabilities:false})
@@ -75,6 +85,10 @@ async function run() {
         const row = {date,market,side,kind,v1:rank(a),v2:rank(b.slice(0,30)),
           second:rank(b.slice(30,60)),mixedSecond:rank(b.filter(p => !a.includes(p)).slice(0,30))}
         if (bands) Object.assign(row,{actual,a,b})
+        if (study) {
+          row.scheduled = scheduled.has(market)
+          row.first = scheduledModel(market,side,"SP")==="V1" ? a : b.slice(0,30)
+        }
         fs.appendFileSync(file(shard),JSON.stringify(row)+"\n")
       }
     }
