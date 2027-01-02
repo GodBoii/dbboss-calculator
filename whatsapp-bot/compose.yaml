@@ -8,6 +8,8 @@ services:
       V2_TEST_GROUP: ${V2_TEST_GROUP:-}
       DANGERS_SOURCE: ${DANGERS_SOURCE:-}
       DANGERS_DESTINATION: ${DANGERS_DESTINATION:-}
+      HISHOB_GROUPS: ${HISHOB_GROUPS:-}
+      HISHOB_OPERATOR: ${HISHOB_OPERATOR:-}
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
