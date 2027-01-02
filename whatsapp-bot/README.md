@@ -45,7 +45,7 @@ The worker packages the app's V1 and V2 models and Game slip formatter. It opens
 
 ## Scheduled group test
 
-The first SP block and the DP block use separate [Top 30 model choices](../backtest_reports/2026-12-25/bot-panels.md) for each market and side. The second SP block uses the first 30 remaining V2 singles. The choices are fixed in `v1Routes` in `src/lib/scheduled-panels.ts` and are shared with the app’s automatic Repeated DP view. Rerunning the comparison does not update the schedule or send messages. Rebuild the worker image to apply code changes.
+The first SP block and the DP block use separate [Top 30 model choices](../backtest_reports/2026-12-25/bot-panels.md) for each market and side. The second SP block ranks the remaining 90 singles using the [market-specific ridge fit](../research/panel_bands/README.md) for seven markets from January 1, 2027. Kalyan, Milan Day and Time Bazar retain the first 30 unused V2 singles. The V2 analysis 30+30+30 preview shows all three blocks before shuffling. The first SP and DP choices are fixed in `v1Routes` in `src/lib/scheduled-panels.ts` and are shared with the app’s automatic Repeated DP view. Rerunning the comparison does not update the schedule or send messages. Rebuild the worker image to apply code changes.
 
 The worker checks the configured name and group ID against all three receipts from the split demo. Keep the group setting in the server's untracked whatsapp-bot/.env. Leave it unset on other machines. To pause scheduled posts immediately, run `docker compose stop whatsapp-bot` in this directory. Unsetting V2_TEST_GROUP disables only the original schedule. Other enabled groups continue independently.
 
