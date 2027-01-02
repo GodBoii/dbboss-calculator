@@ -1,5 +1,46 @@
 # Scheduled panel replay through January 1, 2027
 
+## Production update · January 2, 2027
+
+The scheduled 30+30+30 ticket now uses the January ridge fit for SP 31–60 in the seven markets where it beat the previous order in calendar 2026, pooling Open and Close. The same choices apply on both sides. A tie keeps V2. The historical sections below describe earlier experiments.
+
+| Market | 2026 change if switched | Production second block |
+|---|---:|---|
+| Main Bazar | +30 | Ridge |
+| Rajdhani Day | +15 | Ridge |
+| Sridevi | +7 | Ridge |
+| Milan Night | +6 | Ridge |
+| Kalyan Night | +5 | Ridge |
+| Rajdhani Night | +3 | Ridge |
+| Sridevi Night | +1 | Ridge |
+| Milan Day | 0 | V2 |
+| Kalyan | −4 | V2 |
+| Time Bazar | −7 | V2 |
+
+The production fit uses the 12 chart sources available to the bot and caps time since last appearance at 841 days. The earlier study used peer counts from 14 sources and uncapped gaps. Quarterly replay fits use only prior quarters. The deployed weights trained through December 31 and stay fixed until explicitly refreshed. The existing SP and DP first blocks still use the same routes, which themselves were selected using historical results.
+
+| Market selection test | Matching SP draws | Prior second-block hits | Routed hits | Net |
+|---|---:|---:|---:|---:|
+| Full-year winners scored on their selection year | 4,449 | 1,114 | 1,181 | +67 |
+| January–June winners applied July 1 through January 1 | 2,247 | 552 | 559 | +7 |
+| Re-select each quarter from earlier quarters, July 1 through January 1 | 2,247 | 552 | 555 | +3 |
+| Deployed routes and weights, January 1 only | 13 | 4 | 2 | −2 |
+
+The selection-year gain includes hindsight. The June selection gained 167 hits and lost 160 on later dates. Its paired weekly 95% interval ranges from −1.05 to +1.65 percentage points. Applying ridge everywhere gained 13 on those same later dates. Market switching has no demonstrated advantage over universal ridge on this check. January 1 is a small historical check. Future accuracy remains uncertain.
+
+Run after generating the two replay directories below. The parity check compares all 30 positions on all 4,462 scheduled draws. The ticket check compares all 20 January 1 market and side combinations through the frontend worker and formatted WhatsApp blocks. The browser test needs Playwright with Chrome and a running app at TEST_URL. It supplies fixed chart data and uses the real page and worker.
+
+```sh
+python research/panel_bands/routes.py scratch/sp-eval scratch/sp-prior
+node research/panel_bands/parity.cjs scratch/sp-eval
+node scripts/verify-sp-tail.cjs scratch/tickets.json
+node scripts/verify-sp-tail-browser.cjs ./scratch/tickets.json
+```
+
+The export writes fit.json in the evaluation folder. Review that file against src/lib/sp-tail-fit.json before any manual refresh. None of these commands send messages.
+
+## Earlier study
+
 Keep the deployed routes. The best lead for another test is a second-band SP penalty. It lost four hits during selection and gained six and two on the two later samples. This was one of several candidates examined.
 
 ## Exact hits on matching types
