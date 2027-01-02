@@ -1,7 +1,9 @@
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const { fork } = require("node:child_process")
-const [out, shard, count] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const bands = args.includes("--bands")
+const [out, shard, count] = args.filter(arg => arg !== "--bands")
 assert(out, "node scripts/compare-bot-panels.cjs scratch/panel-run")
 const file = i => out + "/" + i + ".jsonl"
 
@@ -14,10 +16,10 @@ async function run() {
     fs.mkdirSync(out)
     const n = Math.min(8, require("node:os").availableParallelism())
     await Promise.all(Array.from({length:n}, (_, i) => new Promise((resolve,reject) =>
-      fork(__filename,[out,i,n]).on("exit",code => code === 0 ? resolve() : reject(Error("Replay failed " + i))))))
+      fork(__filename,[out,i,n,...(bands ? ["--bands"] : [])]).on("exit",code => code === 0 ? resolve() : reject(Error("Replay failed " + i))))))
     const rows = Array.from({length:n}, (_,i) => fs.readFileSync(file(i),"utf8")).join("")
     fs.writeFileSync(out + "/scores.jsonl", rows.trim().split("\n").sort().join("\n")+"\n")
-    report(rows.trim().split("\n").map(line => JSON.parse(line)))
+    if (!bands) report(rows.trim().split("\n").map(line => JSON.parse(line)))
     return
   }
   const { record } = require("../research/digit_context_v1/forward_open_single.cjs")
@@ -29,12 +31,19 @@ async function run() {
   const names = Object.keys(ANALYSIS_MARKET_URLS)
   const archive = Object.fromEntries(names.map(m => [m,new Map()]))
   const input = fs.readFileSync("backtest_reports/2026-12-25/replay.csv.gz")
-  for (const line of require("node:zlib").gunzipSync(input).toString().trim().split("\n")) {
+  const lines = require("node:zlib").gunzipSync(input).toString().trim().split(/\r?\n/)
+  const scheduled = new Set(require("./game-ladder.cjs").schedule("2026-12-24").map(s => s.market))
+  if (bands) {
+    lines.push(...fs.readFileSync("research/panel_bands/extension.csv","utf8").trim().split(/\r?\n/))
+    if (shard === "0") fs.writeFileSync(out + "/history.csv",lines.join("\n")+"\n")
+  }
+  for (const line of lines) {
     const [date,m,o,c] = line.split(",")
     assert(!archive[m].has(date) && /^\d{6}$/.test(o+c))
     archive[m].set(date,record(m,[date,o,c]))
   }
-  const dates = [...new Set(names.flatMap(m => [...archive[m].keys()]))].filter(d => d.startsWith("2026-")).sort()
+  const dates = [...new Set(names.flatMap(m => [...archive[m].keys()]))]
+    .filter(d => bands ? d >= "2026-07-04" : d.startsWith("2026-")).sort()
   const list = picks => picks.map(p => p.panel)
   const unique = (panels,kind) => [...new Set(panels)].filter(p => new Set(p).size === kind)
   for (let i=Number(shard); i<dates.length; i+=Number(count)) {
@@ -43,6 +52,7 @@ async function run() {
     const core = Object.fromEntries(pool.map(m => [m,history[m]]))
     const time = new Date(date+"T12:00:00+05:30")
     for (const market of names) {
+      if (bands && !scheduled.has(market)) continue
       const today = archive[market].get(date), prior = history[market]
       if (!today || nextExpectedMarketDate(prior,date)!==date) continue
       for (const side of ["open","close"]) {
@@ -64,6 +74,7 @@ async function run() {
         const rank = picks => picks.indexOf(actual)+1
         const row = {date,market,side,kind,v1:rank(a),v2:rank(b.slice(0,30)),
           second:rank(b.slice(30,60)),mixedSecond:rank(b.filter(p => !a.includes(p)).slice(0,30))}
+        if (bands) Object.assign(row,{actual,a,b})
         fs.appendFileSync(file(shard),JSON.stringify(row)+"\n")
       }
     }
