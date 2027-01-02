@@ -47,3 +47,52 @@ python research/panel_bands/compare.py scratch/panel-check
 ```
 
 The first command saves local history and rankings. The second verifies draw keys, legal sets, native hits and fixed first-band membership, then prints comparisons. Neither command sends predictions.
+
+## Follow-up study of SP ranks 31–60
+
+The quarterly ridge model is the strongest lead for further testing. Keep the current live order. In 4,462 scheduled SP outcomes from January 1, 2026 through January 1, 2027, the model gained 632 hits and lost 579. Its net change of +1.19 percentage points has a paired 95% interval of −0.11 to +2.47 points. The model improved seven markets, with two thirds of the net gain coming from Main Bazar.
+
+| Scheduled draws | SP outcomes | Locked first 30 hits | Existing 31–60 | Ridge 31–60 | Change |
+|---|---:|---:|---:|---:|---:|
+| January–June | 2,215 | 590 | 566 | 609 | +43 |
+| July–September | 1,162 | 360 | 293 | 283 | −10 |
+| October to original December 25 cutoff | 988 | 298 | 230 | 255 | +25 |
+| Archive extension through January 1 | 97 | 31 | 29 | 24 | −5 |
+| All | 4,462 | 1,279 | 1,118 | 1,171 | +53 |
+| Open | 2,189 | 622 | 539 | 572 | +33 |
+| Close | 2,273 | 657 | 579 | 599 | +20 |
+
+| Market | SP outcomes | Existing 31–60 | Ridge 31–60 | Change |
+|---|---:|---:|---:|---:|
+| Kalyan | 472 | 129 | 125 | −4 |
+| Kalyan Night | 365 | 91 | 96 | +5 |
+| Main Bazar | 373 | 81 | 116 | +35 |
+| Milan Day | 423 | 110 | 108 | −2 |
+| Milan Night | 486 | 119 | 122 | +3 |
+| Rajdhani Day | 454 | 96 | 105 | +9 |
+| Rajdhani Night | 379 | 100 | 106 | +6 |
+| Sridevi | 553 | 139 | 150 | +11 |
+| Sridevi Night | 529 | 132 | 133 | +1 |
+| Time Bazar | 428 | 121 | 110 | −11 |
+
+Without Main Bazar, the gain falls to 18 in 4,089 draws (−1.00 to +1.86 points) and becomes a loss of nine from July onward. Selecting individual markets using these results would overstate expected gains. On the four additional Madhur and Supreme markets the model gained 36 on 2,047 draws (−0.68 to +4.12 points). Their labels were excluded from fitting, though their prior results can enter features.
+
+### Design and limitations
+
+- The replay locks the exact current scheduled SP prefix, removes it from the V2 order and ranks only the 90 remaining singles. The current routes were selected using part of 2026. This explains the difference from the September routes in the earlier study. Repeating the comparison with a fixed V2 prefix gave +58 on the scheduled sample. Both checks use existing model code and historical data that have been studied previously.
+- The screen tested 34 signals in both directions, plus the baseline and earlier penalty. Each signal moved the V2 rank by 12 places per within-draw standard deviation. Signals include counts by market, side and peers, same weekday, gaps, digits, pairs, families grouped by digits modulo five, Open overlap, opposite digits, sum, V1 membership and first-band coverage. Counts stop before the target date. Only Close receives the declared Open.
+- The January–June winner after discounting each rule's best month favored digit sums already common in the first band. It gained 31 then lost 36. Monthly reselection lost 19 from July onward. The 840-day family rule gained 16 overall but only two on 4,522 scheduled SP outcomes in 2025. The previous penalty lost two overall.
+- Ridge combines the signals with V2 rank. Training starts with 2025 and expands after each quarter, using only completed prior quarters. Each training example excludes the V2 first 30. Only misses contribute to the fit. Features are standardized across the remaining 90 and the regularization coefficient is 0.25 times the number of candidate rows. Historical windows use available records from September 2023 onward. A softer blend with V2 lost five overall.
+- The model was designed after inspecting the screen. This comparison is exploratory. Intervals resample calendar weeks together 10,000 times with seed 17 and do not correct for multiple testing. The earlier extension has already been examined. A prospective check should freeze the formula and evaluate new dates before considering live use.
+
+### Replay and audit
+
+Use fresh output directories. The two Python runs write local tail-audit.jsonl files with ordered first picks, comparison lists and outcomes. The second run also prints all candidate changes and paired intervals.
+
+```sh
+node scripts/compare-bot-panels.cjs scratch/sp-prior --sp-2025
+node scripts/compare-bot-panels.cjs scratch/sp-eval --sp-study
+python research/panel_bands/tail.py scratch/sp-prior
+python research/panel_bands/tail.py scratch/sp-eval scratch/sp-prior
+python -m unittest research.panel_bands.test_tail
+```
