@@ -248,4 +248,4 @@ async function settle(slips, date, outcome) {
     (net > 0 ? "Yene" : net < 0 ? "Dene" : "Balance") + " -> " + Math.abs(net)].join("\n")
 }
 
-module.exports = { replayTarget, replaySlip, parseSlip, settle, markets, isSummary }
+module.exports = { calculateSutta, replayTarget, replaySlip, parseSlip, settle, markets, isSummary }
