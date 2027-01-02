@@ -1,0 +1,49 @@
+# Scheduled panel replay through January 1, 2027
+
+Keep the deployed routes. The best lead for another test is a second-band SP penalty. It lost four hits during selection and gained six and two on the two later samples. This was one of several candidates examined.
+
+## Exact hits on matching types
+
+| Dates and ranking | SP 1–30 | SP 31–60 | SP 1–60 | DP 1–30 |
+|---|---:|---:|---:|---:|
+| July 4–September 30, route selection | 367/1117 | 267/1117 | 634/1117 | 152/354 |
+| Same dates, second-band penalty | 367 | 263 | 630 | unchanged |
+| October 1–December 25, September routes | 265/988 | 255/988 | 520/988 | 130/334 |
+| Same dates, second-band penalty | 265 | 261 | 526 | unchanged |
+| Same dates, consensus SP and fitted DP | 293 | 230 | 523 | 134 |
+| New charts, deployed routes | 31/97 | 29/97 | 60/97 | 21/37 |
+| New charts, second-band penalty | 31 | 31 | 62 | unchanged |
+| New charts, consensus SP and fitted DP | 23 | 28 | 51 | 11 |
+
+Triples are excluded. Each SP result can hit only one band. Uniform selection covers 25% per SP band, 50% across both and 33.3% for DP. These scores do not simulate delivery, daily stops or financial returns.
+
+## Findings
+
+**Second-band penalty** (bothtail) preserves SP 1–30. Rank unused singles by their original V2 SP position plus 48 places per flag. One flag requires at least two distinct digits shared with the declared Open, available only for Close. The other requires a local count over the previous 30 calendar days more than 0.8 above the mean count across the 120 singles, combining both sides. Break ties in canonical panel order.
+
+On October–December SP this gained 23 hits and lost 17. Open went from 134 to 135 second-band hits out of 494 and Close from 121 to 126 out of 494. Both gains on new charts were Close. The later paired 95% interval was −0.82 to +1.97 percentage points. Penalties of 6 to 90 places gave +1 to +7 later hits and 0 to +2 on the extension in a post hoc sensitivity check. Penalizing every recent appearance instead of above-average counts lost hits. Freeze the 48-place rule for further evaluation on unseen dates.
+
+**Fitted ranking** uses ridge regression on centered local, pooled and side counts over 7–840 days, digit and pair counts and declared Open overlap. Training covered 10,007 SP and 3,345 DP outcomes from September 2024 through July 3, 2026. Fitted DP gained 53 and lost 49 later (−3.77 to +6.17 points), then lost ten net on new charts. Combining fitted and V2 scores tied the later DP baseline and lost four on new charts.
+
+**Consensus** adds standardized fitted score, V2 rank preference and V1 membership. Its later first-band gain of 28 (−0.10 to +5.71 points) came with 25 fewer second-band hits. The combined gain of three reversed to a loss of nine on new charts. Using the fitted model only for the second band also reversed from +11 during selection to −11 later and −12 on new charts.
+
+## Method
+
+The original archive ends during December 25. The app chart loader provided 97 additional completed market records through January 1. All 131 overlapping records checked from December 15 agreed. The extension contains only additions. Ten scheduled markets contribute 97 SP and 37 DP outcomes on these eight dates.
+
+V1 and V2 use the fitted 12-market pool and up to 28 months of earlier dates. Close also receives the same market's declared Open. V1 supplies 30 native picks when selected. Unused V2 singles fill the second band. V2 DP starts with the specialist 20 and fills from the ranking without duplicates.
+
+Select V1 only when it wins strictly by market, side and type. Freeze July–September winners for October through the original archive end. For the extension use winners from the full original selection period, verified against all 40 deployed choices. These are historical replays with existing code. Earlier dates have already been studied in this repository.
+
+Intervals resample whole dates with replacement 10,000 times using seed 42 on paired differences. They do not adjust for trying multiple candidates or dependence across days. The extension is too short to establish a lasting improvement.
+
+## Reproduce
+
+From the repository root with Node 24, locked dependencies, Python and NumPy, use a fresh output directory.
+
+```sh
+node scripts/compare-bot-panels.cjs scratch/panel-check --bands
+python research/panel_bands/compare.py scratch/panel-check
+```
+
+The first command saves local history and rankings. The second verifies draw keys, legal sets, native hits and fixed first-band membership, then prints comparisons. Neither command sends predictions.
