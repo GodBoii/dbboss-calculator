@@ -87,6 +87,26 @@ export function AnalysisTabs({
   pct,
   dpPrecision,
 }: AnalysisTabsProps) {
+  const scheduledSection = (side: "open" | "close", prediction = result) => {
+    const game = prediction.scheduledGame?.[side]
+    if (analysisVersion !== "v2" || !game) return null
+    return (
+      <details className="scheduled-game">
+        <summary>30+30+30 · {side === "open" ? "Open" : "Close"} · {game.date}</summary>
+        {([["SP 1–30", game.first], ["SP 31–60", game.second], ["DP 1–30", game.dp]] as const).map(([label, panels]) => {
+          const key = `game-${side}-${label}`
+          return <section key={key}>
+            <header>
+              <strong>{label}{panels === game.second && (game.ridge ? " · Ridge" : " · V2")}</strong>
+              <CopyButton label={`Copy ${label}`} isCopied={copyingKey === key}
+                onClick={() => handleCopy(key, panels.join("-"))} />
+            </header>
+            <div>{panels.map(panel => <span key={panel}>{panel}</span>)}</div>
+          </section>
+        })}
+      </details>
+    )
+  }
   const spSection = (side: "open" | "close", prediction = result, label = side === "open" ? "Open" : "Close") => {
     const additional = prediction.additionalPanelPicks?.[side].sp
     const picks = additional ?? prediction.spPanelPicks?.[side]
@@ -215,6 +235,7 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={result.openPanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("open")}
+                        {scheduledSection("open")}
                         {spSection("open")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "20 additional Open DP panels" : "Open DP Focus"}
@@ -276,6 +297,7 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={result.closePanelPicks} getScoreColor={getScoreColor} />
                         {copyShortlist("close")}
+                        {scheduledSection("close")}
                         {spSection("close")}
                         <DpFocusSection
                           title={analysisVersion === "v2" ? "20 additional Close DP panels" : "Close DP Focus"}
@@ -401,6 +423,7 @@ export function AnalysisTabs({
                         </div>
                         <PicksList picks={jodiResult.adjustedClosePanelPicks} getScoreColor={getScoreColor} />
                         {jodiPrediction && copyShortlist("close", jodiPrediction)}
+                        {jodiPrediction && scheduledSection("close", jodiPrediction)}
                         {jodiPrediction && spSection("close", jodiPrediction, "Jodi Close")}
                         {jodiCloseDpPicks && (
                           <DpFocusSection title="20 additional Jodi Close DP panels" copyLabel="Copy Jodi Close DP 20"
