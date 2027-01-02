@@ -1,4 +1,5 @@
 export interface PredictionResult {
+  scheduledGame?: Partial<Record<"open" | "close", NonNullable<ReturnType<typeof import("../scheduled-panels").scheduledPreview>>>>;
   market: string;
   analysisDateISO: string;
   /** Original request instant when a completed result advances the target. */
