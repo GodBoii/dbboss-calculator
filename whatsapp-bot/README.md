@@ -2,7 +2,7 @@
 
 ## all grp Hishob
 
-Admins in all grp Hishob can send `help`, `status`, `markets`, `settings`, `next`, `hishob`, `hishob yesterday`, `hishob week` or `hishob month` with optional / or !. Week covers seven market days including today. Month starts on the first. Requests before all results arrive show sale and a pending notice. Manual requests leave the nightly report enabled. Game controls are disabled in all five groups.
+Admins in all grp Hishob can send `help`, `status`, `markets`, `settings`, `next`, `hishob`, `hishob yesterday`, `hishob week` or `hishob month` with optional / or !. Week covers seven market days including today. Month starts on the first. The daily report and each hishob command send two messages, first the combined total and then a breakdown for all four groups. Each includes sale, payment, CC and balance. Pending results hold the automatic pair. Manual requests mark affected balances as pending. Manual requests leave the nightly report enabled. Game controls are disabled in all five groups.
 
 Keep the original DANGERS_SOURCE (Dangers 🥶) and DANGERS_DESTINATION (all grp Hishob) IDs in the server .env. Set HISHOB_GROUPS to comma-separated group IDs in order Rahul 90/10 Dolphin, 🇲🇰 NNNNN YYYYY 🇲🇰, 🕉️Punting fm cutting🕉️. Set HISHOB_OPERATOR to the verified contact's WhatsApp and linked IDs separated by a comma. The four sources are read-only. Reports and commands use the verified destination exclusively.
 
