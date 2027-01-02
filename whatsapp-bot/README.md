@@ -1,12 +1,12 @@
 # WhatsApp group controls
 
-## Dangers Hishob
+## all grp Hishob
 
-Admins in Dangers Hishob can send `help`, `status`, `markets`, `settings`, `next`, `hishob`, `hishob yesterday`, `hishob week` or `hishob month` with optional / or !. Week covers seven market days including today. Month starts on the first. Requests before all results arrive show sale and a pending notice. Manual requests leave the nightly report enabled. Game controls are disabled in both Dangers groups.
+Admins in all grp Hishob can send `help`, `status`, `markets`, `settings`, `next`, `hishob`, `hishob yesterday`, `hishob week` or `hishob month` with optional / or !. Week covers seven market days including today. Month starts on the first. Requests before all results arrive show sale and a pending notice. Manual requests leave the nightly report enabled. Game controls are disabled in all five groups.
 
-Set DANGERS_SOURCE and DANGERS_DESTINATION to the private WhatsApp group IDs in the server .env. Both must be set together. These groups are reserved exclusively for this module. It reads Dangers 🥶 and can send only to Dangers Hishob. Both names and IDs must match. The existing worker supplies the linked session and dated result lookup.
+Keep the original DANGERS_SOURCE (Dangers 🥶) and DANGERS_DESTINATION (all grp Hishob) IDs in the server .env. Set HISHOB_GROUPS to comma-separated group IDs in order Rahul 90/10 Dolphin, 🇲🇰 NNNNN YYYYY 🇲🇰, 🕉️Punting fm cutting🕉️. Set HISHOB_OPERATOR to the verified contact's WhatsApp and linked IDs separated by a comma. The four sources are read-only. Reports and commands use the verified destination exclusively.
 
-Use one SP/DP list per message with a final per-panel rupee amount, for example `177-233-50 T200 KNC RNC`. This plays both panels in both markets. Separate messages count separately even without K. A standalone total adds nothing. Edits and revocations update unsettled slips. Unknown market codes, inconsistent totals and unavailable results hold the day's report for review in the worker logs.
+Only games posted or forwarded by Operator count. An explicit quoted instruction such as “SDC kara hyala” replays the quoted picks and rates once on Sridevi Close, even for another sender’s original. A missing quote holds the report. Bare market names use IST message time to infer the session. Use explicit market and side codes for clarity. A panel list can end with its per-panel amount, for example `177-233-50 T200 KNC RNC`. This plays both panels in both markets. Separate messages count separately even without K. A standalone total adds nothing. Edits and revocations update unsettled slips. Unknown market codes, inconsistent totals and unavailable results hold the day's report for review in the worker logs.
 
 Append O or C for Open or Close. Full names work too.
 
@@ -20,7 +20,7 @@ Append O or C for Open or Close. Full names work too.
 | SPD Supreme Day | SPN Supreme Night |
 | K Kalyan | KN Kalyan Night |
 
-At 00:20 IST the previous market day closes, including midnight Main Bazar Close. Payment uses 150× SP and 300× DP. Positive payment plus 10% of sale less sale is Yene, negative is Dene. Tracking begins with the activation market day. No empty reports. Run `docker compose exec whatsapp-bot node control.cjs dangers-status` for verification. The one-time `dangers-test` action sends a labeled synthetic report only to the verified destination. Inspect /data/dangers-*.receipt before investigating uncertain delivery.
+At 00:20 IST the previous market day closes, including midnight Main Bazar Close. Payment uses 9× Sutta, 150× SP and 300× DP. The status command shows per-group sale. Positive payment plus 10% of sale less sale is Yene, negative is Dene. Tracking begins with the activation market day. No empty reports. Run `docker compose exec whatsapp-bot node control.cjs dangers-status` for verification. The one-time `dangers-test` action sends a labeled synthetic report only to the verified destination. Inspect /data/dangers-*.receipt before investigating uncertain delivery.
 
 Send `help` in any group with the linked WhatsApp account. Only that group's admins and owner can issue commands, including from the linked phone if it is an admin. Replies are visible to everyone in the group. Private chats, forwarded messages and unrelated text are ignored. Commands accept an optional / or ! prefix.
 
